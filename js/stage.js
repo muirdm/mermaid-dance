@@ -9,7 +9,7 @@ import { WHO } from './story.js';
 const $ = (s) => document.querySelector(s);
 const SIZE = { biscuit: 27, gill: 50, pinch: 52, duncan: 60, moss: 56, otto: 66, norman: 46, glimmer: 52, puck: 62, evie: 62, zaza: 58, snip: 60, dragon: 84, opaline: 95, witch: 95, triton: 99, prince: 97, pearl: 34, cloth: 50, finder: 48 };
 const HOVER = { gill: 14, glimmer: 16, zaza: 20, duncan: 14, dragon: 6, pearl: 18, puck: 10, norman: 8 };
-Object.assign(SIZE, { oracle: 66, glump: 92, kevin: 52, grace: 74, lettuce: 58, clank: 80, jelly: 50, ada: 97, book: 40, rainbow: 40, queen: 74, haggle: 62, boing: 80, bookworm: 62, inky: 66, agatha: 62, moray: 70, fizzwick: 74, bertha: 70, goldie: 50, bookmoth: 64, clarence: 60, clam: 60 }); Object.assign(HOVER, { oracle: 12, grace: 8, jelly: 20, ada: 3, queen: 14, haggle: 6, goldie: 18, bookmoth: 18, bertha: 8, fizzwick: 4 });
+Object.assign(SIZE, { oracle: 66, glump: 92, kevin: 52, grace: 74, lettuce: 58, clank: 80, jelly: 50, ada: 97, book: 40, rainbow: 40, queen: 74, haggle: 62, boing: 80, bookworm: 62, inky: 66, agatha: 62, moray: 70, fizzwick: 74, bertha: 70, goldie: 50, bookmoth: 64, clarence: 60, gladys: 66, sheldon: 84, toasty: 56, clam: 60 }); Object.assign(HOVER, { oracle: 12, grace: 8, jelly: 20, ada: 3, queen: 14, haggle: 6, goldie: 18, bookmoth: 18, bertha: 8, sheldon: 8, fizzwick: 4 });
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 class Stage {
@@ -27,6 +27,8 @@ class Stage {
     requestAnimationFrame(loop);
     if (!document.body.dataset.quest) this.buildNecklace();
   }
+  // Somebody else's mermaid, for games with two players.
+  buddy(look, hat) { document.getElementById('friend')?.remove(); delete this.folk.friend; if (!look) return; const f = new Merfolk({ ...playerLook(look, false), crown: hat || null }); this.folk.friend = f; this.addActor('friend', f.svg); }
   addActor(id, svg, cls = '') { const d = document.createElement('div'); d.id = id; d.className = 'actor ' + cls; if (svg) d.append(svg); this.actors.append(d); return d; }
   resetClock() { this.t0 = performance.now(); }
 
@@ -64,7 +66,7 @@ class Stage {
   uncrowd() { this.el.classList.remove('crowd'); this.actors.querySelectorAll('.guest').forEach((g) => g.remove()); }
 
   say(who, text) {
-    const b = this.bubble, left = who === 'me' || who === 'biscuit'; b.hidden = false; b.className = who === 'n' ? 'fromN' : left ? 'fromL' : 'fromR'; void b.offsetWidth; b.classList.add('pop');
+    const b = this.bubble, left = who === 'me' || who === 'biscuit' || who === 'friend'; b.hidden = false; b.className = who === 'n' ? 'fromN' : left ? 'fromL' : 'fromR'; void b.offsetWidth; b.classList.add('pop');
     b.querySelector('.who').textContent = who === 'me' && save.princess ? `Princess ${save.name}` : WHO[who] || ''; b.querySelector('p').textContent = text;
     this.talk(who); const happy = /!/.test(text);
     this.player.setMood(who === 'me' && happy ? 'happy' : 'smile'); const f = this.folk[who]; if (f) f.setMood(happy ? 'happy' : who === 'witch' ? 'smirk' : 'smile');

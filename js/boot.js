@@ -6,6 +6,7 @@ const PLACES = {
   code: { html: CODE, css: ['code/code.css'], quest: true, load: () => import('../code/main.js'), title: 'The Rainbow Pearl: coding' },
   math: { html: ADVENTURE, css: ['css/adventure.css', 'math/math.css'], quest: true, load: () => import('../math/main.js'), title: "Opaline's Potion Shop: math" },
   mystery: { html: ADVENTURE, css: ['css/adventure.css', 'mystery/mystery.css'], quest: true, load: () => import('../mystery/main.js'), title: 'The Crusty Detective Agency: mysteries' },
+  submarine: { html: ADVENTURE, css: ['css/adventure.css', 'submarine/submarine.css'], quest: true, load: () => import('../submarine/main.js'), title: 'The Leaky Submarine: a game for two' },
 };
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
 const where = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };

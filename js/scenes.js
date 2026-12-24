@@ -68,6 +68,11 @@ export const SCENES = {
     [0.15, (r) => every(r, 260, (x) => coral(x, 470, 2, '#a83080', r)) + paper(hills(r, 420, 40, 340), '#9c2b78')],
     [0.35, () => bunting(70, ['#ffd45e', '#7fe0c3', '#8fd3ff', '#ff9d7a'])],
     [0.9, (r) => every(r, 260, (x) => coral(x, 550, 1 + r() * 0.3, pick(r, ['#ffd45e', '#7fe0c3', '#8fd3ff']), r)) + paper(hills(r, 530, 14, 260), '#4d1550')]] },
+  // Inside the submarine: riveted walls, portholes, and far too many pipes.
+  sub: { water: ['#7fb7b0', '#3f7f80'], ray: '#e6fff8', layers: [
+    [0.15, (r) => every(r, 250, (x) => `<path d="M${f(x)} -10 V${H + 10}" stroke="#35706f" stroke-width="7"/>${[60, 160, 260, 360, 460].map((y) => `<circle cx="${f(x + 14)}" cy="${y}" r="4.5" fill="#a9d6cf"/>`).join('')}`, 0.1) + every(r, 520, (x) => `<circle cx="${f(x)}" cy="215" r="84" fill="#c98a2e"/><circle cx="${f(x)}" cy="215" r="84" fill="none" stroke="#8a5a1e" stroke-width="6"/><circle cx="${f(x)}" cy="215" r="62" fill="#17305f"/><circle cx="${f(x - 18)}" cy="236" r="9" fill="#6fd0e0" opacity=".7"/><circle cx="${f(x + 20)}" cy="196" r="5" fill="#6fd0e0" opacity=".7"/><path d="M${f(x - 40)} 190 a46 46 0 0 1 26 -24" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>`, 0.2)],
+    [0.4, (r) => [['#d98a4a', 34, 60], ['#c98a2e', 24, 96], ['#b5614a', 28, 440]].map(([c, w, y]) => `<path d="M-20 ${y} H${W}" stroke="#2a1838" stroke-width="${w + 7}" opacity=".25"/><path d="M-20 ${y} H${W}" stroke="${c}" stroke-width="${w}"/>`).join('') + every(r, 330, (x) => `<rect x="${f(x)}" y="36" width="26" height="82" rx="6" fill="#8a5a1e"/><circle cx="${f(x + 150)}" cy="440" r="34" fill="none" stroke="#e8483f" stroke-width="11"/><path d="M${f(x + 116)} 440 h68 M${f(x + 150)} 406 v68" stroke="#e8483f" stroke-width="8"/>`)],
+    [0.9, (r) => `<path d="M-20 520 H${W} V${H + 20} H-20Z" fill="#5a3f34"/><path d="M-20 520 H${W}" stroke="#8a6a50" stroke-width="12"/>` + every(r, 150, (x) => `<path d="M${f(x)} 528 V${H + 10}" stroke="#46302a" stroke-width="5"/>`)]] },
   maze: { water: ['#c9e6ff', '#8a8fe0'], ray: '#ffffff', layers: [
     [0.15, (r) => every(r, 120, (x) => crystal(x, 600, 1.7 + r() * 0.8, '#a9b4f0', '#c2cbfa'))],
     [0.4, (r) => every(r, 230, (x) => crystal(x, 600, 1.2 + r() * 0.9, '#7f7ad9', '#a29df0')) + paper(hills(r, 500, 20, 300), '#6f69c9')],

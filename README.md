@@ -1,6 +1,6 @@
 # mermaid.dance
 
-Four games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
+Five games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
 
 | Game | Teaches | Link straight to it |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Four games that share one mermaid. They all live at [mermaid.dance](https://merm
 | The Rainbow Pearl | Programming, in a small language called [Kelp](docs/KELP.md) | [mermaid.dance/code](https://mermaid.dance/code/) |
 | The Detective Agency | Logic, evidence, and fair tests | [mermaid.dance/mystery](https://mermaid.dance/mystery/) |
 | Opaline's Potion Shop | Fourth grade math | [mermaid.dance/math](https://mermaid.dance/math/) |
+| The Leaky Submarine | Explaining and listening, for two players | [mermaid.dance/submarine](https://mermaid.dance/submarine/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
@@ -15,13 +16,13 @@ The links are small pages that remember which game was asked for and then go to 
 
 A typing adventure under the sea. You wake up as a mermaid with no name, make friends with a dolphin called Biscuit, and learn to touch type along the way.
 
-It is a plain static site: no build step, no server, no dependencies, no tracking. GitHub Pages serves the `main` branch as it is.
+It is a plain static site: no build step, no server, no tracking, and one bundled library (for connecting two players). GitHub Pages serves the `main` branch as it is.
 
 ## Run it
 
 ```sh
 python3 -m http.server 8000   # then open http://localhost:8000
-npm test                      # checks all four stories, the language and every puzzle
+npm test                      # checks all five stories, the language and every puzzle
 ```
 
 Opening `index.html` directly from disk will not work, because browsers block JavaScript modules on `file://`.
@@ -80,6 +81,22 @@ Both run on the same story engine.
 | `mystery/objects.js` | Drawings of clues and rooms |
 
 Every kind of puzzle has a `solve` that works out the answer from what the player can see. `npm test` uses it to check that each mystery has exactly one answer, and tries each math puzzle with hundreds of different numbers. A level with a `make(r)` gets new numbers each time it is opened.
+
+## The Leaky Submarine
+
+Two players each see half of every puzzle. There is still no server: the two browsers connect directly with WebRTC, for the game and for voice. [Trystero](https://github.com/dmotz/trystero) introduces them, using public Nostr relays run by volunteers. If the relays or the players' networks do not cooperate, "Share one computer" works without any connection.
+
+| File | What it holds |
+| --- | --- |
+| `submarine/voyage.js` | The story and all the puzzles, in order |
+| `submarine/kinds.js` | The kinds of two-player puzzle. `a` is the engine room and `b` is the map room |
+| `submarine/rules.js` | What happens next. No screen and no network, so the tests can play the whole voyage |
+| `submarine/link.js` | Secret words, letting a friend in, reconnecting, and the microphone |
+| `submarine/main.js` | Everything on the screen |
+| `submarine/art.js` | Doodles, portraits, pipes and levers |
+| `vendor/trystero.js` | Trystero 0.27.0, bundled with esbuild from `export { joinRoom, getRelaySockets, defaultRelayUrls } from "trystero"` |
+
+The player who opens the room runs the rules, and sends the whole shared state (a few kilobytes) after each move. Voice goes only to the friend who was let in, only while the microphone is on, and is never recorded. There is no TURN relay, so two players who are both behind strict networks may not be able to connect.
 
 ## Shared
 

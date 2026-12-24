@@ -56,3 +56,5 @@ export function speak(text, who) {
   [u.rate, u.pitch] = v; speechSynthesis.speak(u);
 }
 export const hush = () => window.speechSynthesis && speechSynthesis.cancel();
+// One note, for puzzles with tunes in them.
+export const note = (m, at = 0, len = 0.4) => tone(m, { at, len, vol: 0.22, type: 'triangle' });
