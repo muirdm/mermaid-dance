@@ -1,0 +1,102 @@
+// Everything you see above the sand: scenery, actors, speech bubbles, effects.
+import { Merfolk, FOLK, playerLook } from './rig.js';
+import { creature, CREATURES, itemSVG, itemNames } from './creatures.js';
+import { SCENES, renderScene } from './scenes.js';
+import { PEARLS } from './lessons.js';
+import { save, shine } from './store.js';
+import { WHO } from './story.js';
+
+const $ = (s) => document.querySelector(s);
+const SIZE = { biscuit: 27, gill: 50, pinch: 52, duncan: 60, moss: 56, otto: 66, norman: 46, glimmer: 52, puck: 62, evie: 62, zaza: 58, snip: 60, dragon: 84, opaline: 95, witch: 95, triton: 99, prince: 97, pearl: 34, cloth: 50, finder: 48 };
+const HOVER = { gill: 14, glimmer: 16, zaza: 20, duncan: 14, dragon: 6, pearl: 18, puck: 10, norman: 8 };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+class Stage {
+  constructor() {
+    this.el = $('#stage'); this.actors = $('#actors'); this.bubble = $('#bubble'); this.fxl = $('#fx'); this.tok = $('#tokens');
+    this.folk = {}; this.cast = []; this.pan = 0; this.sceneName = null;
+    this.player = new Merfolk(playerLook(save.look, false)); this.addActor('player', this.player.svg);
+    this.addActor('biscuit', creature('biscuit'));
+    this.t0 = performance.now(); this.onTick = null;
+    const loop = (now) => {
+      const t = (now - this.t0) / 1000; this.player.update(t);
+      for (const k in this.folk) this.folk[k].update(t);
+      this.onTick && this.onTick(now); requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    this.buildNecklace();
+  }
+  addActor(id, svg, cls = '') { const d = document.createElement('div'); d.id = id; d.className = 'actor ' + cls; if (svg) d.append(svg); this.actors.append(d); return d; }
+  resetClock() { this.t0 = performance.now(); }
+
+  setLook(princess) { this.player.setLook(playerLook(save.look, princess)); }
+  setScene(name) {
+    if (name === this.sceneName) return; this.sceneName = name; const host = $('#scenery');
+    [...host.children].forEach((c) => { c.classList.add('leaving'); setTimeout(() => c.remove(), 700); });
+    host.prepend(renderScene(name)); this.pan = 0;
+  }
+  panTo(k) { this.pan = k; const b = $('#scenery').firstElementChild; if (!b) return; const w = this.el.clientWidth, h = this.el.clientHeight, full = Math.max(h * 5.33, w * 1.65) - w; b.querySelectorAll('.layer').forEach((l) => (l.style.transform = `translateX(${-full * k * l.dataset.speed}px)`)); }
+  setSolo(on) { this.el.classList.toggle('solo', on); }
+
+  setCast(names) {
+    const keep = [];
+    this.cast.forEach((a) => { if (names.includes(a.name)) keep.push(a); else { a.el.style.opacity = 0; setTimeout(() => a.el.remove(), 400); delete this.folk[a.name]; } });
+    this.cast = names.map((name, i) => {
+      let a = keep.find((k) => k.name === name);
+      if (!a) {
+        let node;
+        if (FOLK[name]) { const f = new Merfolk(FOLK[name], { flip: true, mood: name === 'witch' ? 'smirk' : 'smile' }); this.folk[name] = f; node = f.svg; }
+        else if (CREATURES.includes(name)) node = creature(name);
+        else { const d = document.createElement('div'); d.innerHTML = itemSVG(name); node = d.firstChild; node.classList.add('creature'); }
+        const el = this.addActor(name, node, 'right enterR'); el.style.setProperty('--h', SIZE[name] + 'cqh'); el.style.bottom = 3 + (HOVER[name] || 0) + 'cqh'; a = { name, el };
+      }
+      a.el.classList.toggle('second', i === 1); a.el.classList.toggle('tall', !!FOLK[name]); return a;
+    });
+  }
+  crowd() {
+    this.el.classList.add('crowd');
+    ['duncan', 'gill', 'pinch', 'moss', 'glimmer', 'zaza', 'puck', 'otto', 'evie', 'snip', 'norman'].forEach((g, i) => {
+      const el = this.addActor('guest-' + g, creature(g), 'guest'); el.style.setProperty('--h', (i % 2 ? 25 : 29) + 'cqh'); el.style.left = 2 + i * 8.9 + 'cqw'; el.style.bottom = (i % 2 ? 50 : 36) + 'cqh'; el.querySelector('.creature').style.animationDelay = -(i % 3) * 0.16 + 's';
+    });
+  }
+  uncrowd() { this.el.classList.remove('crowd'); this.actors.querySelectorAll('.guest').forEach((g) => g.remove()); }
+
+  say(who, text) {
+    const b = this.bubble, left = who === 'me' || who === 'biscuit'; b.hidden = false; b.className = who === 'n' ? 'fromN' : left ? 'fromL' : 'fromR'; void b.offsetWidth; b.classList.add('pop');
+    b.querySelector('.who').textContent = who === 'me' && save.princess ? `Princess ${save.name}` : WHO[who] || ''; b.querySelector('p').textContent = text;
+    this.talk(who); const happy = /!/.test(text);
+    this.player.setMood(who === 'me' && happy ? 'happy' : 'smile'); const f = this.folk[who]; if (f) f.setMood(happy ? 'happy' : who === 'witch' ? 'smirk' : 'smile');
+  }
+  talk(who) {
+    this.actors.querySelectorAll('.talking').forEach((n) => n.classList.remove('talking')); this.player.talking = who === 'me'; for (const k in this.folk) this.folk[k].talking = k === who;
+    const el = document.getElementById(who); if (el && who !== 'n') el.classList.add('talking'); clearTimeout(this._tk);
+    this._tk = setTimeout(() => { this.actors.querySelectorAll('.talking').forEach((n) => n.classList.remove('talking')); this.player.talking = false; for (const k in this.folk) this.folk[k].talking = false; }, 1700);
+  }
+  hush() { this.bubble.hidden = true; }
+  mode(cls, on = true) { this.el.classList.toggle(cls, on); }
+  clearModes() { ['swimming', 'dancing', 'working', 'solo'].forEach((c) => this.el.classList.remove(c)); this.player.setMode('float'); this.player.setMood('smile'); this.tok.replaceChildren(); this.tok.className = ''; this.fxl.replaceChildren(); this.hush(); for (const k in this.folk) this.folk[k].setMode('float'); }
+
+  tokens(kind, icon, n) {
+    this.tok.className = kind; this.tok.innerHTML = kind === 'pips' ? '<i class="pip"></i>'.repeat(n) : Array(n).fill(itemSVG(icon)).join('');
+    if (kind === 'rocks') [...this.tok.children].forEach((r, i) => { r.style.left = 30 + ((i * 37) % 44) + 'cqw'; if (i === 0) requestAnimationFrame(() => r.classList.add('falling')); else r.style.top = '-30cqh'; });
+  }
+  gotToken(i) { const t = this.tok.children[i]; if (!t) return; t.classList.add('got'); if (this.tok.className === 'rocks') { const nx = this.tok.children[i + 1]; if (nx) { nx.style.top = ''; nx.classList.add('falling'); } } if (this.tok.className !== 'pips') { const r = t.getBoundingClientRect(), s = this.el.getBoundingClientRect(); this.burst(r.left - s.left + r.width / 2, r.top - s.top + r.height / 2, 7); } }
+
+  burst(x, y, n = 10, colors = ['#fff', '#ffd45e', '#8df5d6', '#ffb3cf'], far = 90) {
+    for (let i = 0; i < n; i++) { const d = document.createElement('i'), a = Math.random() * 6.28, r = far * (0.5 + Math.random()); d.className = 'bit'; const z = 7 + Math.random() * 11; d.style.cssText = `left:${x}px;top:${y}px;width:${z}px;height:${z}px;border-radius:${Math.random() > 0.4 ? '50%' : '3px'};background:${colors[i % colors.length]};--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--r:${Math.random() * 400}deg;--d:${0.6 + Math.random() * 0.6}s`; this.fxl.append(d); setTimeout(() => d.remove(), 1300); }
+  }
+  confetti() { const w = this.el.clientWidth, h = this.el.clientHeight; for (let i = 0; i < 5; i++) setTimeout(() => this.burst(w * (0.15 + 0.175 * i), h * (0.25 + (i % 2) * 0.12), 14, ['#ff6f59', '#ffd45e', '#8df5d6', '#ffb3cf', '#c9a6ff', '#fff'], 170), i * 110); }
+  flash(c) { if (reduced) return; const d = document.createElement('div'); d.className = 'flash'; d.style.setProperty('--c', c); this.fxl.append(d); setTimeout(() => d.remove(), 1100); }
+  shake() { this.el.classList.remove('shake'); void this.el.offsetWidth; this.el.classList.add('shake'); setTimeout(() => this.el.classList.remove('shake'), 850); }
+  present(id, title, text) { const d = document.createElement('div'); d.className = 'present'; d.innerHTML = itemSVG(id) + '<h2></h2><p></p>'; d.children[1].textContent = title; d.children[2].textContent = text; this.fxl.append(d); return () => d.remove(); }
+
+  buildNecklace() {
+    const n = PEARLS.length, W = 940; let s = `<path d="M-60 6 Q${W / 2} 54 ${W + 60} 6" fill="none" stroke="#fff6f0" stroke-width="3" opacity=".8"/>`;
+    this.pearls = {};
+    PEARLS.forEach((c, i) => { const k = (i + 0.5) / n, x = k * W, y = 19 + 2 * (1 - k) * k * 34; s += `<g class="pearl" data-c="${c}"><circle class="halo" cx="${x}" cy="${y}" r="21"/><circle class="b" cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y + 5.5}">${c}</text></g>`; });
+    $('#necklace').innerHTML = `<svg viewBox="0 0 ${W} 48">${s}</svg>`; $('#necklace').querySelectorAll('.pearl').forEach((g) => (this.pearls[g.dataset.c] = g));
+  }
+  lightPearls(learned) { for (const c in this.pearls) { this.pearls[c].classList.toggle('lit', learned.has(c)); this.pearls[c].style.setProperty('--s', shine(c)); } }
+  wakePearl(c) { const p = this.pearls[c]; if (!p) return; p.classList.add('lit', 'wake'); setTimeout(() => p.classList.remove('wake'), 1100); }
+}
+export const stage = new Stage();
