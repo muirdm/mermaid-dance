@@ -9,6 +9,7 @@ import { WHO } from './story.js';
 const $ = (s) => document.querySelector(s);
 const SIZE = { biscuit: 27, gill: 50, pinch: 52, duncan: 60, moss: 56, otto: 66, norman: 46, glimmer: 52, puck: 62, evie: 62, zaza: 58, snip: 60, dragon: 84, opaline: 95, witch: 95, triton: 99, prince: 97, pearl: 34, cloth: 50, finder: 48 };
 const HOVER = { gill: 14, glimmer: 16, zaza: 20, duncan: 14, dragon: 6, pearl: 18, puck: 10, norman: 8 };
+Object.assign(SIZE, { oracle: 66, glump: 92, kevin: 52, grace: 74, lettuce: 58, clank: 80, jelly: 50, ada: 97, book: 40, rainbow: 40 }); Object.assign(HOVER, { oracle: 12, grace: 8, jelly: 20, ada: 3 });
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 class Stage {
@@ -24,7 +25,7 @@ class Stage {
       this.onTick && this.onTick(now); requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
-    this.buildNecklace();
+    if (!document.body.dataset.quest) this.buildNecklace();
   }
   addActor(id, svg, cls = '') { const d = document.createElement('div'); d.id = id; d.className = 'actor ' + cls; if (svg) d.append(svg); this.actors.append(d); return d; }
   resetClock() { this.t0 = performance.now(); }
@@ -38,24 +39,25 @@ class Stage {
   panTo(k) { this.pan = k; const b = $('#scenery').firstElementChild; if (!b) return; const w = this.el.clientWidth, h = this.el.clientHeight, full = Math.max(h * 5.33, w * 1.65) - w; b.querySelectorAll('.layer').forEach((l) => (l.style.transform = `translateX(${-full * k * l.dataset.speed}px)`)); }
   setSolo(on) { this.el.classList.toggle('solo', on); }
 
-  setCast(names) {
-    const keep = [];
+  // A ! after a name means that character has gone gray.
+  setCast(list) {
+    const keep = [], names = list.map((w) => w.replace('!', ''));
     this.cast.forEach((a) => { if (names.includes(a.name)) keep.push(a); else { a.el.style.opacity = 0; setTimeout(() => a.el.remove(), 400); delete this.folk[a.name]; } });
     this.cast = names.map((name, i) => {
       let a = keep.find((k) => k.name === name);
       if (!a) {
         let node;
-        if (FOLK[name]) { const f = new Merfolk(FOLK[name], { flip: true, mood: name === 'witch' ? 'smirk' : 'smile' }); this.folk[name] = f; node = f.svg; }
+        if (FOLK[name]) { const look = name === 'ada' ? { ...FOLK.ada, skin: this.player.look.skin, hair: this.player.look.hair, style: this.player.look.style } : FOLK[name], f = new Merfolk(look, { flip: true, mood: name === 'witch' ? 'smirk' : 'smile' }); this.folk[name] = f; node = f.svg; }
         else if (CREATURES.includes(name)) node = creature(name);
         else { const d = document.createElement('div'); d.innerHTML = itemSVG(name); node = d.firstChild; node.classList.add('creature'); }
         const el = this.addActor(name, node, 'right enterR'); el.style.setProperty('--h', SIZE[name] + 'cqh'); el.style.bottom = 3 + (HOVER[name] || 0) + 'cqh'; a = { name, el };
       }
-      a.el.classList.toggle('second', i === 1); a.el.classList.toggle('tall', !!FOLK[name]); return a;
+      a.el.classList.toggle('second', i === 1); a.el.classList.toggle('tall', !!FOLK[name]); a.el.classList.toggle('drab', list[i].endsWith('!')); return a;
     });
   }
-  crowd() {
+  crowd(guests = ['duncan', 'gill', 'pinch', 'moss', 'glimmer', 'zaza', 'puck', 'otto', 'evie', 'snip', 'norman']) {
     this.el.classList.add('crowd');
-    ['duncan', 'gill', 'pinch', 'moss', 'glimmer', 'zaza', 'puck', 'otto', 'evie', 'snip', 'norman'].forEach((g, i) => {
+    guests.forEach((g, i) => {
       const el = this.addActor('guest-' + g, creature(g), 'guest'); el.style.setProperty('--h', (i % 2 ? 25 : 29) + 'cqh'); el.style.left = 2 + i * 8.9 + 'cqw'; el.style.bottom = (i % 2 ? 50 : 36) + 'cqh'; el.querySelector('.creature').style.animationDelay = -(i % 3) * 0.16 + 's';
     });
   }
@@ -74,7 +76,7 @@ class Stage {
   }
   hush() { this.bubble.hidden = true; }
   mode(cls, on = true) { this.el.classList.toggle(cls, on); }
-  clearModes() { ['swimming', 'dancing', 'working', 'solo'].forEach((c) => this.el.classList.remove(c)); this.player.setMode('float'); this.player.setMood('smile'); this.tok.replaceChildren(); this.tok.className = ''; this.fxl.replaceChildren(); this.hush(); for (const k in this.folk) this.folk[k].setMode('float'); }
+  clearModes() { ['swimming', 'dancing', 'working', 'solo', 'crowd'].forEach((c) => this.el.classList.remove(c)); this.player.setMode('float'); this.player.setMood('smile'); this.tok.replaceChildren(); this.tok.className = ''; this.fxl.replaceChildren(); this.hush(); for (const k in this.folk) this.folk[k].setMode('float'); }
 
   tokens(kind, icon, n) {
     this.tok.className = kind; this.tok.innerHTML = kind === 'pips' ? '<i class="pip"></i>'.repeat(n) : Array(n).fill(itemSVG(icon)).join('');

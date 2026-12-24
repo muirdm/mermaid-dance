@@ -1,1 +1,8 @@
-{"type":"module","private":true,"scripts":{"test":"node test/story.test.mjs","start":"python3 -m http.server 8000"}}
+{
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node test/story.test.mjs && node test/kelp.test.mjs && node test/quest.test.mjs",
+    "start": "python3 -m http.server 8000"
+  }
+}

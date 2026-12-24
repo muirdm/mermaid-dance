@@ -34,6 +34,9 @@ export const FOLK = {
     skin: '#c98a5e', hair: '#e8f4ee', tail: '#12706f', trim: '#e8b93c', style: 'short', wide: 1.5,
     beard: true, crown: 'king', sash: '#e8b93c', top: '#155e75',
   },
+  ada: {
+    skin: '#d1905f', hair: '#4b2a63', tail: '#8d7bd6', trim: '#ffe9a8', style: 'curls', top: '#6b5bd6', sash: '#ffe9a8', crown: 'bonnet', necklace: true, lashes: true,
+  },
   prince: {
     skin: '#b87a4f', hair: '#1f2a44', tail: '#1f9e78', trim: '#f2c14e', style: 'short', wide: 1.18,
     horns: true, top: '#a62b3c', sash: '#f2c14e', spikes: true,
@@ -78,6 +81,7 @@ function hairFront(style, c) {
 function crown(kind) {
   if (kind === 'princess') return `<path d="M-24 -76 L-27 -98 L-13 -87 L0 -106 L13 -87 L27 -98 L24 -76 Q0 -84 -24 -76Z" fill="#ffd45e"/><circle cx="0" cy="-106" r="5" fill="#fff4f8"/><circle cx="-27" cy="-98" r="4" fill="#fff4f8"/><circle cx="27" cy="-98" r="4" fill="#fff4f8"/><circle cx="0" cy="-88" r="4.5" fill="#ff5d7e"/>`;
   if (kind === 'king') return `<path d="M-34 -72 L-40 -110 L-20 -92 L0 -118 L20 -92 L40 -110 L34 -72 Q0 -84 -34 -72Z" fill="#f2b92e"/><circle cx="0" cy="-118" r="6" fill="#ff6f59"/><circle cx="-40" cy="-110" r="5" fill="#ff6f59"/><circle cx="40" cy="-110" r="5" fill="#ff6f59"/><path d="M-32 -80 Q0 -92 32 -80" fill="none" stroke="#b97a10" stroke-width="4"/>`;
+  if (kind === 'bonnet') return `<path d="M-44 -46 C-60 -96 -22 -116 0 -114 C22 -116 60 -96 44 -46 C30 -78 -30 -78 -44 -46Z" fill="#fff1d6"/><path d="M-44 -54 C-30 -86 30 -86 44 -54" fill="none" stroke="#6b5bd6" stroke-width="7"/><path d="M0 -122 C-18 -136 -30 -118 -4 -110 C-10 -96 14 -96 6 -110 C32 -118 18 -136 0 -122Z" fill="#ff8fab"/>`;
   if (kind === 'moon') return `<path d="M-30 -62 Q0 -76 30 -62" fill="none" stroke="#f6d77a" stroke-width="4"/><path d="M-9 -76 A11 11 0 1 0 9 -76 A9 9 0 0 1 -9 -76Z" fill="#f6d77a"/>`;
   return '';
 }

@@ -28,7 +28,7 @@ export function title() {
   show([h('h1', { class: 'wordmark' }, h('span', {}, 'Mermaid'), h('span', {}, 'Dance')),
     h('p', { class: 'sub' }, started() && !save.done ? `Chapter ${save.pos.ch + 1}: ${STORY[save.pos.ch].title}` : save.done ? `Welcome back, Princess ${save.name}.` : 'A typing adventure under the sea.'),
     h('div', { class: 'row' }, main, started() ? btn('Practice', practice, 'go soft') : null, started() || save.unlockAll ? btn('Chapters', () => chapters(title), 'go soft') : null),
-    h('div', { class: 'row', style: 'margin-top:12px' }, started() ? btn('Change my mermaid', () => maker(false, title), 'linkish') : null, btn('For grown-ups', () => grownups(title), 'linkish'))], { title: true });
+    h('div', { class: 'row', style: 'margin-top:12px' }, started() ? btn('Change my mermaid', () => maker(false, title), 'linkish') : null, h('a', { class: 'linkish', href: 'code/' }, 'Coding game: The Rainbow Pearl'), btn('For grown-ups', () => grownups(title), 'linkish'))], { title: true });
 }
 
 async function go(ch, i = 0, replay = false) {

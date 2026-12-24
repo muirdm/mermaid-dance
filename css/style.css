@@ -191,3 +191,7 @@ textarea { width: 100%; height: 90px; font: 14px/1.4 var(--read); border: 2px so
   .fullstage #player { right: 0; --h: 52cqh; } .fullstage #biscuit { right: 38cqh; } #overlay.title { align-content: start; }
 }
 @media (prefers-reduced-motion: reduce) { .shake, .key.want .cap, .wag, .flap, .notes, .creature { animation: none !important; } .flash { display: none; } .backdrop .layer { transition-duration: .2s; } }
+
+.actor.drab, .drab { filter: grayscale(1) brightness(1.05) contrast(.8); } .actor { transition: left .9s cubic-bezier(.4,1.3,.5,1), right .9s cubic-bezier(.4,1.3,.5,1), bottom .9s, opacity .4s, scale .9s, filter 1.4s; }
+.drab .jolly, :not(.drab) > svg .cross { display: none; }
+a.linkish { color: inherit; display: inline-block; }

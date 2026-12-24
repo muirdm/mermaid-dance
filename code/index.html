@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rainbow Pearl: learn to code under the sea</title>
+<meta name="description" content="A coding quest under the sea. Solve puzzles, beat bosses and save Merlandia, one program at a time.">
+<meta name="theme-color" content="#5fc9c0">
+<meta property="og:title" content="The Rainbow Pearl">
+<meta property="og:description" content="A coding quest under the sea.">
+<meta property="og:url" content="https://mermaid.dance/code/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="code.css">
+</head>
+<body data-quest="1">
+<main id="game">
+  <section id="stage" aria-label="Story">
+    <div id="scenery"></div><div id="actors"></div><div id="board"></div>
+    <div id="fx" aria-hidden="true"></div><div id="tokens" aria-hidden="true"></div>
+    <div id="hud" hidden></div>
+    <div id="bow" aria-hidden="true"></div>
+    <div id="bubble" hidden><b class="who"></b><p aria-live="polite"></p></div>
+    <div id="goon"></div>
+    <button id="menuBtn" type="button" aria-label="Menu"><svg viewBox="0 0 40 40"><path d="M9 13H31M9 20H31M9 27H31" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+  </section>
+  <section id="tray" aria-label="What happened"><div id="said" aria-live="polite"></div><div id="mem"></div></section>
+  <section id="bench" aria-label="Your program">
+    <svg class="shoreV" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0 H20 C4 90 34 170 20 260 S6 420 22 520 S34 680 18 780 S8 920 20 1000 H40Z"/></svg>
+    <div id="brief"></div><div id="edhost"></div><div id="foot"></div>
+  </section>
+  <div id="overlay" hidden></div>
+  <div id="toast" role="status" hidden></div>
+</main>
+<noscript>The Rainbow Pearl needs JavaScript to run.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -136,6 +136,67 @@ const ART = {
     <path d="M214 96 C238 92 252 104 256 120 C240 120 232 128 226 136Z M206 134 C226 140 232 154 228 168 C214 162 204 162 194 162Z" fill="#69e3c0"/>
     <path d="M48 104 C26 96 14 76 18 58 M58 98 C42 82 38 64 44 48" fill="none" stroke="#ffd45e" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="104" r="4.5" fill="#1d5c56"/><circle cx="66" cy="100" r="4" fill="#1d5c56"/></g>
     ${eye(116, 92, 14)}${eye(160, 92, 13)}${line('M96 74 Q110 64 126 72 M150 70 Q164 64 176 74', 6, '#ffd45e')}`],
+  oracle: ['0 0 300 250', `
+    <g fill="none" stroke="#e9a7c8" stroke-width="13" stroke-linecap="round"><path d="M92 168 C60 176 50 206 20 204"/><path d="M96 178 C76 196 74 224 46 230"/><path d="M106 184 C98 204 104 226 84 242"/><path class="flap" style="transform-origin:96px 160px" d="M90 158 C58 158 44 142 16 150"/></g>
+    <path d="M150 226 C78 222 74 130 128 92 C176 56 262 78 276 142 C288 204 222 232 150 226Z" fill="#fff1d6"/>
+    <path d="M276 142 C262 78 176 56 128 92 C150 96 158 112 156 126 C190 100 240 108 276 142Z M286 158 C252 128 200 128 164 150 C166 164 160 178 152 186 C196 162 246 170 278 194Z M262 212 C234 190 196 188 154 206 C152 214 150 220 150 226 C196 230 238 226 262 212Z" fill="#e0793f"/>
+    <path d="M74 146 C74 106 108 92 134 104 C160 118 162 166 138 184 C112 198 74 186 74 146Z" fill="#f4bdd6"/>
+    ${eye(100, 136, 13)}${eye(134, 138, 12)}${line('M96 162 Q112 174 130 164')}${blush(86, 156, 8)}
+    <g fill="none" stroke="#7a3b8c" stroke-width="4"><circle cx="100" cy="136" r="19"/><circle cx="135" cy="138" r="18"/></g>
+    <path d="M78 104 C96 66 150 70 156 108 C132 92 102 92 78 104Z" fill="#7a3b8c"/><path d="M84 100 Q116 82 152 102" stroke="#ffd45e" stroke-width="5" fill="none"/><path d="M118 72 l5 10 l11 1 l-8 8 l2 11 l-10 -5 l-10 5 l2 -11 l-8 -8 l11 -1z" fill="#ffd45e"/>`],
+
+  glump: ['0 0 380 330', `
+    <path d="M44 312 C24 210 70 96 190 92 C316 92 356 214 340 312 C300 326 90 328 44 312Z" fill="#5b2a6e"/><path d="M52 306 C40 230 70 132 150 104 L120 300Z" fill="#7a3b8c"/>
+    <path d="M74 296 C44 210 82 104 188 102 C296 102 334 206 308 294 C280 322 104 324 74 296Z" fill="#f29ab0"/>
+    <path d="M98 246 C130 268 252 268 284 244 C292 284 262 306 190 308 C120 306 90 286 98 246Z" fill="#f7b9c9"/>
+    <path d="M192 176 C222 176 236 206 232 226 C228 250 206 252 190 250 C166 252 148 244 148 224 C148 200 164 176 192 176Z" fill="#e67f9b"/>
+    <path class="cross" d="M112 262 C140 244 160 262 190 262 C222 262 240 244 270 262 C262 280 226 276 190 276 C156 276 122 282 112 262Z" fill="#8c2f52"/><path class="jolly" d="M112 254 C150 268 230 268 270 254 C262 290 226 298 190 298 C156 298 122 290 112 254Z" fill="#8c2f52"/>
+    ${eye(134, 178, 17)}${eye(246, 178, 17)}<path class="jolly" d="M112 150 Q132 138 152 150 M228 150 Q248 138 268 150" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path class="cross" d="M108 156 L154 168 M272 156 L226 168" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>${blush(102, 214, 15)}${blush(282, 214, 15)}
+    <path d="M132 108 L118 46 L156 78 L190 30 L224 78 L262 46 L248 108 Q190 86 132 108Z" fill="#ffc23d"/><circle cx="190" cy="30" r="10" fill="#4cb944"/><circle cx="118" cy="46" r="8" fill="#4cb944"/><circle cx="262" cy="46" r="8" fill="#4cb944"/>
+    <path class="flap" style="transform-origin:76px 240px" d="M84 224 C44 214 18 236 12 262 C40 272 74 262 92 250Z" fill="#e67f9b"/><path d="M298 224 C338 214 362 236 368 262 C340 272 306 262 290 250Z" fill="#e67f9b"/>`],
+
+  kevin: ['0 0 250 210', `
+    <path d="M66 172 L52 196 M92 182 L84 204 M122 186 L120 208 M152 184 L158 206 M180 176 L194 198" stroke="#8a7fa8" stroke-width="8" stroke-linecap="round"/>
+    <path d="M40 150 C36 96 84 60 138 62 C196 66 232 108 226 156 C210 190 60 194 40 150Z" fill="#c5bbdf"/>
+    <path d="M96 68 C84 100 84 150 96 182 M132 62 C124 98 124 152 134 188 M168 68 C164 100 166 150 176 180 M200 88 C198 114 200 144 208 166" stroke="#9d92bf" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M36 142 C34 110 52 88 76 88 C98 90 104 124 98 150 C88 170 44 170 36 142Z" fill="#d9d1ee"/>
+    ${eye(54, 122, 10)}${eye(82, 120, 10)}${line('M54 146 Q66 152 78 145')}${blush(44, 140, 7)}
+    <path d="M58 90 C48 66 34 56 20 54 M80 88 C80 64 72 48 60 40" stroke="#9d92bf" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M42 96 C46 66 98 60 104 96 Q74 82 42 96Z" fill="none" stroke="#c98a2e" stroke-width="6"/><path d="M50 90 L66 70 M62 86 L84 68 M78 85 L98 78 M54 76 L74 86 M70 68 L96 88" stroke="#fff" stroke-width="2.5"/>
+    <g class="flap" style="transform-origin:40px 160px"><rect x="4" y="150" width="40" height="50" rx="5" fill="#c98a2e"/><rect x="9" y="158" width="30" height="38" fill="#fff"/><path d="M14 167 H34 M14 175 H34 M14 183 H27" stroke="#8a7fa8" stroke-width="3"/><rect x="15" y="145" width="18" height="10" rx="3" fill="#6b5bd6"/></g>`],
+
+  grace: ['0 0 200 270', `
+    <path d="M118 222 C126 254 90 268 74 250 C64 236 84 224 92 236" fill="none" stroke="#5f55c9" stroke-width="16" stroke-linecap="round"/>
+    <path d="M142 120 C172 112 184 134 176 158 C158 160 144 150 138 140Z" class="flap" style="transform-origin:142px 136px" fill="#ffd45e"/>
+    <path d="M84 96 C74 130 84 150 82 172 C80 204 104 232 124 228 C148 220 160 178 150 142 C146 122 140 108 138 92Z" fill="#7a70e0"/>
+    <path d="M88 126 C82 150 90 160 88 180 C88 200 102 216 112 214 C122 196 118 148 104 122Z" fill="#c9c4ff"/><path d="M88 144 H114 M89 160 H117 M89 176 H117 M93 192 H116" stroke="#9a92ee" stroke-width="4" stroke-linecap="round"/>
+    <path d="M22 86 C18 72 34 66 62 68 C68 44 124 34 144 64 C156 92 138 116 104 114 C82 114 70 104 62 96 C40 98 26 98 22 86Z" fill="#7a70e0"/>
+    ${eye(96, 76, 12)}${line('M26 90 Q38 96 48 90')}${blush(78, 94, 8)}
+    <path d="M58 50 C76 10 138 6 156 48 C176 46 172 60 152 60 C122 46 92 48 66 62 C44 64 40 52 58 50Z" fill="#23264f"/><path d="M60 54 Q108 34 156 52" stroke="#ffd45e" stroke-width="6" fill="none"/><path d="M108 18 l4 9 l10 1 l-7 7 l2 10 l-9 -5 l-9 5 l2 -10 l-7 -7 l10 -1z" fill="#ffd45e"/>
+    <circle cx="122" cy="142" r="8" fill="#ffd45e"/><path d="M116 128 h12 l-4 9 h-4z" fill="#ff5f6e"/>`],
+
+  lettuce: ['0 0 380 230', `
+    <path d="M24 196 C16 150 60 120 130 118 C230 112 340 140 368 204 C300 222 90 224 24 196Z" fill="#8fd06a"/>
+    <path d="M20 200 C60 188 80 206 112 200 C150 192 170 210 206 202 C246 194 272 210 306 202 C332 198 352 200 368 204 C330 226 90 228 20 200Z" fill="#d3f0a8"/>
+    <path d="M118 124 C104 84 128 48 152 60 C158 30 196 26 204 54 C224 28 262 40 258 72 C288 60 314 84 300 112 C330 112 344 140 330 160 C262 128 190 118 118 124Z" fill="#3f9e4a"/>
+    <path d="M140 118 C136 92 144 78 154 70 M180 118 C178 88 184 68 194 60 M222 124 C228 98 236 84 246 78 M264 134 C274 116 284 108 294 104" stroke="#8fd06a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M58 132 C48 104 44 90 34 78 M94 124 C92 98 92 84 98 68" stroke="#8fd06a" stroke-width="13" stroke-linecap="round"/><circle cx="33" cy="76" r="12" fill="#ff8fab"/><circle cx="99" cy="66" r="12" fill="#ff8fab"/>
+    ${eye(58, 156, 12)}${eye(98, 152, 12)}<path d="M42 146 L70 142 M86 138 L112 138" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${line('M58 180 Q78 190 100 178')}${blush(40, 174, 9)}${blush(118, 170, 9)}`],
+
+  clank: ['0 0 360 290', `
+    <path d="M104 214 L70 276 M140 228 L122 284 M220 228 L238 284 M256 214 L290 276" stroke="#6d5a52" stroke-width="16" stroke-linecap="round"/>
+    <g class="flap" style="transform-origin:90px 160px"><path d="M100 164 L58 130" stroke="#8c6b5a" stroke-width="20" stroke-linecap="round"/><path d="M62 138 C22 140 0 98 24 58 C32 76 42 82 52 84 C50 62 62 48 78 44 C98 72 96 120 62 138Z" fill="#b5764f"/></g>
+    <path d="M260 164 L302 130" stroke="#8c6b5a" stroke-width="20" stroke-linecap="round"/><path d="M298 138 C338 140 360 98 336 58 C328 76 318 82 308 84 C310 62 298 48 282 44 C262 72 264 120 298 138Z" fill="#b5764f"/>
+    <path d="M78 176 C76 114 124 82 180 82 C238 82 286 114 282 176 C278 224 230 240 180 240 C130 240 82 224 78 176Z" fill="#c98a5e"/><path d="M80 184 Q180 214 280 184 C274 226 230 240 180 240 C130 240 86 226 80 184Z" fill="#8c6b5a"/>
+    <g fill="#6d5a52"><circle cx="98" cy="150" r="6"/><circle cx="262" cy="150" r="6"/><circle cx="180" cy="98" r="6"/><circle cx="130" cy="112" r="6"/><circle cx="230" cy="112" r="6"/></g>
+    <circle cx="142" cy="150" r="27" fill="#6d5a52"/><circle cx="218" cy="150" r="27" fill="#6d5a52"/><circle cx="142" cy="150" r="19" fill="#fff3a8"/><circle cx="218" cy="150" r="19" fill="#fff3a8"/>${eye(142, 150, 11)}${eye(218, 150, 11)}
+    <rect x="136" y="196" width="88" height="24" rx="6" fill="${INK}"/><path d="M150 196 V220 M165 196 V220 M180 196 V220 M195 196 V220 M210 196 V220" stroke="#c98a5e" stroke-width="5"/>
+    <g class="wag" style="transform-origin:180px 60px"><path d="M180 84 V52" stroke="#6d5a52" stroke-width="10"/><path d="M180 52 C150 60 136 36 152 24 C168 14 180 32 180 44 C180 32 192 14 208 24 C224 36 210 60 180 52Z" fill="#ffc23d"/></g>`],
+
+  jelly: ['0 0 160 190', `
+    <g fill="none" stroke="#f3a5d8" stroke-width="8" stroke-linecap="round"><path class="flap" style="transform-origin:80px 90px" d="M44 98 C34 124 56 138 42 172"/><path d="M68 102 C62 130 80 146 68 182 M96 102 C104 130 84 146 96 180"/><path class="flap" style="transform-origin:80px 90px" d="M118 98 C128 124 106 138 120 170"/></g>
+    <path d="M16 98 C10 40 46 10 80 10 C116 10 150 40 144 98 C130 110 122 92 110 104 C98 112 92 96 80 106 C68 112 62 96 50 104 C38 110 30 94 16 98Z" fill="#e874c0"/><path d="M34 60 C38 36 54 26 68 24" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".6"/>
+    ${eye(60, 68, 10)}${eye(100, 68, 10)}${line('M70 86 Q80 93 90 86')}`],
 };
 
 export const CREATURES = Object.keys(ART);
@@ -169,7 +230,10 @@ const ITEMS = {
   note: `<rect x="12" y="24" width="76" height="54" rx="6" fill="#fff"/><path d="M12 28 L50 58 L88 28" stroke="#8fd3ff" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="50" cy="60" r="9" fill="#ff5f6e"/>`,
   rock: `<path d="M20 78 L10 50 L28 22 L62 12 L88 34 L90 68 L66 88Z" fill="#6b5566"/><path d="M28 22 L44 46 L62 12 M44 46 L36 80 M44 46 L90 68" stroke="#4a3848" stroke-width="4" fill="none"/>`,
   flower: `<g fill="#ff8fab"><circle cx="50" cy="26" r="18"/><circle cx="74" cy="44" r="18"/><circle cx="65" cy="72" r="18"/><circle cx="35" cy="72" r="18"/><circle cx="26" cy="44" r="18"/></g><circle cx="50" cy="52" r="14" fill="#ffd45e"/>`,
+  book: `<path d="M14 18 C28 10 42 12 50 20 C58 12 72 10 86 18 V84 C72 76 58 78 50 86 C42 78 28 76 14 84Z" fill="#fff6d6"/><path d="M8 22 L14 18 V84 C28 76 42 78 50 86 C58 78 72 76 86 84 V18 L92 22 V92 C74 86 60 88 50 95 C40 88 26 86 8 92Z" fill="#6b2d73"/><path d="M50 20 V86 M24 32 q9 -4 17 0 M24 44 q9 -4 17 0 M24 56 q9 -4 17 0 M59 32 q9 -4 17 0" stroke="#c9a06a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M68 44 C60 52 76 56 68 68 M68 50 q8 -2 9 -8 M69 60 q-8 -2 -9 -8" stroke="#3f9e4a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  rainbow: `<g fill="none" stroke-width="7"><circle cx="50" cy="50" r="45" stroke="#f0443e"/><circle cx="50" cy="50" r="39" stroke="#ff9330"/><circle cx="50" cy="50" r="33" stroke="#ffd21f"/><circle cx="50" cy="50" r="27" stroke="#4cb944"/><circle cx="50" cy="50" r="21" stroke="#2f8fe0"/><circle cx="50" cy="50" r="15" stroke="#5a4fcf"/></g><circle cx="50" cy="50" r="12" fill="#e9fff8"/><path d="M22 34 A32 32 0 0 1 40 18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`,
   letter: `<rect x="14" y="14" width="72" height="72" rx="16" fill="#fff"/><text x="50" y="70" text-anchor="middle" font-family="'Sansita Swashed'" font-weight="800" font-size="58" fill="#6b2d73" stroke="none">B</text>`,
 };
+export const scaleSVG = (c, cls = '') => `<svg class="item scale ${cls}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 C78 16 92 38 88 62 C84 82 66 92 50 96 C34 92 16 82 12 62 C8 38 22 16 50 6Z" fill="${c}"/><path d="M50 6 C78 16 92 38 88 62 C84 82 66 92 50 96 C62 74 64 34 50 6Z" fill="#2a1838" opacity=".16"/><path d="M26 42 C28 32 34 25 41 21" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;
 export const itemNames = Object.keys(ITEMS);
 export const itemSVG = (n, cls = '') => `<svg class="item ${cls}" viewBox="0 0 100 100" aria-hidden="true">${ITEMS[n]}</svg>`;

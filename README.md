@@ -1,4 +1,11 @@
-# Mermaid Dance
+# mermaid.dance
+
+Two games that share one mermaid:
+
+- **Mermaid Dance** at [mermaid.dance](https://mermaid.dance) teaches typing.
+- **The Rainbow Pearl** at [mermaid.dance/code](https://mermaid.dance/code/) teaches programming, with a small language called [Kelp](docs/KELP.md).
+
+## Mermaid Dance
 
 A typing adventure under the sea, at [mermaid.dance](https://mermaid.dance). You wake up as a mermaid with no name, make friends with a dolphin called Biscuit, and learn to touch type along the way.
 
@@ -8,7 +15,7 @@ It is a plain static site: no build step, no server, no dependencies, no trackin
 
 ```sh
 python3 -m http.server 8000   # then open http://localhost:8000
-node test/story.test.mjs      # checks the story
+npm test                      # checks both stories, the language and every puzzle
 ```
 
 Opening `index.html` directly from disk will not work, because browsers block JavaScript modules on `file://`.
@@ -34,4 +41,20 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `js/creatures.js`, `js/scenes.js` | Drawings |
 | `js/audio.js` | Music and sound, made in the browser |
 
-Fonts: Sansita Swashed and Andika, both under the SIL Open Font License (see `fonts/`).
+## The Rainbow Pearl
+
+| File | What it holds |
+| --- | --- |
+| `code/quest.js` | The story and all the puzzles, in order. Edit dialogue and puzzles here. |
+| `code/kelp.js` | The Kelp language: reader, step-by-step interpreter, memory, friendly errors |
+| `code/worlds.js` | Puzzle rules: swimming maps, boss battles, checking answers |
+| `code/bench.js`, `code/editor.js` | The puzzle screen and the code editor |
+| `code/memview.js`, `code/board.js` | Drawings of the memory boxes and the maps |
+| `code/main.js` | Story player, map, Kelp book, tide pool |
+| `code/progress.js` | Saved progress, kept apart from the typing game's |
+
+To add a puzzle, add an `L(...)` entry to `code/quest.js` with a `solution`. `npm test` then checks that the solution works, that the starting code does not already pass, and that nothing uses an idea before the chapter that teaches it.
+
+## Fonts
+
+Sansita Swashed and Andika are under the SIL Open Font License. Comic Mono is under the MIT License. See `fonts/`.
