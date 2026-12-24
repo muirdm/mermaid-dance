@@ -31,7 +31,7 @@ const play = {
     const L = LESSON[b.id], before = new Set(state.learned), missed = {}; let total = 0;
     kb.setLearned(new Set([...before, ...L.keys])); if (L.shift) state.learned = new Set([...before, 'Shift']);
     const steps = buildLesson(L, before, { short: save.pace === 'short', weak: weakness });
-    stage.mode('working'); let bonus = 0;
+    stage.hush(); stage.mode('working'); let bonus = 0; // clear the bubble, or it flashes back when the typing ends
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i], isB = s.kind === 'bubbles', text = isB ? s.text : s.words.join(' ');
       if (!isB) stage.tokens('job', b.icon, s.words.length);
@@ -47,7 +47,7 @@ const play = {
   },
   async drill(b) {
     const words = b.words || pickWords(state.learned, save.pace === 'short' ? Math.max(4, b.count - 2) : b.count, { weak: weakness });
-    stage.mode('working'); const swim = b.skin === 'swim';
+    stage.hush(); stage.mode('working'); const swim = b.skin === 'swim';
     if (swim) { stage.mode('swimming'); stage.player.setMode('swim'); stage.panTo(0); }
     stage.tokens(swim ? 'pips' : b.skin, b.icon, words.length); const tick = wordTick(words, (i) => { if (swim) stage.panTo((i + 1) / words.length); if (b.skin === 'rocks') audio.boom(); });
     await typeLine(words.join(' '), { title: b.label, onChar: tick }); audio.done(); await sleep(900);
