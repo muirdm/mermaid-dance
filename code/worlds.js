@@ -1,5 +1,5 @@
 // The puzzle worlds, without any drawing. The game animates the events; the tests just run them.
-import { Kelp, KelpError, features, countLines, parse } from './kelp.js';
+import { Kelp, KelpError, features, countLines } from './kelp.js';
 
 const THING = { '.': 'open', '#': 'rock', X: 'swirl', '*': 'pearl', J: 'jelly', S: 'fish', P: 'puffer', R: 'scale', n: 'sign' };
 const DIRS = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] };
@@ -24,13 +24,13 @@ export class Grid {
     }
   }
   host() {
-    const mv = (d) => ({ args: [1, 1], run: ([n], k) => { this.move(d, n, k); } });
+    const mv = (d) => ({ args: [1, 1], takes: ['number'], run: ([n], k) => { this.move(d, n, k); } });
     return {
       right: mv('right'), left: mv('left'), up: mv('up'), down: mv('down'),
       grab: { args: [0, 0], run: (_, k) => { const c = this.at(this.x, this.y); if (c === 'P') { this.events.push({ t: 'zap' }); fail('Ouch! That was a pufferfish.', k, 'Pufferfish do not like to be grabbed. Who does?'); } if (c !== '*' && c !== 'R') fail('You grabbed a handful of water.', k, 'There is nothing to pick up on this square.'); this.cells[this.y][this.x] = '.'; this.got++; this.events.push({ t: 'grab', x: this.x, y: this.y, c }); } },
       sing: { args: [0, 0], run: (_, k) => { if (this.at(this.x, this.y) !== 'S') fail('You sing beautifully, but nobody here needs it.', k, 'Swim onto the same square as the gray fish first.'); this.cells[this.y][this.x] = '.'; this.healed++; this.events.push({ t: 'sing', x: this.x, y: this.y }); } },
-      look: { args: [1, 1], run: ([w], k) => { const d = k.toJS(w); if (d !== 'here' && !DIRS[d]) fail(`You can't look "${k.show(w)}".`, k, 'Try "right", "left", "up", "down" or "here".'); const [dx, dy] = DIRS[d] || [0, 0]; this.events.push({ t: 'look', d }); return THING[this.at(this.x + dx, this.y + dy)]; } },
-      read: { args: [0, 0], run: (_, k) => { if (this.at(this.x, this.y) !== 'n') fail('There is no sign here to read.', k, 'Swim to a square with a sign first.'); this.events.push({ t: 'read' }); let i = 0; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.start[y][x] === 'n') { if (x === this.x && y === this.y) return this.signs[i]; i++; } } },
+      look: { args: [1, 1], takes: ['text'], gives: 'text', run: ([w], k) => { const d = k.toJS(w); if (d !== 'here' && !DIRS[d]) fail(`You can't look "${k.show(w)}".`, k, 'Try "right", "left", "up", "down" or "here".'); const [dx, dy] = DIRS[d] || [0, 0]; this.events.push({ t: 'look', d }); return THING[this.at(this.x + dx, this.y + dy)]; } },
+      read: { args: [0, 0], gives: 'number', run: (_, k) => { if (this.at(this.x, this.y) !== 'n') fail('There is no sign here to read.', k, 'Swim to a square with a sign first.'); this.events.push({ t: 'read' }); let i = 0; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.start[y][x] === 'n') { if (x === this.x && y === this.y) return this.signs[i]; i++; } } },
     };
   }
   problem() {
@@ -55,8 +55,8 @@ export class Battle {
     if (this.hearts <= 0) fail('You ran out of hearts!', k, why);
   }
   host() {
-    const h = { watch: { args: [0, 0], run: () => { this.events.push({ t: 'watch', move: this.next }); return this.next; } } };
-    if (this.s.health !== false) h.health = { args: [0, 0], run: () => this.hp }; if (this.s.power) h.power = { args: [0, 0], run: () => this.power };
+    const h = { watch: { args: [0, 0], gives: 'text', run: () => { this.events.push({ t: 'watch', move: this.next }); return this.next; } } };
+    if (this.s.health !== false) h.health = { args: [0, 0], gives: 'number', run: () => this.hp }; if (this.s.power) h.power = { args: [0, 0], gives: 'number', run: () => this.power };
     this.s.acts.forEach((a) => (h[a] = { args: [0, 0], run: (_, k) => { this.act(a, k); } })); return h;
   }
   problem() { return this.hp > 0 ? [`${this.s.foeName} is still going!`, `There ${this.hp > 1 ? `are ${this.hp} hits` : 'is 1 hit'} left to land.`] : null; }
@@ -69,8 +69,8 @@ export const casesOf = (level) => level.cases || [{}];
 export class Session {
   constructor(level, i, src) {
     this.level = level; this.spec = { ...level, ...casesOf(level)[i] }; const s = this.spec; this.src = src; this.lines = src.split('\n').length;
-    this.sim = s.map ? new Grid(s) : s.foe ? new Battle(s) : null; if (s.check) parse(src); // so mistakes are reported against her lines, not the test's
-    this.kelp = new Kelp(src + (s.check ? '\n' + s.check : ''), { host: this.sim ? this.sim.host() : {}, givens: s.givens, seed: s.seed }); this.gen = this.kelp.run(); this.from = s.check ? null : 0;
+    this.sim = s.map ? new Grid(s) : s.foe ? new Battle(s) : null; const host = this.sim ? this.sim.host() : {}; if (s.check) new Kelp(src, { host, givens: s.givens }); // so mistakes are reported against her lines, not the test's
+    this.kelp = new Kelp(src + (s.check ? '\n' + s.check : ''), { host, givens: s.givens, seed: s.seed }); this.gen = this.kelp.run(); this.from = s.check ? null : 0;
   }
   // Moves one event on. Returns { done, ev, events } where events are what happened in the world.
   step(answer) {
@@ -90,7 +90,7 @@ export class Session {
   }
 }
 
-const NEED = { repeat: 'a repeat loop', while: 'a while loop', name: 'the box by its name', set: 'a box', '@': '@', '[]': 'square brackets [ ]', def: 'your own spell, made with def', 'own call': 'your own spell by calling it', return: 'return', if: 'an if', math: 'some math', compare: 'a question', 'call:size': 'size()', 'call:free': 'free()', 'call:new': 'new()' };
+const NEED = { repeat: 'a repeat loop', while: 'a while loop', name: 'the box by its name', set: 'a box', '@': '@', '[]': 'square brackets [ ]', def: 'your own spell, made with def', 'own call': 'your own spell by calling it', return: 'return', if: 'an if', math: 'some math', compare: 'a question', shape: 'a shape', 'call:size': 'size()', 'call:free': 'free()', 'call:new': 'new()' };
 // Goals about how it is written, checked once it works.
 export function styleProblem(level, src) {
   const f = features(src); for (const n of level.need || []) if (!f.has(n)) return { msg: `That works! But this one wants you to use ${NEED[n] || n}.`, hint: 'Same answer, new trick.' };

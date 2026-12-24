@@ -9,7 +9,7 @@ import { SCENES } from '../js/scenes.js';
 let bad = 0; const err = (m) => { bad++; console.log('✗', m); };
 const people = new Set([...CREATURES, ...Object.keys(FOLK), ...itemNames]), talkers = new Set([...Object.keys(WHO), ...Object.keys(CAST)]);
 // The chapter in which each idea is first allowed.
-const FROM = { set: 2, name: 2, '%': 2, repeat: 3, as: 3, if: 4, else: 4, 'else if': 4, compare: 4, logic: 4, while: 5, def: 6, params: 6, return: 6, 'own call': 6, '@': 7, '[]': 7, list: 7, letter: 7, nothing: 8, 'call:new': 8, 'call:free': 8, 'call:size': 7 };
+const FROM = { set: 2, name: 2, '%': 2, repeat: 3, as: 3, if: 4, else: 4, 'else if': 4, compare: 4, logic: 4, while: 5, def: 6, params: 6, return: 6, 'own call': 6, '@': 7, '[]': 7, list: 7, letter: 7, nothing: 8, shape: 8, 'call:new': 8, 'call:free': 8, 'call:size': 7 };
 const ids = new Set(), base = (w) => w.replace('!', '');
 for (const [ci, c] of QUEST.entries()) for (const [i, b] of c.beats.entries()) {
   const at = `${c.id}#${i}`;

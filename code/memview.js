@@ -21,7 +21,7 @@ export class MemView {
       if (k.blocks.length) {
         const r = area('the reef', 'reef' + (dense ? ' dense' : ''));
         if (dense) { const bar = el('fillbar'); const f = el('fill'); f.style.width = `${(100 * used) / (REEF_END - REEF)}%`; bar.append(f); r.before(bar); bar.before(el('memnote', `${used} of ${REEF_END - REEF} boxes in use`)); for (const b of k.blocks) for (let a = b.at; a <= b.at + b.n; a++) r.append(el('dot1' + (a === b.at ? ' head' : ''))); }
-        else k.blocks.forEach((b) => { const g = el('blk'); g.append(box(b.at, k.mem.get(b.at), { name: 'size', cls: 'head' })); for (let i = 1; i <= b.n; i++) g.append(box(b.at + i, k.mem.get(b.at + i), { name: `[${i - 1}]`, cls: 'cell' })); r.append(g); });
+        else k.blocks.forEach((b) => { const g = el('blk'); g.append(box(b.at, k.mem.get(b.at), { name: b.shape ? b.shape.name : 'size', cls: 'head' })); for (let i = 1; i <= b.n; i++) g.append(box(b.at + i, k.mem.get(b.at + i), { name: b.shape ? b.shape.fields[i - 1].name : `[${i - 1}]`, cls: 'cell' })); r.append(g); });
       }
       const shown = new Set(); for (const f of k.frames) for (const a of f.vars.values()) { const v = k.mem.get(a); if (v && v.k === 'addr' && v.as === 'text' && v.a >= SHELF && k.len(v) <= 9) shown.add(v.a); }
       if (shelf && shown.size && shown.size < 3 && !dense) { const r = area('carved in stone', 'shelf'); for (const s of shown) { const g = el('blk'); g.append(box(s - 1, k.mem.get(s - 1), { name: 'size', cls: 'head' })); for (let i = 0; i < k.mem.get(s - 1); i++) g.append(box(s + i, k.mem.get(s + i), { name: `[${i}]`, cls: 'cell' })); r.append(g); } }
