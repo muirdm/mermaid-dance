@@ -5,7 +5,7 @@ import { checkTypes } from './types.js';
 
 export const STACK = 100, STACK_END = 500, REEF = 500, REEF_END = 900, SHELF = 900;
 const KEYWORDS = new Set(['def', 'shape', 'return', 'end', 'if', 'else', 'repeat', 'as', 'while', 'and', 'or', 'not', 'true', 'false', 'nothing']);
-export const BUILTINS = { say: [1, 99], ask: [1, 1], ask_number: [1, 1], random: [2, 2], size: [1, 1], new: [2, 2], free: [1, 1] };
+export const BUILTINS = { say: [1, 99], ask: [1, 1], ask_number: [1, 1], random: [2, 2], code: [1, 1], to_letter: [1, 1], size: [1, 1], new: [2, 2], free: [1, 1] };
 
 export class KelpError extends Error {
   constructor(msg, line = null, hint = '') { super(msg); this.line = line; this.hint = hint; }
@@ -164,6 +164,7 @@ export function parse(src) {
 const addr = (a, as, shape) => ({ k: 'addr', a, as, shape });
 const isAddr = (v) => v !== null && typeof v === 'object' && v.k === 'addr';
 const isLetter = (v) => v !== null && typeof v === 'object' && v.k === 'letter';
+const ordinary = (l) => l.length > 0 && l.every(isLetter); // a row of letters is text, wherever it lives
 export const kind = (v) => (typeof v === 'number' ? 'a number' : typeof v === 'boolean' ? 'true or false' : v === null ? 'nothing' : isLetter(v) ? 'a letter' : v.as === 'text' ? 'text' : v.as === 'list' ? 'a list' : v.as === 'shape' ? `a ${v.shape}` : 'an address');
 export const close = (a, b) => { if (a.toLowerCase() === b.toLowerCase()) return 0; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 0; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); } return d[a.length][b.length]; };
 
@@ -197,13 +198,14 @@ export class Kelp {
     const v = this.mem.get(a); if (v !== null && typeof v === 'object' && v.k === 'back') bad(`Box ${a} remembers where to go back to. Best not to touch it.`, this.line);
   }
   len(v) { return this.mem.get(v.a - 1); }
+  isText(v) { return isAddr(v) && (v.as === 'text' || (v.as === 'list' && this.mem.has(v.a - 1) && ordinary(Array.from({ length: this.len(v) }, (_, i) => this.mem.get(v.a + i))))); }
   str(v) { let s = ''; const n = this.len(v); for (let i = 0; i < n; i++) { const c = this.mem.get(v.a + i); s += isLetter(c) ? c.c : this.show(c); } return s; }
-  toJS(v) { if (isLetter(v)) return v.c; if (isAddr(v)) return v.as === 'text' ? this.str(v) : v.as === 'list' ? Array.from({ length: this.len(v) }, (_, i) => this.toJS(this.mem.get(v.a + i))) : `@${v.a}`; return v; }
+  toJS(v) { if (isLetter(v)) return v.c; if (isAddr(v)) return this.isText(v) ? this.str(v) : v.as === 'list' ? Array.from({ length: this.len(v) }, (_, i) => this.toJS(this.mem.get(v.a + i))) : `@${v.a}`; return v; }
   show(v, deep = 0) {
     if (v === null) return 'nothing'; if (typeof v !== 'object') return String(v); if (v.k === 'letter') return v.c; if (v.k === 'back') return `back to line ${v.line}`;
     if (!v.as) return '@' + v.a; if (!this.mem.has(v.a - 1)) return '@' + v.a;
     if (v.as === 'shape') return deep > 2 ? '...' : `${v.shape}(${Array.from({ length: this.len(v) }, (_, i) => this.show(this.mem.get(v.a + i), deep + 1)).join(', ')})`;
-    if (v.as === 'text') return deep ? `"${this.str(v)}"` : this.str(v); if (deep > 2) return '...';
+    if (this.isText(v)) return deep ? `"${this.str(v)}"` : this.str(v); if (deep > 2) return '...';
     return '[' + Array.from({ length: this.len(v) }, (_, i) => this.show(this.mem.get(v.a + i), deep + 1)).join(', ') + ']';
   }
 
@@ -267,7 +269,7 @@ export class Kelp {
     if (o === '==' || o === '!=') {
       const a = yield* this.need(e.a), b = yield* this.need(e.b);
       if ((isLetter(a) && isAddr(b) && b.as === 'text') || (isLetter(b) && isAddr(a) && a.as === 'text')) bad('One of these is a letter and the other is text.', e.line, 'A single letter goes in single quotes, like \'a\'');
-      const same = isAddr(a) && isAddr(b) ? (a.as === 'text' && b.as === 'text' ? this.str(a) === this.str(b) : a.a === b.a) : isLetter(a) && isLetter(b) ? a.c === b.c : a === b; return o === '==' ? same : !same;
+      const same = isAddr(a) && isAddr(b) ? (this.isText(a) && this.isText(b) ? this.str(a) === this.str(b) : a.a === b.a) : isLetter(a) && isLetter(b) ? a.c === b.c : a === b; return o === '==' ? same : !same;
     }
     if (o === '+' || o === '-') { const a = yield* this.need(e.a); if (isAddr(a) && !a.as) { const b = yield* this.num(e.b, o); return addr(a.a + (o === '+' ? b : -b)); } if (typeof a !== 'number') yield* this.num(e.a, o); const b = yield* this.num(e.b, o); return o === '+' ? a + b : a - b; }
     const a = yield* this.num(e.a, o), b = yield* this.num(e.b, o);
@@ -289,6 +291,8 @@ export class Kelp {
       case 'ask': { const s = yield { t: 'ask', text: this.show(args[0]), line: e.line }; return this.text(String(s ?? '').trim()); }
       case 'ask_number': { const q = this.show(args[0]); let s = yield { t: 'ask', text: q, line: e.line }, i = 0; while (!/^\s*-?\d+\s*$/.test(String(s ?? ''))) { if (++i > 50) bad('That was never a number.', e.line); s = yield { t: 'ask', text: `That is not a whole number. ${q}`, line: e.line }; } return Number(s); }
       case 'random': { if (args.some((v) => typeof v !== 'number') || args[0] > args[1]) bad('random needs a small number, then a big number.', e.line, 'Like this: random(1, 6)'); this.seed = (this.seed * 48271) % 2147483647; return args[0] + (this.seed % (args[1] - args[0] + 1)); }
+      case 'code': return args[0].c.codePointAt(0);
+      case 'to_letter': if (args[0] < 32 || args[0] > 126) bad(`${args[0]} is not a letter.`, e.line, 'The small letters go from 97, which is a, to 122, which is z.'); return { k: 'letter', c: String.fromCodePoint(args[0]) };
       case 'size': if (!isAddr(args[0]) || !args[0].as) bad(`size works on lists and text, but this is ${kind(args[0])}.`, e.line); if (!this.mem.has(args[0].a - 1)) this.check(args[0].a - 1); return this.len(args[0]);
       case 'new': { if (typeof args[0] !== 'number' || args[0] < 0) bad('new needs to know how many boxes to make.', e.line, 'Like this: new(5, 0)'); const a = this.alloc(args[0], 'list'); for (let i = 0; i < args[0]; i++) { this.mem.set(a + i, args[1]); this.touched.add(a + i); } yield { t: 'set', line: e.line }; return addr(a, 'list'); }
       case 'free': {

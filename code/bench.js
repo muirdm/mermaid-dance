@@ -2,7 +2,8 @@
 import { Editor, paint } from './editor.js';
 import { MemView } from './memview.js';
 import { Board } from './board.js';
-import { Session, casesOf, styleProblem } from './worlds.js';
+import { DanceView, PaintView, SonarView, RaceView, DuelView } from './views.js';
+import { makeSim, Session, casesOf, styleProblem } from './worlds.js';
 import { runAll, KelpError } from './kelp.js';
 import { prog, keep } from './progress.js';
 import { meaning } from './words.js';
@@ -23,23 +24,28 @@ export const editor = () => ed;
 
 export function setup() { ed = new Editor($('#edhost'), { onRun: () => run(false), onChange: (v) => { if (!level) return; if (dirty && !level.sandbox) { rewind(); clearResult(); } if (level.sandbox) level.onChange(v); else { prog.drafts[level.id] = v; keep(); } } }); mem = new MemView($('#mem')); addEventListener('resize', () => level && last && drawMem(true)); }
 const stopAll = () => { token++; stepGo = null; stepping = false; asker = null; };
-export function close() { stopAll(); frozen = false; dirty = false; level = null; board?.destroy(); board = null; $('#hud').hidden = true; $('#game').classList.remove('puzzle', 'nomem', 'boarded', 'bigmem', 'predicting', 'sandbox'); stage.el.classList.remove('fighting'); last = null; $('#toast').hidden = true; $('#foot').replaceChildren(); }
+export function close() { stopAll(); frozen = false; dirty = false; level = null; board?.destroy(); board = null; $('#hud').hidden = true; $('#game').classList.remove('puzzle', 'nomem', 'boarded', 'bigmem', 'predicting', 'sandbox', 'widesaid'); stage.el.classList.remove('fighting'); last = null; $('#toast').hidden = true; $('#foot').replaceChildren(); }
 
 // Put the puzzle back to how it was before Run: the mermaid at the start, pearls back, output empty.
 function rewind() { dirty = false; caseNow = 0; frozen = false; world(0); said([]); last = null; mem.clear(level.mem ? 'Boxes show up here when your program runs.' : ''); if (level.givens || level.cases?.[0].givens) peekGivens(); }
 
 /* ---------- opening a puzzle ---------- */
 export function open(lv, o) {
-  close(); level = lv; bg = o.bg; color = o.color; onWin = o.onWin; count = 0; caseNow = 0; const game = $('#game'), c = game.classList; c.add('puzzle'); c.toggle('nomem', !lv.mem); c.toggle('bigmem', lv.mem === 'full'); c.toggle('predicting', !!lv.predict); c.toggle('sandbox', !!lv.sandbox);
-  world(0); brief(o); foot(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? lv.start; said([]); mem.clear(lv.mem ? 'Boxes show up here when your program runs.' : '');
+  close(); level = lv; bg = o.bg; color = o.color; onWin = o.onWin; count = 0; caseNow = 0; const game = $('#game'), c = game.classList; c.add('puzzle'); c.toggle('nomem', !lv.mem); c.toggle('bigmem', lv.mem === 'full'); c.toggle('predicting', !!lv.predict); c.toggle('sandbox', !!lv.sandbox); c.toggle('widesaid', !!lv.wide);
+  world(0); brief(o); foot(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? carried(lv); said([]); mem.clear(lv.mem ? 'Boxes show up here when your program runs.' : '');
   if (lv.givens || lv.cases?.[0].givens) peekGivens(); if (!lv.predict && matchMedia('(pointer: fine)').matches) { ed.ta.focus({ preventScroll: true }); const q = ed.value.indexOf('""'); if (q >= 0) ed.ta.setSelectionRange(q + 1, q + 1); else ed.ta.setSelectionRange(ed.value.length, ed.value.length); }
 }
 // Show what is already in the boxes before she runs anything.
 function peekGivens() { try { const s = new Session({ ...level, check: undefined }, 0, ''); last = s.kelp; s.kelp.touched.clear(); drawMem(true); last = null; } catch { /* nothing to show */ } }
 
 function world(i) {
-  const spec = { ...level, ...casesOf(level)[i] }; board?.destroy(); board = null; $('#hud').hidden = true; $('#game').classList.toggle('boarded', !!spec.map); stage.el.classList.remove('fighting'); stage.player.setMode('float'); stage.player.setMood('smile');
-  if (spec.map) { stage.setCast([]); stage.hush(); const s = new Session({ ...spec, cases: undefined, check: undefined }, 0, ''); board = new Board($('#board'), s.sim, { bg, color }); }
+  const spec = { ...level, ...casesOf(level)[i] }; board?.destroy(); board = null; $('#hud').hidden = true; stage.el.classList.remove('fighting'); stage.player.setMode('float'); stage.player.setMood('smile');
+  const kind = spec.map ? 'map' : spec.rounds ? 'duel' : spec.routine ? 'dance' : spec.race ? 'race' : spec.deep ? 'sonar' : spec.picture ? 'paint' : null, V = { duel: DuelView, dance: DanceView, race: RaceView, sonar: SonarView, paint: PaintView }[kind]; stage.el.dataset.kind = kind || ''; $('#game').classList.toggle('boarded', !!kind && kind !== 'duel' && kind !== 'dance');
+  if (kind === 'map') { stage.setCast([]); stage.hush(); board = new Board($('#board'), makeSim(spec), { bg, color }); }
+  else if (V) {
+    const sim = makeSim(spec); if (kind === 'dance') { stage.setCast([spec.npc]); if (spec.boss) stage.hush(); else stage.say(spec.npc.replace('!', ''), spec.ask); } else if (kind === 'duel') { stage.hush(); stage.setCast([spec.foe]); } else { stage.setCast([]); stage.hush(); }
+    if (spec.boss) { stage.el.classList.add('fighting'); hud({ hp: sim.hp, max: sim.max, hearts: sim.hearts, power: 0, s: spec }); } board = new V($('#board'), sim, spec);
+  }
   else if (spec.foe) { stage.hush(); stage.setCast([spec.foe + (spec.foeDrab ? '!' : '')]); stage.el.classList.add('fighting'); hud({ hp: spec.hp, max: spec.hp, hearts: 3, power: 0, s: spec }); }
   else if (spec.npc) { stage.setCast(spec.npc === 'biscuit' ? [] : [spec.npc]); stage.say(spec.npc.replace('!', ''), spec.ask); }
 }
@@ -60,7 +66,7 @@ function foot(running = false) {
   if (level.predict && !running) { const box = h('textarea', { id: 'guess', rows: '2', placeholder: 'It will say...', 'aria-label': 'What will it say?', spellcheck: 'false' }); if (f.querySelector('#guess')) box.value = f.querySelector('#guess').value; box.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); guess(); } }; row = h('div', { class: 'guessrow' }, box, btn('Check my guess', guess, 'go run')); }
   else row = running ? h('div', { class: 'row' }, btn('Stop', () => halt(), 'go run stop'), stepping ? btn('Next step', () => stepGo && stepGo(), 'go soft') : null, speed)
     : h('div', { class: 'row' }, btn('Run', () => run(false), 'go run'), btn('Step', () => run(true), 'go soft'), speed);
-  const more = running ? null : h('div', { class: 'row more' }, level.hints ? btn(hintLabel(), hint, 'linkish') : null, !level.predict && !level.sandbox ? btn('Start again', () => { ed.value = level.start; delete prog.drafts[level.id]; keep(); rewind(); clearResult(); }, 'linkish') : null, level.extra || null);
+  const more = running ? null : h('div', { class: 'row more' }, level.hints ? btn(hintLabel(), hint, 'linkish') : null, !level.predict && !level.sandbox ? btn('Start again', () => { ed.value = carried(level); delete prog.drafts[level.id]; keep(); rewind(); clearResult(); }, 'linkish') : null, level.extra || null);
   const old = f.querySelector('.result'); f.replaceChildren(old && running === false ? old : h('div', { class: 'result', hidden: '' }), row, ...(more ? [more] : []));
 }
 const hintLabel = () => (count === 0 ? 'Give me a hint' : count < level.hints.length ? 'Another hint' : level.predict ? 'Read the hints again' : 'Show me one answer');
@@ -80,13 +86,14 @@ function drawMem(now) { if (!level?.mem || !last || frozen) return; if (now) { m
 /* ---------- running ---------- */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ticks = 0; // long programs speed up as they go
-const base = () => { const k = ticks < 50 ? 1 : Math.max(0, 1 - (ticks - 50) / 170); return SPEED[prog.speed] * k * (caseNow ? 0.45 : 1); };
-async function wait(ms, my) { if (ms > 5) await sleep(ms); else if (ticks % 30 === 0) await new Promise((r) => requestAnimationFrame(r)); return my === token; }
+const steady = () => SPEED[prog.speed] * (caseNow ? 0.6 : 1); // for things worth watching, however long the program
+const base = () => { const k = ticks < 40 ? 1 : Math.max(0, 1 - (ticks - 40) / 110); return SPEED[prog.speed] * k * (caseNow ? 0.45 : 1); };
+async function wait(ms, my) { if (ms > 5) await sleep(ms); else if (ticks % (ticks > 600 ? 500 : 30) === 0) await new Promise((r) => requestAnimationFrame(r)); return my === token; }
 
 async function world1(events, my, ses) {
   for (const e of events) {
     const b = Math.max(base(), 0);
-    if (board) { const d = board.play(e, Math.max(b * 0.8, 40)); if (e.t === 'move') audio.pluck(); if (e.t === 'grab') audio.done(); if (e.t === 'sing') audio.shimmer(); if (e.t === 'bump' || e.t === 'zap') audio.oops(); if (!(await wait(d, my))) return false; }
+    if (board) { const d = board.play(e, board.steady ? steady() : Math.max(b * 0.8, 40)); if (ses.spec.boss) hud({ ...ses.sim, max: ses.sim.max, hp: ses.sim.hp, hearts: ses.sim.hearts, s: ses.spec }, null); if (e.t === 'dance' || e.t === 'duel') { if (e.ok) audio.pluck(); else audio.oops(); if (e.t === 'duel' && e.ok) audio.done(); } if (e.t === 'paint') audio.pluck(); if (e.t === 'ping') { audio.pop(); if (e.a === 'found') audio.done(); } if (e.t === 'move') audio.pluck(); if (e.t === 'grab') audio.done(); if (e.t === 'sing') audio.shimmer(); if (e.t === 'bump' || e.t === 'zap') audio.oops(); if (!(await wait(d, my))) return false; }
     else if (e.t === 'watch') { hud({ ...ses.sim, s: ses.spec }, e.move); if (!(await wait(b * 0.6, my))) return false; }
     else if (e.t === 'act') {
       const me = $('#player'), foe = $('#' + ses.spec.foe), cls = MOVES[e.name] || 'alunge'; if (b > 5) { me.classList.remove(...Object.values(MOVES)); void me.offsetWidth; me.classList.add(cls); if (['spit', 'stomp', 'snap', 'slime', 'chomp'].includes(e.move)) { foe.classList.remove('attack'); void foe.offsetWidth; foe.classList.add('attack'); } }
@@ -96,13 +103,16 @@ async function world1(events, my, ses) {
   } return true;
 }
 
+// Crab brains carry over from the last race.
+const carried = (lv) => (lv.startFrom && typeof prog.solved[lv.startFrom] === 'string' ? prog.solved[lv.startFrom] : lv.start);
+
 export function halt() { stopAll(); rewind(); ed.unmark(); ed.lock(!!level.predict); $('#asker')?.remove(); foot(); result('hint', 'Stopped.', ''); }
 
 async function run(step) {
   if (!level) return; audio.wake(); audio.hush(); stopAll(); const my = token, src = ed.value, lv = level; stepping = step; ticks = 0; caseNow = 0; clearResult(); $('#brief .teach')?.removeAttribute('open'); foot(true); ed.lock(true); $('#edhost').scrollIntoView?.({ block: 'nearest' });
   const total = casesOf(lv).length; let bad = null; if (lv.sandbox) lv.seed = 1 + Math.floor(Math.random() * 2e9);
   for (let i = 0; i < total && !bad; i++) {
-    dirty = true; caseNow = i; frozen = false; world(i); said([]); if (i) { note(`Now with different ${lv.map || lv.cases[0].map ? 'squares' : lv.foe ? 'moves' : 'numbers'} (${i + 1} of ${total})`); if (!(await wait(650, my))) return; }
+    dirty = true; caseNow = i; frozen = false; world(i); said([]); if (i) { note(`Now with different ${lv.vary || (lv.cases[0].map ? 'squares' : lv.foe ? 'moves' : 'numbers')} (${i + 1} of ${total})`); if (!(await wait(650, my))) return; }
     let ses = null;
     try {
       ses = new Session(lv, i, src); if (board) board.sim = ses.sim; last = ses.kelp; drawMem(true); let ans, r;
@@ -110,12 +120,12 @@ async function run(step) {
         r = ses.step(ans); ans = undefined; ticks++; if (!(await world1(r.events, my, ses))) return; if (r.done) break; const e = r.ev;
         if (e.t === 'line') {
           const mine = e.line <= ses.lines; if (!mine && ses.kelp.frames.length === 1 && !frozen) { drawMem(true); frozen = true; } if (!mine) { ed.unmark(); note('Trying your spell out...'); } else ed.mark(e.line); drawMem(base() > 5);
-          if (step && mine && !i) { const go = await new Promise((res) => { stepGo = () => res(true); }); stepGo = null; if (!go || my !== token) return; } else if (!(await wait(base() * (board ? 0.35 : 1), my))) return;
-        } else if (e.t === 'say') { lines.push(e.text); if (ticks < 400 || ticks % 40 === 0) said(lines); if (!lv.map && !lv.foe && base() > 5) { stage.say('me', e.text); stage.player.setMood('happy'); } audio.pluck(); if (!(await wait(base() * 0.8, my))) return; }
-        else if (e.t === 'set') drawMem(base() > 5);
+          board?.update?.(ses.kelp); if (step && mine && !i) { const go = await new Promise((res) => { stepGo = () => res(true); }); stepGo = null; if (!go || my !== token) return; } else if (!(await wait(base() * (board ? 0.35 : 1), my))) return;
+        } else if (e.t === 'say') { lines.push(e.text); if (ticks < 400 || ticks % 40 === 0) said(lines); if (!board && !lv.foe && base() > 5) { stage.say('me', e.text); stage.player.setMood('happy'); } audio.pluck(); if (!(await wait(base() * 0.8, my))) return; }
+        else if (e.t === 'set') { drawMem(base() > 5); board?.update?.(ses.kelp); if (lv.screen && !mineNow(ses, e) && !(await wait(steady() * 0.12, my))) return; }
         else if (e.t === 'ask') { drawMem(true); ans = await askHer(e.text); if (my !== token) return; lines.push(`${e.text} ${ans}`); said(lines); }
       }
-      said(lines); drawMem(true); bad = lv.sandbox ? null : ses.verdict(); if (bad && total > 1 && i) bad = { ...bad, hint: `${bad.hint ? bad.hint + ' ' : ''}It worked before, but not with these ${lv.cases[0].map ? 'squares' : 'numbers'}.` };
+      said(lines); drawMem(true); board?.update?.(ses.kelp); bad = lv.sandbox ? null : ses.verdict(); if (bad && total > 1 && i) bad = { ...bad, hint: `${bad.hint ? bad.hint + ' ' : ''}It worked before, but not with these ${lv.vary || (lv.cases[0].map ? 'squares' : lv.foe ? 'moves' : 'numbers')}.` };
     } catch (e) {
       if (my !== token) return; if (ses?.sim) { if (!(await world1(ses.sim.events.splice(0), my, ses))) return; } said(lines); if (ses) drawMem(true);
       bad = ses ? ses.explain(e) : e instanceof KelpError ? { msg: e.message, hint: e.hint, line: e.line } : { msg: 'Something went wrong inside the game. Try again?', hint: String(e.message) }; if (!(e instanceof KelpError)) console.error(e);
@@ -126,6 +136,7 @@ async function run(step) {
   if (bad) { if (bad.line) ed.mark(bad.line, 'bad'); else ed.unmark(); result('oops', (bad.line ? `Line ${bad.line}. ` : '') + bad.msg, bad.hint); if (!board) audio.oops(); return; }
   ed.unmark(); if (lv.sandbox) { result('good', 'Finished!', ''); return; } win(src);
 }
+const mineNow = (ses, e) => e.line <= ses.lines && ses.kelp.frames.length === 1;
 function note(t) { const n = $('#toast'); n.textContent = t; n.hidden = false; }
 
 function askHer(q) {
@@ -141,6 +152,6 @@ async function guess() {
 }
 
 function win(src) {
-  const lv = level; if (!lv.predict) prog.solved[lv.id] = src; else prog.solved[lv.id] = true; keep(); audio.fanfare(); stage.confetti(); if (board) board.cheer(); else { stage.player.setMode('cheer'); stage.player.setMood('happy'); setTimeout(() => { if (level === lv) stage.player.setMode('float'); }, 1600); }
+  const lv = level; if (!lv.predict) prog.solved[lv.id] = src; else prog.solved[lv.id] = true; keep(); audio.fanfare(); stage.confetti(); if (board) board.cheer(); if (!board || lv.rounds || lv.cases?.[0].rounds) { stage.player.setMode('cheer'); stage.player.setMood('happy'); setTimeout(() => { if (level === lv) stage.player.setMode('float'); }, 1600); }
   if (lv.foeDrab) $('#' + lv.foe)?.classList.remove('drab'); if (lv.cures) $('#' + lv.npc.replace('!', ''))?.classList.remove('drab'); const next = btn('Next', () => onWin()); result('good', lv.win, ''); $('#foot .result').append(next); next.focus({ preventScroll: true });
 }

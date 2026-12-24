@@ -182,6 +182,11 @@ export class Merfolk {
     if (this.mode === 'bow') {
       return { fx: 0, fy: 0, foot: 0, spread: 82, hx: 0, hy: -143, lean: 7, head: 14, hair: 3, aL: 42, fL: 60, hL: 60, aR: 42, fR: 60, hR: 60, curl: 0 };
     }
+    // One dance move at a time, for the choreography puzzles.
+    if (this.mode === 'stand' || this.mode === 'sway' || this.mode === 'flap') {
+      const b = t * 2.6, w = this.mode === 'sway' ? 24 * Math.sin(Math.PI * b) : 2 * Math.sin(t * 2), q = this.mode === 'flap' ? Math.sin(Math.PI * 5 * b) * 34 : Math.sin(t * 2.5) * 4;
+      return { fx: 0, fy: 0, foot: 0, spread: 80, hx: w, hy: -150, lean: -w * 0.62, head: w * 0.42, hair: -w * 0.2, aL: this.mode === 'flap' ? 52 : 28, fL: this.mode === 'flap' ? 34 : 16, hL: 84 + q, aR: this.mode === 'flap' ? 52 : 28, fR: this.mode === 'flap' ? 34 : 16, hR: 84 + q, curl: 0 };
+    }
     const f = Math.sin(T * 1.5), g = Math.sin(T * 1.5 - 1);
     if (this.mode === 'swim') {
       const q = Math.sin(T * 5), r = Math.sin(T * 5 - 1.2);

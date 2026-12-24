@@ -6,12 +6,14 @@ const bad = (msg, line, hint = '') => { throw new KelpError(msg, line, hint); };
 const N = { k: 'number' }, T = { k: 'text' }, L = { k: 'letter' }, B = { k: 'truth' };
 const list = (of) => ({ k: 'list', of }), at = (of) => ({ k: 'addr', of });
 const unknown = (maybe = false) => ({ k: 'var', ref: null, maybe }); // maybe: it has held nothing, so it must be something that can
-const get = (t) => { while (t && t.k === 'var' && t.ref) t = t.ref; return t; };
+const deref = (t) => { while (t && t.k === 'var' && t.ref) t = t.ref; return t; };
+const get = (t) => { t = deref(t); return t && t.k === 'list' && deref(t.of).k === 'letter' ? T : t; }; // a list of letters is text
 const canBeNothing = (t) => ['addr', 'shape', 'var'].includes(t.k);
 
 export function same(a, b) {
   a = get(a); b = get(b); if (a === b) return true;
   if (a.k === 'var') { if (b.k === 'var') { b.maybe ||= a.maybe; a.ref = b; return true; } if (a.maybe && !canBeNothing(b)) return false; a.ref = b; return true; } if (b.k === 'var') return same(b, a);
+  if (a.k === 'text' && b.k === 'list') return same(b.of, L); if (a.k === 'list' && b.k === 'text') return same(a.of, L);
   if (a.k !== b.k) return false; if (a.k === 'shape') return a.name === b.name; if (a.k === 'list' || a.k === 'addr') return same(a.of, b.of); return true;
 }
 // How she would write it: number, [number], @number, Lantern
@@ -69,9 +71,10 @@ export function checkTypes({ body, defs, shapes }, { host = {}, givens = {} } = 
       switch (n) {
         case 'say': e.args.forEach(need); return null; case 'ask': case 'ask_number': want(e.args[0], T, (g) => `${n} needs a question in quotes, but this is ${g}.`); return n === 'ask' ? T : N;
         case 'random': e.args.forEach((a) => want(a, N, (g) => `random works on numbers, but this is ${g}.`)); return N;
+        case 'code': want(e.args[0], L, (g) => `code needs one letter, but this is ${g}.`, "Like this: code('a')"); return N; case 'to_letter': want(e.args[0], N, (g) => `to_letter needs a number, but this is ${g}.`, 'Like this: to_letter(97)'); return L;
         case 'size': { const t = get(need(e.args[0])); if (!['list', 'text', 'var'].includes(t.k)) bad(`size works on lists and text, but this is ${called(t)}.`, e.line); return N; }
         case 'new': want(e.args[0], N, (g) => `new needs to know how many boxes to make, but this is ${g}.`, 'Like this: new(5, 0)'); return list(need(e.args[1]));
-        case 'free': { const t = get(need(e.args[0])); if (!['list', 'shape', 'addr', 'var'].includes(t.k)) bad(t.k === 'text' ? "Those boxes belong to your program. They can't be given back." : `free gives back boxes, but this is ${called(t)}.`, e.line); return null; }
+        case 'free': { const t = get(need(e.args[0])); if (!['list', 'text', 'shape', 'addr', 'var'].includes(t.k)) bad(`free gives back boxes, but this is ${called(t)}.`, e.line); return null; }
       }
     }
     function ev(e) {
@@ -96,7 +99,6 @@ export function checkTypes({ body, defs, shapes }, { host = {}, givens = {} } = 
             const n = s.target.name; if (isSpell(n)) bad(`${n} is the name of a ${shapes.has(n) ? 'shape' : 'spell'}, so it can't be a box too.`, s.line, 'Pick another name for the box.');
             const t = need(s.value); if (!vars.has(n)) { vars.set(n, t); return; } if (!same(vars.get(n), t)) bad(`${n} holds ${plural(vars.get(n))}, so it can't hold ${called(t)}.`, s.line, s.value.e === 'text' && /^\d+$/.test(s.value.v) ? 'Take the quotes off, and it will be a number.' : 'A box keeps the type it started with. Use a new box for this.'); return;
           }
-          if (s.target.e === 'index' && get(need(s.target.base)).k === 'text') bad('Words written in your program are carved in stone. You can read them, but not change them.', s.line);
           const t = s.target.e === 'field' ? field(s.target) : index(s.target), v = need(s.value); if (!same(t, v)) bad(`This box holds ${plural(t)}, so it can't hold ${called(v)}.`, s.line); return;
         }
         case 'do': ev(s.call); return;

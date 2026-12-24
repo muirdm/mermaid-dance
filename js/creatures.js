@@ -197,12 +197,51 @@ const ART = {
     <g fill="none" stroke="#f3a5d8" stroke-width="8" stroke-linecap="round"><path class="flap" style="transform-origin:80px 90px" d="M44 98 C34 124 56 138 42 172"/><path d="M68 102 C62 130 80 146 68 182 M96 102 C104 130 84 146 96 180"/><path class="flap" style="transform-origin:80px 90px" d="M118 98 C128 124 106 138 120 170"/></g>
     <path d="M16 98 C10 40 46 10 80 10 C116 10 150 40 144 98 C130 110 122 92 110 104 C98 112 92 96 80 106 C68 112 62 96 50 104 C38 110 30 94 16 98Z" fill="#e874c0"/><path d="M34 60 C38 36 54 26 68 24" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".6"/>
     ${eye(60, 68, 10)}${eye(100, 68, 10)}${line('M70 86 Q80 93 90 86')}`],
+  queen: ['0 0 300 300', `
+    <g fill="none" stroke="#ff9ec4" stroke-width="11" stroke-linecap="round"><path class="flap" style="transform-origin:150px 150px" d="M62 168 C36 206 78 226 52 284"/><path d="M98 176 C84 214 118 236 98 290 M136 180 C128 220 154 240 142 292 M176 180 C188 220 156 244 178 290 M212 174 C228 212 192 236 214 288"/><path class="flap" style="transform-origin:150px 150px" d="M242 166 C268 204 224 228 254 282"/></g>
+    <path d="M24 164 C10 66 78 30 150 30 C224 30 292 66 278 164 C254 186 240 156 218 176 C196 194 184 162 162 180 C142 196 126 162 106 178 C84 194 70 156 50 174 C36 182 28 178 24 164Z" fill="#f0447e"/><path d="M52 104 C58 70 84 54 108 48" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".55"/>
+    <path d="M98 34 L88 -6 L118 14 L150 -16 L182 14 L212 -6 L202 34 Q150 18 98 34Z" fill="#ffd45e"/><circle cx="150" cy="-16" r="8" fill="#8df5d6"/><circle cx="88" cy="-6" r="6" fill="#8df5d6"/><circle cx="212" cy="-6" r="6" fill="#8df5d6"/>
+    ${eye(114, 106, 16)}${eye(186, 106, 16)}<path d="M94 88 l-10 -9 M102 84 l-6 -12 M206 88 l10 -9 M198 84 l6 -12" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M130 136 Q150 146 170 136 Q164 156 150 156 Q136 156 130 136Z" fill="#7a1f3d"/>${blush(82, 130, 13)}${blush(218, 130, 13)}`],
+
+  haggle: ['0 0 330 250', `
+    <path d="M306 226 C230 244 166 232 178 196 C190 164 262 176 262 136 C262 100 208 96 160 104" fill="none" stroke="#c97b4a" stroke-width="54" stroke-linecap="round"/><path d="M300 234 C232 246 180 234 190 204 C204 180 270 182 274 140" fill="none" stroke="#f0b27a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M182 104 C178 144 130 160 86 150 C42 140 26 112 40 84 C54 54 104 44 144 56 C170 64 184 80 182 104Z" fill="#d98a55"/><path d="M34 112 C24 108 14 112 8 122 M36 122 C28 124 20 132 18 142 M44 132 C38 138 36 148 38 156" stroke="#a65f33" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${eye(82, 88, 13)}${eye(124, 86, 12)}<path d="M64 72 L94 66 M112 64 L140 70" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M52 118 Q86 136 126 116 Q118 140 88 140 Q62 138 52 118Z" fill="#7a1f3d"/><path d="M70 125 h12 v9 h-10z" fill="#ffd21f"/>
+    <path d="M52 58 C60 20 134 14 146 52 C166 50 170 62 152 66 C116 52 82 56 52 70 C34 72 34 60 52 58Z" fill="#4c7a3f"/><path d="M56 60 Q98 44 146 56" stroke="#ffd21f" stroke-width="7" fill="none"/><rect x="104" y="18" width="34" height="22" rx="4" fill="#fff6d6" transform="rotate(12 120 30)"/><path d="M112 27 l20 4 M111 34 l14 3" stroke="#a65f33" stroke-width="3"/>
+    <g class="flap" style="transform-origin:196px 150px"><path d="M196 152 C206 184 176 206 146 196" fill="none" stroke="#c97b4a" stroke-width="16" stroke-linecap="round"/><circle cx="140" cy="192" r="19" fill="#ffd21f"/><circle cx="140" cy="192" r="12" fill="none" stroke="#c98a2e" stroke-width="4"/></g>`],
+
+  boing: ['0 0 300 330', `
+    <path d="M56 214 H244 V318 H56Z" fill="#f0447e"/><path d="M56 214 H94 V318 H56Z M132 214 H168 V318 H132Z M206 214 H244 V318 H206Z" fill="#ffd21f"/><path d="M46 206 H254 V224 H46Z" fill="#8a2f7a"/><path d="M244 214 L286 170 L296 184 L256 224Z" fill="#8a2f7a"/><path d="M150 252 l8 17 l19 2 l-14 13 l4 19 l-17 -10 l-17 10 l4 -19 l-14 -13 l19 -2z" fill="#fff"/>
+    <g class="boingy" style="transform-origin:150px 210px"><path d="M112 208 L188 198 L112 186 L188 176 L112 164 L188 154" fill="none" stroke="#8d8798" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="flap" style="transform-origin:110px 120px"><path d="M108 124 C70 136 58 112 44 96" fill="none" stroke="#2fa8a0" stroke-width="16" stroke-linecap="round"/><circle cx="38" cy="86" r="24" fill="#e0404a"/><path d="M26 98 h26" stroke="#fff" stroke-width="6"/></g><path d="M192 124 C230 136 242 112 256 96" fill="none" stroke="#2fa8a0" stroke-width="16" stroke-linecap="round"/><circle cx="262" cy="86" r="24" fill="#e0404a"/><path d="M250 98 h26" stroke="#fff" stroke-width="6"/>
+    <path d="M96 150 C82 92 104 46 150 22 C196 46 218 92 204 150 C190 166 176 148 164 160 C154 168 146 168 136 160 C124 148 110 166 96 150Z" fill="#3cc4ba"/><path d="M150 22 C118 32 96 48 86 70 C106 66 124 58 150 54 C176 58 194 66 214 70 C204 48 182 32 150 22Z" fill="#2fa8a0"/>
+    ${eye(128, 98, 15)}${eye(172, 98, 15)}<path d="M108 78 L138 86 M192 78 L162 86" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M124 126 Q150 144 176 126 L168 138 L158 131 L150 140 L142 131 L132 138Z" fill="#7a1f3d"/></g>`],
+
+  bookworm: ['0 0 320 270', `
+    <g><path d="M30 214 H292 V240 H30Z" fill="#c23a50"/><path d="M40 219 H292 V235 H40Z" fill="#fff6d6"/><path d="M52 188 H304 V214 H52Z" fill="#2f7fd6"/><path d="M52 193 H294 V209 H52Z" fill="#fff6d6"/><path d="M36 240 H300 V264 H36Z" fill="#4c9a52"/><path d="M36 245 H290 V259 H36Z" fill="#fff6d6"/></g>
+    <g fill="#9bd05a"><circle cx="252" cy="160" r="29"/><circle cx="212" cy="140" r="31"/><circle cx="170" cy="150" r="32"/></g><g fill="#7ab53f"><circle cx="252" cy="172" r="15"/><circle cx="212" cy="154" r="16"/><circle cx="170" cy="164" r="16"/></g>
+    <path d="M154 104 C156 146 118 164 84 158 C46 152 30 122 42 92 C54 62 94 52 124 62 C146 70 154 86 154 104Z" fill="#aede6c"/><path d="M86 60 C82 40 72 28 58 24 M112 60 C116 40 126 30 140 28" stroke="#7ab53f" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="56" cy="22" r="9" fill="#c23a50"/><circle cx="143" cy="26" r="9" fill="#c23a50"/>
+    ${eye(74, 98, 13)}${eye(116, 98, 13)}<g fill="none" stroke="#7a3b2c" stroke-width="5"><circle cx="74" cy="98" r="21"/><circle cx="117" cy="98" r="21"/></g><path d="M66 130 Q94 146 124 130 Q118 150 94 150 Q72 148 66 130Z" fill="#7a1f3d"/><path d="M82 137 h10 v8 h-9z M95 138 h10 l-1 8 h-9z" fill="#fff"/>
+    <path class="flap" style="transform-origin:60px 170px" d="M18 150 L60 140 L68 176 L26 188Z" fill="#fff6d6"/><path d="M28 156 l26 -7 M31 166 l26 -7 M34 176 l18 -5" stroke="#b9a07a" stroke-width="3"/>`],
+
+  inky: ['0 0 280 280', `
+    <g fill="none" stroke-linecap="round" stroke-width="20"><g stroke="#3a3560"><path d="M98 190 C60 206 58 240 26 244"/><path d="M182 190 C220 206 222 240 254 244"/><path d="M122 200 C108 228 116 250 96 268"/><path d="M158 200 C172 228 164 250 184 268"/></g></g>
+    <path d="M78 186 C56 116 78 60 140 58 C202 60 224 116 202 186 C186 208 94 208 78 186Z" fill="#524c86"/><path d="M74 176 C104 200 176 200 206 176 L214 212 C178 234 102 234 66 212Z" fill="#b98a4e"/><path d="M140 194 L118 176 L106 214 L140 226 L174 214 L162 176Z" fill="#d6a868"/><circle cx="140" cy="208" r="4" fill="#7a4a1e"/>
+    ${eye(116, 132, 15)}${eye(164, 132, 15)}${line('M124 162 Q140 168 156 162')}<path d="M98 112 L132 118 M182 112 L148 118" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M42 92 C70 78 210 78 238 92 C246 106 34 106 42 92Z" fill="#8a5a2e"/><path d="M82 86 C78 40 112 26 140 40 C168 26 202 40 198 86 C164 78 116 78 82 86Z" fill="#b98a4e"/><path d="M82 84 Q140 70 198 84" stroke="#2a1838" stroke-width="9" fill="none"/>
+    <g class="flap" style="transform-origin:80px 190px"><path d="M84 184 C50 180 40 156 48 136" fill="none" stroke="#3a3560" stroke-width="18" stroke-linecap="round"/><rect x="14" y="98" width="56" height="40" rx="5" fill="#fff6d6" transform="rotate(-10 42 118)"/><path d="M22 116 l36 -7 M25 126 l26 -5" stroke="#b0405c" stroke-width="4"/></g>`],
+
+  racer: ['0 0 200 140', `
+    <g class="legs" stroke="VAR2" stroke-width="9" stroke-linecap="round"><path d="M58 104 L42 128 M80 110 L70 134 M120 110 L130 134 M142 104 L158 128"/></g>
+    <path d="M36 82 C36 48 66 34 100 34 C134 34 164 48 164 82 C160 112 130 118 100 118 C70 118 40 112 36 82Z" fill="VAR1"/><path d="M58 60 C66 50 80 46 92 46" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55"/>
+    <path d="M150 60 L170 44" stroke="VAR2" stroke-width="11" stroke-linecap="round"/><path d="M166 50 C158 28 170 12 186 10 C184 20 188 24 194 26 C196 42 184 54 166 50Z" fill="VAR1"/><path d="M46 62 L28 48" stroke="VAR2" stroke-width="11" stroke-linecap="round"/><path d="M32 54 C12 56 4 40 8 26 C16 30 22 28 26 22 C40 26 44 44 32 54Z" fill="VAR1"/>
+    ${eye(98, 70, 12, 1)}${eye(134, 70, 12, 1)}${line('M100 94 Q118 104 134 94')}`],
 };
 
 export const CREATURES = Object.keys(ART);
 
-export function creature(name) {
-  const [vb, inner] = ART[name];
+export function creature(name, c1 = '#ff6f59', c2 = '#c23a50') {
+  const [vb, raw] = ART[name], inner = raw.replaceAll('VAR1', c1).replaceAll('VAR2', c2);
   const id = 'cr' + ++uid;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', vb.split(' ').map((n, i) => +n + [-8, -8, 16, 16][i]).join(' '));

@@ -48,7 +48,9 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `code/quest.js` | The story and all the puzzles, in order. Edit dialogue and puzzles here. |
 | `code/kelp.js` | The Kelp language: reader, step-by-step interpreter, memory, friendly errors |
 | `code/types.js` | The type checker, which runs before the program does |
-| `code/worlds.js` | Puzzle rules: swimming maps, boss battles, checking answers |
+| `code/worlds.js` | Puzzle rules: swimming, dancing, painting, sonar, crab racing, bosses, checking answers |
+| `code/views.js` | Drawings for dancing, painting, sonar, racing and duels |
+| `code/words.js` | The plain-English meanings in each puzzle's Reminder |
 | `code/bench.js`, `code/editor.js` | The puzzle screen and the code editor |
 | `code/memview.js`, `code/board.js` | Drawings of the memory boxes and the maps |
 | `code/main.js` | Story player, map, Kelp book, tide pool |

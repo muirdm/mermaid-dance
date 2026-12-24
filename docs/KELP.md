@@ -52,7 +52,7 @@ ned.legs = ned.legs - 1
 | Values | whole numbers, `true`, `false`, `nothing`, `"text"`, `'a'` (one letter), `[1, 2, 3]`, shapes, addresses |
 | Sums | `+ - * / %`. `/` rounds down and `%` is the remainder. |
 | Questions | `== != < > <= >=` and `and`, `or`, `not` |
-| Built in | `say`, `ask` (gives text), `ask_number`, `random(low, high)`, `size`, `new(count, fill)`, `free` |
+| Built in | `say`, `ask` (gives text), `ask_number`, `random(low, high)`, `code('a')` (97), `to_letter(97)` ('a'), `size`, `new(count, fill)`, `free` |
 
 Conditions must be `true` or `false`. A `0` or an empty list is not "falsy"; that is an error, with a suggestion.
 
@@ -61,7 +61,7 @@ Conditions must be `true` or `false`. A `0` or an empty list is not "falsy"; tha
 | Type | What it is |
 | --- | --- |
 | `number` | a whole number |
-| `text` | words |
+| `text` | words. Text is a row of letters, so `new(5, ' ')` makes text you can change. |
 | `letter` | one letter |
 | `truth` | `true` or `false` |
 | `[number]` | a list of numbers. Everything in a list has the same type. |

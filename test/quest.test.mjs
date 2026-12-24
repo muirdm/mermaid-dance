@@ -1,5 +1,5 @@
 // Run with: node test/quest.test.mjs
-import { QUEST, LEVELS, CAST } from '../code/quest.js';
+import { QUEST, LEVELS, CUP, CAST } from '../code/quest.js';
 import { solve, casesOf } from '../code/worlds.js';
 import { features, runAll, parse, BUILTINS } from '../code/kelp.js';
 import { WHO } from '../js/story.js';
@@ -9,7 +9,7 @@ import { SCENES } from '../js/scenes.js';
 let bad = 0; const err = (m) => { bad++; console.log('✗', m); };
 const people = new Set([...CREATURES, ...Object.keys(FOLK), ...itemNames]), talkers = new Set([...Object.keys(WHO), ...Object.keys(CAST)]);
 // The chapter in which each idea is first allowed.
-const FROM = { set: 2, name: 2, '%': 2, repeat: 3, as: 3, if: 4, else: 4, 'else if': 4, compare: 4, logic: 4, while: 5, def: 6, params: 6, return: 6, 'own call': 6, '@': 7, '[]': 7, list: 7, letter: 7, nothing: 8, shape: 8, 'call:new': 8, 'call:free': 8, 'call:size': 7 };
+const FROM = { set: 2, name: 2, '%': 2, repeat: 3, as: 3, if: 4, else: 4, 'else if': 4, compare: 4, logic: 4, while: 5, def: 6, params: 6, return: 6, 'own call': 6, '@': 7, '[]': 7, list: 7, letter: 7, nothing: 8, shape: 8, 'call:new': 7, 'call:code': 7, 'call:to_letter': 7, 'call:free': 8, 'call:size': 7 };
 const ids = new Set(), base = (w) => w.replace('!', '');
 for (const [ci, c] of QUEST.entries()) for (const [i, b] of c.beats.entries()) {
   const at = `${c.id}#${i}`;
@@ -20,9 +20,12 @@ for (const [ci, c] of QUEST.entries()) for (const [i, b] of c.beats.entries()) {
   for (const m of [b.map, ...(b.cases || []).map((k) => k.map)].filter(Boolean)) { if (new Set(m.map((r) => r.length)).size !== 1) err(`${b.id} map rows differ`); if (!/[MN]/.test(m.join(''))) err(`${b.id} no start`); }
   const gate = (src, what) => { for (const f of features(src)) if (FROM[f] > ci) err(`${b.id} ${what} uses ${f} before chapter ${FROM[f]}`); };
   if (b.teach?.code) { try { parse(b.teach.code); gate(b.teach.code, 'teach'); } catch (e) { err(`${b.id} teach: ${e.message}`); } }
-  if (b.teach?.code && !/look|read\(|right|down|up\(|grab|hungry|age <|# bag/.test(b.teach.code)) { try { const o = runAll(b.teach.code).out; [...b.teach.code.matchAll(/# says (.*)/g)].forEach((m) => { if (!o.includes(m[1].trim()) && !o.join(', ').includes(m[1].trim())) err(`${b.id} teach promises "${m[1]}" but says ${o}`); }); } catch (e) { err(`${b.id} teach run: ${e.message}`); } }
+  if (b.teach?.code && !/look|read\(|right|down|up\(|grab|hungry|age <|# bag|hop\(|flap|paint|ping|think/.test(b.teach.code)) { try { const o = runAll(b.teach.code).out; [...b.teach.code.matchAll(/# says (.*)/g)].forEach((m) => { if (!o.includes(m[1].trim()) && !o.join(', ').includes(m[1].trim())) err(`${b.id} teach promises "${m[1]}" but says ${o}`); }); } catch (e) { err(`${b.id} teach run: ${e.message}`); } }
   if (b.predict) { gate(b.start, 'code'); try { const o = runAll(b.start).out; if (!o.length) err(`${b.id} says nothing`); console.log('   predict', b.id, '->', o.join(' / ')); } catch (e) { err(`${b.id} ${e.message}`); } continue; }
   gate(b.solution, 'solution'); const r = solve(b, b.solution); if (r) err(`${b.id} solution fails: ${r.msg} ${r.hint || ''} (case ${r.case}, line ${r.line})`);
   let s; try { s = solve(b, b.start); } catch (e) { s = e; } if (!s) err(`${b.id} is already solved by its starting code`);
 }
+for (const b of CUP) { const r = solve(b, b.solution); if (r) err(`${b.id} solution fails: ${r.msg} ${r.hint}`); if (!solve(b, b.start)) err(`${b.id} beaten by the starting code`); }
+const swims = LEVELS.filter((l) => l.map || l.cases?.[0].map); for (const l of swims) { const typed = l.solution.split('\n').filter((x) => /^(right|left|up|down)\(/.test(x.trim())).length; if (typed > 5) err(`${l.id} makes her type ${typed} swims`); }
+const kinds = { swim: swims.length, dance: LEVELS.filter((l) => l.routine || l.partner).length, paint: LEVELS.filter((l) => l.picture).length, sonar: LEVELS.filter((l) => l.deep).length, race: LEVELS.filter((l) => l.race).length }; console.log('  ', JSON.stringify(kinds));
 console.log(`${QUEST.length} chapters, ${LEVELS.length} puzzles, ${LEVELS.filter((l) => l.boss).length} bosses`, bad ? `${bad} PROBLEMS` : 'all good'); process.exit(bad ? 1 : 0);

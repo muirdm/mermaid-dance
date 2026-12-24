@@ -55,12 +55,94 @@ export class Battle {
     if (this.hearts <= 0) fail('You ran out of hearts!', k, why);
   }
   host() {
-    const h = { watch: { args: [0, 0], gives: 'text', run: () => { this.events.push({ t: 'watch', move: this.next }); return this.next; } } };
+    const h = this.s.blind ? {} : { watch: { args: [0, 0], gives: 'text', run: () => { this.events.push({ t: 'watch', move: this.next }); return this.next; } } };
     if (this.s.health !== false) h.health = { args: [0, 0], gives: 'number', run: () => this.hp }; if (this.s.power) h.power = { args: [0, 0], gives: 'number', run: () => this.power };
     this.s.acts.forEach((a) => (h[a] = { args: [0, 0], run: (_, k) => { this.act(a, k); } })); return h;
   }
   problem() { return this.hp > 0 ? [`${this.s.foeName} is still going!`, `There ${this.hp > 1 ? `are ${this.hp} hits` : 'is 1 hit'} left to land.`] : null; }
 }
+
+/* ---------- dancing ---------- */
+// Routines are written as letters: L and R hop, S sway, F flap, P spin.
+export const MOVES = { L: 'hop left', R: 'hop right', S: 'sway', F: 'flap', P: 'spin' };
+export const mirror = (r) => [...r].map((m) => (m === 'L' ? 'R' : m === 'R' ? 'L' : m)).join('');
+export class Dance {
+  // routine: what she has to do. show: what her partner does (the same, unless the puzzle is about changing it).
+  constructor(spec) { this.events = []; this.s = spec; this.want = spec.routine; this.shown = spec.show || spec.routine; this.i = 0; this.hp = this.want.length; this.max = this.hp; this.hearts = 3; }
+  step(m, k) {
+    const w = this.want[this.i]; if (w === undefined) { this.events.push({ t: 'dance', m, ok: false, i: this.i }); fail('The music has stopped, and you are still dancing!', k, `This routine has ${this.want.length} moves in it.`); }
+    const ok = m === w; this.events.push({ t: 'dance', m, ok, i: this.i }); if (!ok) fail(`Oops! Move ${this.i + 1} was ${MOVES[m]}, but it should be ${MOVES[w]}.`, k, ''); this.i++; this.hp--;
+  }
+  host() {
+    const mv = (m) => ({ args: [0, 0], run: (_, k) => { this.step(m, k); } });
+    const h = { hop: { args: [1, 1], takes: ['text'], run: ([w], k) => { const d = k.toJS(w); if (d !== 'left' && d !== 'right') fail(`You can't hop "${d}".`, k, 'Try hop("left") or hop("right")'); this.step(d === 'left' ? 'L' : 'R', k); } }, sway: mv('S'), flap: mv('F'), spin: mv('P') };
+    if (this.s.partner) h.partner = { args: [0, 0], gives: 'text', run: () => { this.events.push({ t: 'peekp', i: this.i }); return MOVES[this.shown[this.i % this.shown.length]].replace('hop ', ''); } }; return h;
+  }
+  problem() { return this.i < this.want.length ? [`The music is still going! That was ${this.i} of ${this.want.length} moves.`, `The next one is ${MOVES[this.want[this.i]]}.`] : null; }
+}
+
+/* ---------- painting ---------- */
+export const PAINTS = { r: 'red', o: 'orange', y: 'yellow', g: 'green', b: 'blue', i: 'indigo', v: 'violet', w: 'white', '.': 'gray' };
+export class Paint {
+  constructor(spec) { this.events = []; this.want = spec.picture; this.h = this.want.length; this.w = this.want[0].length; this.px = this.want.map((r) => [...r].map(() => '.')); }
+  host() { return { paint: { args: [3, 3], takes: ['number', 'number', 'text'], names: ['how far across', 'how far down', 'the color'], run: ([x, y, c], k) => {
+    const name = k.toJS(c), key = Object.keys(PAINTS).find((p) => PAINTS[p] === name); if (!key || key === '.') fail(`There is no ${name} paint.`, k, 'The paints are red, orange, yellow, green, blue, indigo, violet and white.');
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) fail(`Splat! ${x} across, ${y} down is not on the wall.`, k, `Across goes from 0 to ${this.w - 1}, and down goes from 0 to ${this.h - 1}.`); this.px[y][x] = key; this.events.push({ t: 'paint', x, y, c: key }); } } }; }
+  problem() { return wrong(this.want, this.px); }
+}
+const wrong = (want, px) => { for (let y = 0; y < want.length; y++) for (let x = 0; x < want[0].length; x++) if (want[y][x] !== px[y][x]) return [`Not quite the same yet. The square ${x} across and ${y} down should be ${PAINTS[want[y][x]]}, but it is ${PAINTS[px[y][x]]}.`, 'Remember, both numbers start at 0.']; return null; };
+// The screen puzzle: the picture is drawn straight from a list in memory.
+export class Screen {
+  constructor(spec) { this.events = []; this.want = spec.picture; this.h = this.want.length; this.w = this.want[0].length; this.px = this.want.map((r) => [...r].map(() => '.')); }
+  host() { return {}; }
+  look(k) { const a = k.frames[0].vars.get('screen'), v = a === undefined ? null : k.mem.get(a); if (!v || v.k !== 'addr') return; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) this.px[y][x] = '.roygbivw'[k.mem.get(v.a + y * this.w + x)] || '.'; }
+  problem(k) { this.look(k); return wrong(this.want, this.px); }
+}
+
+/* ---------- sonar ---------- */
+export class Sonar {
+  constructor(spec) { this.events = []; this.deep = spec.deep; this.at = spec.chest; this.left = spec.pings; this.pings = spec.pings; this.found = false; }
+  host() { return { ping: { args: [1, 1], takes: ['number'], gives: 'text', names: ['the depth'], run: ([n], k) => {
+    if (n < 1 || n > this.deep) fail(`${n} is not a depth you can ping.`, k, `It goes from 1 down to ${this.deep}.`); if (this.left <= 0) { this.events.push({ t: 'flat' }); fail(`The sonar is out of battery! It only does ${this.pings} pings.`, k, 'Can each ping rule out more of the sea?'); }
+    this.left--; const a = n === this.at ? 'found' : n < this.at ? 'deeper' : 'shallower'; if (a === 'found') this.found = true; this.events.push({ t: 'ping', n, a, left: this.left }); return a; } } }; }
+  problem() { return this.found ? null : ['The chest is still down there somewhere.', 'Keep pinging until the answer is "found".']; }
+}
+
+/* ---------- crab racing ---------- */
+// Each turn both crabs pick a move. Sprinting is fast but tiring, resting gets energy back, and a bump stops a crab next to you.
+export const RIVALS = {
+  pudding: { name: 'Pudding', about: 'Pudding sprints until she falls over.', think: () => 'sprint' },
+  gerald: { name: 'Gerald', about: 'Gerald is sensible. He rests before he gets too tired.', think: (e) => (e < 4 ? 'rest' : 'sprint') },
+  duchess: { name: 'The Duchess', about: 'The Duchess bumps if you are level or ahead, but only when she has plenty of energy.', think: (e, gap) => (gap >= -3 && gap <= 0 && e >= 6 ? 'bump' : e < 4 ? 'rest' : 'sprint') },
+  scuttle: { name: 'Scuttle', about: 'Scuttle bumps anybody who gets close, winning or losing.', think: (e, gap) => (Math.abs(gap) <= 3 && e >= 4 ? 'bump' : e < 4 ? 'rest' : 'sprint') },
+  comet: { name: 'Comet', about: 'Comet has never lost. If you are level or ahead he will bump you, even when he is tired.', think: (e, gap) => (gap >= -3 && gap <= 0 && e >= 2 ? 'bump' : e < 4 ? 'rest' : 'sprint') },
+};
+export const TRACK = 70;
+export class Race {
+  constructor(spec) { this.events = []; this.rival = RIVALS[spec.race]; this.me = { x: 0, e: 10, stun: 0 }; this.it = { x: 0, e: 10, stun: 0 }; this.turn = 0; this.over = false; }
+  move(c, m) { if (c.stun) { c.stun--; return 'dizzy'; } if (m === 'sprint' && c.e >= 4) { c.e -= 4; c.x += 7; return m; } if (m === 'run' && c.e >= 1) { c.e -= 1; c.x += 3; return m; } if (m === 'bump' && c.e >= 2) { c.e -= 2; c.x += 1; return m; } if (m === 'rest') { c.e = Math.min(10, c.e + 5); return m; } c.e = Math.min(10, c.e + 2); return 'flop'; }
+  host() { return {
+    racing: { args: [0, 0], gives: 'truth', run: () => !this.over }, energy: { args: [0, 0], gives: 'number', run: () => this.me.e }, gap: { args: [0, 0], gives: 'number', run: () => this.me.x - this.it.x },
+    go: { args: [1, 1], takes: ['text'], run: ([w], k) => {
+      const m = k.toJS(w); if (!['run', 'sprint', 'rest', 'bump'].includes(m)) fail(`Crabs don't know how to "${m}".`, k, 'They can "run", "sprint", "rest" or "bump".'); if (this.over) return; this.turn++;
+      const near = Math.abs(this.me.x - this.it.x) <= 3, im = this.rival.think(this.it.e, this.it.x - this.me.x, TRACK - this.it.x), a = this.move(this.me, m), b = this.move(this.it, im); if (a === 'bump' && near) this.it.stun = 2; if (b === 'bump' && near) this.me.stun = 2;
+      if (this.me.x >= TRACK || this.it.x >= TRACK || this.turn > 80) this.over = true; this.events.push({ t: 'race', a, b, me: { ...this.me }, it: { ...this.it }, near }); } } }; }
+  problem() { if (!this.over) return ['The race never finished.', '']; if (this.me.x >= TRACK && this.me.x >= this.it.x) return this.me.x === this.it.x ? ['A dead heat! The judges want a clear winner.', 'You were so close.'] : null; if (this.it.x < TRACK) return ['Nobody finished! The crowd has gone home for tea.', 'Both crabs kept bumping and resting. Try saving more energy before you bump.']; const by = this.it.x - this.me.x; return [`${this.rival.name} won, by ${by} ${by === 1 ? 'step' : 'steps'}.`, `${this.rival.about} What could beat that?`]; }
+}
+const RACE_CHECK = 'while racing()\n  go(think(energy(), gap()))\nend';
+
+/* ---------- duels: a boss asks, her program answers ---------- */
+// rounds: [{ show, want }]. In a haggle she calls listen() and answer(). In a duel the game calls her function.
+export class Duel {
+  constructor(spec) { this.events = []; this.s = spec; this.r = spec.rounds; this.i = 0; this.hp = this.r.length; this.max = this.hp; this.hearts = 3; this.why = ''; }
+  hit(v, k) {
+    const r = this.r[this.i]; if (!r) fail(`${this.s.foeName} has nothing left to say.`, k, `There are only ${this.max} answers to give.`); const ok = v === r.want; if (ok) this.hp--; else { this.hearts--; this.why = r.why ? r.why(v) : `The right answer was ${r.want}, not ${v}.`; }
+    this.events.push({ t: 'duel', ok, show: r.show, said: r.told && ok ? r.told : String(v), hp: this.hp, hearts: this.hearts }); this.i++; if (!this.hearts) fail('You ran out of hearts!', k, this.why);
+  }
+  host() { const js = (v, k) => k.toJS(v), t = typeof this.r[0].want === 'number' ? 'number' : 'text', h = { answer: { args: [1, 1], takes: [t], run: ([v], k) => { this.hit(js(v, k), k); } } }; if (this.s.listen) h.listen = { args: [0, 0], gives: 'number', run: (_, k) => { const r = this.r[this.i]; if (!r) fail(`${this.s.foeName} has nothing left to say.`, k, ''); this.events.push({ t: 'listen', show: r.show }); return r.n; } }; return h; }
+  problem() { return this.hp > 0 ? [this.why ? `${this.s.foeName} is not beaten yet. ${this.why}` : `${this.s.foeName} is still waiting for ${this.hp === 1 ? 'one more answer' : `${this.hp} more answers`}.`, ''] : null; }
+}
+export const makeSim = (s) => (s.map ? new Grid(s) : s.rounds ? new Duel(s) : s.routine ? new Dance(s) : s.race ? new Race(s) : s.deep ? new Sonar(s) : s.screen ? new Screen(s) : s.picture ? new Paint(s) : s.foe ? new Battle(s) : null);
 
 const tidy = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
 export const casesOf = (level) => level.cases || [{}];
@@ -68,9 +150,9 @@ export const casesOf = (level) => level.cases || [{}];
 // One run of one program against one version of a puzzle.
 export class Session {
   constructor(level, i, src) {
-    this.level = level; this.spec = { ...level, ...casesOf(level)[i] }; const s = this.spec; this.src = src; this.lines = src.split('\n').length;
-    this.sim = s.map ? new Grid(s) : s.foe ? new Battle(s) : null; const host = this.sim ? this.sim.host() : {}; if (s.check) new Kelp(src, { host, givens: s.givens }); // so mistakes are reported against her lines, not the test's
-    this.kelp = new Kelp(src + (s.check ? '\n' + s.check : ''), { host, givens: s.givens, seed: s.seed }); this.gen = this.kelp.run(); this.from = s.check ? null : 0;
+    this.level = level; this.spec = { ...level, ...casesOf(level)[i] }; const s = this.spec; if (s.race) s.check = RACE_CHECK; if (s.rounds && !s.listen) s.check = s.rounds.map((r) => `answer(${r.call})`).join('\n'); this.src = src; this.lines = src.split('\n').length;
+    this.sim = makeSim(s); const host = this.sim ? this.sim.host() : {}; if (s.check) new Kelp(src, { host, givens: s.givens }); // so mistakes are reported against her lines, not the test's
+    this.kelp = new Kelp(src + (s.check ? '\n' + s.check : ''), { host, givens: s.givens, seed: s.seed, maxSteps: s.steps }); this.gen = this.kelp.run(); this.from = s.check ? null : 0;
   }
   // Moves one event on. Returns { done, ev, events } where events are what happened in the world.
   step(answer) {
@@ -80,7 +162,7 @@ export class Session {
   explain(e) { if (!(e instanceof KelpError)) return { msg: 'Something went wrong inside the game. Try again?', hint: String(e.message), line: null }; const over = e.line > this.lines; return { msg: e.message, hint: over ? `${e.hint} (I tried: ${this.spec.check.split('\n')[e.line - this.lines - 1]?.trim()})`.trim() : e.hint, line: over ? null : e.line }; }
   // null when the puzzle is solved, otherwise what is still wrong.
   verdict() {
-    const s = this.spec, p = this.sim && this.sim.problem(); if (p) return { msg: p[0], hint: p[1] };
+    const s = this.spec, p = this.sim && this.sim.problem(this.kelp); if (p) return { msg: p[0], hint: p[1] };
     if (s.expect) {
       const got = this.kelp.out.slice(this.from ?? this.kelp.out.length), want = s.expect.map(String);
       for (let i = 0; i < Math.max(got.length, want.length); i++) { if (got[i] === undefined) return { msg: i ? `It stopped too soon. Next it should say: ${want[i]}` : `It should say: ${want[i]}`, hint: i ? '' : 'Nothing was said at all.' }; if (want[i] === undefined) return { msg: `It said one thing too many: ${got[i]}`, hint: '' }; if (tidy(got[i]) !== tidy(want[i])) return { msg: `It said ${got[i] === '' ? 'nothing at all' : got[i]}, but it should say ${want[i]}`, hint: want.length > 1 ? `That was thing number ${i + 1}.` : '' }; }
