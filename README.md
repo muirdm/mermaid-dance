@@ -1,13 +1,19 @@
 # mermaid.dance
 
-Two games that share one mermaid:
+Four games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
 
-- **Mermaid Dance** at [mermaid.dance](https://mermaid.dance) teaches typing.
-- **The Rainbow Pearl** at [mermaid.dance/code](https://mermaid.dance/code/) teaches programming, with a small language called [Kelp](docs/KELP.md).
+| Game | Teaches | Link straight to it |
+| --- | --- | --- |
+| The Quiet Lagoon | Touch typing | [mermaid.dance/typing](https://mermaid.dance/typing/) |
+| The Rainbow Pearl | Programming, in a small language called [Kelp](docs/KELP.md) | [mermaid.dance/code](https://mermaid.dance/code/) |
+| The Detective Agency | Logic, evidence, and fair tests | [mermaid.dance/mystery](https://mermaid.dance/mystery/) |
+| Opaline's Potion Shop | Fourth grade math | [mermaid.dance/math](https://mermaid.dance/math/) |
 
-## Mermaid Dance
+The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
-A typing adventure under the sea, at [mermaid.dance](https://mermaid.dance). You wake up as a mermaid with no name, make friends with a dolphin called Biscuit, and learn to touch type along the way.
+## The Quiet Lagoon
+
+A typing adventure under the sea. You wake up as a mermaid with no name, make friends with a dolphin called Biscuit, and learn to touch type along the way.
 
 It is a plain static site: no build step, no server, no dependencies, no tracking. GitHub Pages serves the `main` branch as it is.
 
@@ -15,7 +21,7 @@ It is a plain static site: no build step, no server, no dependencies, no trackin
 
 ```sh
 python3 -m http.server 8000   # then open http://localhost:8000
-npm test                      # checks both stories, the language and every puzzle
+npm test                      # checks all four stories, the language and every puzzle
 ```
 
 Opening `index.html` directly from disk will not work, because browsers block JavaScript modules on `file://`.
@@ -57,6 +63,31 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `code/progress.js` | Saved progress, kept apart from the typing game's |
 
 To add a puzzle, add an `L(...)` entry to `code/quest.js` with a `solution`. `npm test` then checks that the solution works, that the starting code does not already pass, and that nothing uses an idea before the chapter that teaches it.
+
+## Opaline's Potion Shop and The Detective Agency
+
+Both run on the same story engine.
+
+| File | What it holds |
+| --- | --- |
+| `js/adventure.js` | The engine: story beats, the puzzle desk, bosses, hints, map, menus, saved progress |
+| `js/kit.js` | Shorthand for writing stories, and the random number maker |
+| `math/shop.js` | The potion shop's story and every customer |
+| `math/kinds.js` | The kinds of math puzzle: pouring, number lines, balances, recipes, coins, multi-step problems and so on |
+| `math/frac.js` | Exact fractions |
+| `mystery/cases.js` | The eight cases, their clues and their puzzles |
+| `mystery/kinds.js` | The kinds of detective work: searching, logic grids, codes, fair tests, spotting a lie and so on |
+| `mystery/objects.js` | Drawings of clues and rooms |
+
+Every kind of puzzle has a `solve` that works out the answer from what the player can see. `npm test` uses it to check that each mystery has exactly one answer, and tries each math puzzle with hundreds of different numbers. A level with a `make(r)` gets new numbers each time it is opened.
+
+## Shared
+
+| File | What it holds |
+| --- | --- |
+| `js/hub.js` | The front page |
+| `js/boot.js`, `js/shells.js` | Opens a game, and the page layout each one needs |
+| `js/ui.js` | Buttons, panels, and the "make your mermaid" screen |
 
 ## Fonts
 

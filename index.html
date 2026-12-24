@@ -4,35 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mermaid Dance</title>
-<meta name="description" content="A typing adventure under the sea. Make friends, go on quests, and learn to type along the way.">
+<meta name="description" content="Adventures under the sea. Learn to type, write code, solve mysteries and mix potions with math.">
 <meta name="theme-color" content="#5fc9c0">
 <meta property="og:title" content="Mermaid Dance">
-<meta property="og:description" content="A typing adventure under the sea.">
+<meta property="og:description" content="Four adventures under the sea: typing, coding, mysteries and math.">
 <meta property="og:url" content="https://mermaid.dance/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/andika-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main id="game">
-  <section id="stage" aria-label="Story">
-    <div id="scenery"></div>
-    <div id="actors"></div>
-    <div id="fx" aria-hidden="true"></div>
-    <div id="necklace" aria-hidden="true"></div>
-    <div id="tokens" aria-hidden="true"></div>
-    <div id="bubble" hidden><b class="who"></b><p aria-live="polite"></p></div>
-    <button id="menuBtn" type="button" aria-label="Menu"><svg viewBox="0 0 40 40"><path d="M9 13H31M9 20H31M9 27H31" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
-  </section>
-  <section id="console" aria-label="Typing">
-    <svg class="shore" viewBox="0 0 1600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 V22 C120 2 210 34 340 22 S560 4 700 20 S930 36 1060 20 S1330 4 1440 22 S1560 26 1600 16 V40Z"/></svg>
-    <div id="strip"></div>
-    <div id="kbd"></div>
-  </section>
-  <div id="overlay" hidden></div>
-  <div id="toast" role="status" hidden></div>
-</main>
+<div id="root"></div>
 <noscript>Mermaid Dance needs JavaScript to run.</noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>

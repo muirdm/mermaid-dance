@@ -9,7 +9,7 @@ import { WHO } from './story.js';
 const $ = (s) => document.querySelector(s);
 const SIZE = { biscuit: 27, gill: 50, pinch: 52, duncan: 60, moss: 56, otto: 66, norman: 46, glimmer: 52, puck: 62, evie: 62, zaza: 58, snip: 60, dragon: 84, opaline: 95, witch: 95, triton: 99, prince: 97, pearl: 34, cloth: 50, finder: 48 };
 const HOVER = { gill: 14, glimmer: 16, zaza: 20, duncan: 14, dragon: 6, pearl: 18, puck: 10, norman: 8 };
-Object.assign(SIZE, { oracle: 66, glump: 92, kevin: 52, grace: 74, lettuce: 58, clank: 80, jelly: 50, ada: 97, book: 40, rainbow: 40, queen: 74, haggle: 62, boing: 80, bookworm: 62, inky: 66 }); Object.assign(HOVER, { oracle: 12, grace: 8, jelly: 20, ada: 3, queen: 14, haggle: 6 });
+Object.assign(SIZE, { oracle: 66, glump: 92, kevin: 52, grace: 74, lettuce: 58, clank: 80, jelly: 50, ada: 97, book: 40, rainbow: 40, queen: 74, haggle: 62, boing: 80, bookworm: 62, inky: 66, agatha: 62, moray: 70, fizzwick: 74, bertha: 70, goldie: 50, bookmoth: 64, clarence: 60, clam: 60 }); Object.assign(HOVER, { oracle: 12, grace: 8, jelly: 20, ada: 3, queen: 14, haggle: 6, goldie: 18, bookmoth: 18, bertha: 8, fizzwick: 4 });
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 class Stage {
@@ -30,7 +30,7 @@ class Stage {
   addActor(id, svg, cls = '') { const d = document.createElement('div'); d.id = id; d.className = 'actor ' + cls; if (svg) d.append(svg); this.actors.append(d); return d; }
   resetClock() { this.t0 = performance.now(); }
 
-  setLook(princess) { this.player.setLook(playerLook(save.look, princess)); }
+  setLook(princess) { this.player.setLook(this.hat ? { ...playerLook(save.look, false), crown: this.hat } : playerLook(save.look, princess)); }
   setScene(name) {
     if (name === this.sceneName) return; this.sceneName = name; const host = $('#scenery');
     [...host.children].forEach((c) => { c.classList.add('leaving'); setTimeout(() => c.remove(), 700); });

@@ -12,6 +12,7 @@ import { prog, keep, wipe, exportCode, importCode } from './progress.js';
 import { h, btn, codeBlock, setup, open, close, editor } from './bench.js';
 import { paint } from './editor.js';
 import * as audio from '../js/audio.js';
+import { home } from '../js/boot.js';
 
 Object.assign(WHO, CAST); const $ = (s) => document.querySelector(s), game = $('#game'), ov = $('#overlay'), goon = $('#goon');
 let run = 0, onEsc = null, doll = null, casting = [], go1 = null, mode = 'title';
@@ -83,7 +84,7 @@ function title() {
   halt(); mode = 'title'; game.classList.add('fullstage'); stage.setCast([]); stage.setScene(prog.done ? 'palace' : 'reef'); stage.setLook(true); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
   const on = prog.started; show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'The Rainbow'), h('span', {}, 'Pearl')), h('p', { class: 'sub' }, prog.done ? `Welcome back, Sorceress ${name()}.` : on ? `Chapter ${prog.pos.ch + 1}: ${QUEST[prog.pos.ch].title}` : 'Save Merlandia by learning to code.'),
     h('div', { class: 'row' }, first(btn(prog.done ? 'Read the ending again' : on ? 'Keep going' : 'Start the quest', () => (on ? chapter(prog.pos.ch, prog.pos.i) : save.look && save.name ? chapter(0) : maker()))), on || prog.unlockAll ? btn('Map', map, 'go soft') : null, on ? btn('Tide pool', pool, 'go soft') : null, on ? btn('Kelp book', () => book(title), 'go soft') : null),
-    h('div', { class: 'row', style: 'margin-top:14px' }, h('a', { class: 'linkish', href: '../' }, 'Typing game'), on ? btn('Change my mermaid', () => maker(title), 'linkish') : null, btn('For grown-ups', () => grownups(title), 'linkish'))], { cls: 'title' });
+    h('div', { class: 'row', style: 'margin-top:14px' }, btn('All games', home, 'linkish'), on ? btn('Change my mermaid', () => maker(title), 'linkish') : null, btn('For grown-ups', () => grownups(title), 'linkish'))], { cls: 'title' });
 }
 
 function maker(back) {
