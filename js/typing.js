@@ -91,7 +91,7 @@ export function typeLine(text, { mode = 'line', title = '', note = '', onChar } 
 export function typeChoice(opts, { note = 'Type the one you want to say.' } = {}) {
   return new Promise((res) => {
     clearStrip(); lastInput = 0; const grid = document.createElement('div'); grid.className = 'choices'; const tip = tipBox();
-    const cards = opts.map((o) => { const c = document.createElement('div'); c.className = 'choice'; const { box, chars } = charSpans(o.type); c.append(box); if (o.line && o.line !== o.type) { const m = document.createElement('div'); m.className = 'means'; m.textContent = o.line; c.append(m); } chars[0].classList.add('first'); grid.append(c); return { c, chars, text: o.type }; });
+    const cards = opts.map((o) => { const c = document.createElement('div'); c.className = 'choice'; const { box, chars } = charSpans(o.type); c.append(box); if (o.type.length > 18) box.style.setProperty('--fs', 'clamp(18px, 3.2vh, 28px)'); if (o.line && o.line !== o.type) { const m = document.createElement('div'); m.className = 'means'; m.textContent = o.line; c.append(m); } chars[0].classList.add('first'); grid.append(c); return { c, chars, text: o.type }; });
     strip.append(grid, tip); let sel = -1, i = 0, bad = 0;
     const idle = () => { sel = -1; i = 0; grid.classList.remove('picking'); cards.forEach((k) => { k.c.classList.remove('on'); k.chars.forEach((s) => s.classList.remove('ok', 'cur', 'no')); }); clearTimeout(guideTimer); kb.hint(opts.map((o) => o.type[0])); tip.textContent = note; document.body.dataset.want = opts.map((o) => o.type[0]).join('|'); };
     idle();
