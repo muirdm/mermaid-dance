@@ -29,6 +29,8 @@ export class Board {
       if (c === 'R') n.append(put(fromHTML(scaleSVG(color)), X + 12, Y + 10, 76, 80));
       if (c === 'n') n.innerHTML = `<rect x="${X + 45}" y="${Y + 54}" width="10" height="42" fill="#8a4b22"/><rect x="${X + 14}" y="${Y + 14}" width="72" height="48" rx="10" fill="#c98a2e"/><rect x="${X + 20}" y="${Y + 20}" width="60" height="36" rx="6" fill="#fff1d6"/><text x="${X + 50}" y="${Y + 49}" text-anchor="middle" font-family="'Sansita Swashed'" font-weight="800" font-size="32" fill="#6b2d73">${sim.signs[sign++]}</text>`;
     }
+    // Where she starts, so it is easy to count from after she has swum off.
+    { const X = sim.x * C + 50, Y = sim.y * C + 50, n = g('home', svg); n.innerHTML = `<circle cx="${X}" cy="${Y}" r="40" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>`; }
     this.me = g('swimmer', svg); this.inner = g('innerm', this.me); this.doll = new Merfolk(playerLook(save.look, true)); this.doll.setMode('float'); this.inner.append(put(this.doll.svg, -56, -96, 112, 170));
     this.eyeG = g('eyes', svg); this.place(sim.x, sim.y, 0); this.alive = true; const t0 = performance.now(); const loop = (now) => { if (!this.alive) return; this.doll.update(Math.max(0, now - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   }

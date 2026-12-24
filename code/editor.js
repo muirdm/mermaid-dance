@@ -27,11 +27,6 @@ export class Editor {
     const l = this.lineAt(); if (l.before !== l.text || !/^ +(end|else)$/.test(l.text)) return; const up = this.ta.value.slice(0, l.a).split('\n').slice(0, -1); let depth = 0;
     for (let i = up.length - 1; i >= 0; i--) { const t = up[i].replace(/#.*/, ''); if (/^\s*end\b/.test(t)) depth++; else if (/^\s*(def|shape|if|repeat|while)\b/.test(t)) { if (!depth) { const w = /^\s*/.exec(t)[0], word = l.text.trim(); if (w.length < l.text.length - word.length) this.ta.setRangeText(w + word, l.a, l.b, 'end'); return; } depth--; } }
   }
-  // Put a snippet in at the cursor, on its own line if it is a whole step.
-  insert(s) {
-    if (this.ta.readOnly) return; const whole = /^(def|shape|if|else|repeat|while|end|return)\b/.test(s) || /^[\w[\].]+ = /.test(s) || /^(say|right|left|up|down|grab|sing|free|duck|hop|hide|bonk|tickle|charge|blast|swap|cheer|look_in|fight|add_snack|cure|sort|reverse)\(.*\)$/.test(s);
-    if (document.activeElement !== this.ta) { this.ta.focus(); } const l = this.lineAt(); if (whole && l.before.trim() && !/[=(,+\-*/%<>[]\s*$/.test(l.before)) { this.ta.setSelectionRange(l.b, l.b); this.type('\n' + /^\s*/.exec(l.text)[0] + (OPENER.test(l.text) ? '  ' : '')); } this.type(s); this.outdent(); this.draw();
-  }
   draw() { const v = this.ta.value, n = v.split('\n').length; this.pre.innerHTML = paint(v) + '\n'; this.gut.innerHTML = Array.from({ length: Math.max(n, 1) }, (_, i) => `<b data-l="${i + 1}">${i + 1}</b>`).join(''); const w = Math.max(...v.split('\n').map((l) => l.length)); this.ta.style.height = `calc(${n} * var(--lh) + 6px)`; this.ta.style.width = `max(100%, ${w + 3}ch)`; }
   lock(on) { this.ta.readOnly = on; this.box.classList.toggle('locked', on); }
   mark(line, cls = 'now') { if (!line) return this.unmark(); this.bar.hidden = false; this.bar.className = 'mark ' + cls; this.bar.style.top = `calc(${line - 1} * var(--lh) + 8px)`; this.gut.querySelector('.on')?.classList.remove('on'); const g = this.gut.querySelector(`[data-l="${line}"]`); if (g) { g.classList.add('on'); const top = g.offsetTop, h = g.offsetHeight, b = this.box; if (top < b.scrollTop + 4) b.scrollTop = top - 8; else if (top + h > b.scrollTop + b.clientHeight - 6) b.scrollTop = top + h - b.clientHeight + 10; } }
