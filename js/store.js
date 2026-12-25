@@ -6,14 +6,14 @@ const fresh = () => ({
   v: 1, created: Date.now(), look: null, name: '', pace: 'full',
   pos: { ch: 0, i: 0 }, best: { ch: 0, i: 0 }, done: false, choices: {}, items: [], dances: [], unlockAll: false,
   keys: {}, days: {},
-  settings: { sound: true, music: true, speak: false, hands: 'auto' },
+  settings: { sound: true, music: true, speak: false, hands: 'auto', bgm: true, track: 'auto', vol: 0.42 },
 });
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; } }
 
 const saved = read(), base = fresh();
-export const save = saved && saved.v === 1 ? { ...base, ...saved, settings: { ...base.settings, ...saved.settings } } : base;
+export const save = saved && saved.v === 1 ? { ...base, ...saved, settings: { ...base.settings, bgm: saved.settings?.sound !== false && saved.settings?.music !== false, ...saved.settings } } : base;
 export const persist = () => write(save);
 export function reset() { const f = fresh(); for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist(); }
 export function exportSave() { return JSON.stringify(save, null, 2); }

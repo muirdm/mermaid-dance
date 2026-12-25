@@ -13,6 +13,7 @@ import { h, btn, codeBlock, setup, open, close, editor } from './bench.js';
 import { paint } from './editor.js';
 import * as audio from '../js/audio.js';
 import { home } from '../js/boot.js';
+import { sounds } from '../js/ui.js';
 
 Object.assign(WHO, CAST); const $ = (s) => document.querySelector(s), game = $('#game'), ov = $('#overlay'), goon = $('#goon');
 let run = 0, onEsc = null, doll = null, casting = [], go1 = null, mode = 'title';
@@ -132,7 +133,6 @@ function pool() {
 }
 
 function toggle(label, get, set) { const b = h('button', { class: 'pill', type: 'button' }, label), d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); keep(); d(); }; d(); return b; }
-const sounds = () => { const s = save.settings; return h('div', { style: 'text-align:left' }, h('h2', {}, 'Sound'), h('div', { class: 'row' }, toggle('Sounds', () => s.sound, (v) => { s.sound = v; if (!v) audio.stopDance(); }), toggle('Dance music', () => s.music, (v) => { s.music = v; if (!v) audio.stopDance(); }), toggle('Read the story aloud', () => s.speak, (v) => (s.speak = v)))); };
 function pause() { if (mode === 'title' || !ov.hidden) return; audio.hush(); show(panel('small', h('h1', {}, 'Paused'), h('div', { class: 'menu' }, first(btn('Carry on', hide)), btn('Kelp book', () => book(pauseAgain), 'go soft'), btn('Map', map, 'go soft'), btn('Back to the start', title, 'go soft')), sounds()), { esc: hide }); }
 const pauseAgain = () => { hide(); pause(); };
 

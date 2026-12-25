@@ -9,6 +9,9 @@ export function wake() {
   }
   if (ac.state === 'suspended') ac.resume();
 }
+export const context = () => ac;
+// What the background music has to make room for.
+export const busy = { dance: false, voice: false, tune: 0 };
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function tone(m, { at = 0, len = 0.25, vol = 0.2, type = 'sine', slide = 0, bus = master } = {}) {
   if (!ac || !save.settings.sound) return;
@@ -32,7 +35,7 @@ export const shimmer = () => [84, 88, 91, 96, 100, 103].forEach((m, i) => tone(m
 const BPS = 2.1;
 export function startDance() {
   stopDance(); if (!ac || !save.settings.music || !save.settings.sound) return;
-  const beat = 1 / BPS, t0 = ac.currentTime + 0.05; let n = 0;
+  busy.dance = true; const beat = 1 / BPS, t0 = ac.currentTime + 0.05; let n = 0;
   const mel = [76, null, 79, 76, 74, null, 72, null, 74, 76, 74, 72, 69, null, 67, null, 76, null, 79, 81, 79, null, 76, null, 74, 72, 74, 76, 72, null, null, null];
   const bass = [48, 55, 53, 55, 48, 55, 50, 55];
   const tick = () => {
@@ -46,7 +49,7 @@ export function startDance() {
   };
   tick(); timer = setInterval(tick, 80);
 }
-export function stopDance() { clearInterval(timer); timer = null; }
+export function stopDance() { clearInterval(timer); timer = null; busy.dance = false; }
 
 export function speak(text, who) {
   if (!save.settings.speak || !window.speechSynthesis) return;
@@ -57,4 +60,4 @@ export function speak(text, who) {
 }
 export const hush = () => window.speechSynthesis && speechSynthesis.cancel();
 // One note, for puzzles with tunes in them.
-export const note = (m, at = 0, len = 0.4) => tone(m, { at, len, vol: 0.22, type: 'triangle' });
+export const note = (m, at = 0, len = 0.4) => { busy.tune = Math.max(busy.tune, performance.now() + (at + len + 2.5) * 1000); tone(m, { at, len, vol: 0.22, type: 'triangle' }); };

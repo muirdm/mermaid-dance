@@ -109,3 +109,7 @@ The player who opens the room runs the rules, and sends the whole shared state (
 ## Fonts
 
 Sansita Swashed and Andika are under the SIL Open Font License. Comic Mono is under the MIT License. See `fonts/`.
+
+## Music
+
+The background music is written by the browser, so there are no audio files. `music/tracks.js` holds the seven tunes as text (one mark per step: a note name starts a note, `-` holds it, `.` is a rest) and which place plays which. `music/synth.js` is the synthesizer, `music/worker.js` runs it in the background, and `js/music.js` plays the result, turns it down when something else needs to be heard, and draws the music button. Keep new tunes in C major or A minor so they fit the notes the typing game plays.

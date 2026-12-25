@@ -9,6 +9,7 @@ import { session, toast } from './typing.js';
 import { playChapter, playPractice, stop } from './game.js';
 import * as audio from './audio.js';
 import { home } from './boot.js';
+import { sounds } from './ui.js';
 
 const game = document.querySelector('#game'), ov = document.querySelector('#overlay'), app = document.querySelector('#stage');
 let onEsc = null, doll = null, resume = null;
@@ -54,7 +55,7 @@ function pause() {
 function toggle(label, get, set) { const b = h('button', { class: 'pill', type: 'button' }, label); const d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); d(); }; d(); return b; }
 function radio(opts, get, set) { const bs = opts.map(([v, l]) => h('button', { class: 'pill', type: 'button', onclick: () => { set(v); persist(); d(); } }, l)); const d = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(get() === opts[i][0]))); d(); return h('div', { class: 'row' }, ...bs); }
 function settings() {
-  const s = save.settings; return h('div', { style: 'text-align:left' }, h('h2', {}, 'Sound'), h('div', { class: 'row' }, toggle('Sounds', () => s.sound, (v) => { s.sound = v; if (!v) audio.stopDance(); }), toggle('Dance music', () => s.music, (v) => { s.music = v; if (!v) audio.stopDance(); }), toggle('Read the story aloud', () => s.speak, (v) => (s.speak = v))),
+  const s = save.settings; return h('div', { style: 'text-align:left' }, sounds(),
     h('h2', {}, 'Show the helping hands'), radio([['auto', 'When I need them'], ['always', 'Always'], ['off', 'Never']], () => s.hands, (v) => { s.hands = v; applySettings(); }));
 }
 
