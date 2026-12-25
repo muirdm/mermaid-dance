@@ -17,12 +17,12 @@ const bad = (msg, line, hint) => { throw new KelpError(msg, line, hint); };
 // Words from other languages (and tired fingers), and what Kelp calls them.
 export const ALIASES = {
   struct: 'shape', class: 'shape', record: 'shape', type: 'shape', Shape: 'shape',
-  print: 'say', puts: 'say', echo: 'say', log: 'say', elif: 'else if', elsif: 'else if', elseif: 'else if', repeat: 'for', loop: 'for', times: 'for', foreach: 'for', until: 'while',
-  def: 'fn', function: 'fn', func: 'fn', fun: 'fn', True: 'true', False: 'false', None: 'nothing', nil: 'nothing', null: 'nothing', If: 'if', Else: 'else', While: 'while', For: 'for', Fn: 'fn', Return: 'return', this: 'self',
-  input: 'ask', end: '}', End: '}', fi: '}', done: '}', then: '', do: '', let: '', mut: '', var: '', const: '', int: '', free: '',
+  print: 'say', puts: 'say', echo: 'say', log: 'say', elif: 'else if', elsif: 'else if', elseif: 'else if', loop: 'for', times: 'for', foreach: 'for', until: 'while',
+  function: 'fn', func: 'fn', fun: 'fn', True: 'true', False: 'false', None: 'nothing', nil: 'nothing', null: 'nothing', If: 'if', Else: 'else', While: 'while', For: 'for', Fn: 'fn', Return: 'return', this: 'self',
+  input: 'ask', then: '', do: '', let: '', mut: '', var: '', const: '', int: '',
 };
-const EXTRA = { repeat: 'Like this: for 0..3 {', loop: 'Like this: for 0..3 {', times: 'Like this: for 0..3 {', until: 'while keeps going as long as the answer is true.', free: 'Boxes go away by themselves when nobody holds their address.' };
-const alias = (n, line) => { const a = ALIASES[n]; bad(a === '}' ? `Kelp finishes with a } instead of the word ${n}.` : a ? `Kelp says ${a}, not ${n}.` : `Kelp doesn't need ${n}.`, line, EXTRA[n] || (a ? '' : 'Just take it out.')); };
+const EXTRA = { loop: 'Like this: for 0..3 {', times: 'Like this: for 0..3 {', until: 'while keeps going as long as the answer is true.' };
+const alias = (n, line) => { const a = ALIASES[n]; bad(a ? `Kelp says ${a}, not ${n}.` : `Kelp doesn't need ${n}.`, line, EXTRA[n] || (a ? '' : 'Just take it out.')); };
 
 /* ---------- Reading the letters ---------- */
 export function lex(src) {
@@ -58,7 +58,7 @@ export function lex(src) {
     if (two === '++' || two === '--') bad(`Kelp doesn't have ${two}`, line, `Write it out in full, like: gold = gold ${two[0]} 1`);
     if (two === ':=') bad("Kelp doesn't have :=", line, 'Just use = to put something in a box.'); if (two === '=>') bad("Kelp doesn't have =>", line, 'An arrow looks like this: ->'); if (two === '//') bad('Notes in Kelp start with #', line, 'Like this: # remember the snacks');
     if (two === '&&') bad('Kelp uses the word and.', line, 'Write and instead of &&.'); if (c === '|') bad('Kelp uses the word or.', line, 'Write or instead of ||.');
-    if (c === '!') bad('Kelp uses the word not.', line, 'Write not instead of !'); if (c === '@') bad('Kelp uses & to ask where a box is.', line, 'Write & instead of @.'); if (c === ';') bad("Kelp doesn't need the ;", line, 'Put each step on its own line instead.');
+    if (c === '!') bad('Kelp uses the word not.', line, 'Write not instead of !'); if (c === ';') bad("Kelp doesn't need the ;", line, 'Put each step on its own line instead.');
     if (c === '{') { i++; const make = !head && last && last.t === 'name' && /^[A-Z]/.test(last.v); head = false; open.push(make ? 'make' : '{'); push('op', '{', at); continue; }
     if (c === '}') { i++; open.pop(); push('op', '}', at); continue; }
     if (c === '(' || c === '[') { i++; open.push(c); push('op', c, at); continue; }
