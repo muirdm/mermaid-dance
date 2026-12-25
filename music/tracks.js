@@ -86,5 +86,5 @@ export const TRACKS = [
     return [k, { bright: 11000, size: 0.6, room: 0.95, pump: 0.6 }]; } },
 ];
 // What plays where, until she picks a favorite.
-export const PLACE = { typing: 'hammock', code: 'arcade', mystery: 'tiptoe', math: 'teapot', escape: 'whale', story: 'disco', play: 'crab', playboss: 'arcade' };
+export const PLACE = { typing: 'hammock', code: 'arcade', mystery: 'tiptoe', math: 'teapot', escape: 'whale', story: 'disco', play: 'crab', play2: 'teapot', playboss: 'arcade' };
 export function render(id) { const [k, o] = TRACKS.find((t) => t.id === id).make(); const [L, R] = k.finish(o); return { L, R, desk: k }; }
