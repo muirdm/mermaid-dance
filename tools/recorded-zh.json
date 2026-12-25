@@ -1,0 +1,4018 @@
+{
+"cake-who-king": {
+"key": "f|今天是国王的生日。",
+"off": 0,
+"heard": "今天是国王的生日",
+"len": 2.56
+},
+"cake-who-grandma": {
+"key": "f|今天是奶奶的生日。",
+"off": 0,
+"heard": "今天是奶奶的生日",
+"len": 2.51
+},
+"cake-who-pig": {
+"key": "f|今天是小猪的生日。",
+"off": 0,
+"heard": "今天是小猪的生日",
+"len": 2.52
+},
+"cake-who-dino": {
+"key": "f|今天是恐龙的生日。",
+"off": 0,
+"heard": "今天是恐龙的生日",
+"len": 2.55
+},
+"cake-who-teacher": {
+"key": "f|今天是老师的生日。",
+"off": 0,
+"heard": "今天是老师的生日",
+"len": 2.51
+},
+"cake-who-princess": {
+"key": "f|今天是公主的生日。",
+"off": 0,
+"heard": "今天是公主的生日",
+"len": 2.51
+},
+"cake-adj-big": {
+"key": "m|大家做了一个很大的蛋糕。",
+"off": 0,
+"heard": "大家做了一个很大的蛋糕",
+"len": 2.53
+},
+"cake-adj-small": {
+"key": "m|大家做了一个很小的蛋糕。",
+"off": 0,
+"heard": "大家做了一个很小的蛋糕",
+"len": 2.58
+},
+"cake-adj-stinky": {
+"key": "m|大家做了一个很臭的蛋糕。",
+"off": 0,
+"heard": "大家做了一个很臭的蛋糕",
+"len": 2.52
+},
+"cake-adj-yummy": {
+"key": "m|大家做了一个很香的蛋糕。",
+"off": 0,
+"heard": "大家做了一个很香的蛋糕",
+"len": 2.51
+},
+"cake-adj-tall": {
+"key": "m|大家做了一个很高的蛋糕。",
+"off": 0,
+"heard": "大家做了一个很高的蛋糕",
+"len": 2.53
+},
+"cake-adj-ugly": {
+"key": "m|大家做了一个很丑的蛋糕。",
+"off": 0,
+"heard": "大家做了一个很丑的蛋糕",
+"len": 2.57
+},
+"cake-in-sock": {
+"key": "f|蛋糕里有一只臭袜子！",
+"off": 0,
+"heard": "蛋糕里有一只臭袜子",
+"len": 2.74
+},
+"cake-in-poop": {
+"key": "f|蛋糕里有一坨大便！",
+"off": 0,
+"heard": "蛋糕里有一坨大便",
+"len": 2.49
+},
+"cake-in-booger": {
+"key": "f|蛋糕里有很多鼻屎！",
+"off": 0,
+"heard": "蛋糕里有很多笔屎",
+"len": 2.59
+},
+"cake-in-fish": {
+"key": "f|蛋糕里有一条鱼！",
+"off": 0,
+"heard": "蛋糕里有一条鱼",
+"len": 2.32
+},
+"cake-in-undies": {
+"key": "f|蛋糕里有国王的内裤！",
+"off": 0,
+"heard": "蛋糕里有国王的内裤",
+"len": 2.64
+},
+"cake-in-dentures": {
+"key": "f|蛋糕里有奶奶的假牙！",
+"off": 0,
+"heard": "蛋糕里有奶奶的假牙",
+"len": 2.69
+},
+"cake-react-king-fart": {
+"key": "m|国王吃了一口，然后放了一个大屁。",
+"off": 0,
+"heard": "国王吃了一口然后放了一个大屁",
+"len": 3.51
+},
+"cake-react-king-runs": {
+"key": "m|国王吃了一口，然后拉肚子了。",
+"off": 0,
+"heard": "国王吃了一口然后拉肚子了",
+"len": 3.17
+},
+"cake-react-king-cry": {
+"key": "m|国王吃了一口，然后哭了。",
+"off": 0,
+"heard": "国王吃了一口然后哭了",
+"len": 2.79
+},
+"cake-react-king-fly": {
+"key": "m|国王吃了一口，然后飞走了。",
+"off": 0,
+"heard": "国王吃了一口然后飞走了",
+"len": 3.08
+},
+"cake-react-king-poop": {
+"key": "m|国王吃了一口，然后变成了一坨大便。",
+"off": 0,
+"heard": "国王吃了一口然后便成了一坨大便",
+"len": 3.97
+},
+"cake-react-king-dance": {
+"key": "m|国王吃了一口，然后开始跳舞。",
+"off": 0,
+"heard": "国王吃了一口然后开始跳舞",
+"len": 3.39
+},
+"cake-react-grandma-fart": {
+"key": "m|奶奶吃了一口，然后放了一个大屁。",
+"off": 0,
+"heard": "奶奶吃了一口然后放了一个大屁",
+"len": 3.52
+},
+"cake-react-grandma-runs": {
+"key": "m|奶奶吃了一口，然后拉肚子了。",
+"off": 0,
+"heard": "奶奶吃了一口然后拉肚子了",
+"len": 3.17
+},
+"cake-react-grandma-cry": {
+"key": "m|奶奶吃了一口，然后哭了。",
+"off": 0,
+"heard": "奶奶吃了一口然后哭了",
+"len": 2.8
+},
+"cake-react-grandma-fly": {
+"key": "m|奶奶吃了一口，然后飞走了。",
+"off": 0,
+"heard": "奶奶吃了一口然后飞走了",
+"len": 3.09
+},
+"cake-react-grandma-poop": {
+"key": "m|奶奶吃了一口，然后变成了一坨大便。",
+"off": 0,
+"heard": "奶奶吃了一口然后便成了一坨大便",
+"len": 3.99
+},
+"cake-react-grandma-dance": {
+"key": "m|奶奶吃了一口，然后开始跳舞。",
+"off": 0,
+"heard": "奶奶吃了一口然后开始跳舞",
+"len": 3.4
+},
+"cake-react-pig-fart": {
+"key": "m|小猪吃了一口，然后放了一个大屁。",
+"off": 0,
+"heard": "小猪吃了一口然后放了一个大屁",
+"len": 3.5
+},
+"cake-react-pig-runs": {
+"key": "m|小猪吃了一口，然后拉肚子了。",
+"off": 0,
+"heard": "小猪吃了一口然后拉肚子了",
+"len": 3.15
+},
+"cake-react-pig-cry": {
+"key": "m|小猪吃了一口，然后哭了。",
+"off": 0,
+"heard": "小猪吃了一口然后哭了",
+"len": 2.77
+},
+"cake-react-pig-fly": {
+"key": "m|小猪吃了一口，然后飞走了。",
+"off": 0,
+"heard": "小猪吃了一口然后飞走了",
+"len": 3.06
+},
+"cake-react-pig-poop": {
+"key": "m|小猪吃了一口，然后变成了一坨大便。",
+"off": 0,
+"heard": "小猪吃了一口然后便成了一坨大便",
+"len": 3.96
+},
+"cake-react-pig-dance": {
+"key": "m|小猪吃了一口，然后开始跳舞。",
+"off": 0,
+"heard": "小猪吃了一口然后开始跳舞",
+"len": 3.37
+},
+"cake-react-dino-fart": {
+"key": "m|恐龙吃了一口，然后放了一个大屁。",
+"off": 0,
+"heard": "恐龙吃了一口然后放了一个大屁",
+"len": 3.47
+},
+"cake-react-dino-runs": {
+"key": "m|恐龙吃了一口，然后拉肚子了。",
+"off": 0,
+"heard": "恐龙吃了一口然后拉肚子了",
+"len": 3.13
+},
+"cake-react-dino-cry": {
+"key": "m|恐龙吃了一口，然后哭了。",
+"off": 0,
+"heard": "恐龙吃了一口然后哭了",
+"len": 2.76
+},
+"cake-react-dino-fly": {
+"key": "m|恐龙吃了一口，然后飞走了。",
+"off": 0,
+"heard": "恐龙吃了一口然后飞走了",
+"len": 3.04
+},
+"cake-react-dino-poop": {
+"key": "m|恐龙吃了一口，然后变成了一坨大便。",
+"off": 0,
+"heard": "恐龙吃了一口然后变成了一坨大便",
+"len": 3.94
+},
+"cake-react-dino-dance": {
+"key": "m|恐龙吃了一口，然后开始跳舞。",
+"off": 0,
+"heard": "恐龙吃了一口然后开始跳舞",
+"len": 3.35
+},
+"cake-react-teacher-fart": {
+"key": "m|老师吃了一口，然后放了一个大屁。",
+"off": 0,
+"heard": "老师吃了一口然后放了一个大屁",
+"len": 3.48
+},
+"cake-react-teacher-runs": {
+"key": "m|老师吃了一口，然后拉肚子了。",
+"off": 0,
+"heard": "老师吃了一口然后拉肚子了",
+"len": 3.13
+},
+"cake-react-teacher-cry": {
+"key": "m|老师吃了一口，然后哭了。",
+"off": 0,
+"heard": "老师吃了一口然后哭了",
+"len": 2.76
+},
+"cake-react-teacher-fly": {
+"key": "m|老师吃了一口，然后飞走了。",
+"off": 0,
+"heard": "老师吃了一口然后飞走了",
+"len": 3.04
+},
+"cake-react-teacher-poop": {
+"key": "m|老师吃了一口，然后变成了一坨大便。",
+"off": 0,
+"heard": "老师吃了一口然后变成了一坨大便",
+"len": 3.94
+},
+"cake-react-teacher-dance": {
+"key": "m|老师吃了一口，然后开始跳舞。",
+"off": 0,
+"heard": "老师吃了一口然后开始跳舞",
+"len": 3.36
+},
+"cake-react-princess-fart": {
+"key": "m|公主吃了一口，然后放了一个大屁。",
+"off": 0,
+"heard": "公主吃了一口然后放了一个大屁",
+"len": 3.46
+},
+"cake-react-princess-runs": {
+"key": "m|公主吃了一口，然后拉肚子了。",
+"off": 0,
+"heard": "公主吃了一口然后拉肚子了",
+"len": 3.12
+},
+"cake-react-princess-cry": {
+"key": "m|公主吃了一口，然后哭了。",
+"off": 0,
+"heard": "公主吃了一口然后哭了",
+"len": 2.74
+},
+"cake-react-princess-fly": {
+"key": "m|公主吃了一口，然后飞走了。",
+"off": 0,
+"heard": "公主吃了一口然后飞走了",
+"len": 3.04
+},
+"cake-react-princess-poop": {
+"key": "m|公主吃了一口，然后变成了一坨大便。",
+"off": 0,
+"heard": "公主吃了一口然后便成了一坨大便",
+"len": 3.93
+},
+"cake-react-princess-dance": {
+"key": "m|公主吃了一口，然后开始跳舞。",
+"off": 0,
+"heard": "公主吃了一口然后开始跳舞",
+"len": 3.34
+},
+"cake-place-moon": {
+"key": "f|蛋糕生气了，飞到了月亮上。",
+"off": 0,
+"heard": "蛋糕生气了飞到了月亮上",
+"len": 4.26
+},
+"cake-place-toilet": {
+"key": "f|蛋糕生气了，飞到了厕所里。",
+"off": 0,
+"heard": "蛋糕生气了飞到了厕所里",
+"len": 4.22,
+"best": 1
+},
+"cake-place-school": {
+"key": "f|蛋糕生气了，飞到了学校里。",
+"off": 0,
+"heard": "蛋糕生气了飞到了学校里",
+"len": 3.18,
+"best": 1
+},
+"cake-place-gramhead": {
+"key": "f|蛋糕生气了，飞到了奶奶的头上。",
+"off": 0,
+"heard": "蛋糕生气了飞到了奶奶的头上",
+"len": 4.11
+},
+"cake-place-sea": {
+"key": "f|蛋糕生气了，飞到了海里。",
+"off": 0,
+"heard": "蛋糕生气了飞到了海里",
+"len": 3.49
+},
+"cake-place-bed": {
+"key": "f|蛋糕生气了，飞到了国王的床上。",
+"off": 0,
+"heard": "蛋糕生气了飞到了国王的床上",
+"len": 4.11
+},
+"cake-best-good": {
+"key": "m|大家都说：这是最好的生日！",
+"off": 0,
+"heard": "大家都说这是最好的生日",
+"len": 2.57
+},
+"cake-best-stinky": {
+"key": "m|大家都说：这是最臭的生日！",
+"off": 0,
+"heard": "大家都说这是最臭的生日",
+"len": 2.58
+},
+"cake-best-funny": {
+"key": "m|大家都说：这是最好笑的生日！",
+"off": 0,
+"heard": "大家都说这是最好笑的生日",
+"len": 2.83
+},
+"cake-best-weird": {
+"key": "m|大家都说：这是最奇怪的生日！",
+"off": 0,
+"heard": "大家都说这是最奇怪的生日",
+"len": 2.76
+},
+"cake-best-gross": {
+"key": "m|大家都说：这是最恶心的生日！",
+"off": 0,
+"heard": "大家都说这是最恶心的生日",
+"len": 2.66
+},
+"cake-best-happy": {
+"key": "m|大家都说：这是最快乐的生日！",
+"off": 0,
+"heard": "大家都说这是最快乐的生日",
+"len": 2.71
+},
+"ask-cake-0-0": {
+"key": "f|我要看小猪过生日。",
+"off": 0,
+"heard": "我要看小猪过生日",
+"len": 2.55
+},
+"ask-cake-0-1": {
+"key": "f|蛋糕要很臭！",
+"off": 0,
+"heard": "蛋糕要很臭",
+"len": 1.76
+},
+"ask-cake-1-0": {
+"key": "m|过生日的不是人。",
+"off": 0,
+"heard": "过生日的不是人",
+"len": 1.76
+},
+"ask-cake-1-1": {
+"key": "m|蛋糕里的东西可以穿。",
+"off": 0,
+"heard": "蛋糕里的东西可以穿",
+"len": 2.22
+},
+"ask-cake-1-2": {
+"key": "m|最后，蛋糕在水里。",
+"off": 0,
+"heard": "最后蛋糕在水里",
+"len": 1.94
+},
+"ask-cake-2-0": {
+"key": "f|我要看老人跳舞。",
+"off": 0,
+"heard": "我要看老人跳舞",
+"len": 2.32
+},
+"ask-cake-2-1": {
+"key": "f|我不喜欢大便。",
+"off": 0,
+"heard": "我不喜欢大便",
+"len": 2.1
+},
+"ask-cake-2-2": {
+"key": "f|蛋糕不要去奶奶那里。",
+"off": 0,
+"heard": "蛋糕不要去奶奶那里",
+"len": 2.73
+},
+"ask-cake-2-3": {
+"key": "f|最后，大家都要笑！",
+"off": 0,
+"heard": "最后大家都要笑",
+"len": 2.39
+},
+"loo-who-baby": {
+"key": "m|晚上，宝宝想上厕所。",
+"off": 0,
+"heard": "晚上宝宝想上厕所",
+"len": 2.31
+},
+"loo-who-king": {
+"key": "m|晚上，国王想上厕所。",
+"off": 0,
+"heard": "晚上国王想上厕所",
+"len": 2.28
+},
+"loo-who-pirate": {
+"key": "m|晚上，海盗想上厕所。",
+"off": 0,
+"heard": "晚上海盗想上厕所",
+"len": 2.31
+},
+"loo-who-teacher": {
+"key": "m|晚上，老师想上厕所。",
+"off": 0,
+"heard": "晚上老师想上厕所",
+"len": 2.31
+},
+"loo-who-grandma": {
+"key": "m|晚上，奶奶想上厕所。",
+"off": 0,
+"heard": "晚上奶奶想上厕所",
+"len": 2.33
+},
+"loo-who-pig": {
+"key": "m|晚上，小猪想上厕所。",
+"off": 0,
+"heard": "晚上小朱想上厕所",
+"len": 2.22
+},
+"loo-what-octopus": {
+"key": "f|可是，马桶里有一只章鱼！",
+"off": 0,
+"heard": "可是马桶里有一只章鱼",
+"len": 2.85
+},
+"loo-what-dino": {
+"key": "f|可是，马桶里有一只恐龙！",
+"off": 0,
+"heard": "可是马桶里有一只恐龙",
+"len": 2.89
+},
+"loo-what-robot": {
+"key": "f|可是，马桶里有一个机器人！",
+"off": 0,
+"heard": "可是马桶里有一个机器人",
+"len": 3.11
+},
+"loo-what-elephant": {
+"key": "f|可是，马桶里有一头大象！",
+"off": 0,
+"heard": "可是马桶里有一头大象",
+"len": 2.89
+},
+"loo-what-princess": {
+"key": "f|可是，马桶里有一个公主！",
+"off": 0,
+"heard": "可是马桶里有一个公主",
+"len": 2.85
+},
+"loo-what-poop": {
+"key": "f|可是，马桶里有一坨大便！",
+"off": 0,
+"heard": "可是马桶里有一坨大便",
+"len": 2.87
+},
+"loo-eat-octopus-paper": {
+"key": "m|章鱼说：我要吃卫生纸！",
+"off": 0,
+"heard": "章鱼说我要吃卫生纸",
+"len": 2.38
+},
+"loo-eat-octopus-butt": {
+"key": "m|章鱼说：我要吃你的屁股！",
+"off": 0,
+"heard": "章鱼说我要吃你的屁股",
+"len": 2.45
+},
+"loo-eat-octopus-sock": {
+"key": "m|章鱼说：我要吃臭袜子！",
+"off": 0,
+"heard": "章鱼说我要吃臭袜子",
+"len": 2.32
+},
+"loo-eat-octopus-diaper": {
+"key": "m|章鱼说：我要吃尿布！",
+"off": 0,
+"heard": "章鱼说我要吃尿布",
+"len": 2.04
+},
+"loo-eat-octopus-cake": {
+"key": "m|章鱼说：我要吃蛋糕！",
+"off": 0,
+"heard": "章鱼说我要吃蛋糕",
+"len": 2.04
+},
+"loo-eat-octopus-booger": {
+"key": "m|章鱼说：我要吃鼻屎！",
+"off": 0,
+"heard": "章鱼说我要吃鼻屎",
+"len": 2.19
+},
+"loo-eat-dino-paper": {
+"key": "m|恐龙说：我要吃卫生纸！",
+"off": 0,
+"heard": "恐龙说我要吃卫生纸",
+"len": 2.42
+},
+"loo-eat-dino-butt": {
+"key": "m|恐龙说：我要吃你的屁股！",
+"off": 0,
+"heard": "恐龙说我要吃你的屁股",
+"len": 2.51
+},
+"loo-eat-dino-sock": {
+"key": "m|恐龙说：我要吃臭袜子！",
+"off": 0,
+"heard": "恐龙说我要吃臭袜子",
+"len": 2.42
+},
+"loo-eat-dino-diaper": {
+"key": "m|恐龙说：我要吃尿布！",
+"off": 0,
+"heard": "空龙说我要吃尿布",
+"len": 1.95
+},
+"loo-eat-dino-cake": {
+"key": "m|恐龙说：我要吃蛋糕！",
+"off": 0,
+"heard": "空龙说我要吃蛋糕",
+"len": 2.11
+},
+"loo-eat-dino-booger": {
+"key": "m|恐龙说：我要吃鼻屎！",
+"off": 0,
+"heard": "空龙说我要吃鼻屎",
+"len": 2.19
+},
+"loo-eat-robot-paper": {
+"key": "m|机器人说：我要吃卫生纸！",
+"off": 0,
+"heard": "机器人说我要吃卫生纸",
+"len": 2.46
+},
+"loo-eat-robot-butt": {
+"key": "m|机器人说：我要吃你的屁股！",
+"off": 0,
+"heard": "机器人说我要吃你的屁股",
+"len": 2.59
+},
+"loo-eat-robot-sock": {
+"key": "m|机器人说：我要吃臭袜子！",
+"off": 0,
+"heard": "机器人说我要吃臭袜子",
+"len": 2.44
+},
+"loo-eat-robot-diaper": {
+"key": "m|机器人说：我要吃尿布！",
+"off": 0,
+"heard": "机器人说我要吃尿布",
+"len": 2.12
+},
+"loo-eat-robot-cake": {
+"key": "m|机器人说：我要吃蛋糕！",
+"off": 0,
+"heard": "机器人说我要吃蛋糕",
+"len": 2.16
+},
+"loo-eat-robot-booger": {
+"key": "m|机器人说：我要吃鼻屎！",
+"off": 0,
+"heard": "机器人说我要吃鼻屎",
+"len": 2.23
+},
+"loo-eat-elephant-paper": {
+"key": "m|大象说：我要吃卫生纸！",
+"off": 0,
+"heard": "大象说我要吃卫生纸",
+"len": 2.44
+},
+"loo-eat-elephant-butt": {
+"key": "m|大象说：我要吃你的屁股！",
+"off": 0,
+"heard": "大象说我要吃你的屁股",
+"len": 2.52
+},
+"loo-eat-elephant-sock": {
+"key": "m|大象说：我要吃臭袜子！",
+"off": 0,
+"heard": "大象说我要吃臭袜子",
+"len": 2.43
+},
+"loo-eat-elephant-diaper": {
+"key": "m|大象说：我要吃尿布！",
+"off": 0,
+"heard": "大象说我要吃尿布",
+"len": 2.11
+},
+"loo-eat-elephant-cake": {
+"key": "m|大象说：我要吃蛋糕！",
+"off": 0,
+"heard": "大象说我要吃蛋糕",
+"len": 2.13
+},
+"loo-eat-elephant-booger": {
+"key": "m|大象说：我要吃鼻屎！",
+"off": 0,
+"heard": "大象说我要吃鼻屎",
+"len": 2.1
+},
+"loo-eat-princess-paper": {
+"key": "m|公主说：我要吃卫生纸！",
+"off": 0,
+"heard": "公主说我要吃卫生纸",
+"len": 2.38
+},
+"loo-eat-princess-butt": {
+"key": "m|公主说：我要吃你的屁股！",
+"off": 0,
+"heard": "公主说我要吃你的屁股",
+"len": 2.48
+},
+"loo-eat-princess-sock": {
+"key": "m|公主说：我要吃臭袜子！",
+"off": 0,
+"heard": "公主说我要吃臭袜子",
+"len": 2.4
+},
+"loo-eat-princess-diaper": {
+"key": "m|公主说：我要吃尿布！",
+"off": 0,
+"heard": "公主说我要吃尿布",
+"len": 2.06
+},
+"loo-eat-princess-cake": {
+"key": "m|公主说：我要吃蛋糕！",
+"off": 0,
+"heard": "公主说我要吃蛋糕",
+"len": 2.11
+},
+"loo-eat-princess-booger": {
+"key": "m|公主说：我要吃鼻屎！",
+"off": 0,
+"heard": "公主说我要吃鼻屎",
+"len": 2.19
+},
+"loo-eat-poop-paper": {
+"key": "m|大便说：我要吃卫生纸！",
+"off": 0,
+"heard": "大便说我要吃卫生纸",
+"len": 2.37
+},
+"loo-eat-poop-butt": {
+"key": "m|大便说：我要吃你的屁股！",
+"off": 0,
+"heard": "大便说我要吃你的屁股",
+"len": 2.5
+},
+"loo-eat-poop-sock": {
+"key": "m|大便说：我要吃臭袜子！",
+"off": 0,
+"heard": "大便说我要吃臭袜子",
+"len": 2.4
+},
+"loo-eat-poop-diaper": {
+"key": "m|大便说：我要吃尿布！",
+"off": 0,
+"heard": "大便说我要吃尿布",
+"len": 2.06
+},
+"loo-eat-poop-cake": {
+"key": "m|大便说：我要吃蛋糕！",
+"off": 0,
+"heard": "大便说我要吃蛋糕",
+"len": 2.08
+},
+"loo-eat-poop-booger": {
+"key": "m|大便说：我要吃鼻屎！",
+"off": 0,
+"heard": "大便说我要吃鼻屎",
+"len": 2.09
+},
+"loo-act-baby-fart": {
+"key": "f|宝宝很害怕，就放了一个大屁。",
+"off": 0,
+"heard": "宝宝很害怕就放了一个大屁",
+"len": 4.13
+},
+"loo-act-baby-sing": {
+"key": "f|宝宝很害怕，就大声唱歌。",
+"off": 0,
+"heard": "宝宝很害怕就大声唱歌",
+"len": 3.92
+},
+"loo-act-baby-poop": {
+"key": "f|宝宝很害怕，就开始拉屎。",
+"off": 0,
+"heard": "宝宝很害怕就开始拉屎",
+"len": 3.78
+},
+"loo-act-baby-tea": {
+"key": "f|宝宝很害怕，就请它喝茶。",
+"off": 0,
+"heard": "宝宝很害怕就请他喝茶",
+"len": 3.88
+},
+"loo-act-baby-flush": {
+"key": "f|宝宝很害怕，就冲了马桶。",
+"off": 0,
+"heard": "宝宝很害怕就冲了马桶",
+"len": 3.84
+},
+"loo-act-baby-tofu": {
+"key": "f|宝宝很害怕，就扔了一块臭豆腐。",
+"off": 0,
+"heard": "宝宝很害怕就扔了一块臭豆腐",
+"len": 4.46
+},
+"loo-act-king-fart": {
+"key": "f|国王很害怕，就放了一个大屁。",
+"off": 0,
+"heard": "国王很害怕就放了一个大屁",
+"len": 4.1
+},
+"loo-act-king-sing": {
+"key": "f|国王很害怕，就大声唱歌。",
+"off": 0,
+"heard": "国王很害怕就大声唱歌",
+"len": 3.87
+},
+"loo-act-king-poop": {
+"key": "f|国王很害怕，就开始拉屎。",
+"off": 0,
+"heard": "国王很害怕就开始拉屎",
+"len": 3.74
+},
+"loo-act-king-tea": {
+"key": "f|国王很害怕，就请它喝茶。",
+"off": 0,
+"heard": "国王很害怕就请他喝茶",
+"len": 3.83
+},
+"loo-act-king-flush": {
+"key": "f|国王很害怕，就冲了马桶。",
+"off": 0,
+"heard": "国王很害怕就冲了马桶",
+"len": 3.8
+},
+"loo-act-king-tofu": {
+"key": "f|国王很害怕，就扔了一块臭豆腐。",
+"off": 0,
+"heard": "国王很害怕就扔了一块臭豆腐",
+"len": 4.42
+},
+"loo-act-pirate-fart": {
+"key": "f|海盗很害怕，就放了一个大屁。",
+"off": 0,
+"heard": "海盗很害怕就放了一个大屁",
+"len": 4.04,
+"best": 1
+},
+"loo-act-pirate-sing": {
+"key": "f|海盗很害怕，就大声唱歌。",
+"off": 0,
+"heard": "海盗很害怕就大声唱歌",
+"len": 3.85,
+"best": 1
+},
+"loo-act-pirate-poop": {
+"key": "f|海盗很害怕，就开始拉屎。",
+"off": 0,
+"heard": "海盗很害怕就开始拉屎",
+"len": 3.13,
+"best": 1
+},
+"loo-act-pirate-tea": {
+"key": "f|海盗很害怕，就请它喝茶。",
+"off": 0,
+"heard": "海盗很害怕就请他喝茶",
+"len": 3.28,
+"best": 1
+},
+"loo-act-pirate-flush": {
+"key": "f|海盗很害怕，就冲了马桶。",
+"off": 0,
+"heard": "海盗很害怕就冲了马桶",
+"len": 3.19,
+"best": 1
+},
+"loo-act-pirate-tofu": {
+"key": "f|海盗很害怕，就扔了一块臭豆腐。",
+"off": 2,
+"heard": "海都很害怕就扔了一块臭豆腐",
+"len": 3.81,
+"best": 1
+},
+"loo-act-teacher-fart": {
+"key": "f|老师很害怕，就放了一个大屁。",
+"off": 0,
+"heard": "老师很害怕就放了一个大屁",
+"len": 4.22
+},
+"loo-act-teacher-sing": {
+"key": "f|老师很害怕，就大声唱歌。",
+"off": 0,
+"heard": "老师很害怕就大声唱歌",
+"len": 4.01
+},
+"loo-act-teacher-poop": {
+"key": "f|老师很害怕，就开始拉屎。",
+"off": 0,
+"heard": "老师很害怕就开始拉屎",
+"len": 3.88
+},
+"loo-act-teacher-tea": {
+"key": "f|老师很害怕，就请它喝茶。",
+"off": 0,
+"heard": "老师很害怕就请他喝茶",
+"len": 3.98
+},
+"loo-act-teacher-flush": {
+"key": "f|老师很害怕，就冲了马桶。",
+"off": 0,
+"heard": "老师很害怕就冲了马桶",
+"len": 3.94
+},
+"loo-act-teacher-tofu": {
+"key": "f|老师很害怕，就扔了一块臭豆腐。",
+"off": 0,
+"heard": "老师很害怕就扔了一块臭豆腐",
+"len": 4.56
+},
+"loo-act-grandma-fart": {
+"key": "f|奶奶很害怕，就放了一个大屁。",
+"off": 0,
+"heard": "奶奶很害怕就放了一个大屁",
+"len": 4.22
+},
+"loo-act-grandma-sing": {
+"key": "f|奶奶很害怕，就大声唱歌。",
+"off": 0,
+"heard": "奶奶很害怕就大声唱歌",
+"len": 4.0
+},
+"loo-act-grandma-poop": {
+"key": "f|奶奶很害怕，就开始拉屎。",
+"off": 0,
+"heard": "奶奶很害怕就开始拉屎",
+"len": 3.87
+},
+"loo-act-grandma-tea": {
+"key": "f|奶奶很害怕，就请它喝茶。",
+"off": 0,
+"heard": "奶奶很害怕就请他喝茶",
+"len": 3.96
+},
+"loo-act-grandma-flush": {
+"key": "f|奶奶很害怕，就冲了马桶。",
+"off": 0,
+"heard": "奶奶很害怕就冲了马桶",
+"len": 3.93
+},
+"loo-act-grandma-tofu": {
+"key": "f|奶奶很害怕，就扔了一块臭豆腐。",
+"off": 0,
+"heard": "奶奶很害怕就扔了一块臭豆腐",
+"len": 4.54
+},
+"loo-act-pig-fart": {
+"key": "f|小猪很害怕，就放了一个大屁。",
+"off": 0,
+"heard": "小猪很害怕就放了一个大屁",
+"len": 4.27
+},
+"loo-act-pig-sing": {
+"key": "f|小猪很害怕，就大声唱歌。",
+"off": 0,
+"heard": "小猪很害怕就大声唱歌",
+"len": 4.05
+},
+"loo-act-pig-poop": {
+"key": "f|小猪很害怕，就开始拉屎。",
+"off": 0,
+"heard": "小猪很害怕就开始拉屎",
+"len": 3.92
+},
+"loo-act-pig-tea": {
+"key": "f|小猪很害怕，就请它喝茶。",
+"off": 0,
+"heard": "小猪很害怕就请他喝茶",
+"len": 4.01
+},
+"loo-act-pig-flush": {
+"key": "f|小猪很害怕，就冲了马桶。",
+"off": 0,
+"heard": "小猪很害怕就冲了马桶",
+"len": 3.98
+},
+"loo-act-pig-tofu": {
+"key": "f|小猪很害怕，就扔了一块臭豆腐。",
+"off": 0,
+"heard": "小猪很害怕就扔了一块臭豆腐",
+"len": 4.6
+},
+"loo-turn-volcano": {
+"key": "m|砰！马桶变成了一座火山！",
+"off": 0,
+"heard": "碰马桶便成了一座火山",
+"len": 2.93,
+"best": 1
+},
+"loo-turn-plane": {
+"key": "m|砰！马桶变成了一架飞机！",
+"off": 0,
+"heard": "碰马桶变成了一架飞机",
+"len": 2.98,
+"best": 1
+},
+"loo-turn-cake": {
+"key": "m|砰！马桶变成了一个大蛋糕！",
+"off": 0,
+"heard": "烹马桶变成了一个大蛋糕",
+"len": 2.62
+},
+"loo-turn-car": {
+"key": "m|砰！马桶变成了一辆汽车！",
+"off": 0,
+"heard": "碰马桶变成了一辆汽车",
+"len": 3.0,
+"best": 1
+},
+"loo-turn-rocket": {
+"key": "m|砰！马桶变成了一个火箭！",
+"off": 0,
+"heard": "砰马桶变成了一个火箭",
+"len": 2.15,
+"best": 1
+},
+"loo-turn-dragon": {
+"key": "m|砰！马桶变成了一条龙！",
+"off": 1,
+"heard": "喷马桶便成了一条龙",
+"len": 2.31,
+"best": 1
+},
+"loo-place-baby-moon": {
+"key": "f|从那天起，宝宝每天都在月亮上上厕所。",
+"off": 0,
+"heard": "从那天起宝宝每天都在月亮上上厕所",
+"len": 4.36
+},
+"loo-place-baby-school": {
+"key": "f|从那天起，宝宝每天都在学校里上厕所。",
+"off": 0,
+"heard": "从那天起宝宝每天都在学校里上厕所",
+"len": 4.28
+},
+"loo-place-baby-sea": {
+"key": "f|从那天起，宝宝每天都在海里上厕所。",
+"off": 0,
+"heard": "从那天起宝宝每天都在海里上厕所",
+"len": 4.11
+},
+"loo-place-baby-tree": {
+"key": "f|从那天起，宝宝每天都在树上上厕所。",
+"off": 0,
+"heard": "从那天起宝宝每天都在树上上厕所",
+"len": 4.2
+},
+"loo-place-baby-train": {
+"key": "f|从那天起，宝宝每天都在火车上上厕所。",
+"off": 0,
+"heard": "从那天起宝宝每天都在火车上上厕所",
+"len": 4.36
+},
+"loo-place-baby-car": {
+"key": "f|从那天起，宝宝每天都在老师的车里上厕所。",
+"off": 0,
+"heard": "从那天起宝宝每天都在老师的车里上厕所",
+"len": 4.56
+},
+"loo-place-king-moon": {
+"key": "f|从那天起，国王每天都在月亮上上厕所。",
+"off": 0,
+"heard": "从那天起国王每天都在月亮上上厕所",
+"len": 4.25
+},
+"loo-place-king-school": {
+"key": "f|从那天起，国王每天都在学校里上厕所。",
+"off": 0,
+"heard": "从那天起国王每天都在学校里上厕所",
+"len": 4.16
+},
+"loo-place-king-sea": {
+"key": "f|从那天起，国王每天都在海里上厕所。",
+"off": 0,
+"heard": "从那天起国王每天都在海里上厕所",
+"len": 4.03
+},
+"loo-place-king-tree": {
+"key": "f|从那天起，国王每天都在树上上厕所。",
+"off": 0,
+"heard": "从那天起国王每天都在树上上厕所",
+"len": 4.18
+},
+"loo-place-king-train": {
+"key": "f|从那天起，国王每天都在火车上上厕所。",
+"off": 0,
+"heard": "从那天起国王每天都在火车上上厕所",
+"len": 4.86
+},
+"loo-place-king-car": {
+"key": "f|从那天起，国王每天都在老师的车里上厕所。",
+"off": 0,
+"heard": "从那天起国王每天都在老师的车里上厕所",
+"len": 4.61
+},
+"loo-place-pirate-moon": {
+"key": "f|从那天起，海盗每天都在月亮上上厕所。",
+"off": 0,
+"heard": "从那天起海到每天都在月亮上上厕所",
+"len": 4.38
+},
+"loo-place-pirate-school": {
+"key": "f|从那天起，海盗每天都在学校里上厕所。",
+"off": 0,
+"heard": "从那天起海到每天都在学校里上厕所",
+"len": 4.24
+},
+"loo-place-pirate-sea": {
+"key": "f|从那天起，海盗每天都在海里上厕所。",
+"off": 0,
+"heard": "从那天起海盗每天都在海里上厕所",
+"len": 4.08
+},
+"loo-place-pirate-tree": {
+"key": "f|从那天起，海盗每天都在树上上厕所。",
+"off": 0,
+"heard": "从那天起海盗每天都在树上上厕所",
+"len": 4.1
+},
+"loo-place-pirate-train": {
+"key": "f|从那天起，海盗每天都在火车上上厕所。",
+"off": 0,
+"heard": "从那天起海盗每天都在火车上上厕所",
+"len": 4.28
+},
+"loo-place-pirate-car": {
+"key": "f|从那天起，海盗每天都在老师的车里上厕所。",
+"off": 0,
+"heard": "从那天起海到每天都在老师的车里上厕所",
+"len": 4.51
+},
+"loo-place-teacher-moon": {
+"key": "f|从那天起，老师每天都在月亮上上厕所。",
+"off": 0,
+"heard": "从那天起老师每天都在月亮上上厕所",
+"len": 4.44
+},
+"loo-place-teacher-school": {
+"key": "f|从那天起，老师每天都在学校里上厕所。",
+"off": 0,
+"heard": "从那天起老师每天都在学校里上厕所",
+"len": 4.36
+},
+"loo-place-teacher-sea": {
+"key": "f|从那天起，老师每天都在海里上厕所。",
+"off": 0,
+"heard": "从那天起老师每天都在海里上厕所",
+"len": 4.19
+},
+"loo-place-teacher-tree": {
+"key": "f|从那天起，老师每天都在树上上厕所。",
+"off": 0,
+"heard": "从那天起老师每天都在树上上厕所",
+"len": 4.31
+},
+"loo-place-teacher-train": {
+"key": "f|从那天起，老师每天都在火车上上厕所。",
+"off": 0,
+"heard": "从那天起老师每天都在火车上上厕所",
+"len": 4.44
+},
+"loo-place-teacher-car": {
+"key": "f|从那天起，老师每天都在老师的车里上厕所。",
+"off": 0,
+"heard": "从那天起老师每天都在老师的车里上厕所",
+"len": 4.67
+},
+"loo-place-grandma-moon": {
+"key": "f|从那天起，奶奶每天都在月亮上上厕所。",
+"off": 0,
+"heard": "从那天起奶奶每天都在月亮上上厕所",
+"len": 4.36
+},
+"loo-place-grandma-school": {
+"key": "f|从那天起，奶奶每天都在学校里上厕所。",
+"off": 0,
+"heard": "从那天起奶奶每天都在学校里上厕所",
+"len": 4.25
+},
+"loo-place-grandma-sea": {
+"key": "f|从那天起，奶奶每天都在海里上厕所。",
+"off": 0,
+"heard": "从那天起奶奶每天都在海里上厕所",
+"len": 4.13
+},
+"loo-place-grandma-tree": {
+"key": "f|从那天起，奶奶每天都在树上上厕所。",
+"off": 0,
+"heard": "从那天起奶奶每天都在树上上厕所",
+"len": 4.21
+},
+"loo-place-grandma-train": {
+"key": "f|从那天起，奶奶每天都在火车上上厕所。",
+"off": 0,
+"heard": "从那天起奶奶每天都在火车上上厕所",
+"len": 4.32
+},
+"loo-place-grandma-car": {
+"key": "f|从那天起，奶奶每天都在老师的车里上厕所。",
+"off": 0,
+"heard": "从那天起奶奶每天都在老师的车里上厕所",
+"len": 4.55
+},
+"loo-place-pig-moon": {
+"key": "f|从那天起，小猪每天都在月亮上上厕所。",
+"off": 0,
+"heard": "从那天起小猪每天都在月亮上上厕所",
+"len": 4.47
+},
+"loo-place-pig-school": {
+"key": "f|从那天起，小猪每天都在学校里上厕所。",
+"off": 0,
+"heard": "从那天起小猪每天都在学校里上厕所",
+"len": 4.34
+},
+"loo-place-pig-sea": {
+"key": "f|从那天起，小猪每天都在海里上厕所。",
+"off": 0,
+"heard": "从那天起小猪每天都在海里上厕所",
+"len": 4.19
+},
+"loo-place-pig-tree": {
+"key": "f|从那天起，小猪每天都在树上上厕所。",
+"off": 0,
+"heard": "从那天起小猪每天都在树上上厕所",
+"len": 4.35
+},
+"loo-place-pig-train": {
+"key": "f|从那天起，小猪每天都在火车上上厕所。",
+"off": 0,
+"heard": "从那天起小猪每天都在火车上上厕所",
+"len": 4.4
+},
+"loo-place-pig-car": {
+"key": "f|从那天起，小猪每天都在老师的车里上厕所。",
+"off": 0,
+"heard": "从那天起小猪每天都在老师的车里上厕所",
+"len": 4.64
+},
+"ask-loo-0-0": {
+"key": "f|上厕所的人很小。",
+"off": 0,
+"heard": "上厕所的人很小",
+"len": 2.47
+},
+"ask-loo-0-1": {
+"key": "f|马桶里的东西有很多脚。",
+"off": 0,
+"heard": "马桶里的东西有很多角",
+"len": 2.97
+},
+"ask-loo-1-0": {
+"key": "m|马桶里的动物很大。",
+"off": 0,
+"heard": "马桶里的动物很大",
+"len": 1.73
+},
+"ask-loo-1-1": {
+"key": "m|它要吃甜的东西。",
+"off": 0,
+"heard": "他要吃甜的东西",
+"len": 1.85
+},
+"ask-loo-1-2": {
+"key": "m|没有人放屁。",
+"off": 0,
+"heard": "没有人放屁",
+"len": 1.37
+},
+"ask-loo-2-0": {
+"key": "f|国王不在家。",
+"off": 0,
+"heard": "国王不在家",
+"len": 1.71
+},
+"ask-loo-2-1": {
+"key": "f|马桶里有一个人。",
+"off": 0,
+"heard": "马桶里有一个人",
+"len": 2.22
+},
+"ask-loo-2-2": {
+"key": "f|她要吃纸。",
+"off": 0,
+"heard": "他要吃纸",
+"len": 1.42,
+"best": 1
+},
+"ask-loo-2-3": {
+"key": "f|最后，马桶会飞。",
+"off": 0,
+"heard": "最后马桶会飞",
+"len": 2.19
+},
+"ask-loo-2-4": {
+"key": "f|以后，大家在学校上厕所。",
+"off": 0,
+"heard": "以后大家在学校上厕所",
+"len": 3.17
+},
+"lava-food-king-chili": {
+"key": "f|国王吃了一百个辣椒。",
+"off": 0,
+"heard": "国王吃了一百个辣椒",
+"len": 2.52
+},
+"lava-food-king-bun": {
+"key": "f|国王吃了一百个包子。",
+"off": 0,
+"heard": "国王吃了一百个包子",
+"len": 2.51
+},
+"lava-food-king-melon": {
+"key": "f|国王吃了一百个西瓜。",
+"off": 0,
+"heard": "国王吃了一百个西瓜",
+"len": 2.48
+},
+"lava-food-king-tofu": {
+"key": "f|国王吃了一百块臭豆腐。",
+"off": 0,
+"heard": "国王吃了一百块臭豆腐",
+"len": 2.92
+},
+"lava-food-king-noodles": {
+"key": "f|国王吃了一百碗面条。",
+"off": 0,
+"heard": "国王吃了一百碗面条",
+"len": 2.67
+},
+"lava-food-king-booger": {
+"key": "f|国王吃了一百个鼻屎。",
+"off": 0,
+"heard": "国王吃了一百个鼻屎",
+"len": 2.6
+},
+"lava-food-dino-chili": {
+"key": "f|恐龙吃了一百个辣椒。",
+"off": 0,
+"heard": "恐龙吃了一百个辣椒",
+"len": 2.61
+},
+"lava-food-dino-bun": {
+"key": "f|恐龙吃了一百个包子。",
+"off": 0,
+"heard": "恐龙吃了一百个包子",
+"len": 2.6
+},
+"lava-food-dino-melon": {
+"key": "f|恐龙吃了一百个西瓜。",
+"off": 0,
+"heard": "恐龙吃了一百个西瓜",
+"len": 2.57
+},
+"lava-food-dino-tofu": {
+"key": "f|恐龙吃了一百块臭豆腐。",
+"off": 0,
+"heard": "恐龙吃了一百块臭豆腐",
+"len": 2.98
+},
+"lava-food-dino-noodles": {
+"key": "f|恐龙吃了一百碗面条。",
+"off": 0,
+"heard": "恐龙吃了一百碗面条",
+"len": 2.7
+},
+"lava-food-dino-booger": {
+"key": "f|恐龙吃了一百个鼻屎。",
+"off": 0,
+"heard": "恐龙吃了一百个鼻屎",
+"len": 2.65
+},
+"lava-food-grandma-chili": {
+"key": "f|奶奶吃了一百个辣椒。",
+"off": 0,
+"heard": "奶奶吃了一百个辣椒",
+"len": 2.54
+},
+"lava-food-grandma-bun": {
+"key": "f|奶奶吃了一百个包子。",
+"off": 0,
+"heard": "奶奶吃了一百个包子",
+"len": 2.52
+},
+"lava-food-grandma-melon": {
+"key": "f|奶奶吃了一百个西瓜。",
+"off": 0,
+"heard": "奶奶吃了一百个西瓜",
+"len": 2.49
+},
+"lava-food-grandma-tofu": {
+"key": "f|奶奶吃了一百块臭豆腐。",
+"off": 0,
+"heard": "奶奶吃了一百块臭豆腐",
+"len": 2.88
+},
+"lava-food-grandma-noodles": {
+"key": "f|奶奶吃了一百碗面条。",
+"off": 0,
+"heard": "奶奶吃了一百碗面条",
+"len": 2.69
+},
+"lava-food-grandma-booger": {
+"key": "f|奶奶吃了一百个鼻屎。",
+"off": 0,
+"heard": "奶奶吃了一百个鼻屎",
+"len": 2.57
+},
+"lava-food-teacher-chili": {
+"key": "f|老师吃了一百个辣椒。",
+"off": 0,
+"heard": "老师吃了一百个辣椒",
+"len": 2.52
+},
+"lava-food-teacher-bun": {
+"key": "f|老师吃了一百个包子。",
+"off": 0,
+"heard": "老师吃了一百个包子",
+"len": 2.49
+},
+"lava-food-teacher-melon": {
+"key": "f|老师吃了一百个西瓜。",
+"off": 0,
+"heard": "老师吃了一百个西瓜",
+"len": 2.47
+},
+"lava-food-teacher-tofu": {
+"key": "f|老师吃了一百块臭豆腐。",
+"off": 0,
+"heard": "老师吃了一百块臭豆腐",
+"len": 2.91
+},
+"lava-food-teacher-noodles": {
+"key": "f|老师吃了一百碗面条。",
+"off": 0,
+"heard": "老师吃了一百碗面条",
+"len": 2.61
+},
+"lava-food-teacher-booger": {
+"key": "f|老师吃了一百个鼻屎。",
+"off": 0,
+"heard": "老师吃了一百个鼻屎",
+"len": 2.57
+},
+"lava-food-princess-chili": {
+"key": "f|公主吃了一百个辣椒。",
+"off": 0,
+"heard": "公主吃了一百个辣椒",
+"len": 2.53
+},
+"lava-food-princess-bun": {
+"key": "f|公主吃了一百个包子。",
+"off": 0,
+"heard": "公主吃了一百个包子",
+"len": 2.53
+},
+"lava-food-princess-melon": {
+"key": "f|公主吃了一百个西瓜。",
+"off": 0,
+"heard": "公主吃了一百个西瓜",
+"len": 2.48
+},
+"lava-food-princess-tofu": {
+"key": "f|公主吃了一百块臭豆腐。",
+"off": 0,
+"heard": "公主吃了一百块臭豆腐",
+"len": 2.9
+},
+"lava-food-princess-noodles": {
+"key": "f|公主吃了一百碗面条。",
+"off": 0,
+"heard": "公主吃了一百碗面条",
+"len": 2.7
+},
+"lava-food-princess-booger": {
+"key": "f|公主吃了一百个鼻屎。",
+"off": 0,
+"heard": "公主吃了一百个鼻屎",
+"len": 2.59
+},
+"lava-food-robot-chili": {
+"key": "f|机器人吃了一百个辣椒。",
+"off": 0,
+"heard": "机器人吃了一百个辣椒",
+"len": 2.74
+},
+"lava-food-robot-bun": {
+"key": "f|机器人吃了一百个包子。",
+"off": 0,
+"heard": "机器人吃了一百个包子",
+"len": 2.72
+},
+"lava-food-robot-melon": {
+"key": "f|机器人吃了一百个西瓜。",
+"off": 0,
+"heard": "机器人吃了一百个西瓜",
+"len": 2.69
+},
+"lava-food-robot-tofu": {
+"key": "f|机器人吃了一百块臭豆腐。",
+"off": 0,
+"heard": "机器人吃了一百块臭豆腐",
+"len": 3.22
+},
+"lava-food-robot-noodles": {
+"key": "f|机器人吃了一百碗面条。",
+"off": 0,
+"heard": "机器人吃了一百碗面条",
+"len": 2.84
+},
+"lava-food-robot-booger": {
+"key": "f|机器人吃了一百个鼻屎。",
+"off": 0,
+"heard": "机器人吃了一百个鼻屎",
+"len": 2.8
+},
+"lava-adj-hot": {
+"key": "m|他的屁股变得很热。",
+"off": 0,
+"heard": "他的屁股变得很热",
+"len": 2.02
+},
+"lava-adj-big": {
+"key": "m|他的屁股变得很大。",
+"off": 0,
+"heard": "他的屁股变得很大",
+"len": 1.94
+},
+"lava-adj-red": {
+"key": "m|他的屁股变得很红。",
+"off": 0,
+"heard": "他的屁股变得很红",
+"len": 2.01
+},
+"lava-adj-stinky": {
+"key": "m|他的屁股变得很臭。",
+"off": 0,
+"heard": "他的屁股变得很臭",
+"len": 2.04
+},
+"lava-adj-bright": {
+"key": "m|他的屁股变得很亮。",
+"off": 0,
+"heard": "他的屁股变得很亮",
+"len": 1.98
+},
+"lava-adj-itchy": {
+"key": "m|他的屁股变得很痒。",
+"off": 0,
+"heard": "他的屁股变得很痒",
+"len": 1.98
+},
+"lava-out-lava": {
+"key": "f|突然，屁股里飞出了岩浆！",
+"off": 0,
+"heard": "突然屁股里飞出了岩浆",
+"len": 2.93
+},
+"lava-out-chicken": {
+"key": "f|突然，屁股里飞出了一只鸡！",
+"off": 0,
+"heard": "突然屁股里飞出了一只鸡",
+"len": 2.84
+},
+"lava-out-rainbow": {
+"key": "f|突然，屁股里飞出了一道彩虹！",
+"off": 0,
+"heard": "突然屁股里飞出了一道彩虹",
+"len": 3.29
+},
+"lava-out-buns": {
+"key": "f|突然，屁股里飞出了一百个包子！",
+"off": 0,
+"heard": "突然屁股里飞出了一百个包子",
+"len": 3.45
+},
+"lava-out-plane": {
+"key": "f|突然，屁股里飞出了一架飞机！",
+"off": 0,
+"heard": "突然屁股里飞出了一架飞机",
+"len": 3.43
+},
+"lava-out-bubbles": {
+"key": "f|突然，屁股里飞出了很多泡泡！",
+"off": 0,
+"heard": "突然屁股里飞出了很多泡泡",
+"len": 3.33
+},
+"lava-place-moon": {
+"key": "m|砰！大屁把海盗吹到了月亮上。",
+"off": 0,
+"heard": "烹大屁把海盗吹到了月亮上",
+"len": 2.87
+},
+"lava-place-toilet": {
+"key": "m|砰！大屁把海盗吹到了马桶里。",
+"off": 0,
+"heard": "烹大屁把海盗吹到了马桶里",
+"len": 2.8
+},
+"lava-place-tree": {
+"key": "m|砰！大屁把海盗吹到了树上。",
+"off": 0,
+"heard": "烹大琵拔海盗吹到了树上",
+"len": 2.57
+},
+"lava-place-sea": {
+"key": "m|砰！大屁把海盗吹到了海里。",
+"off": 0,
+"heard": "烹大屁把海盗吹到了海里",
+"len": 2.57
+},
+"lava-place-school": {
+"key": "m|砰！大屁把海盗吹到了学校里。",
+"off": 0,
+"heard": "烹大屁把海盗吹到了学校里",
+"len": 2.85
+},
+"lava-place-hill": {
+"key": "m|砰！大屁把海盗吹到了山上。",
+"off": 0,
+"heard": "烹大屁拔海盗吹到了山上",
+"len": 2.6
+},
+"lava-wear-diaper": {
+"key": "f|医生说：快穿上尿布！",
+"off": 0,
+"heard": "医生说快穿上尿布",
+"len": 2.62
+},
+"lava-wear-undies": {
+"key": "f|医生说：快穿上三条内裤！",
+"off": 0,
+"heard": "医生说快穿上三条内裤",
+"len": 3.06
+},
+"lava-wear-skirt": {
+"key": "f|医生说：快穿上裙子！",
+"off": 0,
+"heard": "医生说快穿上裙子",
+"len": 2.69
+},
+"lava-wear-ice": {
+"key": "f|医生说：快穿上冰裤子！",
+"off": 0,
+"heard": "医生说快穿上冰裤子",
+"len": 2.91
+},
+"lava-wear-raincoat": {
+"key": "f|医生说：快穿上雨衣！",
+"off": 0,
+"heard": "医生说快穿上雨衣",
+"len": 2.6
+},
+"lava-wear-robe": {
+"key": "f|医生说：快穿上国王的衣服！",
+"off": 0,
+"heard": "医生说快穿上国王的衣服",
+"len": 3.14
+},
+"lava-use-king-bread": {
+"key": "m|从此，大家用国王的屁股烤面包。",
+"off": 0,
+"heard": "从此大家用国王的屁股烤面包",
+"len": 3.21
+},
+"lava-use-king-noodles": {
+"key": "m|从此，大家用国王的屁股煮面条。",
+"off": 0,
+"heard": "从此大家用国王的屁股煮面条",
+"len": 3.26
+},
+"lava-use-king-fireworks": {
+"key": "m|从此，大家用国王的屁股放烟花。",
+"off": 0,
+"heard": "从此大家用国王的屁股放烟花",
+"len": 3.2
+},
+"lava-use-king-bath": {
+"key": "m|从此，大家用国王的屁股洗澡。",
+"off": 0,
+"heard": "从此大家用国王的屁股洗澡",
+"len": 3.19
+},
+"lava-use-king-read": {
+"key": "m|从此，大家用国王的屁股看书。",
+"off": 0,
+"heard": "从此大家用国王的屁股看书",
+"len": 3.2
+},
+"lava-use-king-rocket": {
+"key": "m|从此，大家用国王的屁股放火箭。",
+"off": 0,
+"heard": "从此大家用国王的屁股放火箭",
+"len": 3.17
+},
+"lava-use-dino-bread": {
+"key": "m|从此，大家用恐龙的屁股烤面包。",
+"off": 0,
+"heard": "从此大家用恐龙的屁股烤面包",
+"len": 3.22
+},
+"lava-use-dino-noodles": {
+"key": "m|从此，大家用恐龙的屁股煮面条。",
+"off": 0,
+"heard": "从此大家用恐龙的屁股煮面条",
+"len": 3.27
+},
+"lava-use-dino-fireworks": {
+"key": "m|从此，大家用恐龙的屁股放烟花。",
+"off": 0,
+"heard": "从此大家用恐龙的屁股放烟花",
+"len": 3.19
+},
+"lava-use-dino-bath": {
+"key": "m|从此，大家用恐龙的屁股洗澡。",
+"off": 0,
+"heard": "从此大家用恐龙的屁股洗澡",
+"len": 3.03
+},
+"lava-use-dino-read": {
+"key": "m|从此，大家用恐龙的屁股看书。",
+"off": 0,
+"heard": "从此大家用恐龙的屁股看书",
+"len": 3.03
+},
+"lava-use-dino-rocket": {
+"key": "m|从此，大家用恐龙的屁股放火箭。",
+"off": 0,
+"heard": "从此大家用恐龙的屁股放火箭",
+"len": 3.17
+},
+"lava-use-grandma-bread": {
+"key": "m|从此，大家用奶奶的屁股烤面包。",
+"off": 0,
+"heard": "从此大家用奶奶的屁股烤面包",
+"len": 3.18
+},
+"lava-use-grandma-noodles": {
+"key": "m|从此，大家用奶奶的屁股煮面条。",
+"off": 0,
+"heard": "从此大家用奶奶的屁股煮面条",
+"len": 3.34
+},
+"lava-use-grandma-fireworks": {
+"key": "m|从此，大家用奶奶的屁股放烟花。",
+"off": 0,
+"heard": "从此大家用奶奶的屁股放烟花",
+"len": 3.23
+},
+"lava-use-grandma-bath": {
+"key": "m|从此，大家用奶奶的屁股洗澡。",
+"off": 0,
+"heard": "从此大家用奶奶的屁股洗澡",
+"len": 3.09,
+"best": 1
+},
+"lava-use-grandma-read": {
+"key": "m|从此，大家用奶奶的屁股看书。",
+"off": 0,
+"heard": "从此大家用奶奶的屁股看书",
+"len": 3.31,
+"best": 1
+},
+"lava-use-grandma-rocket": {
+"key": "m|从此，大家用奶奶的屁股放火箭。",
+"off": 0,
+"heard": "从此大家用奶奶的屁股放火箭",
+"len": 3.22
+},
+"lava-use-teacher-bread": {
+"key": "m|从此，大家用老师的屁股烤面包。",
+"off": 0,
+"heard": "从此大家用老师的屁股烤面包",
+"len": 3.13
+},
+"lava-use-teacher-noodles": {
+"key": "m|从此，大家用老师的屁股煮面条。",
+"off": 0,
+"heard": "从此大家用老师的屁股煮面条",
+"len": 3.21
+},
+"lava-use-teacher-fireworks": {
+"key": "m|从此，大家用老师的屁股放烟花。",
+"off": 0,
+"heard": "从此大家用老师的屁股放烟花",
+"len": 3.18
+},
+"lava-use-teacher-bath": {
+"key": "m|从此，大家用老师的屁股洗澡。",
+"off": 0,
+"heard": "从此大家用老师的屁股洗澡",
+"len": 3.11
+},
+"lava-use-teacher-read": {
+"key": "m|从此，大家用老师的屁股看书。",
+"off": 0,
+"heard": "从此大家用老师的屁股看书",
+"len": 3.06
+},
+"lava-use-teacher-rocket": {
+"key": "m|从此，大家用老师的屁股放火箭。",
+"off": 0,
+"heard": "从此大家用老师的屁股放火箭",
+"len": 3.2
+},
+"lava-use-princess-bread": {
+"key": "m|从此，大家用公主的屁股烤面包。",
+"off": 0,
+"heard": "从此大家用公主的屁股烤面包",
+"len": 3.15
+},
+"lava-use-princess-noodles": {
+"key": "m|从此，大家用公主的屁股煮面条。",
+"off": 0,
+"heard": "从此大家用公主的屁股煮面条",
+"len": 3.19
+},
+"lava-use-princess-fireworks": {
+"key": "m|从此，大家用公主的屁股放烟花。",
+"off": 0,
+"heard": "从此大家用公主的屁股放烟花",
+"len": 3.12
+},
+"lava-use-princess-bath": {
+"key": "m|从此，大家用公主的屁股洗澡。",
+"off": 0,
+"heard": "从此大家用公主的屁股洗澡",
+"len": 3.09
+},
+"lava-use-princess-read": {
+"key": "m|从此，大家用公主的屁股看书。",
+"off": 0,
+"heard": "从此大家用公主的屁股看书",
+"len": 2.94
+},
+"lava-use-princess-rocket": {
+"key": "m|从此，大家用公主的屁股放火箭。",
+"off": 0,
+"heard": "从此大家用公主的屁股放火箭",
+"len": 3.16
+},
+"lava-use-robot-bread": {
+"key": "m|从此，大家用机器人的屁股烤面包。",
+"off": 0,
+"heard": "从此大家用机器人的屁股烤面包",
+"len": 3.35
+},
+"lava-use-robot-noodles": {
+"key": "m|从此，大家用机器人的屁股煮面条。",
+"off": 0,
+"heard": "从此大家用机器人的屁股煮面条",
+"len": 3.46
+},
+"lava-use-robot-fireworks": {
+"key": "m|从此，大家用机器人的屁股放烟花。",
+"off": 0,
+"heard": "从此大家用机器人的屁股放烟花",
+"len": 3.39
+},
+"lava-use-robot-bath": {
+"key": "m|从此，大家用机器人的屁股洗澡。",
+"off": 0,
+"heard": "从此大家用机器人的屁股洗澡",
+"len": 3.3
+},
+"lava-use-robot-read": {
+"key": "m|从此，大家用机器人的屁股看书。",
+"off": 0,
+"heard": "从此大家用机器人的屁股看书",
+"len": 3.23
+},
+"lava-use-robot-rocket": {
+"key": "m|从此，大家用机器人的屁股放火箭。",
+"off": 0,
+"heard": "从此大家用机器人的屁股放火箭",
+"len": 3.35
+},
+"ask-lava-0-0": {
+"key": "f|这是老师的故事。",
+"off": 0,
+"heard": "这是老师的故事",
+"len": 2.2
+},
+"ask-lava-0-1": {
+"key": "f|她喜欢吃水果。",
+"off": 0,
+"heard": "他喜欢吃水果",
+"len": 2.2
+},
+"ask-lava-0-2": {
+"key": "f|海盗去了月亮上。",
+"off": 0,
+"heard": "亥盗去了月亮上",
+"len": 2.26
+},
+"ask-lava-1-0": {
+"key": "m|屁股里飞出了可以吃的东西。",
+"off": 0,
+"heard": "屁股里飞出了可以吃的东西",
+"len": 2.66
+},
+"ask-lava-1-1": {
+"key": "m|海盗身上很湿。",
+"off": 0,
+"heard": "海盗身上很湿",
+"len": 1.78
+},
+"ask-lava-1-2": {
+"key": "m|医生不喜欢裤子。",
+"off": 0,
+"heard": "医生不喜欢裤子",
+"len": 1.93
+},
+"ask-lava-2-0": {
+"key": "f|吃东西的不是人，也不是动物。",
+"off": 0,
+"heard": "吃东西的不是人也不是动物",
+"len": 3.96
+},
+"ask-lava-2-1": {
+"key": "f|屁股像晚上的灯。",
+"off": 0,
+"heard": "屁股像晚上的灯",
+"len": 2.27
+},
+"ask-lava-2-2": {
+"key": "f|飞出的东西有七种颜色。",
+"off": 0,
+"heard": "飞出的东西有七种颜色",
+"len": 2.67,
+"best": 1
+},
+"ask-lava-2-3": {
+"key": "f|衣服很冷。",
+"off": 0,
+"heard": "衣服很冷",
+"len": 1.45
+},
+"ask-lava-2-4": {
+"key": "f|最后，大家有面包吃。",
+"off": 0,
+"heard": "最后大家有面包吃",
+"len": 2.61
+},
+"hunt-ride-mermaid-toilet": {
+"key": "m|美人鱼坐着马桶去找宝贝。",
+"off": 0,
+"heard": "美人鱼坐着马桶去找宝贝",
+"len": 2.75
+},
+"hunt-ride-mermaid-poop": {
+"key": "m|美人鱼坐着一坨大便去找宝贝。",
+"off": 0,
+"heard": "美人鱼坐着依坨大便去找宝贝",
+"len": 3.06
+},
+"hunt-ride-mermaid-plane": {
+"key": "m|美人鱼坐着飞机去找宝贝。",
+"off": 0,
+"heard": "美人鱼坐着飞机去找宝贝",
+"len": 2.67
+},
+"hunt-ride-mermaid-cake": {
+"key": "m|美人鱼坐着一个大蛋糕去找宝贝。",
+"off": 0,
+"heard": "美人鱼坐着一个大蛋高去找宝贝",
+"len": 3.04
+},
+"hunt-ride-mermaid-chicken": {
+"key": "m|美人鱼坐着一只鸡去找宝贝。",
+"off": 0,
+"heard": "美人鱼坐着一只鸡去找宝贝",
+"len": 2.83
+},
+"hunt-ride-mermaid-rocket": {
+"key": "m|美人鱼坐着火箭去找宝贝。",
+"off": 2,
+"heard": "美人鱼坐着或见去找宝贝",
+"len": 2.3,
+"best": 1
+},
+"hunt-ride-pig-toilet": {
+"key": "m|小猪坐着马桶去找宝贝。",
+"off": 0,
+"heard": "小猪坐着马桶去找宝贝",
+"len": 2.57
+},
+"hunt-ride-pig-poop": {
+"key": "m|小猪坐着一坨大便去找宝贝。",
+"off": 0,
+"heard": "小猪坐着依坨大便去找宝贝",
+"len": 3.06
+},
+"hunt-ride-pig-plane": {
+"key": "m|小猪坐着飞机去找宝贝。",
+"off": 0,
+"heard": "小猪坐着飞机去找宝贝",
+"len": 2.65
+},
+"hunt-ride-pig-cake": {
+"key": "m|小猪坐着一个大蛋糕去找宝贝。",
+"off": 0,
+"heard": "小朱坐着一个大蛋高去找宝贝",
+"len": 3.05
+},
+"hunt-ride-pig-chicken": {
+"key": "m|小猪坐着一只鸡去找宝贝。",
+"off": 0,
+"heard": "小猪坐着一只鸡去找宝贝",
+"len": 2.73
+},
+"hunt-ride-pig-rocket": {
+"key": "m|小猪坐着火箭去找宝贝。",
+"off": 0,
+"heard": "小猪做着火箭去找宝贝",
+"len": 2.66,
+"best": 1
+},
+"hunt-ride-grandma-toilet": {
+"key": "m|奶奶坐着马桶去找宝贝。",
+"off": 0,
+"heard": "奶奶坐着马桶去找宝贝",
+"len": 2.58
+},
+"hunt-ride-grandma-poop": {
+"key": "m|奶奶坐着一坨大便去找宝贝。",
+"off": 0,
+"heard": "奶奶坐着依坨大便去找宝贝",
+"len": 3.07
+},
+"hunt-ride-grandma-plane": {
+"key": "m|奶奶坐着飞机去找宝贝。",
+"off": 0,
+"heard": "奶奶坐着飞机去找宝贝",
+"len": 2.63
+},
+"hunt-ride-grandma-cake": {
+"key": "m|奶奶坐着一个大蛋糕去找宝贝。",
+"off": 0,
+"heard": "奶奶坐着一个大蛋高去找宝贝",
+"len": 3.02
+},
+"hunt-ride-grandma-chicken": {
+"key": "m|奶奶坐着一只鸡去找宝贝。",
+"off": 0,
+"heard": "奶奶坐着一只鸡去找宝贝",
+"len": 2.78
+},
+"hunt-ride-grandma-rocket": {
+"key": "m|奶奶坐着火箭去找宝贝。",
+"off": 0,
+"heard": "奶奶坐着火箭去找宝贝",
+"len": 2.66,
+"best": 1
+},
+"hunt-ride-baby-toilet": {
+"key": "m|宝宝坐着马桶去找宝贝。",
+"off": 0,
+"heard": "宝宝坐着马桶去找宝贝",
+"len": 2.56
+},
+"hunt-ride-baby-poop": {
+"key": "m|宝宝坐着一坨大便去找宝贝。",
+"off": 0,
+"heard": "宝宝坐着依坨大便去找宝贝",
+"len": 3.08
+},
+"hunt-ride-baby-plane": {
+"key": "m|宝宝坐着飞机去找宝贝。",
+"off": 0,
+"heard": "宝宝坐着飞机去找宝贝",
+"len": 2.58
+},
+"hunt-ride-baby-cake": {
+"key": "m|宝宝坐着一个大蛋糕去找宝贝。",
+"off": 0,
+"heard": "宝宝坐着一个大蛋高去找宝贝",
+"len": 3.09
+},
+"hunt-ride-baby-chicken": {
+"key": "m|宝宝坐着一只鸡去找宝贝。",
+"off": 0,
+"heard": "宝宝坐着一只鸡去找宝贝",
+"len": 2.71
+},
+"hunt-ride-baby-rocket": {
+"key": "m|宝宝坐着火箭去找宝贝。",
+"off": 0,
+"heard": "宝宝坐着火箭去找宝贝",
+"len": 3.02
+},
+"hunt-ride-elephant-toilet": {
+"key": "m|大象坐着马桶去找宝贝。",
+"off": 0,
+"heard": "大象坐着马桶去找宝贝",
+"len": 2.55
+},
+"hunt-ride-elephant-poop": {
+"key": "m|大象坐着一坨大便去找宝贝。",
+"off": 0,
+"heard": "大象坐着一坨大便去找宝贝",
+"len": 2.95
+},
+"hunt-ride-elephant-plane": {
+"key": "m|大象坐着飞机去找宝贝。",
+"off": 0,
+"heard": "大象坐着飞机去找宝贝",
+"len": 2.6
+},
+"hunt-ride-elephant-cake": {
+"key": "m|大象坐着一个大蛋糕去找宝贝。",
+"off": 0,
+"heard": "大象坐着一个大蛋高去找宝贝",
+"len": 3.11
+},
+"hunt-ride-elephant-chicken": {
+"key": "m|大象坐着一只鸡去找宝贝。",
+"off": 0,
+"heard": "大象坐着一只鸡去找宝贝",
+"len": 2.72
+},
+"hunt-ride-elephant-rocket": {
+"key": "m|大象坐着火箭去找宝贝。",
+"off": 2,
+"heard": "大象坐着或箭去找宝贝",
+"len": 2.46,
+"best": 1
+},
+"hunt-ride-octopus-toilet": {
+"key": "m|章鱼坐着马桶去找宝贝。",
+"off": 0,
+"heard": "章鱼坐着马桶去找宝贝",
+"len": 2.55
+},
+"hunt-ride-octopus-poop": {
+"key": "m|章鱼坐着一坨大便去找宝贝。",
+"off": 0,
+"heard": "章鱼坐着一坨大便去找宝贝",
+"len": 2.91
+},
+"hunt-ride-octopus-plane": {
+"key": "m|章鱼坐着飞机去找宝贝。",
+"off": 0,
+"heard": "章鱼坐着飞机去找宝贝",
+"len": 2.61
+},
+"hunt-ride-octopus-cake": {
+"key": "m|章鱼坐着一个大蛋糕去找宝贝。",
+"off": 0,
+"heard": "章鱼坐着一个大蛋糕去找宝贝",
+"len": 2.91
+},
+"hunt-ride-octopus-chicken": {
+"key": "m|章鱼坐着一只鸡去找宝贝。",
+"off": 0,
+"heard": "章鱼坐着一只鸡去找宝贝",
+"len": 2.66
+},
+"hunt-ride-octopus-rocket": {
+"key": "m|章鱼坐着火箭去找宝贝。",
+"off": 0,
+"heard": "章鱼坐着火箭去找宝贝",
+"len": 2.65,
+"best": 1
+},
+"hunt-rain-snot": {
+"key": "f|路上下雨了，下的是鼻涕！",
+"off": 0,
+"heard": "路上下雨了下得是鼻涕",
+"len": 3.34
+},
+"hunt-rain-drool": {
+"key": "f|路上下雨了，下的是口水！",
+"off": 0,
+"heard": "路上下雨了下的是口水",
+"len": 3.82
+},
+"hunt-rain-pee": {
+"key": "f|路上下雨了，下的是尿！",
+"off": 0,
+"heard": "路上下雨了吓的是鸟",
+"len": 3.39
+},
+"hunt-rain-noodles": {
+"key": "f|路上下雨了，下的是面条！",
+"off": 0,
+"heard": "路上下雨了下的是面条",
+"len": 3.69
+},
+"hunt-rain-sock": {
+"key": "f|路上下雨了，下的是臭袜子！",
+"off": 0,
+"heard": "路上下雨了下的是臭袜子",
+"len": 3.99
+},
+"hunt-rain-fish": {
+"key": "f|路上下雨了，下的是鱼！",
+"off": 0,
+"heard": "路上下雨了下的是雨",
+"len": 3.11
+},
+"hunt-smell-flower": {
+"key": "m|海盗来了，他闻起来像花。",
+"off": 0,
+"heard": "海盗来了他闻起来像花",
+"len": 2.36
+},
+"hunt-smell-tofu": {
+"key": "m|海盗来了，他闻起来像臭豆腐。",
+"off": 0,
+"heard": "海盗来了他闻起来像臭豆腐",
+"len": 2.81
+},
+"hunt-smell-diaper": {
+"key": "m|海盗来了，他闻起来像尿布。",
+"off": 0,
+"heard": "海盗来了他闻起来向尿布",
+"len": 2.52
+},
+"hunt-smell-feet": {
+"key": "m|海盗来了，他闻起来像奶奶的脚。",
+"off": 0,
+"heard": "海盗来了他闻起来像奶奶的脚",
+"len": 3.0
+},
+"hunt-smell-fish": {
+"key": "m|海盗来了，他闻起来像鱼。",
+"off": 0,
+"heard": "海盗来了他闻起来像鱼",
+"len": 2.39
+},
+"hunt-smell-dinofart": {
+"key": "m|海盗来了，他闻起来像恐龙的屁。",
+"off": 0,
+"heard": "海盗来了他闻起来像恐龙的屁",
+"len": 2.93
+},
+"hunt-task-booger": {
+"key": "f|海盗说：想要宝贝，就吃我的鼻屎！",
+"off": 0,
+"heard": "嗨道说想要宝贝就吃我的鼻屎",
+"len": 4.5
+},
+"hunt-task-kiss": {
+"key": "f|海盗说：想要宝贝，就亲我的屁股！",
+"off": 0,
+"heard": "害道说想要宝贝就亲我的屁股",
+"len": 4.56
+},
+"hunt-task-undies": {
+"key": "f|海盗说：想要宝贝，就洗我的内裤！",
+"off": 0,
+"heard": "害盗说想要宝贝就洗我的内裤",
+"len": 4.44
+},
+"hunt-task-sing": {
+"key": "f|海盗说：想要宝贝，就给我唱歌！",
+"off": 0,
+"heard": "嗨道说想要宝贝就给我唱歌",
+"len": 4.26
+},
+"hunt-task-nails": {
+"key": "f|海盗说：想要宝贝，就剪我的指甲！",
+"off": 0,
+"heard": "害道说想要宝贝就剪我的指甲",
+"len": 4.56
+},
+"hunt-task-dance": {
+"key": "f|海盗说：想要宝贝，就跟我跳舞！",
+"off": 0,
+"heard": "嗨盗说想要宝贝就跟我跳舞",
+"len": 4.31
+},
+"hunt-loot-goldloo": {
+"key": "m|宝箱里有一个金马桶！",
+"off": 0,
+"heard": "报厢里有一个金马桶",
+"len": 2.21
+},
+"hunt-loot-farts": {
+"key": "m|宝箱里有一百个屁！",
+"off": 0,
+"heard": "爆厢里有一百个屁",
+"len": 2.09
+},
+"hunt-loot-dentures": {
+"key": "m|宝箱里有国王的假牙！",
+"off": 0,
+"heard": "宝厢里有国王的夹牙",
+"len": 2.19
+},
+"hunt-loot-dino": {
+"key": "m|宝箱里有一只恐龙！",
+"off": 0,
+"heard": "爆厢里有一只恐龙",
+"len": 2.11
+},
+"hunt-loot-money": {
+"key": "m|宝箱里有很多钱！",
+"off": 0,
+"heard": "报厢里有很多钱",
+"len": 2.0
+},
+"hunt-loot-booger": {
+"key": "m|宝箱里有一坨大鼻屎！",
+"off": 0,
+"heard": "爆厢里有一坨大鼻石",
+"len": 2.32
+},
+"hunt-keep-mermaid-head": {
+"key": "f|美人鱼很高兴，把它放在头上。",
+"off": 0,
+"heard": "美人鱼很高兴把它放在头上",
+"len": 4.24
+},
+"hunt-keep-mermaid-ate": {
+"key": "f|美人鱼很高兴，把它吃了。",
+"off": 0,
+"heard": "美人鱼很高兴把它吃了",
+"len": 3.63
+},
+"hunt-keep-mermaid-mom": {
+"key": "f|美人鱼很高兴，把它送给妈妈。",
+"off": 0,
+"heard": "美人鱼很高兴把它送给妈妈",
+"len": 4.05
+},
+"hunt-keep-mermaid-school": {
+"key": "f|美人鱼很高兴，把它带到学校。",
+"off": 0,
+"heard": "美人鱼很高兴把它带到学校",
+"len": 4.23
+},
+"hunt-keep-mermaid-bed": {
+"key": "f|美人鱼很高兴，把它放在床上。",
+"off": 0,
+"heard": "美人鱼很高兴把它放在床上",
+"len": 4.25
+},
+"hunt-keep-mermaid-wear": {
+"key": "f|美人鱼很高兴，把它穿在身上。",
+"off": 0,
+"heard": "美人鱼很高兴把它穿在身上",
+"len": 4.23
+},
+"hunt-keep-pig-head": {
+"key": "f|小猪很高兴，把它放在头上。",
+"off": 0,
+"heard": "小猪很高兴把它放在头上",
+"len": 4.14
+},
+"hunt-keep-pig-ate": {
+"key": "f|小猪很高兴，把它吃了。",
+"off": 0,
+"heard": "小猪很高兴把它吃了",
+"len": 3.53
+},
+"hunt-keep-pig-mom": {
+"key": "f|小猪很高兴，把它送给妈妈。",
+"off": 0,
+"heard": "小猪很高兴把它送给妈妈",
+"len": 3.96
+},
+"hunt-keep-pig-school": {
+"key": "f|小猪很高兴，把它带到学校。",
+"off": 0,
+"heard": "小猪很高兴把他带到学校",
+"len": 4.14
+},
+"hunt-keep-pig-bed": {
+"key": "f|小猪很高兴，把它放在床上。",
+"off": 0,
+"heard": "小猪很高兴把它放在床上",
+"len": 4.16
+},
+"hunt-keep-pig-wear": {
+"key": "f|小猪很高兴，把它穿在身上。",
+"off": 0,
+"heard": "小猪很高兴把它穿在身上",
+"len": 4.13
+},
+"hunt-keep-grandma-head": {
+"key": "f|奶奶很高兴，把它放在头上。",
+"off": 0,
+"heard": "奶奶很高兴把它放在头上",
+"len": 4.12
+},
+"hunt-keep-grandma-ate": {
+"key": "f|奶奶很高兴，把它吃了。",
+"off": 0,
+"heard": "奶奶很高兴把他吃了",
+"len": 3.52
+},
+"hunt-keep-grandma-mom": {
+"key": "f|奶奶很高兴，把它送给妈妈。",
+"off": 0,
+"heard": "奶奶很高兴把他送给妈妈",
+"len": 3.95
+},
+"hunt-keep-grandma-school": {
+"key": "f|奶奶很高兴，把它带到学校。",
+"off": 0,
+"heard": "奶奶很高兴把他带到学校",
+"len": 4.12
+},
+"hunt-keep-grandma-bed": {
+"key": "f|奶奶很高兴，把它放在床上。",
+"off": 0,
+"heard": "奶奶很高兴把它放在床上",
+"len": 4.14
+},
+"hunt-keep-grandma-wear": {
+"key": "f|奶奶很高兴，把它穿在身上。",
+"off": 0,
+"heard": "奶奶很高兴把它穿在身上",
+"len": 4.12
+},
+"hunt-keep-baby-head": {
+"key": "f|宝宝很高兴，把它放在头上。",
+"off": 0,
+"heard": "宝宝很高兴把它放在头上",
+"len": 3.97
+},
+"hunt-keep-baby-ate": {
+"key": "f|宝宝很高兴，把它吃了。",
+"off": 0,
+"heard": "宝宝很高兴把他吃了",
+"len": 3.36
+},
+"hunt-keep-baby-mom": {
+"key": "f|宝宝很高兴，把它送给妈妈。",
+"off": 0,
+"heard": "宝宝很高兴把它送给妈妈",
+"len": 3.79
+},
+"hunt-keep-baby-school": {
+"key": "f|宝宝很高兴，把它带到学校。",
+"off": 0,
+"heard": "宝宝很高兴把他带到学校",
+"len": 3.96
+},
+"hunt-keep-baby-bed": {
+"key": "f|宝宝很高兴，把它放在床上。",
+"off": 0,
+"heard": "宝宝很高兴把它放在床上",
+"len": 3.99
+},
+"hunt-keep-baby-wear": {
+"key": "f|宝宝很高兴，把它穿在身上。",
+"off": 0,
+"heard": "宝宝很高兴把它穿在身上",
+"len": 3.96
+},
+"hunt-keep-elephant-head": {
+"key": "f|大象很高兴，把它放在头上。",
+"off": 0,
+"heard": "大象很高兴把它放在头上",
+"len": 4.06
+},
+"hunt-keep-elephant-ate": {
+"key": "f|大象很高兴，把它吃了。",
+"off": 0,
+"heard": "大象很高兴把它吃了",
+"len": 3.45
+},
+"hunt-keep-elephant-mom": {
+"key": "f|大象很高兴，把它送给妈妈。",
+"off": 0,
+"heard": "大象很高兴把它送给妈妈",
+"len": 3.88
+},
+"hunt-keep-elephant-school": {
+"key": "f|大象很高兴，把它带到学校。",
+"off": 0,
+"heard": "大象很高兴把他带到学校",
+"len": 4.05
+},
+"hunt-keep-elephant-bed": {
+"key": "f|大象很高兴，把它放在床上。",
+"off": 0,
+"heard": "大象很高兴把它放在床上",
+"len": 4.08
+},
+"hunt-keep-elephant-wear": {
+"key": "f|大象很高兴，把它穿在身上。",
+"off": 0,
+"heard": "大象很高兴把它穿在身上",
+"len": 4.05
+},
+"hunt-keep-octopus-head": {
+"key": "f|章鱼很高兴，把它放在头上。",
+"off": 0,
+"heard": "张宇很高兴把他放在头上",
+"len": 4.04
+},
+"hunt-keep-octopus-ate": {
+"key": "f|章鱼很高兴，把它吃了。",
+"off": 0,
+"heard": "张宇很高兴把他吃了",
+"len": 3.43
+},
+"hunt-keep-octopus-mom": {
+"key": "f|章鱼很高兴，把它送给妈妈。",
+"off": 0,
+"heard": "张宇很高兴把他送给妈妈",
+"len": 3.86
+},
+"hunt-keep-octopus-school": {
+"key": "f|章鱼很高兴，把它带到学校。",
+"off": 0,
+"heard": "张宇很高兴把他带到学校",
+"len": 4.04
+},
+"hunt-keep-octopus-bed": {
+"key": "f|章鱼很高兴，把它放在床上。",
+"off": 0,
+"heard": "张宇很高兴把他放在床上",
+"len": 4.06
+},
+"hunt-keep-octopus-wear": {
+"key": "f|章鱼很高兴，把它穿在身上。",
+"off": 0,
+"heard": "张宇很高兴把他穿在身上",
+"len": 4.03
+},
+"ask-hunt-0-0": {
+"key": "f|找宝贝的动物鼻子很长。",
+"off": 0,
+"heard": "找宝贝的动物鼻子很长",
+"len": 2.85
+},
+"ask-hunt-0-1": {
+"key": "f|下的雨可以吃。",
+"off": 0,
+"heard": "下的雨可以吃",
+"len": 2.08
+},
+"ask-hunt-1-0": {
+"key": "m|海盗很香。",
+"off": 0,
+"heard": "海道很香",
+"len": 1.33
+},
+"ask-hunt-1-1": {
+"key": "m|海盗喜欢音乐。",
+"off": 0,
+"heard": "海盗喜欢音乐",
+"len": 1.7
+},
+"ask-hunt-1-2": {
+"key": "m|宝贝是黄色的。",
+"off": 0,
+"heard": "宝贝是黄色的",
+"len": 1.59
+},
+"ask-hunt-2-0": {
+"key": "f|找宝贝的人没有牙齿。",
+"off": 0,
+"heard": "找宝贝的人没有牙齿",
+"len": 2.67
+},
+"ask-hunt-2-1": {
+"key": "f|坐的东西会飞。",
+"off": 0,
+"heard": "做的东西会飞",
+"len": 2.04
+},
+"ask-hunt-2-2": {
+"key": "f|宝贝看不见，可是闻得到。",
+"off": 0,
+"heard": "宝贝看不见可是文得到",
+"len": 3.54
+},
+"ask-hunt-2-3": {
+"key": "f|最后，妈妈很开心。",
+"off": 0,
+"heard": "最后妈妈很开心",
+"len": 2.41
+},
+"ear-0": {
+"key": "f|小猪在吃蛋糕。",
+"off": 0,
+"heard": "小猪在吃蛋糕",
+"len": 2.16
+},
+"ear-1": {
+"key": "m|老师的头上有一只臭袜子。",
+"off": 0,
+"heard": "老师的头上有一只臭袜子",
+"len": 2.69
+},
+"ear-2": {
+"key": "f|恐龙没有坐马桶，马桶坐在恐龙的头上。",
+"off": 0,
+"heard": "恐龙没有坐马桶马桶坐在恐龙的头上",
+"len": 5.35
+},
+"ear-3": {
+"key": "m|奶奶本来想吃鱼，可是鱼把奶奶的假牙吃掉了。",
+"off": 0,
+"heard": "奶奶本来想吃鱼可是鱼把奶奶的假牙吃掉了",
+"len": 4.87
+},
+"say-hello": {
+"key": "m|大家好。",
+"off": 0,
+"heard": "大家好",
+"len": 1.09
+},
+"say-begin": {
+"key": "f|开始！",
+"off": 0,
+"heard": "开始",
+"len": 0.88
+},
+"say-good": {
+"key": "f|很好！",
+"off": 0,
+"heard": "很好",
+"len": 0.95
+},
+"say-again": {
+"key": "m|不是。",
+"off": 0,
+"heard": "不是",
+"len": 0.59
+},
+"say-end": {
+"key": "m|最后，大家都很高兴。",
+"off": 0,
+"heard": "最后大家都很高兴",
+"len": 2.1
+},
+"w-751f65e5": {
+"key": "f|生日",
+"off": 0,
+"heard": "生日",
+"len": 0.82
+},
+"w-86cb7cd5": {
+"key": "f|蛋糕",
+"off": 0,
+"heard": "蛋糕",
+"len": 0.86
+},
+"w-4eca5929": {
+"key": "f|今天",
+"off": 0,
+"heard": "今天",
+"len": 0.94
+},
+"w-662f": {
+"key": "f|是",
+"off": 0,
+"heard": "是",
+"len": 0.54
+},
+"w-56fd738b": {
+"key": "f|国王",
+"off": 0,
+"heard": "国王",
+"len": 0.84
+},
+"w-7684": {
+"key": "f|的",
+"off": 2,
+"heard": "记得",
+"len": 0.61,
+"best": 1
+},
+"w-59765976": {
+"key": "f|奶奶",
+"off": 0,
+"heard": "奶奶",
+"len": 1.02
+},
+"w-5c0f732a": {
+"key": "f|小猪",
+"off": 0,
+"heard": "小猪",
+"len": 0.83
+},
+"w-60509f99": {
+"key": "f|恐龙",
+"off": 0,
+"heard": "空龙",
+"len": 0.93
+},
+"w-80015e08": {
+"key": "f|老师",
+"off": 0,
+"heard": "老失",
+"len": 0.82
+},
+"w-516c4e3b": {
+"key": "f|公主",
+"off": 0,
+"heard": "公主",
+"len": 0.89
+},
+"w-59275bb6": {
+"key": "f|大家",
+"off": 0,
+"heard": "大家",
+"len": 0.87
+},
+"w-505a": {
+"key": "f|做",
+"off": 0,
+"heard": "做",
+"len": 0.63
+},
+"w-4e86": {
+"key": "f|了",
+"off": 0,
+"heard": "乐",
+"len": 0.52
+},
+"w-4e004e2a": {
+"key": "f|一个",
+"off": 0,
+"heard": "一个",
+"len": 0.75
+},
+"w-5f88": {
+"key": "f|很",
+"off": 0,
+"heard": "很",
+"len": 0.62
+},
+"w-5927": {
+"key": "f|大",
+"off": 0,
+"heard": "大",
+"len": 0.47
+},
+"w-5c0f": {
+"key": "f|小",
+"off": 0,
+"heard": "小",
+"len": 0.64
+},
+"w-81ed": {
+"key": "f|臭",
+"off": 0,
+"heard": "臭",
+"len": 0.45
+},
+"w-9999": {
+"key": "f|香",
+"off": 1,
+"heard": "行",
+"len": 0.54,
+"best": 1
+},
+"w-9ad8": {
+"key": "f|高",
+"off": 2,
+"heard": "构",
+"len": 0.69,
+"best": 1
+},
+"w-4e11": {
+"key": "f|丑",
+"off": 0,
+"heard": "丑",
+"len": 0.55
+},
+"w-91cc": {
+"key": "f|里",
+"off": 0,
+"heard": "利",
+"len": 0.53
+},
+"w-6709": {
+"key": "f|有",
+"off": 0,
+"heard": "有",
+"len": 0.7
+},
+"w-4e00": {
+"key": "f|一",
+"off": 0,
+"heard": "一",
+"len": 0.59
+},
+"w-53ea": {
+"key": "f|只",
+"off": 1,
+"heard": "纸啊",
+"len": 0.77,
+"best": 1
+},
+"w-889c5b50": {
+"key": "f|袜子",
+"off": 0,
+"heard": "袜子",
+"len": 0.78
+},
+"w-5768": {
+"key": "f|坨",
+"off": 0,
+"heard": "托",
+"len": 0.63
+},
+"w-59274fbf": {
+"key": "f|大便",
+"off": 0,
+"heard": "大便",
+"len": 0.96
+},
+"w-591a": {
+"key": "f|多",
+"off": 0,
+"heard": "朵",
+"len": 0.5
+},
+"w-9f3b5c4e": {
+"key": "f|鼻屎",
+"off": 0,
+"heard": "彼时",
+"len": 0.89
+},
+"w-6761": {
+"key": "f|条",
+"off": 2,
+"heard": "一跳",
+"len": 0.57,
+"best": 1
+},
+"w-9c7c": {
+"key": "f|鱼",
+"off": 2,
+"heard": "无语",
+"len": 0.79,
+"best": 1
+},
+"w-518588e4": {
+"key": "f|内裤",
+"off": 0,
+"heard": "内裤",
+"len": 0.94
+},
+"w-50477259": {
+"key": "f|假牙",
+"off": 0,
+"heard": "假牙",
+"len": 0.88
+},
+"w-5403": {
+"key": "f|吃",
+"off": 1,
+"heard": "是",
+"len": 0.51,
+"best": 1
+},
+"w-53e3": {
+"key": "f|口",
+"off": 0,
+"heard": "扣",
+"len": 0.59
+},
+"w-7136540e": {
+"key": "f|然后",
+"off": 0,
+"heard": "然后",
+"len": 0.85
+},
+"w-653e": {
+"key": "f|放",
+"off": 0,
+"heard": "放",
+"len": 0.67
+},
+"w-5c41": {
+"key": "f|屁",
+"off": 1,
+"heard": "呃屁",
+"len": 0.65,
+"best": 1
+},
+"w-62c9809a5b50": {
+"key": "f|拉肚子",
+"off": 0,
+"heard": "拉肚子",
+"len": 1.29
+},
+"w-54ed": {
+"key": "f|哭",
+"off": 0,
+"heard": "哭",
+"len": 0.73
+},
+"w-98de": {
+"key": "f|飞",
+"off": 0,
+"heard": "费",
+"len": 0.61
+},
+"w-8d70": {
+"key": "f|走",
+"off": 0,
+"heard": "走",
+"len": 0.6
+},
+"w-53d86210": {
+"key": "f|变成",
+"off": 0,
+"heard": "变成",
+"len": 0.91
+},
+"w-5f0059cb": {
+"key": "f|开始",
+"off": 0,
+"heard": "开始",
+"len": 0.83
+},
+"w-8df3821e": {
+"key": "f|跳舞",
+"off": 0,
+"heard": "跳舞",
+"len": 0.92
+},
+"w-751f6c14": {
+"key": "f|生气",
+"off": 0,
+"heard": "生气",
+"len": 0.93
+},
+"w-5230": {
+"key": "f|到",
+"off": 0,
+"heard": "道",
+"len": 0.6,
+"best": 1
+},
+"w-67084eae": {
+"key": "f|月亮",
+"off": 0,
+"heard": "月亮",
+"len": 0.97
+},
+"w-4e0a": {
+"key": "f|上",
+"off": 0,
+"heard": "上",
+"len": 0.52
+},
+"w-53956240": {
+"key": "f|厕所",
+"off": 0,
+"heard": "厕所",
+"len": 1.0
+},
+"w-5b666821": {
+"key": "f|学校",
+"off": 0,
+"heard": "学校",
+"len": 0.84
+},
+"w-5934": {
+"key": "f|头",
+"off": 0,
+"heard": "头",
+"len": 0.51
+},
+"w-6d77": {
+"key": "f|海",
+"off": 0,
+"heard": "嗨",
+"len": 0.67
+},
+"w-5e8a": {
+"key": "f|床",
+"off": 0,
+"heard": "床",
+"len": 0.56
+},
+"w-90fd": {
+"key": "f|都",
+"off": 0,
+"heard": "豆",
+"len": 0.58
+},
+"w-8bf4": {
+"key": "f|说",
+"off": 0,
+"heard": "说",
+"len": 0.5
+},
+"w-8fd9": {
+"key": "f|这",
+"off": 0,
+"heard": "这",
+"len": 0.59
+},
+"w-6700": {
+"key": "f|最",
+"off": 0,
+"heard": "罪",
+"len": 0.66
+},
+"w-597d": {
+"key": "f|好",
+"off": 0,
+"heard": "好",
+"len": 0.59
+},
+"w-597d7b11": {
+"key": "f|好笑",
+"off": 0,
+"heard": "好笑",
+"len": 0.8
+},
+"w-5947602a": {
+"key": "f|奇怪",
+"off": 0,
+"heard": "奇怪",
+"len": 0.82
+},
+"w-60765fc3": {
+"key": "f|恶心",
+"off": 0,
+"heard": "恶心",
+"len": 1.04
+},
+"w-5feb4e50": {
+"key": "f|快乐",
+"off": 0,
+"heard": "快乐",
+"len": 0.88
+},
+"w-6211": {
+"key": "f|我",
+"off": 0,
+"heard": "我",
+"len": 0.79
+},
+"w-8981": {
+"key": "f|要",
+"off": 0,
+"heard": "要",
+"len": 0.52,
+"best": 1
+},
+"w-770b": {
+"key": "f|看",
+"off": 0,
+"heard": "看",
+"len": 0.87
+},
+"w-8fc7": {
+"key": "f|过",
+"off": 0,
+"heard": "过",
+"len": 0.75
+},
+"w-4e0d662f": {
+"key": "f|不是",
+"off": 0,
+"heard": "不是",
+"len": 0.82
+},
+"w-4eba": {
+"key": "f|人",
+"off": 0,
+"heard": "人",
+"len": 0.55
+},
+"w-4e1c897f": {
+"key": "f|东西",
+"off": 0,
+"heard": "东西",
+"len": 0.74
+},
+"w-53ef4ee5": {
+"key": "f|可以",
+"off": 0,
+"heard": "可以",
+"len": 0.84
+},
+"w-7a7f": {
+"key": "f|穿",
+"off": 1,
+"heard": "纯",
+"len": 0.57,
+"best": 1
+},
+"w-6700540e": {
+"key": "f|最后",
+"off": 0,
+"heard": "最后",
+"len": 0.89
+},
+"w-5728": {
+"key": "f|在",
+"off": 0,
+"heard": "在",
+"len": 0.64
+},
+"w-6c34": {
+"key": "f|水",
+"off": 0,
+"heard": "水",
+"len": 0.64
+},
+"w-80014eba": {
+"key": "f|老人",
+"off": 0,
+"heard": "老人",
+"len": 0.75
+},
+"w-4e0d": {
+"key": "f|不",
+"off": 0,
+"heard": "不",
+"len": 0.66
+},
+"w-559c6b22": {
+"key": "f|喜欢",
+"off": 0,
+"heard": "喜欢",
+"len": 0.78
+},
+"w-53bb": {
+"key": "f|去",
+"off": 0,
+"heard": "去",
+"len": 0.53
+},
+"w-90a391cc": {
+"key": "f|那里",
+"off": 0,
+"heard": "那里",
+"len": 0.87
+},
+"w-7b11": {
+"key": "f|笑",
+"off": 2,
+"heard": "一校",
+"len": 0.73,
+"best": 1
+},
+"w-9a6c6876": {
+"key": "f|马桶",
+"off": 0,
+"heard": "马桶",
+"len": 0.85
+},
+"w-665a4e0a": {
+"key": "f|晚上",
+"off": 0,
+"heard": "晚上",
+"len": 1.01
+},
+"w-5b9d5b9d": {
+"key": "f|宝宝",
+"off": 0,
+"heard": "宝宝",
+"len": 0.91
+},
+"w-60f3": {
+"key": "f|想",
+"off": 0,
+"heard": "想",
+"len": 0.66
+},
+"w-6d7776d7": {
+"key": "f|海盗",
+"off": 0,
+"heard": "海盗",
+"len": 0.88
+},
+"w-53ef662f": {
+"key": "f|可是",
+"off": 0,
+"heard": "可是",
+"len": 0.93
+},
+"w-7ae09c7c": {
+"key": "f|章鱼",
+"off": 0,
+"heard": "张于",
+"len": 0.82
+},
+"w-673a56684eba": {
+"key": "f|机器人",
+"off": 0,
+"heard": "机器人",
+"len": 1.17
+},
+"w-59278c61": {
+"key": "f|大象",
+"off": 0,
+"heard": "大象",
+"len": 0.84
+},
+"w-536b751f7eb8": {
+"key": "f|卫生纸",
+"off": 0,
+"heard": "卫生纸",
+"len": 1.39
+},
+"w-4f60": {
+"key": "f|你",
+"off": 0,
+"heard": "你",
+"len": 0.55
+},
+"w-5c4180a1": {
+"key": "f|屁股",
+"off": 0,
+"heard": "屁股",
+"len": 0.92
+},
+"w-5c3f5e03": {
+"key": "f|尿布",
+"off": 0,
+"heard": "尿布",
+"len": 0.81
+},
+"w-5bb36015": {
+"key": "f|害怕",
+"off": 0,
+"heard": "害怕",
+"len": 0.95
+},
+"w-5c31": {
+"key": "f|就",
+"off": 0,
+"heard": "就",
+"len": 0.58
+},
+"w-592758f0": {
+"key": "f|大声",
+"off": 0,
+"heard": "大声",
+"len": 0.74
+},
+"w-55316b4c": {
+"key": "f|唱歌",
+"off": 0,
+"heard": "唱歌",
+"len": 0.93
+},
+"w-62c95c4e": {
+"key": "f|拉屎",
+"off": 0,
+"heard": "拉屎",
+"len": 0.97
+},
+"w-8bf7": {
+"key": "f|请",
+"off": 0,
+"heard": "请",
+"len": 0.59
+},
+"w-5b83": {
+"key": "f|它",
+"off": 0,
+"heard": "他",
+"len": 0.52
+},
+"w-559d": {
+"key": "f|喝",
+"off": 0,
+"heard": "贺",
+"len": 0.55
+},
+"w-8336": {
+"key": "f|茶",
+"off": 1,
+"heard": "啥",
+"len": 0.5,
+"best": 1
+},
+"w-51b2": {
+"key": "f|冲",
+"off": 0,
+"heard": "冲",
+"len": 0.57
+},
+"w-6254": {
+"key": "f|扔",
+"off": 0,
+"heard": "扔",
+"len": 0.6
+},
+"w-5757": {
+"key": "f|块",
+"off": 1,
+"heard": "魁",
+"len": 0.67,
+"best": 1
+},
+"w-81ed8c468150": {
+"key": "f|臭豆腐",
+"off": 0,
+"heard": "臭豆腐",
+"len": 1.28
+},
+"w-7830": {
+"key": "f|砰",
+"off": 0,
+"heard": "碰",
+"len": 0.68
+},
+"w-5ea7": {
+"key": "f|座",
+"off": 0,
+"heard": "做",
+"len": 0.63
+},
+"w-706b5c71": {
+"key": "f|火山",
+"off": 0,
+"heard": "火山",
+"len": 0.83
+},
+"w-67b6": {
+"key": "f|架",
+"off": 0,
+"heard": "假",
+"len": 0.62,
+"best": 1
+},
+"w-98de673a": {
+"key": "f|飞机",
+"off": 0,
+"heard": "飞机",
+"len": 0.92
+},
+"w-8f86": {
+"key": "f|辆",
+"off": 0,
+"heard": "亮",
+"len": 0.52
+},
+"w-6c7d8f66": {
+"key": "f|汽车",
+"off": 0,
+"heard": "汽车",
+"len": 0.84
+},
+"w-706b7bad": {
+"key": "f|火箭",
+"off": 0,
+"heard": "火箭",
+"len": 0.91
+},
+"w-9f99": {
+"key": "f|龙",
+"off": 0,
+"heard": "龙",
+"len": 0.58
+},
+"w-4ece": {
+"key": "f|从",
+"off": 0,
+"heard": "从",
+"len": 0.54
+},
+"w-90a35929": {
+"key": "f|那天",
+"off": 0,
+"heard": "那天",
+"len": 0.91
+},
+"w-8d77": {
+"key": "f|起",
+"off": 0,
+"heard": "气",
+"len": 0.55
+},
+"w-6bcf5929": {
+"key": "f|每天",
+"off": 0,
+"heard": "每天",
+"len": 0.79
+},
+"w-6811": {
+"key": "f|树",
+"off": 0,
+"heard": "树",
+"len": 0.5
+},
+"w-706b8f66": {
+"key": "f|火车",
+"off": 0,
+"heard": "货车",
+"len": 0.8
+},
+"w-8f66": {
+"key": "f|车",
+"off": 0,
+"heard": "撤",
+"len": 0.54
+},
+"w-811a": {
+"key": "f|脚",
+"off": 1,
+"heard": "小",
+"len": 0.55,
+"best": 1
+},
+"w-52a87269": {
+"key": "f|动物",
+"off": 0,
+"heard": "动物",
+"len": 0.99
+},
+"w-751c": {
+"key": "f|甜",
+"off": 0,
+"heard": "田",
+"len": 0.52
+},
+"w-6ca16709": {
+"key": "f|没有",
+"off": 0,
+"heard": "没有",
+"len": 0.74
+},
+"w-5bb6": {
+"key": "f|家",
+"off": 2,
+"heard": "讲",
+"len": 0.52,
+"best": 1
+},
+"w-5979": {
+"key": "f|她",
+"off": 0,
+"heard": "他",
+"len": 0.51
+},
+"w-7eb8": {
+"key": "f|纸",
+"off": 1,
+"heard": "纸啊",
+"len": 0.76,
+"best": 1
+},
+"w-4f1a": {
+"key": "f|会",
+"off": 0,
+"heard": "会",
+"len": 0.7
+},
+"w-4ee5540e": {
+"key": "f|以后",
+"off": 0,
+"heard": "以后",
+"len": 0.84
+},
+"w-4e00767e": {
+"key": "f|一百",
+"off": 0,
+"heard": "一百",
+"len": 1.02
+},
+"w-4e2a": {
+"key": "f|个",
+"off": 2,
+"heard": "及个",
+"len": 0.7,
+"best": 1
+},
+"w-8fa36912": {
+"key": "f|辣椒",
+"off": 0,
+"heard": "辣椒",
+"len": 0.86
+},
+"w-53055b50": {
+"key": "f|包子",
+"off": 0,
+"heard": "包子",
+"len": 0.89
+},
+"w-897f74dc": {
+"key": "f|西瓜",
+"off": 0,
+"heard": "西瓜",
+"len": 0.78
+},
+"w-7897": {
+"key": "f|碗",
+"off": 1,
+"heard": "问",
+"len": 0.72,
+"best": 1
+},
+"w-97626761": {
+"key": "f|面条",
+"off": 0,
+"heard": "面条",
+"len": 1.01
+},
+"w-4ed6": {
+"key": "f|他",
+"off": 0,
+"heard": "他",
+"len": 0.51
+},
+"w-53d8": {
+"key": "f|变",
+"off": 0,
+"heard": "变",
+"len": 0.62
+},
+"w-5f97": {
+"key": "f|得",
+"off": 2,
+"heard": "记得",
+"len": 0.6,
+"best": 1
+},
+"w-70ed": {
+"key": "f|热",
+"off": 0,
+"heard": "热",
+"len": 0.59
+},
+"w-7ea2": {
+"key": "f|红",
+"off": 0,
+"heard": "红",
+"len": 0.63
+},
+"w-4eae": {
+"key": "f|亮",
+"off": 0,
+"heard": "亮",
+"len": 0.61
+},
+"w-75d2": {
+"key": "f|痒",
+"off": 2,
+"heard": "益阳",
+"len": 0.7,
+"best": 1
+},
+"w-7a817136": {
+"key": "f|突然",
+"off": 0,
+"heard": "突然",
+"len": 0.86
+},
+"w-51fa": {
+"key": "f|出",
+"off": 0,
+"heard": "处",
+"len": 0.57
+},
+"w-5ca96d46": {
+"key": "f|岩浆",
+"off": 0,
+"heard": "岩讲",
+"len": 0.93
+},
+"w-9e21": {
+"key": "f|鸡",
+"off": 0,
+"heard": "记",
+"len": 0.6
+},
+"w-9053": {
+"key": "f|道",
+"off": 1,
+"heard": "大啊",
+"len": 0.65,
+"best": 1
+},
+"w-5f698679": {
+"key": "f|彩虹",
+"off": 0,
+"heard": "彩虹",
+"len": 0.98
+},
+"w-6ce16ce1": {
+"key": "f|泡泡",
+"off": 0,
+"heard": "泡泡",
+"len": 0.8
+},
+"w-628a": {
+"key": "f|把",
+"off": 1,
+"heard": "不",
+"len": 0.53,
+"best": 1
+},
+"w-5439": {
+"key": "f|吹",
+"off": 0,
+"heard": "吹",
+"len": 0.56
+},
+"w-5c71": {
+"key": "f|山",
+"off": 0,
+"heard": "闪",
+"len": 0.65,
+"best": 1
+},
+"w-533b751f": {
+"key": "f|医生",
+"off": 0,
+"heard": "一生",
+"len": 1.04
+},
+"w-5feb": {
+"key": "f|快",
+"off": 0,
+"heard": "快",
+"len": 0.59,
+"best": 1
+},
+"w-7a7f4e0a": {
+"key": "f|穿上",
+"off": 0,
+"heard": "穿上",
+"len": 0.85
+},
+"w-4e09": {
+"key": "f|三",
+"off": 0,
+"heard": "三",
+"len": 0.62
+},
+"w-88d95b50": {
+"key": "f|裙子",
+"off": 0,
+"heard": "裙子",
+"len": 0.88
+},
+"w-51b0": {
+"key": "f|冰",
+"off": 0,
+"heard": "并",
+"len": 0.62
+},
+"w-88e45b50": {
+"key": "f|裤子",
+"off": 0,
+"heard": "裤子",
+"len": 0.93
+},
+"w-96e88863": {
+"key": "f|雨衣",
+"off": 1,
+"heard": "语音",
+"len": 0.66,
+"best": 1
+},
+"w-8863670d": {
+"key": "f|衣服",
+"off": 0,
+"heard": "衣服",
+"len": 1.05
+},
+"w-4ece6b64": {
+"key": "f|从此",
+"off": 0,
+"heard": "从此",
+"len": 1.0
+},
+"w-7528": {
+"key": "f|用",
+"off": 0,
+"heard": "用",
+"len": 0.69
+},
+"w-70e4": {
+"key": "f|烤",
+"off": 0,
+"heard": "靠",
+"len": 0.61
+},
+"w-97625305": {
+"key": "f|面包",
+"off": 0,
+"heard": "面包",
+"len": 0.77
+},
+"w-716e": {
+"key": "f|煮",
+"off": 1,
+"heard": "主啊",
+"len": 0.72,
+"best": 1
+},
+"w-70df82b1": {
+"key": "f|烟花",
+"off": 0,
+"heard": "烟花",
+"len": 0.93
+},
+"w-6d176fa1": {
+"key": "f|洗澡",
+"off": 0,
+"heard": "洗澡",
+"len": 0.88
+},
+"w-4e66": {
+"key": "f|书",
+"off": 0,
+"heard": "束",
+"len": 0.53
+},
+"w-65454e8b": {
+"key": "f|故事",
+"off": 0,
+"heard": "故事",
+"len": 0.9
+},
+"w-6c34679c": {
+"key": "f|水果",
+"off": 0,
+"heard": "水果",
+"len": 0.93
+},
+"w-8eab4e0a": {
+"key": "f|身上",
+"off": 0,
+"heard": "身上",
+"len": 0.84
+},
+"w-6e7f": {
+"key": "f|湿",
+"off": 0,
+"heard": "是",
+"len": 0.57
+},
+"w-4e5f": {
+"key": "f|也",
+"off": 0,
+"heard": "夜",
+"len": 0.54
+},
+"w-50cf": {
+"key": "f|像",
+"off": 0,
+"heard": "像",
+"len": 0.64
+},
+"w-706f": {
+"key": "f|灯",
+"off": 0,
+"heard": "等",
+"len": 0.59
+},
+"w-4e03": {
+"key": "f|七",
+"off": 0,
+"heard": "气",
+"len": 0.56
+},
+"w-79cd": {
+"key": "f|种",
+"off": 0,
+"heard": "重",
+"len": 0.6
+},
+"w-989c8272": {
+"key": "f|颜色",
+"off": 0,
+"heard": "颜色",
+"len": 1.02
+},
+"w-51b7": {
+"key": "f|冷",
+"off": 0,
+"heard": "冷",
+"len": 0.59
+},
+"w-5b9d8d1d": {
+"key": "f|宝贝",
+"off": 0,
+"heard": "宝贝",
+"len": 0.91
+},
+"w-7f8e4eba9c7c": {
+"key": "f|美人鱼",
+"off": 0,
+"heard": "美人鱼",
+"len": 0.98
+},
+"w-5750": {
+"key": "f|坐",
+"off": 0,
+"heard": "做",
+"len": 0.63
+},
+"w-7740": {
+"key": "f|着",
+"off": 0,
+"heard": "这",
+"len": 0.56,
+"best": 1
+},
+"w-627e": {
+"key": "f|找",
+"off": 1,
+"heard": "找啊",
+"len": 0.73,
+"best": 1
+},
+"w-8def": {
+"key": "f|路",
+"off": 0,
+"heard": "路",
+"len": 0.58
+},
+"w-4e0b96e8": {
+"key": "f|下雨",
+"off": 0,
+"heard": "下雨",
+"len": 0.97
+},
+"w-4e0b": {
+"key": "f|下",
+"off": 2,
+"heard": "一下",
+"len": 0.76,
+"best": 1
+},
+"w-9f3b6d95": {
+"key": "f|鼻涕",
+"off": 0,
+"heard": "鼻涕",
+"len": 0.76,
+"best": 1
+},
+"w-53e36c34": {
+"key": "f|口水",
+"off": 0,
+"heard": "口水",
+"len": 0.96
+},
+"w-5c3f": {
+"key": "f|尿",
+"off": 0,
+"heard": "尿",
+"len": 0.56
+},
+"w-6765": {
+"key": "f|来",
+"off": 0,
+"heard": "来",
+"len": 0.59
+},
+"w-95fb8d776765": {
+"key": "f|闻起来",
+"off": 0,
+"heard": "闻起来",
+"len": 1.24
+},
+"w-82b1": {
+"key": "f|花",
+"off": 0,
+"heard": "花",
+"len": 0.52,
+"best": 1
+},
+"w-60f38981": {
+"key": "f|想要",
+"off": 0,
+"heard": "想要",
+"len": 0.93
+},
+"w-4eb2": {
+"key": "f|亲",
+"off": 0,
+"heard": "亲",
+"len": 0.56
+},
+"w-6d17": {
+"key": "f|洗",
+"off": 1,
+"heard": "谢",
+"len": 0.55,
+"best": 1
+},
+"w-7ed9": {
+"key": "f|给",
+"off": 0,
+"heard": "给",
+"len": 0.49
+},
+"w-526a": {
+"key": "f|剪",
+"off": 0,
+"heard": "见",
+"len": 0.63
+},
+"w-63077532": {
+"key": "f|指甲",
+"off": 0,
+"heard": "指甲",
+"len": 0.9
+},
+"w-8ddf": {
+"key": "f|跟",
+"off": 0,
+"heard": "跟",
+"len": 0.61,
+"best": 1
+},
+"w-5b9d7bb1": {
+"key": "f|宝箱",
+"off": 0,
+"heard": "爆香",
+"len": 0.94
+},
+"w-91d1": {
+"key": "f|金",
+"off": 2,
+"heard": "辅锦",
+"len": 0.7,
+"best": 1
+},
+"w-94b1": {
+"key": "f|钱",
+"off": 0,
+"heard": "钱",
+"len": 0.61
+},
+"w-9ad85174": {
+"key": "f|高兴",
+"off": 0,
+"heard": "高兴",
+"len": 0.97
+},
+"w-9001": {
+"key": "f|送",
+"off": 0,
+"heard": "送",
+"len": 0.62
+},
+"w-59885988": {
+"key": "f|妈妈",
+"off": 0,
+"heard": "嘛嘛",
+"len": 0.71
+},
+"w-5e26": {
+"key": "f|带",
+"off": 0,
+"heard": "带",
+"len": 0.59,
+"best": 1
+},
+"w-9f3b5b50": {
+"key": "f|鼻子",
+"off": 0,
+"heard": "鼻子",
+"len": 0.86
+},
+"w-957f": {
+"key": "f|长",
+"off": 2,
+"heard": "局长",
+"len": 0.8,
+"best": 1
+},
+"w-96e8": {
+"key": "f|雨",
+"off": 1,
+"heard": "如",
+"len": 0.53,
+"best": 1
+},
+"w-97f34e50": {
+"key": "f|音乐",
+"off": 0,
+"heard": "音乐",
+"len": 1.02
+},
+"w-9ec48272": {
+"key": "f|黄色",
+"off": 0,
+"heard": "黄色",
+"len": 0.85
+},
+"w-72599f7f": {
+"key": "f|牙齿",
+"off": 0,
+"heard": "牙齿",
+"len": 0.97
+},
+"w-770b4e0d89c1": {
+"key": "f|看不见",
+"off": 0,
+"heard": "看不见",
+"len": 1.03
+},
+"w-95fb5f975230": {
+"key": "f|闻得到",
+"off": 0,
+"heard": "闻得道",
+"len": 1.2
+},
+"w-5f005fc3": {
+"key": "f|开心",
+"off": 0,
+"heard": "开心",
+"len": 0.95
+},
+"w-57505728": {
+"key": "f|坐在",
+"off": 0,
+"heard": "坐在",
+"len": 0.89
+},
+"w-672c6765": {
+"key": "f|本来",
+"off": 0,
+"heard": "本来",
+"len": 0.81
+},
+"w-6389": {
+"key": "f|掉",
+"off": 0,
+"heard": "调",
+"len": 0.52
+},
+"w-706b": {
+"key": "f|火",
+"off": 1,
+"heard": "会",
+"len": 0.61,
+"best": 1
+}
+}

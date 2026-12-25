@@ -35,16 +35,18 @@ const player = () => { const o = { hearts: FEEL.hearts, magnet: 46, clip: FEEL.b
 // She changed something: the perks change with it, and she is drawn again.
 const changed = () => { const p = me(), o = player(), full = p.hearts === p.max; Object.assign(p, { magnet: o.magnet, max: o.hearts, clip: o.clip, bouncy: o.bouncy, reach: o.reach }); p.hearts = full ? p.max : Math.min(p.max, p.hearts); p.ammo = Math.min(p.ammo, p.clip); return dress(); };
 // Something new. She puts it on straight away, unless she is already wearing something there.
-function find(id, x, y, line) {
-  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); const list = { style: HAIRSTYLES, pattern: PATTERNS, fin: FINS }[t.slot], on = !list && !save.look?.[t.slot]; if (on) { save.look = { ...save.look, [t.slot]: id }; persist(); changed(); } toast(`${line} ${t.perk}.${on ? '' : ' Tap your picture to try it on.'}`, 5600); return true;
+function find(id, x, y) {
+  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); audio.fanfare(); if (!{ style: HAIRSTYLES, pattern: PATTERNS, fin: FINS }[t.slot] && !save.look?.[t.slot]) { save.look = { ...save.look, [t.slot]: id }; persist(); changed(); } toast(`New ${{ hat: 'hat', ears: 'ears', back: 'tail or wings', style: 'hair', pattern: 'pattern', fin: 'tail fin' }[t.slot]}: ${t.name}`, 3600); return true;
 }
-const SAY = { bucket: 'It goes on your head, obviously.', bunny: 'Nobody has ever needed one of these more.', fox: 'Very bushy. Very smug.', cat: 'All 5 pearls! They were guarding some ears.', octohat: 'She was in there all along.', wings: 'Of course there was something up here.', swirl: 'A new hairstyle! Somebody left it up here on purpose.' };
 const me = () => w.players[0];
 // Things that are earned. Every one counts something she does, for as long as it takes.
-function count(k, n = 1, top = false) { const f = (prog.feats ||= {}); f[k] = top ? Math.max(f[k] || 0, n) : (f[k] || 0) + n; const got = Object.keys(THINGS).filter((id) => THINGS[id].feat?.[0] === k && f[k] >= THINGS[id].feat[1] && !prog.own.includes(id)); keep(); got.forEach((id, i) => setTimeout(() => find(id, me().x, me().y - 60, `New ${SLOTS[THINGS[id].slot].toLowerCase()}: ${THINGS[id].name}!`), 900 + i * 5800)); }
-const recount = () => { count('pearls', (prog.pearls['1-1'] || []).length, true); count('chests', prog.chests.length, true); if (prog.won['1-1']) { count('wins', 1, true); count('finishes', 1, true); } if (prog.best['1-1'] && prog.best['1-1'] < 360) count('speedy', 1, true); count('shells', prog.shells, true); };
+function count(k, n = 1, top = false) { const f = (prog.feats ||= {}); f[k] = top ? Math.max(f[k] || 0, n) : (f[k] || 0) + n; const got = Object.keys(THINGS).filter((id) => THINGS[id].feat?.[0] === k && f[k] >= THINGS[id].feat[1] && !prog.own.includes(id)); keep(); got.forEach((id, i) => setTimeout(() => find(id, me().x, me().y - 60), 900 + i * 3800)); }
+const recount = () => count('chests', prog.chests.length, true);
+// What has happened on this trip, and in this fight. The dares look at these.
+let trip = {}, fight = {};
 
 function start(from = null) {
+  trip = { whole: !from, hurt: false, beat: 0, row: 0 }; fight = {};
   w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.size(); stage.follow(w, p, 0, true); music.at('play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
 }
 const inCove = () => level.id === 'cove', boss = () => { const c = level.clams.at(-1); return { x: c.x, y: c.y }; };
@@ -75,9 +77,9 @@ function settings(done) {
   show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), p('There are no accounts, no ads, and no chat. Progress is saved only in this browser. The game for two is the only one that connects to anybody, and only to a friend you invite.'), p('Each game has its own page like this one, with what it teaches and how she is doing.'), h('h2', {}, 'Move all progress to another device'), p('Copy the save code here, then paste it into the same box on the other device.'), box, row, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done });
 }
 function finish() {
-  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; count('finishes'); if (clock < 360) count('speedy'); if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); const hat = !prog.own.includes('crabhat'); if (hat) prog.own.push('crabhat'); keep(); mode = 'end'; stats.hidden = true; const secret = prog.own.includes('bucket');
-  show(panel('small', h('h1', {}, 'You got past Low Tide!'), h('p', {}, 'Claude waves with both claws until you are out of sight.'), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, secret ? 'Norman was right about the floor.' : 'You did not find out why Norman points at the floor.'), hat ? h('li', {}, h('b', {}, 'New hat: a small crab. '), 'He has decided to come with you.') : null),
-    hat ? h('div', { class: 'row mid', style: 'margin-bottom:14px' }, btn('Wear the crab', async (e) => { save.look = { ...save.look, hat: 'crabhat' }; persist(); await dress(); toast('The crab is very pleased.'); }, 'go soft')) : null, h('div', { class: 'row mid' }, first(btn('Back to the cove', toCove)), btn('Play again', () => enter('1-1'), 'go soft'))), { esc: toCove });
+  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (trip.whole) { if (clock < 240) count('fast'); if (!trip.hurt) count('unhurt'); if (!trip.beat) count('gentle'); } if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); keep(); mode = 'end'; stats.hidden = true;
+  show(panel('small', h('h1', {}, 'You got past Low Tide!'), h('p', {}, 'Claude waves with both claws until you are out of sight.'), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, `Time: ${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`)),
+    h('div', { class: 'row mid' }, first(btn('Back to the cove', toCove)), btn('Play again', () => enter('1-1'), 'go soft'))), { esc: toCove });
 }
 
 /* ---------- hands ---------- */
@@ -114,33 +116,34 @@ const stuck = () => { if (!w.told) { w.told = true; line('biscuit', 'He is stuck
 function react(e) {
   const p = me(), s = stage; play(e);
   switch (e.e) {
-    case 'boing': count('bops'); break; case 'dive': count('drops'); break;
+    case 'boing': if (++trip.row === 3) count('row3'); break; case 'flat': if (e.n > 1) count('flat2'); break;
     case 'jump': s.burst(e.x, e.y, 6, { c: WET, s: 150, a: -1.57, w: 2.6, z: 5, len: 0.35 }); break;
     case 'double': s.burst(e.x, e.y, 14, { c: WET, s: 260, a: 1.57, w: 2.4, z: 7, len: 0.45 }); s.burst(e.x, e.y, 1, { c: '#e9fdff', s: 0, g: 0, z: 30, len: 0.25, ring: true }); break;
-    case 'land': if (e.v > 420) s.burst(e.x, e.y, 6, { c: WET, s: 160, a: -1.57, w: 2.8, z: 5, len: 0.3 }); break;
-    case 'thud': s.shake = 9; s.burst(e.x, e.y, 18, { c: WET, s: 330, a: -1.57, w: 3, z: 8 }); break;
-    case 'splash': s.burst(e.x, e.y, e.big ? 20 : 9, { c: WET, s: e.big ? 380 : 220, a: -1.57, w: 1.7, z: 8, len: 0.6 }); break;
+    case 'land': trip.row = 0; if (e.v > 420) s.burst(e.x, e.y, 6, { c: WET, s: 160, a: -1.57, w: 2.8, z: 5, len: 0.3 }); break;
+    case 'thud': trip.row = 0; s.shake = 9; s.burst(e.x, e.y, 18, { c: WET, s: 330, a: -1.57, w: 3, z: 8 }); break;
+    case 'splash': trip.row = 0; s.burst(e.x, e.y, e.big ? 20 : 9, { c: WET, s: e.big ? 380 : 220, a: -1.57, w: 1.7, z: 8, len: 0.6 }); break;
     case 'kick': s.burst(e.x, e.y - 10, 5, { c: '#e9fdff', s: 80, g: -200, z: 6, len: 0.6, ring: true }); break;
     case 'smash': s.smashed(e.x); s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 9, { c: SANDY, s: 280, z: 10, len: 0.7, r: 30 }); break;
-    case 'beat': s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 12, { c: GOLD, s: 330, z: 8, len: 0.45 }); break;
-    case 'caught': count('caught'); s.burst(e.x, e.y, 6, { c: '#e9fdff', s: 120, g: -60, z: 6, ring: true }); break; case 'pop': s.burst(e.x, e.y, 5, { c: '#e9fdff', s: 130, g: 0, z: 4, len: 0.25 }); break;
+    case 'beat': if (!w.boss) trip.beat++; s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 12, { c: GOLD, s: 330, z: 8, len: 0.45 }); break;
+    case 'caught': if (e.n > 2) count('catch3'); s.burst(e.x, e.y, 6, { c: '#e9fdff', s: 120, g: -60, z: 6, ring: true }); break; case 'pop': s.burst(e.x, e.y, 5, { c: '#e9fdff', s: 130, g: 0, z: 4, len: 0.25 }); break;
     case 'knock': s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 10, { c: GOLD, s: 300, z: 6, len: 0.35 }); s.word(e.x, e.y - 30, 'Return to sender!', '#ffe9a8'); break;
-    case 'ouch': s.shake = 10; s.flash = 0.7; s.burst(e.x, e.y, 10, { c: ['#ff5d7e', '#fff'], s: 280, z: 7 }); break;
-    case 'got': if (e.t === 'shell') count('shells'); if (e.t === 'pearl') { prog.pearls[level.id] = [...w.got.pearls]; keep(); count('pearls', w.got.pearls.size, true); s.word(e.x, e.y - 40, `Pearl ${w.got.pearls.size} of ${level.pearls}`, '#cfe4ff'); if (w.got.pearls.size === level.pearls) setTimeout(() => mode === 'play' && find('cat', me().x, me().y - 110, SAY.cat), 900); s.burst(e.x, e.y - 20, 16, { c: ['#cfe4ff', '#ffc6e4', '#fff'], s: 260, z: 7, len: 0.6 }); } else s.burst(e.x, e.y - 12, 4, { c: e.t === 'heart' ? '#ff5d7e' : '#ff8fb8', s: 130, z: 4, len: 0.25 }); break;
+    case 'ouch': trip.hurt = fight.hurt = true; s.shake = 10; s.flash = 0.7; s.burst(e.x, e.y, 10, { c: ['#ff5d7e', '#fff'], s: 280, z: 7 }); break;
+    case 'got': if (e.t === 'pearl') { prog.pearls[level.id] = [...w.got.pearls]; keep(); s.word(e.x, e.y - 40, `Pearl ${w.got.pearls.size} of ${level.pearls}`, '#cfe4ff'); if (w.got.pearls.size === level.pearls) setTimeout(() => mode === 'play' && find('cat', me().x, me().y - 110), 900); s.burst(e.x, e.y - 20, 16, { c: ['#cfe4ff', '#ffc6e4', '#fff'], s: 260, z: 7, len: 0.6 }); } else s.burst(e.x, e.y - 12, 4, { c: e.t === 'heart' ? '#ff5d7e' : '#ff8fb8', s: 130, z: 4, len: 0.25 }); break;
     case 'saved': s.word(e.x, e.y - 60, 'Safe here', '#ffd6ea'); s.burst(e.x, e.y, 14, { c: ['#ffd6ea', '#fff', '#b48ad6'], s: 240, z: 7, len: 0.6 }); break;
-    case 'chest': s.burst(e.x, e.y, 26, { c: GOLD, s: 380, z: 8, len: 0.9 }); prog.chests = [...w.got.chests]; keep(); find(e.gives, e.x, e.y, SAY[e.gives]); count('chests', prog.chests.length, true); break;
+    case 'chest': s.burst(e.x, e.y, 26, { c: GOLD, s: 380, z: 8, len: 0.9 }); prog.chests = [...w.got.chests]; keep(); find(e.gives, e.x, e.y); count('chests', prog.chests.length, true); break;
     case 'squawk': s.word(e.x, e.y - 50, 'SQUAWK!', '#fff'); break;
     case 'say': line(e.who, e.text, e.at); if (e.who === 'knock') play({ e: 'door' }); else audio.speak(e.text, e.who); break;
-    case 'boss': s.shake = 16; music.at('playboss'); foe.hidden = false; line('claude', 'WHO is standing on my lawn?', [w.L.boss.x / T - 0.5, w.L.boss.y / T - 4], 0.5); break;
+    case 'boss': fight = {}; s.shake = 16; music.at('playboss'); foe.hidden = false; line('claude', 'WHO is standing on my lawn?', [w.L.boss.x / T - 0.5, w.L.boss.y / T - 4], 0.5); break;
     case 'slam': stuck(); s.shake = 15; s.burst(e.x, e.y, 22, { c: SANDY, s: 420, a: -1.57, w: 2.8, z: 11, len: 0.6 }); s.word(e.x, e.y - 120, 'Stuck!', '#ffe9a8'); break;
     case 'bonk': if (w.boss?.soft) stuck(); s.shake = 12; s.word(e.x, e.y - 90, 'Bonk!', '#fff'); s.burst(e.x, e.y, 12, { c: SANDY, s: 300, z: 9 }); break;
-    case 'bosshit': s.shake = 9; s.burst(e.x, e.y, 16, { c: GOLD, s: 380, z: 9 }); clinks = -9; break;
+    case 'bosshit': if (!e.nut) fight.other = true; s.shake = 9; s.burst(e.x, e.y, 16, { c: GOLD, s: 380, z: 9 }); clinks = -9; break;
     case 'crack': s.shake = 22; s.flash = 0.6; s.burst(e.x, e.y, 34, { c: ['#b5562f', '#8a3a1f', '#f2d2a2'], s: 520, z: 14, len: 1 }); s.word(e.x, e.y - 80, e.part === 1 ? 'My window!' : 'My ROOF!', '#ffe9a8'); break;
     case 'clink': s.burst(e.x, e.y, 5, { c: '#fff', s: 220, z: 4, len: 0.25 }); if (w.boss && ++clinks === 3) line('biscuit', 'His boat is too hard! Wait until he gets stuck.'); break;
-    case 'won': s.shake = 24; s.flash = 1; s.burst(e.x, e.y, 60, { c: ['#b5562f', '#f2d2a2', '#ffd45e', '#ff8fb8'], s: 640, z: 14, len: 1.3 }); foe.hidden = true; music.at('play'); count('wins'); if (!w.tries) count('clean'); break;
+    case 'won': s.shake = 24; s.flash = 1; s.burst(e.x, e.y, 60, { c: ['#b5562f', '#f2d2a2', '#ffd45e', '#ff8fb8'], s: 640, z: 14, len: 1.3 }); foe.hidden = true; music.at('play'); if (!fight.hurt) count('noscratch'); if (!fight.other) count('nuts'); if (p.hearts === 1) count('last'); break;
     case 'open': { const g = w.guest, at = [g.x / T - 0.5, g.y / T - 3.8]; line('claude', 'A teacup! It has a HANDLE.', at); line('claude', 'Your sea? I heard the plug go. Somebody was knocking on it first. From underneath.', at, 3.6); break; }
     case 'wake': s.burst(e.x, e.y, 14, { c: GOLD, s: 280, z: 7 }); s.word(e.x, e.y - 40, ['', 'Awake!', 'And another!', 'One more!', 'Everybody up!'][e.n], '#ffe9a8'); break;
     case 'grumble': s.shake = 5; s.word(e.x, e.y - 40, 'Zzzz...', '#e9fdff'); if (!w.hint1 && e.miss >= 2) { w.hint1 = true; line('biscuit', 'They all nodded off again! Maybe they have to wake up in the right ORDER.'); } else if (!w.hint2 && e.miss >= 4) { w.hint2 = true; line('biscuit', 'There is something up there. I cannot quite see it from down here.'); } else if (!w.hint3 && e.miss >= 7) { w.hint3 = true; line('biscuit', 'In the painting, who got to the sea first?'); } break;
+    case 'yawn': s.word(e.x, e.y - 40, 'Yaaawn', '#cfe4ff'); break; case 'rap': s.shake = 3; s.burst(e.x, e.y, 6, { c: GOLD, s: 180, z: 5 }); break; case 'appear': s.burst(e.x, e.y - 30, 24, { c: GOLD, s: 340, z: 8, len: 0.8 }); break;
     case 'opened': s.smashed(e.x); s.shake = 12; s.burst(e.x, e.y, 5, { c: ['#9a90ad', '#b8afc8'], s: 240, z: 9, r: 30, len: 0.8 }); break;
     case 'lever': s.shake = 6; s.burst(e.x, e.y, 10, { c: WET, s: 260, z: 7 }); s.word(e.x, e.y - 50, e.high ? 'In it comes!' : 'Out it goes!', '#bff0f5'); break;
     case 'again': s.chunks.clear(); break; case 'calm': foe.hidden = true; clinks = 0; music.at('play'); s.says = []; break;

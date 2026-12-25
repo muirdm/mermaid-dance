@@ -21,3 +21,6 @@
 @media (max-height: 760px) { .fact th, .fact td { padding: 3px 13px; font-size: 16px; } #desk .acts .pill { min-height: 34px; padding: 3px 13px; } .strips { gap: 5px; } .strip { min-height: 42px; padding: 7px 16px 8px; } .torn .strip { padding: 9px 20px 10px; font-size: 18px; } .updn button { min-height: 42px; } .code { gap: 7px 20px; padding: 10px 14px 12px; } .cl svg { width: 28px; height: 28px; } .cl b { height: 27px; line-height: 27px; } .kk { height: 36px; } .lgrid .cell { height: 29px; } .rules { padding-top: 6px; padding-bottom: 8px; font-size: 16px; } }
 
 .glint .thing:not(.found):not(.looked) .art { animation: glint 1.6s infinite; } @keyframes glint { 50% { transform: rotate(5deg) scale(1.08); } }
+
+/* the notebook keeps its size, however much is written in it */
+.labroll { height: clamp(150px, 30vh, 250px); overflow: auto; background: #fff; border-radius: 12px; flex: none; }

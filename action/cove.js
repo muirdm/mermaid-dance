@@ -2,7 +2,7 @@
 // All of it fits on one screen. There is room for more: SPOTS is a list of floors, and it can go up as far as it likes.
 import { T } from './sim.js';
 import { Builder } from './lowtide.js';
-const LEFT = ['typing', 'code', 'math'], RIGHT = ['mystery', 'escape'], FLOOR = 4;
+const LEFT = ['typing', 'code', 'math'], RIGHT = ['mystery', 'escape', 'story'], FLOOR = 4;
 export function cove(tall = false) {
   const floors = Math.max(LEFT.length, RIGHT.length), W = 61, C = 30, G = floors * FLOOR + 5, off = tall ? 4.2 : 9, b = new Builder(W, G + 9); b.ground(0, W - 1, G);
   const side = (list, d) => { for (let i = 0; i < floors; i++) { const x = C + d * off, y = G - i * FLOOR; if (i) b.ledge(tall ? Math.round(x) - (d < 0 ? 2 : 1) : x - 2, y, tall ? 4 : 5); if (list[i]) b.put('way', x, y, { to: list[i] }); else if (i) b.put('npc', x, y, { who: 'norman', down: true }).say(x - 3, y, 'norman', 'Something is going to go here. I am keeping it warm.', { w: 330, h: 60, at: [x - (tall ? 1.4 : 0), y - 2.4] }); } };

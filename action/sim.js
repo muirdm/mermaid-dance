@@ -18,7 +18,7 @@ export const BLANK = { l: 0, r: 0, u: 0, d: 0, jump: 0, spin: 0, shot: 0 };
 
 export class World {
   constructor(level, { players = [{}], from = null, got = {}, seed = 11 } = {}) {
-    this.L = level; this.W = level.W; this.H = level.H; this.g = Uint8Array.from(level.g); this.wet = level.wet; this.t = 0; this.events = []; this.things = []; this.shots = []; this.bits = []; this.froze = 0; this.boss = null; this.locked = null; this.rolls = (seed % 2147483646) + 1; for (let i = 0; i < 5; i++) this.rnd(); this.solved = new Set(); this.woke = []; this.miss = 0; this.order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; } const z = level.tide; this.tide = z ? { ...z, high: false, y: z.low * T } : null; this.got = { pearls: new Set(got.pearls || []), chests: new Set(got.chests || []) }; this.over = false; this.said = new Set();
+    this.L = level; this.W = level.W; this.H = level.H; this.g = Uint8Array.from(level.g); this.wet = level.wet; this.t = 0; this.events = []; this.things = []; this.shots = []; this.bits = []; this.froze = 0; this.boss = null; this.locked = null; this.rolls = (seed % 2147483646) + 1; for (let i = 0; i < 5; i++) this.rnd(); this.solved = new Set(); this.woke = []; this.night = []; this.miss = 0; this.order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; } const z = level.tide; this.tide = z ? { ...z, high: false, y: z.low * T } : null; this.got = { pearls: new Set(got.pearls || []), chests: new Set(got.chests || []) }; this.over = false; this.said = new Set();
     this.spawnAll(); this.at = from ?? level.start; this.players = players.map((p, i) => new Player(this, p, this.at.x + i * 30, this.at.y));
   }
   rnd() { this.rolls = (this.rolls * 48271) % 2147483647; return this.rolls / 2147483647; }
@@ -33,15 +33,19 @@ export class World {
   goIn(o) { this.over = true; this.door = o; this.say('enter', { to: o.to }); }
   // Four stone animals, asleep. Tap them in the right order and they wake up. Tap a wrong one and they all nod off again.
   tap(o) {
-    if (o.t === 'lever') { const z = this.tide; z.high = !z.high; o.pull = 0.3; this.say('lever', { x: o.x, y: o.y - 40, high: z.high }); return; } if (this.solved.has('statues') || this.woke.includes(o.k)) return;
+    if (o.t === 'lever') { const z = this.tide; z.high = !z.high; o.pull = 0.3; this.say('lever', { x: o.x, y: o.y - 40, high: z.high }); return; } if (o.t === 'mail') { if (this.solved.has('mail')) return; o.knocks = (o.knocks || 0) + 1; o.shake = 0.35; this.say('rap', { x: o.x, y: o.y - 60, n: o.knocks }); if (o.knocks > 2) { this.solved.add('mail'); this.say('appear', { x: o.x + 3 * T, y: o.y }); } return; }
+    if (this.solved.has('statues') && !this.solved.has('night')) { // everybody is up. Can she get them back to bed?
+      if (this.night.includes(o.k)) return; if (this.order[3 - this.night.length] !== o.k) { this.night = this.order[3] === o.k ? [o.k] : []; if (!this.night.length) return; } else this.night.push(o.k); this.say('yawn', { x: o.x, y: o.y - 60 }); if (this.night.length === 4) { this.solved.add('night'); const c = this.things.find((q) => q.when === 'night'); if (c) this.say('appear', { x: c.x, y: c.y }); } return;
+    }
+    if (this.solved.has('statues') || this.woke.includes(o.k)) return;
     if (this.order[this.woke.length] !== o.k) { const had = this.woke.length; this.woke = []; if (had) this.miss++; else this.miss += 0.5; this.say('grumble', { x: o.x, y: o.y - 60, miss: this.miss }); return; }
     this.woke.push(o.k); this.say('wake', { x: o.x, y: o.y - 60, n: this.woke.length }); if (this.woke.length === 4) { this.solved.add('statues'); this.unlock(); }
   }
   unlock(quiet) { for (let i = 0; i < this.g.length; i++) if (this.g[i] === DOOR) { this.g[i] = AIR; if (!quiet) this.say('opened', { x: (i % this.W) * T + 24, y: Math.floor(i / this.W) * T + 24 }); } }
   // The water takes a moment to come in or go out, and it carries whoever is standing on the barrels.
   flowTide() {
-    const z = this.tide, to1 = (z.high ? z.top : z.low) * T; if (z.y === to1) return; const f = z.float, was = Math.round(z.y / T); z.y = to(z.y, to1, 330 * DT); const now = Math.round(z.y / T); if (now === was) return; const top = (now - f.h) * T;
-    for (const p of this.players) { if (p.out || p.x + 17 <= f.x * T || p.x - 17 >= (f.x + f.w) * T || p.y <= top || p.y - 78 >= top + f.h * T) continue; if (p.y - top <= T + 14) { p.y = top; p.vy = Math.min(p.vy, 0); } else { p.x = f.x * T - 18; p.vx = Math.min(p.vx, -60); } }
+    const z = this.tide, to1 = (z.high ? z.top : z.low) * T; if (z.y === to1) return; const f = z.float, was = Math.round(z.y / T); z.y = to(z.y, to1, (z.high ? 275 : 330) * DT); const now = Math.round(z.y / T); if (now === was) return; const top = (now - f.h) * T;
+    for (const p of this.players) { if (p.out || p.x + 17 <= f.x * T || p.x - 17 >= (f.x + f.w) * T || p.y <= top || p.y - 78 >= top + f.h * T) continue; if (p.y - top <= T + 14) { p.y = top; p.vy = Math.min(p.vy, 0); if (!p.clear(p.x, top)) p.x = [f.x * T + 18, (f.x + f.w) * T - 18].find((x) => p.clear(x, top)) ?? p.x; } else { p.x = f.x * T - 18; p.vx = Math.min(p.vx, -60); } }
   }
   nearest(x, y) { let b = null, d = 1e9; for (const p of this.players) { if (p.out) continue; const q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; b = p; } } return [b || this.players[0], d]; }
 
@@ -55,10 +59,10 @@ export class World {
   }
   shotStep() {
     for (const s of this.shots) {
-      s.age += DT; if (s.kind === 'bubble') { s.vx = to(s.vx, 0, 620 * DT); s.vy -= 90 * DT; if (s.age > 0.85) s.dead = true; } else { s.vy += (s.g || 0) * DT; } s.x += s.vx * DT; s.y += s.vy * DT;
+      s.age += DT; if (s.kind === 'bubble') { s.vx = to(s.vx, 0, 620 * DT); s.vy -= 90 * DT; if (s.age > 0.85) s.dead = true; } else { s.vy += (s.g || 0) * DT; } if (s.home && this.boss && !this.boss.done) { const q = bossBody(this.boss), d = q.x - s.x, dy = q.y - q.h / 2 - (s.y - s.h / 2); s.vx = (sign(d) || 1) * 760; s.vy = clamp(dy / Math.max(0.06, Math.abs(d) / 760), -900, 900); } s.x += s.vx * DT; s.y += s.vy * DT;
       const cx = Math.floor(s.x / T), cy = Math.floor((s.y - s.h / 2) / T); if (this.solid(cx, cy)) { s.dead = true; if (s.kind !== 'bubble' && s.ours) this.smash(cx, cy); }
       if (s.dead) { this.say('pop', { x: s.x, y: s.y - s.h / 2, kind: s.kind }); continue; } if (s.age > 6) { s.dead = true; continue; }
-      if (s.kind === 'bubble') { for (const o of this.things) if (o.foe && !o.dead && !o.bub && hit(s, o)) { s.dead = true; if (o.heavy) this.say('clink', { x: s.x, y: s.y }); else { o.bub = 5; o.vx = 0; o.vy = 0; this.say('caught', { x: o.x, y: o.y - o.h / 2 }); } break; } if (!s.dead && this.boss && bossHit(this, s)) s.dead = true; } else if (s.ours) { for (const o of this.things) if (o.foe && !o.dead && hit(s, o)) { beat(this, o, sign(s.vx)); s.dead = true; break; } if (!s.dead && this.boss && hit(s, bossBody(this.boss))) { s.dead = true; hurtBoss(this, 1, s.x, s.y, true); } } else for (const p of this.players) if (!p.out && hit(s, p.box())) { if (p.hurt(sign(s.vx) || 1)) s.dead = true; }
+      if (s.kind === 'bubble') { for (const o of this.things) if (o.foe && !o.dead && !o.bub && hit(s, o)) { s.dead = true; if (o.heavy) this.say('clink', { x: s.x, y: s.y }); else { o.bub = 5; o.vx = 0; o.vy = 0; this.say('caught', { x: o.x, y: o.y - o.h / 2, n: this.things.filter((q) => q.bub && !q.dead).length }); } break; } if (!s.dead && this.boss && bossHit(this, s)) s.dead = true; } else if (s.ours) { for (const o of this.things) if (o.foe && !o.dead && hit(s, o)) { beat(this, o, sign(s.vx)); s.dead = true; break; } if (!s.dead && this.boss && hit(s, bossBody(this.boss))) { s.dead = true; hurtBoss(this, 1, s.x, s.y, true); } } else for (const p of this.players) if (!p.out && hit(s, p.box())) { if (p.hurt(sign(s.vx) || 1)) s.dead = true; }
     } this.shots = this.shots.filter((s) => !s.dead);
   }
   // Nobody has lives to run out of. She floats back in a bubble, good as new.
@@ -131,10 +135,10 @@ export class Player {
     if (!this.ground && was && this.vy >= 0 && !this.wet && this.vy < 30) this.vy = 0;
   }
   clear(x, y) { const F = FEEL, w = this.w, a = Math.floor((x - F.w / 2 + 1) / T), b = Math.floor((x + F.w / 2 - 1) / T), r0 = Math.floor((y - F.h + 2) / T), r1 = Math.floor((y - 1) / T); for (let r = r0; r <= r1; r++) for (let c = a; c <= b; c++) if (w.solid(c, r)) return false; return true; }
-  quake(y) { for (const o of this.w.things) if (o.foe && !o.dead && Math.abs(o.x - this.x) < 105 && Math.abs(o.y - y) < 60) beat(this.w, o, sign(o.x - this.x) || 1); }
+  quake(y) { let n = 0; for (const o of this.w.things) if (o.foe && !o.dead && Math.abs(o.x - this.x) < 105 && Math.abs(o.y - y) < 60) { beat(this.w, o, sign(o.x - this.x) || 1); n++; } if (n) this.w.say('flat', { n }); }
   whirl() {
     const w = this.w, F = FEEL, X = this.x, Y = this.y - F.spinUp, near = (o, r = this.reach) => { const cx = clamp(X, o.x - o.w / 2, o.x + o.w / 2), cy = clamp(Y, o.y - o.h, o.y); return Math.hypot(cx - X, (cy - Y) / F.spinTall) < r; };
-    for (const o of w.things) if (o.foe && !o.dead && o.spun !== this.spins && near(o)) { o.spun = this.spins; beat(w, o, sign(o.x - X) || this.face); } for (const o of w.things) if ((o.t === 'statue' || o.t === 'lever') && o.spun !== this.spins && near(o)) { o.spun = this.spins; w.tap(o); } for (const s of w.shots) if (!s.ours && near(s)) { s.ours = true; const b = w.boss, d = b && !b.done ? sign(b.x - X) || this.face : s.from && !s.from.dead ? sign(s.from.x - X) || this.face : sign(s.x - X) || this.face; s.vx = d * 760; s.vy = b ? -120 : s.from && !s.from.dead ? (s.from.y - 20 - s.y) / Math.max(0.1, Math.abs(s.from.x - s.x) / 760) : 0; s.g = 0; s.age = 0; w.froze = 0.04; w.say('knock', { x: s.x, y: s.y }); }
+    for (const o of w.things) if (o.foe && !o.dead && o.spun !== this.spins && near(o)) { o.spun = this.spins; beat(w, o, sign(o.x - X) || this.face); } for (const o of w.things) if ((o.t === 'statue' || o.t === 'lever' || o.t === 'mail') && o.spun !== this.spins && near(o)) { o.spun = this.spins; w.tap(o); } for (const s of w.shots) if (!s.ours && near(s)) { s.ours = true; const b = w.boss, d = b && !b.done ? sign(b.x - X) || this.face : s.from && !s.from.dead ? sign(s.from.x - X) || this.face : sign(s.x - X) || this.face; s.vx = d * 760; s.home = !!b; s.vy = b ? 0 : s.from && !s.from.dead ? (s.from.y - 20 - s.y) / Math.max(0.1, Math.abs(s.from.x - s.x) / 760) : 0; s.g = 0; s.age = 0; w.froze = 0.04; w.say('knock', { x: s.x, y: s.y }); }
     const cy = Math.floor(Y / T); for (let c = Math.floor((X - this.reach + 12) / T); c <= Math.floor((X + this.reach - 12) / T); c++) for (const r of [cy - 1, cy, cy + 1]) if (w.tile(c, r) === SAND) w.smash(c, r);
     if (w.boss && this.bossSpin !== this.spins && near(bossBody(w.boss))) { this.bossSpin = this.spins; if (!hurtBoss(w, 1, X + sign(w.boss.x - X) * 60, Y) && !w.boss.done && !w.boss.soft) { this.vx = -sign(w.boss.x - X) * 300; } }
   }
@@ -147,7 +151,7 @@ export class Player {
       if (o.foe) { const above = this.vy > 40 && this.y - this.vy * DT * 3 < o.y - o.h * 0.45; if (o.bub) { if (above) { this.up(930); beat(w, o, 0); } continue; } if (above && !o.spiky) { this.up((this.was.jump ? FEEL.bounce + 60 : FEEL.bounce - 170) * this.bouncy); beat(w, o, 0); w.say('boing', { x: this.x, y: this.y }); } else if (!this.spin && this.hurt(sign(this.x - o.x) || -this.face)) return; continue; }
       if (o.t === 'sponge' && this.vy > 0 && this.y - this.vy * DT * 3 < o.y - o.h + 14) { this.up(o.up || 1120); o.squish = 0.3; w.say('sponge', { x: o.x, y: o.y }); }
       if (o.t === 'clam' && !o.open) { for (const c of w.things) if (c.t === 'clam') c.open = false; o.open = true; w.at = { x: o.x, y: o.y }; this.hearts = this.max; w.say('saved', { x: o.x, y: o.y - 40 }); }
-      if (o.t === 'chest' && !o.open) { o.open = true; w.got.chests.add(o.gives); w.say('chest', { x: o.x, y: o.y - 40, gives: o.gives }); } if (o.t === 'gate' && !w.over && !w.boss) { w.over = true; w.door = o; w.say('finish'); }
+      if (o.t === 'chest' && !o.open && (!o.when || w.solved.has(o.when)) && (!o.wet || w.isWet(o.x, o.y - 20))) { o.open = true; w.got.chests.add(o.gives); w.say('chest', { x: o.x, y: o.y - 40, gives: o.gives }); } if (o.t === 'gate' && !w.over && !w.boss) { w.over = true; w.door = o; w.say('finish'); }
     }
     const k = w.boss; if (k && !k.done) { const q = bossBody(k); if (hit(b, q)) { const above = this.vy > 40 && this.y - this.vy * DT * 3 < q.y - q.h * 0.5; if (above) { this.up(this.was.jump ? 820 : 640); this.vx = sign(this.x - k.x || 1) * 240; hurtBoss(w, 1, this.x, this.y); } else if (!k.soft && !this.spin && this.hurt(sign(this.x - k.x) || 1)) return; else if (k.soft) this.x += sign(this.x - k.x || 1) * 1.5; } }
     if (!w.boss && w.L.boss && !w.beaten && this.x > w.L.boss.wake && !this.out) { w.boss = bossMake(w); w.locked = w.L.boss.wall; w.say('boss', { name: w.boss.name }); }
@@ -155,7 +159,7 @@ export class Player {
 }
 
 /* ---------- everybody else ---------- */
-const SIZE = { crab: [52, 40], urchin: [50, 46], gull: [66, 40], barnacle: [48, 52], puffer: [54, 50], shell: [26, 26], pearl: [38, 38], heart: [34, 34], clam: [64, 40], chest: [60, 46], sponge: [84, 44], lift: [120, 20], gate: [70, 170], npc: [70, 90], statue: [70, 84], lever: [44, 62], way: [130, 170], sign: [60, 60] };
+const SIZE = { crab: [52, 40], urchin: [50, 46], gull: [66, 40], barnacle: [48, 52], puffer: [54, 50], shell: [26, 26], pearl: [38, 38], heart: [34, 34], clam: [64, 40], chest: [60, 46], sponge: [84, 44], lift: [120, 20], gate: [70, 170], npc: [70, 90], statue: [70, 84], lever: [44, 62], mail: [56, 90], way: [130, 170], sign: [60, 60] };
 const FOES = { crab: {}, urchin: { spiky: true }, gull: {}, barnacle: { still: true }, puffer: { spiky: true } };
 function make(w, o) { const [ww, hh] = SIZE[o.t] || [40, 40]; return { vx: 0, vy: 0, age: (o.id * 0.37) % 3, face: -1, w: o.w || ww, h: hh, hp: 1, x0: o.x, y0: o.y, dy: 0, ...(FOES[o.t] ? { foe: true, ...FOES[o.t] } : {}), grab: o.t === 'shell' || o.t === 'pearl' || o.t === 'heart', ...o, open: o.t === 'chest' && w.got.chests.has(o.gives) }; }
 export function beat(w, o, dir) { if (o.dead) return; o.dead = true; w.froze = Math.max(w.froze, 0.045); w.say('beat', { x: o.x, y: o.y - o.h / 2, t: o.t, dir }); const n = o.t === 'crab' || o.t === 'urchin' ? 2 : 3; for (let i = 0; i < n; i++) w.things.push(make(w, { t: 'shell', id: 900 + i, x: o.x, y: o.y - 10, vx: (i - (n - 1) / 2) * 130 + dir * 90, vy: -360 - w.rnd() * 130, loose: 0.35 })); }
@@ -182,7 +186,7 @@ const ACT = {
   },
   // Spits a pebble at her. A good spin sends it straight back.
   barnacle(w, o) { o.age += DT; if (o.bub) { o.bub -= DT; if (o.bub <= 0) o.bub = 0; return; } const [p, d] = w.nearest(o.x, o.y); o.tm = (o.tm ?? 0.6) + DT; o.face = sign(p.x - o.x) || -1; if (d < 560 && Math.abs(p.y - o.y) < 170) { if (o.tm > 1.75 && !o.tell) { o.tell = true; w.say('gulp', { x: o.x, y: o.y }); } if (o.tm > 2.15) { o.tm = 0; o.tell = false; const s = o.side ? o.side : o.face; w.shots.push({ kind: 'pebble', from: o, x: o.x + s * 26, y: o.y - 22, w: 22, h: 22, vx: s * 265, vy: 0, age: 0 }); w.say('spit', { x: o.x, y: o.y }); } } else { o.tm = Math.min(o.tm, 1.2); o.tell = false; } },
-  lever(w, o) { o.pull = Math.max(0, (o.pull || 0) - DT); }, sponge(w, o) { o.squish = Math.max(0, (o.squish || 0) - DT); }, chest(w, o) { o.age += DT; }, clam(w, o) { o.age += DT; }, npc(w, o) { o.age += DT; },
+  mail(w, o) { o.shake = Math.max(0, (o.shake || 0) - DT); }, lever(w, o) { o.pull = Math.max(0, (o.pull || 0) - DT); }, sponge(w, o) { o.squish = Math.max(0, (o.squish || 0) - DT); }, chest(w, o) { o.age += DT; }, clam(w, o) { o.age += DT; }, npc(w, o) { o.age += DT; },
 };
 
 /* ---------- Claude: a very large hermit crab who lives in a rowboat ---------- */
@@ -192,7 +196,7 @@ function bossMake(w) { const B = w.L.boss; return { name: 'Claude', t: 'claude',
 const set = (b, st) => { b.st = st; b.tm = 0; b.done1 = false; };
 export function hurtBoss(w, n, x, y, any = false) {
   const b = w.boss; if (!b || b.done || b.st === 'intro' || b.st === 'ouch') return false; if (!b.soft && !any) { w.say('clink', { x, y }); return false; }
-  b.hp -= n; b.taken++; b.flash = 0.16; w.froze = 0.07; w.say('bosshit', { x, y, left: b.hp }); if (any && !b.soft) { b.soft = true; set(b, 'dizzy'); b.len = 1.1; b.taken = 1; }
+  b.hp -= n; b.taken++; b.flash = 0.16; w.froze = 0.07; w.say('bosshit', { x, y, left: b.hp, nut: any }); if (any && !b.soft) { b.soft = true; set(b, 'dizzy'); b.len = 1.1; b.taken = 1; }
   const p = b.hp <= 0 ? 3 : b.hp <= 4 ? 2 : b.hp <= 8 ? 1 : 0; if (p > b.part) { b.part = p; b.soft = false; if (p === 3) { b.done = true; set(b, 'end'); w.beaten = true; w.shots = []; for (const o of w.things) if (o.foe && o.called) o.dead = true; w.say('won', { x: b.x, y: b.y - 70 }); w.froze = 0.25; } else { set(b, 'ouch'); w.say('crack', { x: b.x, y: b.y - 100, part: p }); w.things.push(make(w, { t: 'heart', id: 950 + p, x: b.x, y: b.y - 130, vx: sign(w.players[0].x - b.x) * 120, vy: -420, loose: 0.5 })); } } else if (b.taken >= 3 && b.soft) { b.soft = false; set(b, 'shake'); } return true;
 }
 const bossHit = (w, s) => { if (!hit(s, bossBody(w.boss))) return false; w.say('clink', { x: s.x, y: s.y }); return true; };

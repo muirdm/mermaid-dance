@@ -1,7 +1,7 @@
 // World 1, level 1. Each stretch shows one new thing somewhere safe, then asks for it somewhere less safe.
 import { T, AIR, ROCK, LEDGE, CORAL, SAND, CRACK, DOOR } from './sim.js';
 export class Builder {
-  constructor(W, H) { this.W = W; this.H = H; this.g = new Uint8Array(W * H); this.wet = new Uint8Array(W * H); this.things = []; this.flows = []; this.marks = []; this.decor = []; this.pearls = 0; this.o = 0; this.covers = []; }
+  constructor(W, H) { this.W = W; this.H = H; this.g = new Uint8Array(W * H); this.wet = new Uint8Array(W * H); this.things = []; this.flows = []; this.marks = []; this.decor = []; this.pearls = 0; this.o = 0; this.covers = []; this.skies = []; }
   // Everything after this is built further along, so a new room can go in the middle.
   shift(n) { this.o += n; return this; }
   fill(x0, x1, y0, y1, v) { x0 += this.o; x1 += this.o; for (let y = Math.max(0, y0); y <= Math.min(this.H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(this.W - 1, x1); x++) this.g[y * this.W + x] = v; return this; }
@@ -15,6 +15,8 @@ export class Builder {
   water(x0, x1, y0, y1) { x0 += this.o; x1 += this.o; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.wet[y * this.W + x] = 1; return this; }
   // Painted over like solid ground, until she is standing in it.
   cover(x0, x1, y0, y1) { this.covers.push({ x0: x0 + this.o, x1: x1 + this.o, y0, y1, a: 1 }); return this; }
+  // Daylight under something that hangs from above. Otherwise it would look like the inside of a cave.
+  sky(x0, x1, y0, y1) { this.skies.push([x0 + this.o, x1 + this.o, y0, y1]); return this; }
   // x and y count tiles; a thing stands on the top edge of row y
   put(t, x, y, o = {}) { x += this.o; this.things.push({ t, x: (x + 0.5) * T, y: y * T, ...o }); return this; }
   shells(...at) { for (const [x, y] of at) this.put('shell', x, y); return this; }
@@ -48,9 +50,13 @@ export function build() {
   b.ledge(100, G - 12, 5).ledge(93, G - 15, 5).ledge(107, G - 15, 5).deco('mural', 102, G - 15.4).deco('nudge', 102, G - 6.6).deco('weed', 88, G - 5).deco('weed', 114, G - 5).row(94, 96, G - 15.2).row(108, 110, G - 15.2);
   // The rock that hangs in the air. Nobody ever looks on top of it.
   b.put('chest', 85, 1, { gives: 'swirl' });
+  // Put them all back to bed, and somebody leaves a thank-you.
+  b.put('chest', 112, G - 5, { gives: 'nightcap', when: 'night' });
   b.say(86, G - 5, 'biscuit', 'They are fast asleep. Do you think they want a tap?', { w: 260 }); b.shift(36);
   /* 4. Real gaps now, with ledges to cross. */
   b.ledge(88, G - 5, 3).ledge(94, G - 7, 3).arc(85, 88, G - 6, 1.2).arc(90, 94, G - 7.4, 1.4); b.ground(100, 112, G - 6); b.shells([97.5, G - 9], [98.6, G - 9]);
+  // The cliff she lands on has a hollow under its lip.
+  b.hole(100, 104, G - 4, G - 3).cover(101, 104, G - 4, G - 3).put('chest', 103.4, G - 2, { gives: 'snail' });
   b.put('barnacle', 110, G - 6).deco('post', 102, G - 6, { text: 'knock' }).deco('weed', 104, G - 6); b.row(105, 108, G - 6.2);
   /* 5. The tide pool: a long way down, and swimming. */
   b.ground(113, 160, 27).water(113, 150, G - 3, 26); b.rock(113, 114, G - 3, 27); b.rock(120, 127, G - 3, G).rock(132, 141, G - 3, G + 1).rock(126, 134, G + 5, 26).rock(141, 144, G + 4, G + 4); b.hole(115, 119, G - 6, G - 4);
@@ -71,14 +77,16 @@ export function build() {
   b.put('lift', 208.6, G - 3, { dx: 96, speed: 1.1 }).put('lift', 213.5, G - 6, { up: 96, speed: 1.2 }); b.row(207, 210, G - 4.6); b.ground(217, 226, G - 6); b.ledge(210, G - 11, 3).pearl(211, G - 12).shells([213, G - 9.6]); b.put('clam', 219, G - 6).deco('weed', 222, G - 6).deco('ribs', 224, G - 6);
   /* The tide room. High tide gets her up to the ledge, but it floats the barrels up in front of the way out. Low tide clears the way out, but then she can't get up there. */
   b.ground(227, 230, G - 6).ground(231, 266, 26).rock(262, 266, G - 5, 27).rock(262, 266, 0, 9).rock(228, 230, 0, 4); b.put('lever', 229, G - 6).ledge(231, 17, 3).ledge(234, 20, 3).ledge(231, 23, 3);
-  b.ledge(249, G - 5, 7).put('lever', 251, G - 5).deco('weed', 240, 26).deco('weed', 256, 26).deco('ribs', 245, 26).put('puffer', 239, 22, { up: 40 }).row(236, 239, 25.8).row(250, 252, G - 5.2).put('clam', 264, G - 5);
+  b.ledge(249, G - 5, 8).put('lever', 251, G - 5).deco('weed', 240, 26).deco('weed', 256, 26).deco('ribs', 245, 26).put('puffer', 239, 22, { up: 40 }).row(236, 239, 25.8).row(250, 252, G - 5.2).put('clam', 264, G - 5);
+  // A clam that is only at home under water. And a hole near the ceiling: the only way up there is on top of the barrels, as they rise. The lever inside is the way out again.
+  b.put('chest', 243, 26, { gives: 'clamhat', wet: true }).rock(258, 259, 0, 10).sky(258, 259, 11, 25).hole(262, 266, 5, 7).put('lever', 263, 8).put('chest', 265, 8, { gives: 'tidal' });
   const tide = { x0: 231 + b.o, x1: 261 + b.o, top: 16, low: 26, bottom: 26, float: { x: 260 + b.o, w: 2, h: 5 } };
   b.say(227, G - 6, 'biscuit', 'Somebody has put the sea on a SWITCH?', { w: 200 }).say(254, 17, 'biscuit', 'Barrels! They are bobbing about right in front of the way out.', { w: 260, h: 150 }); b.shift(40);
   /* 8. Everything at once. */
   b.ground(227, 232, G - 3).put('crab', 228, G - 3, { speed: 100 }).put('crab', 230, G - 3, { speed: 80 }); b.ledge(235, G - 4, 2).put('gull', 236, G - 10); b.ledge(239, G - 6, 2).put('barnacle', 239.5, G - 6); b.ledge(243, G - 4, 3); b.arc(232, 235, G - 5, 1).arc(236, 239, G - 7, 1); b.ground(248, 262, G - 2); b.put('urchin', 251, G - 2, { roll: 100 }).put('urchin', 256, G - 2, { roll: 80 }); b.sand(259, 260, G - 7, G - 3).put('puffer', 246, G - 7, { up: 60 }); b.shells([246, G - 4.4], [247, G - 4.4]); b.row(252, 255, G - 2.2);
   b.ledge(252, G - 6, 3).ledge(256, G - 9, 3).pearl(257, G - 10);
   /* 9. Claude's garden. */
-  b.ground(263, 317, G).put('clam', 266, G).deco('mailbox', 270, G).deco('fence', 272.5, G).deco('fence', 275, G); b.row(268, 271, G - 0.2); b.say(267, G, 'biscuit', 'Somebody LIVES here. Look, a mailbox.', { w: 200 });
+  b.ground(263, 317, G).put('clam', 266, G).deco('fence', 272.5, G).deco('fence', 275, G); b.put('mail', 270, G).put('chest', 273, G, { gives: 'paperhat', when: 'mail' }); b.row(268, 271, G - 0.2); b.say(267, G, 'biscuit', 'Somebody LIVES here. Look, a mailbox.', { w: 200 });
   b.deco('fence', 278, G).deco('fence', 305, G); b.ledge(282, G - 3, 3).ledge(299, G - 3, 3); b.put('gate', 312.6, G).deco('post', 308, G, { text: 'out' }); b.rock(316, 317, 0, G);
-  return { id: '1-1', name: 'Low Tide', sub: 'Where did the water go?', W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: b.flows, marks: b.marks, decor: b.decor, covers: b.covers, pearls: b.pearls, start: { x: 4.5 * T, y: G * T }, tide, boss: { x: (299 + b.o) * T, y: G * T, wake: (281 + b.o) * T, wall: [277 + b.o, 306 + b.o] }, clams: b.things.filter((o) => o.t === 'clam').map((o) => ({ x: o.x, y: o.y })) };
+  return { id: '1-1', name: 'Low Tide', sub: 'Where did the water go?', W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: b.flows, marks: b.marks, decor: b.decor, covers: b.covers, skies: b.skies, pearls: b.pearls, start: { x: 4.5 * T, y: G * T }, tide, boss: { x: (299 + b.o) * T, y: G * T, wake: (281 + b.o) * T, wall: [277 + b.o, 306 + b.o] }, clams: b.things.filter((o) => o.t === 'clam').map((o) => ({ x: o.x, y: o.y })) };
 }
