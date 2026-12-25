@@ -1,7 +1,7 @@
 // World 1, level 1. Each stretch shows one new thing somewhere safe, then asks for it somewhere less safe.
 import { T, AIR, ROCK, LEDGE, CORAL, SAND, CRACK, DOOR } from './sim.js';
 export class Builder {
-  constructor(W, H) { this.W = W; this.H = H; this.g = new Uint8Array(W * H); this.wet = new Uint8Array(W * H); this.things = []; this.flows = []; this.marks = []; this.decor = []; this.pearls = 0; this.o = 0; }
+  constructor(W, H) { this.W = W; this.H = H; this.g = new Uint8Array(W * H); this.wet = new Uint8Array(W * H); this.things = []; this.flows = []; this.marks = []; this.decor = []; this.pearls = 0; this.o = 0; this.covers = []; }
   // Everything after this is built further along, so a new room can go in the middle.
   shift(n) { this.o += n; return this; }
   fill(x0, x1, y0, y1, v) { x0 += this.o; x1 += this.o; for (let y = Math.max(0, y0); y <= Math.min(this.H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(this.W - 1, x1); x++) this.g[y * this.W + x] = v; return this; }
@@ -13,6 +13,8 @@ export class Builder {
   sand(x0, x1, y0, y1) { return this.fill(x0, x1, y0, y1, SAND); }
   crack(x0, x1, y0, y1) { return this.fill(x0, x1, y0, y1, CRACK); }
   water(x0, x1, y0, y1) { x0 += this.o; x1 += this.o; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.wet[y * this.W + x] = 1; return this; }
+  // Painted over like solid ground, until she is standing in it.
+  cover(x0, x1, y0, y1) { this.covers.push({ x0: x0 + this.o, x1: x1 + this.o, y0, y1, a: 1 }); return this; }
   // x and y count tiles; a thing stands on the top edge of row y
   put(t, x, y, o = {}) { x += this.o; this.things.push({ t, x: (x + 0.5) * T, y: y * T, ...o }); return this; }
   shells(...at) { for (const [x, y] of at) this.put('shell', x, y); return this; }
@@ -36,12 +38,16 @@ export function build() {
   b.deco('post', 34, G, { text: 'bop' }).deco('post', 41, G, { text: 'spin' }).put('crab', 38, G, { hint: true, speed: 50 }).row(36, 37, G - 0.2); b.sand(43, 44, G - 4, G - 1).put('crab', 50, G, { speed: 90 }).put('crab', 53, G, { speed: 64 }); b.row(46, 48, G - 0.2); b.deco('castle', 47, G).deco('weed', 56, G);
   /* 3. A wall only a double jump can climb. A ledge halfway catches anybody who misses. */
   b.deco('post', 55, G, { text: 'double' }).ground(59, 84, G - 5); b.shells([57, G - 2], [57.4, G - 3.4], [57.8, G - 4.8], [58.4, G - 6]);
+  // One bit of this cliff is only sand.
+  b.hole(59, 66, G - 2, G - 1).sand(59, 59, G - 2, G - 1).cover(60, 66, G - 2, G - 1).put('chest', 64.5, G, { gives: 'octohat' });
   b.put('crab', 66, G - 5).put('urchin', 72, G - 5).say(67, G - 5, 'biscuit', "Don't land on the spiky ones! Spin at them.", { w: 200 }); b.row(68, 70, G - 5.2).arc(70, 74, G - 6.2, 1.6); b.deco('ribs', 63, G - 5).deco('weed', 76, G - 5).deco('bucketsign', 79, G - 5); b.put('clam', 81, G - 5);
   b.ledge(63, G - 8, 4).ledge(68, G - 11, 3).pearl(69, G - 12);
   /* The sleeping statues. The door only opens when they are all awake, and the order is painted on the wall, higher up than she can see from the floor. */
-  b.ground(85, 120, G - 5).rock(85, 86, 0, G - 14).rock(119, 120, 0, G - 10).fill(119, 120, G - 9, G - 6, DOOR);
+  b.ground(85, 120, G - 5).rock(84, 87, 1, G - 14).rock(119, 120, 0, G - 10).fill(119, 120, G - 9, G - 6, DOOR);
   b.put('statue', 91, G - 5, { k: 0 }).ledge(95, G - 9, 4).put('statue', 96.5, G - 9, { k: 1 }).put('statue', 102, G - 5, { k: 2 }).ledge(106, G - 9, 4).put('statue', 107.5, G - 9, { k: 3 });
   b.ledge(100, G - 12, 5).ledge(93, G - 15, 5).ledge(107, G - 15, 5).deco('mural', 102, G - 15.4).deco('prints', 102, G - 6.4).deco('weed', 88, G - 5).deco('weed', 114, G - 5).row(94, 96, G - 15.2).row(108, 110, G - 15.2);
+  // The rock that hangs in the air. Nobody ever looks on top of it.
+  b.put('chest', 85, 1, { gives: 'swirl' });
   b.say(86, G - 5, 'biscuit', 'They are fast asleep. Do you think they want a tap?', { w: 260 }); b.shift(36);
   /* 4. Real gaps now, with ledges to cross. */
   b.ledge(88, G - 5, 3).ledge(94, G - 7, 3).arc(85, 88, G - 6, 1.2).arc(90, 94, G - 7.4, 1.4); b.ground(100, 112, G - 6); b.shells([97.5, G - 9], [98.6, G - 9]);
@@ -56,6 +62,8 @@ export function build() {
   b.ground(151, 182, G - 3).hole(145, 158, G + 5, 26).water(145, 158, G + 5, 26);
   /* 6. The wreck: up through the ribs, with gulls about. */
   b.put('clam', 153, G - 3).deco('wreck', 166, G - 3); b.put('gull', 161, G - 9); b.ledge(158, G - 6, 4).ledge(164, G - 9, 4).ledge(170, G - 6, 3).ledge(171, G - 12, 5).ledge(164, G - 14, 4); b.row(158, 161, G - 6.2).row(164, 167, G - 9.2).shells([170, G - 7], [171.4, G - 7]); b.pearl(165, G - 15); b.put('crab', 173, G - 12, { speed: 60 }).put('gull', 177, G - 14); b.put('crab', 160, G - 3).put('urchin', 168, G - 3, { roll: 70 });
+  // Above the wreck, out of sight: three small steps into the sky.
+  b.ledge(178, 3, 2).ledge(183, 2, 1).ledge(188, 1, 3).put('chest', 189, 1, { gives: 'wings' });
   // Norman has been pointing at the floor for years. He's right about this one too.
   b.put('npc', 176, G - 3, { who: 'norman', down: true }).say(174, G - 3, 'norman', 'Down. It is always down. Nobody ever asks.', { w: 240, h: 200, at: [176, G - 5] }); b.crack(179, 181, G - 3, G - 3).hole(176, 184, G - 1, G + 1).hole(179, 181, G - 2, G - 2).fill(179, 181, G - 2, G - 2, CRACK); b.rock(174, 186, G + 2, 27).ledge(182, G, 2); b.put('chest', 177, G + 2, { gives: 'bucket' }).row(180, 183, G + 1.8).deco('post', 178, G - 3, { text: 'dive' }); b.say(176, G + 2, 'knock', '(knock, knock)', { w: 420, h: 100 });
   /* 7. Sponges over coral, and lifts made of old crates. */
@@ -72,5 +80,5 @@ export function build() {
   /* 9. Claude's garden. */
   b.ground(263, 317, G).put('clam', 266, G).deco('mailbox', 270, G).deco('fence', 272.5, G).deco('fence', 275, G); b.row(268, 271, G - 0.2); b.say(267, G, 'biscuit', 'Somebody LIVES here. Look, a mailbox.', { w: 200 });
   b.deco('fence', 278, G).deco('fence', 305, G); b.ledge(282, G - 3, 3).ledge(299, G - 3, 3); b.put('gate', 312.6, G).deco('post', 308, G, { text: 'out' }); b.rock(316, 317, 0, G);
-  return { id: '1-1', name: 'Low Tide', sub: 'Where did the water go?', W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: b.flows, marks: b.marks, decor: b.decor, pearls: b.pearls, start: { x: 4.5 * T, y: G * T }, tide, boss: { x: (299 + b.o) * T, y: G * T, wake: (281 + b.o) * T, wall: [277 + b.o, 306 + b.o] }, clams: b.things.filter((o) => o.t === 'clam').map((o) => ({ x: o.x, y: o.y })) };
+  return { id: '1-1', name: 'Low Tide', sub: 'Where did the water go?', W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: b.flows, marks: b.marks, decor: b.decor, covers: b.covers, pearls: b.pearls, start: { x: 4.5 * T, y: G * T }, tide, boss: { x: (299 + b.o) * T, y: G * T, wake: (281 + b.o) * T, wall: [277 + b.o, 306 + b.o] }, clams: b.things.filter((o) => o.t === 'clam').map((o) => ({ x: o.x, y: o.y })) };
 }

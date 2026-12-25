@@ -12,7 +12,7 @@ export const TAILS = [
   ['#e8548f', '#ffb3cf'], ['#2f7fd6', '#8fd3ff'], ['#5a9e3c', '#d3e26a'], ['#3a3357', '#ffd45e'],
   ['#ffc93d', '#ff7a5c'], ['#e9ecff', '#a9b8f0'], ['#c23a50', '#ffb3a0'], ['#145f73', '#ff8fb8'], ['#ff9a62', '#fff0b8'],
 ];
-export const HAIRSTYLES = ['waves', 'curls', 'braid', 'ponytail', 'buns', 'bob', 'pigtails'];
+export const HAIRSTYLES = ['waves', 'curls', 'braid', 'ponytail', 'buns', 'bob', 'pigtails', 'swirl'];
 export const PATTERNS = ['scales', 'stripes', 'spots', 'stars', 'plain'];
 export const EYES = ['#2a1838', '#3f7fd6', '#3f9e5a', '#9a5a26', '#8a5bd6', '#d1497f'];
 export const DEFAULT_LOOK = { skin: 2, hair: 0, tail: 0, style: 0 };
@@ -65,6 +65,7 @@ function hairBack(style, c) {
     case 'braid': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/>`;
     case 'ponytail': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-14 -84 C-50 -116 -94 -88 -86 -38 C-82 -8 -96 16 -76 44 C-74 22 -56 16 -54 -8 C-52 -34 -46 -56 -16 -64Z"/>`;
     case 'buns': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><circle ${f} cx="-33" cy="-86" r="22"/><circle ${f} cx="33" cy="-86" r="22"/>`;
+    case 'swirl': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-46 -62 C-56 -84 -30 -92 -36 -98 C-42 -114 -16 -116 -20 -124 C-22 -138 -4 -140 4 -154 C10 -142 24 -138 20 -124 C16 -116 42 -114 36 -98 C30 -92 56 -84 46 -62Z"/><path d="M-34 -88 Q0 -74 36 -92 M-20 -116 Q2 -106 20 -118" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>`;
     case 'bob': return `<path ${f} d="M0 -84 C-48 -86 -60 -46 -58 -16 C-57 2 -60 14 -52 20 C-36 26 -20 14 0 14 C20 14 36 26 52 20 C60 14 57 2 58 -16 C60 -46 48 -86 0 -84Z"/>`;
     case 'pigtails': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-42 -36 C-78 -46 -90 -8 -80 20 C-76 38 -86 50 -72 64 C-54 58 -48 36 -50 14 C-52 -6 -38 -16 -42 -36Z"/><path ${f} d="M42 -36 C78 -46 90 -8 80 20 C76 38 86 50 72 64 C54 58 48 36 50 14 C52 -6 38 -16 42 -36Z"/>`;
     case 'updo': return `<path ${f} d="M0 -80 C-44 -82 -52 -44 -46 -10 C-52 18 -42 40 -56 62 C-34 60 -26 34 -28 6 L28 6 C26 34 34 60 56 62 C42 40 52 18 46 -10 C52 -44 44 -82 0 -80Z"/><path ${f} d="M-22 -76 C-44 -106 -12 -132 14 -120 C38 -108 32 -78 14 -72Z"/>`;
@@ -79,7 +80,7 @@ function hairFront(style, c) {
   switch (style) {
     case 'ponytail': case 'waves': return `<path ${f} d="M-43 -22 C-50 -62 -28 -84 2 -84 C32 -84 50 -60 43 -22 C39 -36 34 -51 22 -60 C6 -57 -20 -58 -32 -50 C-38 -42 -41 -32 -43 -22Z"/>${shine}`;
     case 'curls': return `<g ${f}><circle cx="-37" cy="-52" r="12"/><circle cx="-22" cy="-67" r="14"/><circle cx="0" cy="-70" r="15"/><circle cx="22" cy="-67" r="14"/><circle cx="37" cy="-52" r="12"/></g>${shine}`;
-    case 'buns': case 'bob': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}`;
+    case 'buns': case 'bob': case 'swirl': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}`;
     case 'pigtails': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C28 -84 50 -62 43 -20 C40 -40 28 -56 0 -65 C-28 -56 -40 -40 -43 -20Z"/>${shine}`;
     case 'braid': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}
       <g ${f}><ellipse cx="42" cy="4" rx="11" ry="12"/><ellipse cx="45" cy="21" rx="11" ry="12"/><ellipse cx="46" cy="38" rx="10" ry="12"/><ellipse cx="45" cy="54" rx="9" ry="11"/><path d="M39 66 Q46 90 54 66Z"/></g>

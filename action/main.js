@@ -7,7 +7,7 @@ import { chooser } from '../js/choose.js';
 import { Stage } from './draw.js';
 import { pictures, mermaid } from './art.js';
 import { THINGS } from '../js/wardrobe.js';
-import { Merfolk, playerLook } from '../js/rig.js';
+import { Merfolk, playerLook, HAIRSTYLES } from '../js/rig.js';
 import { play } from './sfx.js';
 import { save, persist } from '../js/store.js';
 import { $, h, btn, panel, first, sounds, maker, wearing, playBtn, corners } from '../js/ui.js';
@@ -37,9 +37,9 @@ const player = () => { const o = { hearts: FEEL.hearts, magnet: 46, clip: FEEL.b
 const changed = () => { const p = me(), o = player(), full = p.hearts === p.max; Object.assign(p, { magnet: o.magnet, max: o.hearts, clip: o.clip, bouncy: o.bouncy, reach: o.reach }); p.hearts = full ? p.max : Math.min(p.max, p.hearts); p.ammo = Math.min(p.ammo, p.clip); return dress(); };
 // Something new. She puts it on straight away, unless she is already wearing something there.
 function find(id, x, y, line) {
-  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); const on = !save.look?.[t.slot]; if (on) { save.look = { ...save.look, [t.slot]: id }; persist(); changed(); } toast(`${line} ${t.perk}.${on ? '' : ' Put it on in My things.'}`, 5600); return true;
+  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); const hair = t.slot === 'style', on = hair || !save.look?.[t.slot]; if (on) { save.look = { ...save.look, ...(hair ? { style0: save.look?.style || 0, style: HAIRSTYLES.indexOf(id) } : { [t.slot]: id }) }; persist(); changed(); } toast(`${line} ${t.perk}.${on ? '' : ' Put it on in My things.'}`, 5600); return true;
 }
-const SAY = { bucket: 'It goes on your head, obviously.', bunny: 'Nobody has ever needed one of these more.', fox: 'Very bushy. Very smug.', cat: 'All 5 pearls! They were guarding some ears.' };
+const SAY = { bucket: 'It goes on your head, obviously.', bunny: 'Nobody has ever needed one of these more.', fox: 'Very bushy. Very smug.', cat: 'All 5 pearls! They were guarding some ears.', octohat: 'She was in there all along.', wings: 'Of course there was something up here.', swirl: 'A new hairstyle! Somebody left it up here on purpose.' };
 const me = () => w.players[0];
 
 function start(from = null) {
@@ -63,7 +63,7 @@ function unchoose(now) { const c = $('#choose'); if (!c || c.classList.contains(
 const resume = () => { hide(); mode = 'play'; last = 0; document.activeElement?.blur(); };
 function things() {
   if (mode !== 'play' && mode !== 'things') return; mode = 'things'; keysUp(); $('#toast').hidden = true; const p = me(), doll = new Merfolk(playerLook(save.look), { mood: 'happy' }), look = { ...save.look }; doll.svg.setAttribute('viewBox', '-150 -400 300 440'); let list;
-  const count = () => list.replaceChildren(have('heart', `${p.hearts} of ${p.max}`, 'hearts'), have('shell', String(p.shells), 'shells'), have('pearl', `${w.got.pearls.size} of ${level.pearls}`, 'pearls')), wear = () => { save.look = { ...save.look, hat: look.hat, ears: look.ears, back: look.back }; persist(); doll.setLook(playerLook(save.look)); doll.update(0); changed(); count(); };
+  const count = () => list.replaceChildren(have('heart', `${p.hearts} of ${p.max}`, 'hearts'), have('shell', String(p.shells), 'shells'), have('pearl', `${w.got.pearls.size} of ${level.pearls}`, 'pearls')), wear = () => { save.look = { ...save.look, hat: look.hat, ears: look.ears, back: look.back, style: look.style, style0: look.style0 }; persist(); doll.setLook(playerLook(save.look)); doll.update(0); changed(); count(); };
   const have = (n, k, text) => h('li', {}, icon(n, 30), h('b', {}, k), text);
   list = h('ul', { class: 'have' }); count(); const carry = inCove() ? [] : [h('h2', {}, 'Carrying'), list]; show(panel('wide', h('h1', {}, 'My things'), h('div', { class: 'mine' }, h('div', { class: 'doll' }, doll.svg), h('div', {}, wearing(look, wear, { hints: true }), carry)), h('div', { class: 'row' }, first(btn('Keep going', resume)))), { esc: resume });
 }

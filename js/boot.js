@@ -23,4 +23,7 @@ export function go(place) { remember(place); history.pushState({ place }, ''); l
 export function home() { try { sessionStorage.setItem('mermaid-from', where() || ''); } catch { /* the middle will do */ } go(null); }
 window.addEventListener('popstate', (e) => { remember(e.state && e.state.place); location.reload(); });
 if (window.history.state === null) history.replaceState({ place: where() }, '');
+// A tap on the dark part around a menu closes it, the same as Escape.
+let began = null; addEventListener('pointerdown', (e) => (began = e.target), true);
+document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
 music.begin(); open(where());
