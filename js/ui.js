@@ -1,7 +1,7 @@
 // Small building blocks shared by the crossroads and the adventure games.
 import { save, persist } from './store.js';
-import { Merfolk, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, PATTERNS, EYES, DEFAULT_LOOK } from './rig.js';
-import { THINGS, SLOTS, found, thingSVG } from './wardrobe.js';
+import { Merfolk, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, PATTERNS, FINS, finPic, EYES, DEFAULT_LOOK } from './rig.js';
+import { THINGS, SLOTS, found, thingSVG, progress } from './wardrobe.js';
 import * as audio from './audio.js';
 import { fill } from './full.js';
 import * as music from './music.js';
@@ -34,34 +34,32 @@ export const sounds = ({ list = false } = {}) => {
     h('h2', {}, 'Sounds'), h('div', { class: 'row' }, toggle('Sound effects', () => s.sound, (v) => { s.sound = v; if (!v) audio.stopDance(); }), toggle('Dance music', () => s.music, (v) => { s.music = v; if (!v) audio.stopDance(); }), toggle('Read the story aloud', () => s.speak, (v) => (s.speak = v))));
 };
 
-// The things she has found, by slot. hints: also show the ones she hasn't found, with a clue.
-export function wearing(look, change, { hints = false } = {}) {
-  // Only pictures, because there will be a lot of them. The line at the bottom says what one is when she points at it, or taps it.
-  const say = h('p', { class: 'tells', 'aria-live': 'polite' }), box = h('div', { class: 'wearing' }), have = found(), about = (t) => ({ title: t, 'aria-label': t, onpointerenter: () => (say.textContent = t), onpointerleave: (e) => e.pointerType === 'mouse' && (say.textContent = ''), onfocus: () => (say.textContent = t) });
-  const draw = () => box.replaceChildren(...Object.entries(SLOTS).filter(([slot]) => slot !== 'style').map(([slot, title]) => {
-    const all = Object.entries(THINGS).filter(([, x]) => x.slot === slot), mine = all.filter(([k]) => have.includes(k)); if (!mine.length && !hints) return null; const L = playerLook(look), wear = (k) => (e) => { look[slot] = k; draw(); change(); box.querySelector(`[data-k="${slot}-${k}"]`)?.focus({ focusVisible: false }); };
-    return h('div', {}, h('h2', {}, title), h('div', { class: 'pics' }, mine.length ? h('button', { class: 'card pic1', type: 'button', 'data-k': `${slot}-null`, 'aria-pressed': String(!look[slot]), ...about('Nothing'), onclick: wear(null), html: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="4"/><path d="M11 29L29 11" stroke="currentColor" stroke-width="4"/></svg>' }) : null, ...all.map(([k, x]) => (have.includes(k) ? h('button', { class: 'card pic1', type: 'button', 'data-k': `${slot}-${k}`, 'aria-pressed': String(look[slot] === k), ...about(`${x.name}. ${x.perk}.`), onclick: wear(k), html: thingSVG(k, L) }) : hints ? h('button', { class: 'card pic1 notyet', type: 'button', ...about(`Not found yet. ${x.where}`) }, '?') : null))));
-  }).filter(Boolean)); draw(); return h('div', { class: 'wearing1' }, box, say);
-}
+// One picture to pick. Something she has not found yet is there too, in gray, with a clue. tell: puts words in the line at the bottom.
+const picture = (art, label, { on, off, pick, tell, cls = '' }) => { const t = off || label, b = h('button', { class: `card pic1 ${cls}${off ? ' notyet' : ''}`, type: 'button', title: t, 'aria-label': t, 'aria-disabled': off ? 'true' : null, 'aria-pressed': off ? null : String(!!on), onpointerenter: () => tell(t), onpointerleave: (e) => e.pointerType === 'mouse' && tell(''), onfocus: () => tell(t), onclick: () => { tell(t); if (!off) pick(); } }); b.append(art); return b; };
+const locked = (k, have) => (THINGS[k] && !have.includes(k) ? `${THINGS[k].name}. Not found yet. ${THINGS[k].where}${progress(k)}` : null), markup = (t) => h('i', { html: t });
 
 // Who is she? The one page for changing her, shared by every game.
 // hat: what this game gives her to wear. Something she found herself goes on instead. extra: anything else a game wants to ask.
 export function maker({ heading, hat, princess = false, needName, done, back, change, extra, start }) {
-  const look = { ...DEFAULT_LOOK, ...save.look }, dress = () => { const L = playerLook(look, princess); return hat ? { ...L, crown: hat } : L; }, d = new Merfolk(dress(), { mood: 'happy' }); d.setMode('dance'); let heads = [];
-  const upd = () => { d.setLook(dress()); save.look = { ...look }; persist(); heads.forEach((f) => f()); change?.(); };
+  const look = { ...DEFAULT_LOOK, ...save.look }, dress = () => { const L = playerLook(look, princess); return hat ? { ...L, crown: hat } : L; }, d = new Merfolk(dress(), { mood: 'happy' }); d.setMode('dance');
+  const upd = () => { d.setLook(dress()); save.look = { ...look }; persist(); change?.(); };
   const pick = (key, make, cls = 'row') => { const bs = make((i) => () => { look[key] = i; m(); upd(); }), m = () => bs.forEach((b, i) => b.classList.contains('notyet') || b.setAttribute('aria-pressed', String((look[key] || 0) === i))); m(); return h('div', { class: cls }, ...bs); };
   const sw = (key, cols, n) => pick(key, (on) => cols.map((c, i) => h('button', { class: 'sw', type: 'button', style: `--c:${Array.isArray(c) ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c}`, 'aria-label': `${n} ${i + 1}`, onclick: on(i) })));
-  const styles = { waves: 'Long waves', curls: 'Big curls', braid: 'Side braid', ponytail: 'Ponytail', buns: 'Two buns', bob: 'Short bob', pigtails: 'Pigtails', swirl: 'The Swirl' }, patterns = { scales: 'Scales', stripes: 'Stripes', spots: 'Spots', stars: 'Stars', plain: 'Plain' };
-  const head = (i) => { const f = new Merfolk({ skin: '#fff' }), box = h('i', {}, f.svg); f.phase = 0; f.svg.setAttribute('viewBox', '-104 -366 208 176'); const g = () => { f.setLook({ ...playerLook({ ...look, style: i, hat: null, back: null }), necklace: false }); f.update(0); }; g(); heads.push(g); return box; };
+  // A piece of her own self, in her own colors, for the pictures.
+  const bit = (o, box) => { const f = new Merfolk({ skin: '#fff' }); f.phase = 0; f.svg.setAttribute('viewBox', box); f.svg.removeAttribute('class'); f.setLook({ ...playerLook({ ...look, hat: null, back: null, ears: null, ...o }), necklace: false }); f.update(0); return f.svg; };
+  const NAMES = { waves: 'Long waves', curls: 'Big curls', braid: 'Side braid', ponytail: 'Ponytail', buns: 'Two buns', bob: 'Short bob', pigtails: 'Pigtails', halo: 'Crown braid', scales: 'Scales', stripes: 'Stripes', spots: 'Spots', stars: 'Stars', plain: 'Plain', classic: 'Classic', pointy: 'Pointy', round: 'Round' }, say = h('p', { class: 'tells', 'aria-live': 'polite' }), tell = (t) => (say.textContent = t);
+  // The ones that everybody has come first, and then the ones to find.
+  const grid = (key, list, box, big) => { const have = found(), all = list.map((k, i) => [k, i]).sort((a, b) => !!THINGS[a[0]] - !!THINGS[b[0]]); return h('div', { class: 'pics' + (big ? ' big1' : '') }, all.map(([k, i]) => picture(key === 'fin' ? markup(finPic(k, playerLook(look))) : bit({ [key]: i }, box), THINGS[k]?.name || NAMES[k], { tell, off: locked(k, have), on: (look[key] || 0) === i, pick: () => { look[key] = i; upd(); again(); } }))); };
+  const worn = () => { const have = found(), L = playerLook(look); return Object.entries(SLOTS).filter(([x]) => ['hat', 'ears', 'back'].includes(x)).map(([slot, title]) => [h('h2', {}, title), h('div', { class: 'pics' }, picture(markup('<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="4"/><path d="M11 29L29 11" stroke="currentColor" stroke-width="4"/></svg>'), 'Nothing', { tell, on: !look[slot], pick: () => { look[slot] = null; upd(); again(); } }), Object.entries(THINGS).filter(([, x]) => x.slot === slot).map(([k, x]) => picture(markup(thingSVG(k, L)), `${x.name}. ${x.perk}.`, { tell, off: locked(k, have), on: look[slot] === k, pick: () => { look[slot] = k; upd(); again(); } })))]).flat(); };
   const flip = (label, key) => { const b = h('button', { class: 'pill', type: 'button', onclick: () => { look[key] = !look[key]; m(); upd(); } }, label), m = () => b.setAttribute('aria-pressed', String(!!look[key])); m(); return b; };
   const pages = [
-    ['Tail', () => [h('h2', {}, 'Color'), sw('tail', TAILS, 'Tail color'), h('h2', {}, 'Pattern'), pick('pattern', (on) => PATTERNS.map((s, i) => h('button', { class: 'pill', type: 'button', onclick: on(i) }, patterns[s])))]],
-    ['Hair', () => [h('h2', {}, 'Style'), pick('style', (on) => HAIRSTYLES.filter((s) => !THINGS[s] || found().includes(s)).map((s, i) => h('button', { class: 'card headcard', type: 'button', 'aria-label': styles[s], title: styles[s], onclick: on(i) }, head(i))).concat(Object.values(THINGS).filter((x) => x.slot === 'style' && !found().includes(HAIRSTYLES.find((k) => THINGS[k] === x))).map((x) => h('button', { class: 'card headcard pic1 notyet', type: 'button', title: `Not found yet. ${x.where}`, 'aria-label': `Not found yet. ${x.where}`, onclick: (e) => (e.currentTarget.textContent = e.currentTarget.textContent === '?' ? x.where : '?') }, '?'))), 'heads'), h('h2', {}, 'Color'), sw('hair', HAIRS, 'Hair color')]],
+    ['Tail', () => [h('h2', {}, 'Color'), sw('tail', TAILS, 'Tail color'), h('h2', {}, 'Pattern'), grid('pattern', PATTERNS, '-64 -140 88 88'), h('h2', {}, 'Fin'), grid('fin', FINS)]],
+    ['Hair', () => [h('h2', {}, 'Style'), grid('style', HAIRSTYLES, '-104 -386 208 208', true), h('h2', {}, 'Color'), sw('hair', HAIRS, 'Hair color')]],
     ['Face', () => [h('h2', {}, 'Skin'), sw('skin', SKINS, 'Skin'), h('h2', {}, 'Eyes'), sw('eyes', EYES, 'Eye color'), h('h2', {}, 'And'), h('div', { class: 'row' }, flip('Freckles', 'freckles'), flip('Long lashes', 'lashes'), flip('Glasses', 'glasses'))]],
-    ['Accessories', () => [wearing(look, upd, { hints: true })]]];
-  const body = h('div', { class: 'looks' }), tabs = pages.map(([n, make], i) => h('button', { class: 'tab', type: 'button', onclick: () => turn(i) }, n)), turn = (i) => { heads = []; body.replaceChildren(...pages[i][1]()); tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); }; turn(0);
+    ['Accessories', worn]];
+  let at = 0; const again = () => turn(at, true), body = h('div', { class: 'looks' }), tabs = pages.map(([n, make], i) => h('button', { class: 'tab', type: 'button', onclick: () => turn(i) }, n)), turn = (i, keep) => { at = i; const y = body.scrollTop; body.replaceChildren(...pages[i][1]()); body.scrollTop = keep ? y : 0; if (!keep) tell(''); tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); }; turn(0);
   const nm = h('input', { class: 'namebox', type: 'text', maxlength: '14', value: save.name || '', placeholder: 'Your name', 'aria-label': 'Your name', autocomplete: 'off' });
   const fin = () => { if (needName) { const v = nm.value.replace(/[^a-zA-Z '\-]/g, '').trim(); if (!v) { nm.focus(); nm.placeholder = 'Type your name'; return; } save.name = v; } upd(); done(); }; nm.onkeydown = (e) => { if (e.key === 'Enter') fin(); };
-  const node = panel(extra ? 'change more' : 'change', h('div', { class: 'who' }, h('h1', {}, heading), needName ? nm : null), h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('div', { class: 'tabs' }, ...tabs), body)), extra || null, h('div', { class: 'row', style: 'margin-top:20px' }, start || (needName && !save.name) ? playBtn(fin) : first(btn('Done', fin)), btn('Back', back, 'linkish')));
+  const node = panel(extra ? 'change more' : 'change', h('div', { class: 'who' }, h('h1', {}, heading), needName ? nm : null), h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('div', { class: 'tabs' }, ...tabs), body, say)), extra || null, h('div', { class: 'row', style: 'margin-top:20px' }, start || (needName && !save.name) ? playBtn(fin) : first(btn('Done', fin)), btn('Back', back, 'linkish')));
   const t0 = performance.now(); (function tick(t) { if (!node.isConnected && t > t0 + 500) return; d.update(Math.max(0, t - t0) / 1000); requestAnimationFrame(tick); })(t0); return node;
 }

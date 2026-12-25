@@ -4,7 +4,7 @@ const INK = '#2a1838';
 const eye = (x, y, r = 7, look = -1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + look * r * 0.24}" cy="${y + r * 0.08}" r="${r * 0.68}" fill="${INK}"/><circle cx="${x + look * r * 0.24 + r * 0.25}" cy="${y - r * 0.25}" r="${r * 0.25}" fill="#fff"/>`;
 const ln = (d, w = 4, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const own = (d, m) => m.replace('SIDE', `<g>${d}</g><g transform="scale(-1 1)">${d}</g>`);
-export const SLOTS = { hat: 'Hat', ears: 'Ears', back: 'On your back', style: 'Hair' };
+export const SLOTS = { hat: 'Hat', ears: 'Ears', back: 'On your back', style: 'Hair', pattern: 'Pattern', fin: 'Tail fin' };
 export const THINGS = {
   bucket: { slot: 'hat', name: 'The bucket', perk: 'Shells fly to you from far away', where: 'Norman is pointing at it.', box: '-52 -148 104 104', art: () => `<g transform="rotate(-9)"><path d="M-34 -64 L-27 -114 H27 L34 -64 Q0 -52 -34 -64Z" fill="#ff6f59"/><path d="M-36 -64 Q0 -50 36 -64 L38 -73 Q0 -60 -38 -73Z" fill="#ffd45e"/><path d="M-27 -112 C-24 -140 24 -140 27 -112" fill="none" stroke="#7a3a2a" stroke-width="5"/><path d="M0 -104 l4 9 l10 1 l-8 7 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -7 l10 -1z" fill="#ffd45e"/></g>` },
   crabhat: { slot: 'hat', name: 'A small crab', perk: 'One more heart', where: 'He lives near Claude.', box: '-52 -142 104 80', art: () => `<g transform="translate(0 -84)">${ln('M-20 2 L-32 12 M20 2 L32 12', 6, '#d6432f')}<path d="M-28 -6 C-28 -26 -14 -32 0 -32 C14 -32 28 -26 28 -6 C28 6 14 10 0 10 C-14 10 -28 6 -28 -6Z" fill="#ff7a5c"/>${ln('M-10 -30 L-11 -42 M10 -30 L11 -42', 4, '#ff7a5c')}${eye(-11, -42, 8, 0)}${eye(11, -42, 8, 0)}${ln('M-8 -8 Q0 -2 8 -8', 3.4)}<path d="M-28 -12 C-46 -14 -46 -34 -32 -40 C-30 -32 -26 -30 -22 -30 C-18 -22 -20 -14 -28 -12Z M28 -12 C46 -14 46 -34 32 -40 C30 -32 26 -30 22 -30 C18 -22 20 -14 28 -12Z" fill="#ff7a5c"/></g>` },
@@ -14,8 +14,21 @@ export const THINGS = {
   octohat: { slot: 'hat', name: 'A clingy octopus', perk: 'She will not let go', where: 'Some walls are only sand.', box: '-56 -150 112 92', art: () => `<g transform="translate(0 -84)"><path d="M-30 -8 C-46 2 -50 22 -38 26 M-14 0 C-20 12 -30 18 -24 28 M30 -8 C46 2 50 22 38 26 M14 0 C20 12 30 18 24 28" fill="none" stroke="#a855c7" stroke-width="10" stroke-linecap="round"/><path d="M-32 -4 C-40 -40 -26 -62 0 -62 C26 -62 40 -40 32 -4 C20 8 -20 8 -32 -4Z" fill="#c27be0"/><path d="M-20 -44 C-16 -52 -8 -56 0 -56" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="6" stroke-linecap="round"/>${eye(-12, -22, 9, 0)}${eye(12, -22, 9, 0)}${ln('M-7 -7 Q0 0 7 -7', 3.4)}</g>` },
   wings: { slot: 'back', name: 'Fairy wings', perk: 'Extremely fancy', where: 'Higher than the wreck. No, higher than that.', box: '-120 -150 240 190', art: () => own('<path d="M8 -50 C30 -120 84 -146 106 -120 C122 -98 96 -56 12 -42Z" fill="#bfeefb" fill-opacity=".92" stroke="#fff6f0" stroke-width="5"/><path d="M12 -40 C60 -44 96 -20 84 8 C72 30 32 16 8 -26Z" fill="#f6c3e6" fill-opacity=".92" stroke="#fff6f0" stroke-width="5"/><path d="M22 -58 C44 -92 66 -110 90 -112 M26 -34 C46 -26 60 -14 70 2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="76" cy="-88" r="8" fill="#ffd45e"/><circle cx="60" cy="-12" r="6" fill="#ffd45e"/>', 'SIDE') },
   swirl: { slot: 'style', name: 'The Swirl', perk: 'It does look like that. Everybody has noticed', where: 'On a rock that hangs in the air for no reason.', box: '-60 -160 120 110', art: (L) => `<path d="M-46 -62 C-56 -84 -30 -92 -36 -98 C-42 -114 -16 -116 -20 -124 C-22 -138 -4 -140 4 -154 C10 -142 24 -138 20 -124 C16 -116 42 -114 36 -98 C30 -92 56 -84 46 -62Z" fill="${L.hair}"/><path d="M-34 -88 Q0 -74 36 -92 M-20 -116 Q2 -106 20 -118" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>` },
+  /* These are earned by doing things. feat: what is counted, and how many it takes. */
+  mohawk: { slot: 'style', name: 'The Spiky One', perk: 'Extremely sharp', where: 'Bounce on 30 heads.', feat: ['bops', 30] },
+  tidal: { slot: 'style', name: 'The Tidal Wave', perk: 'It is about to break', where: 'Pick up 300 shells.', feat: ['shells', 300] },
+  cloud: { slot: 'style', name: 'The Cloud', perk: 'It may rain later', where: 'Win against Claude.', feat: ['wins', 1] },
+  hearts: { slot: 'pattern', name: 'Hearts', perk: 'Loved by everybody', where: 'Find 3 pearls in Low Tide.', feat: ['pearls', 3] },
+  zigzag: { slot: 'pattern', name: 'Zigzags', perk: 'Impossible to iron', where: 'Catch 25 creatures in bubbles.', feat: ['caught', 25] },
+  rainbow: { slot: 'pattern', name: 'Rainbow', perk: 'All of the colors, at once', where: 'Find 4 hidden chests.', feat: ['chests', 4] },
+  flame: { slot: 'fin', name: 'Flame fin', perk: 'Not actually hot', where: 'Do the big drop 20 times.', feat: ['drops', 20] },
+  butterfly: { slot: 'fin', name: 'Butterfly fin', perk: 'Flutters by itself', where: 'Win against Claude on your very first try.', feat: ['clean', 1] },
+  veil: { slot: 'fin', name: 'Veil fin', perk: 'Terribly elegant', where: 'Get through Low Tide in under 6 minutes.', feat: ['speedy', 1] },
+  moon: { slot: 'fin', name: 'Moon fin', perk: 'Two half moons. That makes one', where: 'Get through Low Tide 3 times.', feat: ['finishes', 3] },
 };
 // Which ones has she found? The action game keeps the list.
 export const found = () => { try { const p = JSON.parse(localStorage.getItem('mermaid-action/v1')) || {}; return (p.own || p.hats || []).filter((k) => Object.hasOwn(THINGS, k)); } catch { return []; } };
-export const drawThing = (k, L) => (typeof k === 'string' && Object.hasOwn(THINGS, k) ? THINGS[k].art(L) : '');
+export const drawThing = (k, L) => (typeof k === 'string' && Object.hasOwn(THINGS, k) && THINGS[k].art ? THINGS[k].art(L) : '');
 export const thingSVG = (k, L) => `<svg viewBox="${THINGS[k].box}" aria-hidden="true">${drawThing(k, L)}</svg>`;
+// How far she has got with one that is earned.
+export const progress = (k) => { const f = THINGS[k]?.feat; if (!f || f[1] < 2) return ''; try { const p = JSON.parse(localStorage.getItem('mermaid-action/v1')) || {}; return ` ${Math.min(f[1], p.feats?.[f[0]] || 0)} so far.`; } catch { return ''; } };

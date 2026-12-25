@@ -12,8 +12,9 @@ export const TAILS = [
   ['#e8548f', '#ffb3cf'], ['#2f7fd6', '#8fd3ff'], ['#5a9e3c', '#d3e26a'], ['#3a3357', '#ffd45e'],
   ['#ffc93d', '#ff7a5c'], ['#e9ecff', '#a9b8f0'], ['#c23a50', '#ffb3a0'], ['#145f73', '#ff8fb8'], ['#ff9a62', '#fff0b8'],
 ];
-export const HAIRSTYLES = ['waves', 'curls', 'braid', 'ponytail', 'buns', 'bob', 'pigtails', 'swirl'];
-export const PATTERNS = ['scales', 'stripes', 'spots', 'stars', 'plain'];
+export const HAIRSTYLES = ['waves', 'curls', 'braid', 'ponytail', 'buns', 'bob', 'pigtails', 'swirl', 'halo', 'mohawk', 'tidal', 'cloud']; // only ever add to the end: the save remembers a number
+export const PATTERNS = ['scales', 'stripes', 'spots', 'stars', 'plain', 'hearts', 'zigzag', 'rainbow'];
+export const FINS = ['classic', 'pointy', 'round', 'flame', 'butterfly', 'veil', 'moon'];
 export const EYES = ['#2a1838', '#3f7fd6', '#3f9e5a', '#9a5a26', '#8a5bd6', '#d1497f'];
 export const DEFAULT_LOOK = { skin: 2, hair: 0, tail: 0, style: 0 };
 
@@ -22,7 +23,7 @@ export function playerLook(look, princess) {
   return {
     skin: SKINS[l.skin], hair: HAIRS[l.hair], tail: TAILS[l.tail][0], trim: TAILS[l.tail][1],
     style: HAIRSTYLES[l.style], crown: princess ? 'princess' : null, necklace: true,
-    pattern: PATTERNS[l.pattern] || 'scales', eye: EYES[l.eyes] || EYES[0], lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
+    pattern: PATTERNS[l.pattern] || 'scales', fin: FINS[l.fin] || 'classic', eye: EYES[l.eyes] || EYES[0], lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
     hat: l.hat || null, ears: l.ears || null, back: l.back || null,
   };
 }
@@ -57,6 +58,17 @@ const mouths = {
   smirk: '<path d="M-7 -14 Q2 -9 10 -19" fill="none" stroke="#3a1730" stroke-width="3" stroke-linecap="round"/>',
 };
 
+// One side of the tail fin. The other side is its mirror image.
+const FIN = {
+  classic: ['M0 -4 C-15 8 -21 34 -7 58 C3 47 11 24 7 0Z', 'M-2 10 Q-8 28 -6 44'], pointy: ['M0 -4 C-20 4 -27 34 -25 70 C-12 56 5 40 7 0Z', 'M-2 10 Q-14 30 -18 52'], round: ['M0 -4 C-30 -2 -38 46 -14 58 C10 64 14 24 7 0Z', 'M-2 10 Q-14 26 -14 44 M0 12 Q-2 30 -2 46'],
+  flame: ['M0 -4 C-24 8 -36 30 -30 56 C-26 48 -20 46 -18 40 C-24 60 -14 78 -6 88 C-6 74 4 70 4 54 C10 42 10 18 7 0Z', 'M-2 12 Q-12 30 -8 58'], butterfly: ['M0 -4 C-34 -8 -52 30 -26 42 C-42 52 -24 80 -6 66 C8 50 12 22 7 0Z', 'M-26 20 h0 M-20 56 h0 M-2 12 Q-10 28 -8 50'],
+  veil: ['M0 -4 C-28 14 -40 52 -32 96 C-25 86 -20 100 -14 88 C-8 100 -2 84 4 74 C10 44 10 18 7 0Z', 'M-2 12 Q-18 40 -22 76 M0 16 Q-8 44 -8 74'], moon: ['M2 -4 C-44 -6 -58 48 -22 74 C-34 46 -16 20 8 10Z', 'M-14 8 Q-32 20 -34 44'],
+};
+const fin = (n, L) => `<path d="${(FIN[n] || FIN.classic)[0]}" fill="${L.trim}"/><path d="${(FIN[n] || FIN.classic)[1]}" stroke="${L.tail}" stroke-width="${n === 'butterfly' ? 6 : 2.5}" fill="none" stroke-linecap="round"/>`;
+
+// The fin by itself, for choosing one.
+export const finPic = (n, L) => `<svg viewBox="-70 -46 140 112" aria-hidden="true"><path d="M-17 -60 L17 -60 L7 4 L-7 4Z" fill="${L.tail}"/><g transform="rotate(52)">${fin(n, L)}</g><g transform="scale(-1 1) rotate(52)">${fin(n, L)}</g></svg>`;
+
 function hairBack(style, c) {
   const f = `fill="${c}"`;
   switch (style) {
@@ -66,6 +78,10 @@ function hairBack(style, c) {
     case 'ponytail': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-14 -84 C-50 -116 -94 -88 -86 -38 C-82 -8 -96 16 -76 44 C-74 22 -56 16 -54 -8 C-52 -34 -46 -56 -16 -64Z"/>`;
     case 'buns': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><circle ${f} cx="-33" cy="-86" r="22"/><circle ${f} cx="33" cy="-86" r="22"/>`;
     case 'swirl': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-46 -62 C-56 -84 -30 -92 -36 -98 C-42 -114 -16 -116 -20 -124 C-22 -138 -4 -140 4 -154 C10 -142 24 -138 20 -124 C16 -116 42 -114 36 -98 C30 -92 56 -84 46 -62Z"/><path d="M-34 -88 Q0 -74 36 -92 M-20 -116 Q2 -106 20 -118" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>`;
+    case 'halo': return `<path ${f} d="M0 -84 C-46 -86 -58 -48 -54 -20 C-52 0 -64 20 -56 46 C-40 54 -20 44 0 46 C20 44 40 54 56 46 C64 20 52 0 54 -20 C58 -48 46 -86 0 -84Z"/>`;
+    case 'mohawk': return `<path ${f} d="M0 -82 C-42 -82 -48 -46 -44 -14 C-40 2 -26 6 0 6 C26 6 40 2 44 -14 C48 -46 42 -82 0 -82Z"/><path ${f} d="M-22 -74 L-40 -106 L-20 -102 L-22 -134 L-4 -114 L6 -146 L16 -114 L34 -130 L28 -100 L46 -100 L24 -74Z"/><path d="M-14 -84 L-20 -104 M0 -86 L2 -122 M14 -84 L22 -108" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>`;
+    case 'tidal': return `<path ${f} d="M0 -84 C-46 -86 -58 -48 -54 -20 C-52 0 -68 10 -62 32 C-58 48 -70 56 -60 76 C-46 88 -34 74 -26 82 C-12 90 12 90 26 82 C34 74 46 88 60 76 C70 56 58 48 62 32 C68 10 52 0 54 -20 C58 -48 46 -86 0 -84Z"/><path ${f} d="M-50 -46 C-66 -112 -8 -152 40 -128 C74 -110 70 -70 44 -74 C54 -86 44 -102 26 -98 C36 -86 26 -72 8 -76Z"/><path d="M-34 -84 C-24 -114 8 -128 34 -116 M48 -104 C62 -96 60 -80 50 -78" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/>`;
+    case 'cloud': return `<g ${f}><circle cx="0" cy="-104" r="34"/><circle cx="-38" cy="-92" r="32"/><circle cx="38" cy="-92" r="32"/><circle cx="-64" cy="-56" r="32"/><circle cx="64" cy="-56" r="32"/><circle cx="-62" cy="-16" r="28"/><circle cx="62" cy="-16" r="28"/><circle cx="-42" cy="12" r="22"/><circle cx="42" cy="12" r="22"/><circle cx="0" cy="-40" r="60"/></g><path d="M-54 -96 A22 22 0 0 1 -34 -112 M-10 -124 A24 24 0 0 1 14 -126" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>`;
     case 'bob': return `<path ${f} d="M0 -84 C-48 -86 -60 -46 -58 -16 C-57 2 -60 14 -52 20 C-36 26 -20 14 0 14 C20 14 36 26 52 20 C60 14 57 2 58 -16 C60 -46 48 -86 0 -84Z"/>`;
     case 'pigtails': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-42 -36 C-78 -46 -90 -8 -80 20 C-76 38 -86 50 -72 64 C-54 58 -48 36 -50 14 C-52 -6 -38 -16 -42 -36Z"/><path ${f} d="M42 -36 C78 -46 90 -8 80 20 C76 38 86 50 72 64 C54 58 48 36 50 14 C52 -6 38 -16 42 -36Z"/>`;
     case 'updo': return `<path ${f} d="M0 -80 C-44 -82 -52 -44 -46 -10 C-52 18 -42 40 -56 62 C-34 60 -26 34 -28 6 L28 6 C26 34 34 60 56 62 C42 40 52 18 46 -10 C52 -44 44 -82 0 -80Z"/><path ${f} d="M-22 -76 C-44 -106 -12 -132 14 -120 C38 -108 32 -78 14 -72Z"/>`;
@@ -78,9 +94,10 @@ function hairFront(style, c) {
   const f = `fill="${c}"`;
   const shine = `<path d="M-24 -66 Q-6 -76 14 -72" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>`;
   switch (style) {
-    case 'ponytail': case 'waves': return `<path ${f} d="M-43 -22 C-50 -62 -28 -84 2 -84 C32 -84 50 -60 43 -22 C39 -36 34 -51 22 -60 C6 -57 -20 -58 -32 -50 C-38 -42 -41 -32 -43 -22Z"/>${shine}`;
-    case 'curls': return `<g ${f}><circle cx="-37" cy="-52" r="12"/><circle cx="-22" cy="-67" r="14"/><circle cx="0" cy="-70" r="15"/><circle cx="22" cy="-67" r="14"/><circle cx="37" cy="-52" r="12"/></g>${shine}`;
-    case 'buns': case 'bob': case 'swirl': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}`;
+    case 'ponytail': case 'waves': case 'tidal': return `<path ${f} d="M-43 -22 C-50 -62 -28 -84 2 -84 C32 -84 50 -60 43 -22 C39 -36 34 -51 22 -60 C6 -57 -20 -58 -32 -50 C-38 -42 -41 -32 -43 -22Z"/>${shine}`;
+    case 'halo': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C28 -84 50 -62 43 -20 C40 -40 28 -56 0 -65 C-28 -56 -40 -40 -43 -20Z"/><g ${f} stroke="#0002" stroke-width="2">${[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => `<ellipse cx="${i * 11.5}" cy="${-82 + i * i * 1.9}" rx="10" ry="8" transform="rotate(${i * 13 + (i % 2 ? 24 : -24)} ${i * 11.5} ${-82 + i * i * 1.9})"/>`).join('')}</g>`;
+    case 'cloud': case 'curls': return `<g ${f}><circle cx="-37" cy="-52" r="12"/><circle cx="-22" cy="-67" r="14"/><circle cx="0" cy="-70" r="15"/><circle cx="22" cy="-67" r="14"/><circle cx="37" cy="-52" r="12"/></g>${shine}`;
+    case 'buns': case 'bob': case 'swirl': case 'mohawk': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}`;
     case 'pigtails': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C28 -84 50 -62 43 -20 C40 -40 28 -56 0 -65 C-28 -56 -40 -40 -43 -20Z"/>${shine}`;
     case 'braid': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}
       <g ${f}><ellipse cx="42" cy="4" rx="11" ry="12"/><ellipse cx="45" cy="21" rx="11" ry="12"/><ellipse cx="46" cy="38" rx="10" ry="12"/><ellipse cx="45" cy="54" rx="9" ry="11"/><path d="M39 66 Q46 90 54 66Z"/></g>
@@ -138,9 +155,10 @@ export class Merfolk {
       <g data-p="back">${drawThing(L.back, L)}</g>
       <g data-p="hb">${hairBack(L.style, L.hair)}${L.horns ? `<path d="M-26 -72 C-44 -84 -44 -104 -34 -116 C-32 -100 -22 -92 -12 -82Z M26 -72 C44 -84 44 -104 34 -116 C32 -100 22 -92 12 -82Z" fill="#f2c14e"/>` : ''}</g>
       <path data-p="spikes" fill="${L.trim}"/>
-      <g data-p="fluke"><g data-p="lobeL"><path d="M0 -4 C-15 8 -21 34 -7 58 C3 47 11 24 7 0Z" fill="${L.trim}"/><path d="M-2 10 Q-8 28 -6 44" stroke="${L.tail}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g data-p="lobeR"><path d="M0 -4 C15 8 21 34 7 58 C-3 47 -11 24 -7 0Z" fill="${L.trim}"/><path d="M2 10 Q8 28 6 44" stroke="${L.tail}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g>
+      <g data-p="fluke"><g data-p="lobeL">${fin(L.fin, L)}</g><g data-p="lobeR"><g transform="scale(-1 1)">${fin(L.fin, L)}</g></g></g>
       <path data-p="tail" fill="${L.tail}"/>
-      <path data-p="scales" fill="none" stroke="${L.trim}" stroke-width="${{ spots: 8, stripes: 5, stars: 3.4 }[L.pattern] || 2.6}" stroke-linecap="round" stroke-opacity=".75"/>
+      ${L.pattern === 'rainbow' ? `<defs><linearGradient id="rb${id}" gradientUnits="userSpaceOnUse" x1="0" y1="-150" x2="0" y2="10">${['#f0453a', '#ff9330', '#ffe14d', '#4cd964', '#3fa9ff', '#b06bff'].map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join('')}</linearGradient></defs>` : ''}
+      <path data-p="scales" fill="none" stroke="${L.pattern === 'rainbow' ? `url(#rb${id})` : L.trim}" stroke-width="${{ spots: 8, stripes: 5, stars: 3.4, hearts: 6.5, zigzag: 4.5, rainbow: 5.5 }[L.pattern] || 2.6}" stroke-linecap="round" stroke-opacity="${L.pattern === 'rainbow' ? 1 : 0.75}"/>
       ${L.gown ? `<path data-p="gown" fill="${L.gown}"/><path data-p="hem" fill="none" stroke="${L.gownTrim}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
       <g data-p="torso">
         <path d="M-8 -78 L-8 -96 L8 -96 L8 -78Z" fill="${L.skin}"/>
@@ -252,6 +270,8 @@ export class Merfolk {
     for (let i = 1; i < N - 1; i++) {
       const [x, y, nx, ny, wd, tx, ty] = C[i]; if (pat === 'plain') break;
       if (pat === 'stripes') { const v = wd - 5; if (i % 2) sc += `M${f1(x + nx * v)} ${f1(y + ny * v)}Q${f1(x + tx * 11)} ${f1(y + ty * 11)} ${f1(x - nx * v)} ${f1(y - ny * v)}`; continue; }
+      if (pat === 'zigzag') { const v = wd - 4, n = i < 5 ? 6 : 4; if (i % 2) for (let e = 0; e <= n; e++) { const q = -1 + (2 * e) / n, up = e % 2 ? 6 : -5; sc += `${e ? 'L' : 'M'}${f1(x + nx * v * q + tx * up)} ${f1(y + ny * v * q + ty * up)}`; } continue; }
+      if (pat === 'hearts') { for (const q of i > 7 ? [0] : i % 2 ? [-0.5, 0.5] : [0]) { const X = x + nx * wd * q, Y = y + ny * wd * q, r = i > 7 ? 2.4 : 3.6; sc += `M${f1(X - r)} ${f1(Y - r)}L${f1(X)} ${f1(Y + r)}L${f1(X + r)} ${f1(Y - r)}`; } continue; }
       if (pat === 'spots' || pat === 'stars') { for (const q of i > 7 ? [0] : i % 2 ? [-0.55, 0.55] : [0]) { const X = x + nx * wd * q, Y = y + ny * wd * q; if (pat === 'spots') sc += `M${f1(X)} ${f1(Y)}h0`; else for (let e = 0; e < 3; e++) { const g = (e * Math.PI) / 3 + 0.5, r = i > 7 ? 3.4 : 5.2; sc += `M${f1(X - Math.cos(g) * r)} ${f1(Y - Math.sin(g) * r)}L${f1(X + Math.cos(g) * r)} ${f1(Y + Math.sin(g) * r)}`; } } continue; } const cnt = i < 4 ? 3 : i < 8 ? 2 : 1, ww = wd * 0.82, off = i % 2 ? 0 : 0.12;
       for (let j = 0; j < cnt; j++) {
         const s0 = -1 + (2 * j) / cnt + off * (j === 0 ? 1 : 0), s1 = -1 + (2 * (j + 1)) / cnt - off * (j === cnt - 1 ? 1 : 0), sm = (s0 + s1) / 2;
