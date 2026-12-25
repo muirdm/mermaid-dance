@@ -244,3 +244,9 @@ html:has(#game:is(.work, .puzzle)), html:has(#console):not(:has(.fullstage)) { -
 /* iPhones: see js/full.js */
 html.longpage, html.longpage body { height: auto; overflow: visible; } html.longpage { overflow-y: auto; } html.longpage body { min-height: calc(100lvh + 90px); } html.longpage #game:not(.work, .puzzle) { position: fixed; inset: 0 0 auto; height: 100dvh; }
 @media (orientation: landscape) { html.longpage #game { position: fixed; inset: 0 0 auto; height: 100dvh; } }
+.panel.wide { width: min(1040px, 100%); }
+.namebox { font: 600 26px/1.2 var(--display); color: var(--plum); width: 100%; max-width: 330px; border: 3px solid #d9b6c4; border-radius: 12px; padding: 7px 12px; background: #fff; }
+/* her portrait */
+.edgebtn.mebtn { left: auto; right: calc(14px + var(--sr)); top: calc(14px + var(--st)); width: 72px; height: 72px; padding: 0; border-radius: 50%; overflow: hidden; background: linear-gradient(#8fe3e0, #1f9fb5); border: 5px solid var(--shell); }
+@media (max-width: 600px), (max-height: 500px) { .edgebtn.mebtn { width: 60px; height: 60px; border-width: 4px; } }
+.go.pict { display: inline-flex; gap: 9px; align-items: center; justify-content: center; } .go.pict svg { width: 1.35em; height: 1.35em; margin-bottom: -3px; }

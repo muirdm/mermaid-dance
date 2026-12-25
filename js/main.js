@@ -8,7 +8,7 @@ import { session, toast } from './typing.js';
 import { playChapter, playPractice, stop } from './game.js';
 import * as audio from './audio.js';
 import { home } from './boot.js';
-import { sounds, playBtn, corners, maker as changer } from './ui.js';
+import { sounds, playBtn, corners, chaptersBtn, maker as changer } from './ui.js';
 
 const game = document.querySelector('#game'), ov = document.querySelector('#overlay'), app = document.querySelector('#stage');
 let onEsc = null, resume = null;
@@ -28,7 +28,7 @@ export function title() {
   show([h('h1', { class: 'wordmark' }, h('span', {}, 'Mermaid'), h('span', {}, 'Dance')),
     h('p', { class: 'sub' }, started() && !save.done ? `Chapter ${save.pos.ch + 1}: ${STORY[save.pos.ch].title}` : save.done ? `Welcome back, Princess ${save.name}.` : 'A typing adventure under the sea.'),
     playBtn(() => (save.done ? chapters(title) : started() ? go(save.pos.ch, save.pos.i) : maker(true))),
-    h('div', { class: 'row also' }, started() || save.unlockAll ? btn('Chapters', () => chapters(title), 'go soft') : null, started() ? btn('My mermaid', () => maker(false, title), 'go soft') : null), ...corners(home, () => grownups(title))], { title: true });
+    h('div', { class: 'row also' }, started() || save.unlockAll ? chaptersBtn(() => chapters(title)) : null), ...corners(home, () => grownups(title), started() ? () => maker(false, title) : null)], { title: true });
 }
 
 async function go(ch, i = 0, replay = false) {
@@ -46,7 +46,7 @@ function chapterDone(ch, replay) {
 
 function pause() {
   if (game.classList.contains('fullstage') || !ov.hidden) return; audio.hush(); const back = () => hide();
-  show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'menu' }, playBtn(back), btn('Chapters', () => { stop(); chapters(title); }, 'go soft'))), ...corners(home, () => grownups(() => { hide(); pause(); }))], { esc: back });
+  show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'menu' }, playBtn(back), chaptersBtn(() => { stop(); chapters(title); }))), ...corners(home, () => grownups(() => { hide(); pause(); }))], { esc: back });
 }
 
 function toggle(label, get, set) { const b = h('button', { class: 'pill', type: 'button' }, label); const d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); d(); }; d(); return b; }

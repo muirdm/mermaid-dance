@@ -3,14 +3,13 @@ import { World, DT, FEEL, T, CLAUDE } from './sim.js';
 import { build } from './lowtide.js';
 import { cove } from './cove.js';
 import { pad, on as thumb, thumbs, touching, lift } from './touch.js';
-import { chooser } from '../js/choose.js';
 import { Stage } from './draw.js';
 import { pictures, mermaid } from './art.js';
 import { THINGS } from '../js/wardrobe.js';
 import { Merfolk, playerLook, HAIRSTYLES } from '../js/rig.js';
 import { play } from './sfx.js';
 import { save, persist } from '../js/store.js';
-import { $, h, btn, panel, first, sounds, maker, wearing, playBtn, corners } from '../js/ui.js';
+import { $, h, btn, panel, first, sounds, maker, wearing, playBtn, corners, portrait } from '../js/ui.js';
 import { go as travel } from '../js/boot.js';
 import * as audio from '../js/audio.js';
 import { fill } from '../js/full.js';
@@ -20,7 +19,7 @@ const KEY = 'mermaid-action/v1', fresh = () => ({ v: 1, shells: 0, pearls: {}, c
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
 prog.own = [...new Set([...prog.own, ...(prog.hats || [])])]; delete prog.hats; delete prog.wear;
 const PERK = { bucket: { magnet: 150 }, crabhat: { hearts: FEEL.hearts + 1 }, cat: { clip: FEEL.bubbles + 1 }, bunny: { bouncy: 1.17 }, fox: { reach: FEEL.spinR + 22 } };
-const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), bag = $('#bagBtn'), stage = new Stage($('#world')), host = $('#stage'), LEVELS = { cove: cove(), '1-1': build() };
+const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), host = $('#stage'), upright = () => innerHeight > innerWidth, LEVELS = { cove: cove(upright()), '1-1': build() };
 let level = LEVELS.cove;
 let w = null, mode = 'load', onEsc = null, clock = 0, left = 0, last = 0, clinks = 0, drawn = '';
 
@@ -29,47 +28,44 @@ function show(node, { cls = '', esc = null } = {}) { ov.className = cls; ov.repl
 function hide() { ov.hidden = true; ov.replaceChildren(); onEsc = null; }
 function toast(t, ms = 4200) { const x = $('#toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (x.hidden = true), ms); }
 const K = (...k) => h('dt', {}, k.map((x) => h('kbd', {}, x)));
-const controls = () => h('dl', { class: 'keys' }, ...(touching() ? [K('Stick'), h('dd', {}, 'Move and swim. Pull it down in the air to drop like a stone'), K('Jump'), h('dd', {}, 'Tap it again in the air to jump twice'), K('Spin'), h('dd', {}, 'It hits everything around you'), K('Bubble'), h('dd', {}, 'Catches anybody it touches')] : stage.pad ? [K('Stick'), h('dd', {}, 'Move and swim'), K('A'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('Y'), h('dd', {}, 'Blow a bubble'), K('Down'), h('dd', {}, 'In the air: drop like a stone'), K('Back'), h('dd', {}, 'My things: hats, shells and pearls')]
-  : [K('\u2190', '\u2192'), h('dd', {}, 'Move. Use all four arrows to swim'), K('Space'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('C'), h('dd', {}, 'Blow a bubble'), K('\u2193'), h('dd', {}, 'In the air: drop like a stone'), K('E'), h('dd', {}, 'My things: hats, shells and pearls')]));
-const dress = async () => { const k = stage.k * 1.05; stage.her[0] = await mermaid(save.look, k); stage.dressed = k; };
+const controls = () => h('dl', { class: 'keys' }, ...(touching() ? [K('Stick'), h('dd', {}, 'Move and swim. Pull it down when you are up high, to drop like a stone'), K('Jump'), h('dd', {}, 'Tap it again in the air to jump twice'), K('Spin'), h('dd', {}, 'It hits everything around you'), K('Bubble'), h('dd', {}, 'Catches anybody it touches')] : stage.pad ? [K('Stick'), h('dd', {}, 'Move and swim'), K('A'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('Y'), h('dd', {}, 'Blow a bubble'), K('Down'), h('dd', {}, 'Up high: drop like a stone'), K('Back'), h('dd', {}, 'Your mermaid: hats, hair, shells and pearls')]
+  : [K('\u2190', '\u2192'), h('dd', {}, 'Move. Use all four arrows to swim'), K('Space'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('C'), h('dd', {}, 'Blow a bubble'), K('\u2193'), h('dd', {}, 'Up high: drop like a stone'), K('E'), h('dd', {}, 'Your mermaid: hats, hair, shells and pearls')]));
+const dress = async () => { const k = stage.k * 1.05 * (level.big || 1); stage.her[0] = await mermaid(save.look, k); stage.dressed = k; mine.redraw(); };
 const player = () => { const o = { hearts: FEEL.hearts, magnet: 46, clip: FEEL.bubbles, bouncy: 1, reach: FEEL.spinR }; for (const k of ['hat', 'ears', 'back']) Object.assign(o, PERK[save.look?.[k]] || {}); return o; };
 // She changed something: the perks change with it, and she is drawn again.
 const changed = () => { const p = me(), o = player(), full = p.hearts === p.max; Object.assign(p, { magnet: o.magnet, max: o.hearts, clip: o.clip, bouncy: o.bouncy, reach: o.reach }); p.hearts = full ? p.max : Math.min(p.max, p.hearts); p.ammo = Math.min(p.ammo, p.clip); return dress(); };
 // Something new. She puts it on straight away, unless she is already wearing something there.
 function find(id, x, y, line) {
-  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); const hair = t.slot === 'style', on = hair || !save.look?.[t.slot]; if (on) { save.look = { ...save.look, ...(hair ? { style0: save.look?.style || 0, style: HAIRSTYLES.indexOf(id) } : { [t.slot]: id }) }; persist(); changed(); } toast(`${line} ${t.perk}.${on ? '' : ' Put it on in My things.'}`, 5600); return true;
+  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); const hair = t.slot === 'style', on = hair || !save.look?.[t.slot]; if (on) { save.look = { ...save.look, ...(hair ? { style0: save.look?.style || 0, style: HAIRSTYLES.indexOf(id) } : { [t.slot]: id }) }; persist(); changed(); } toast(`${line} ${t.perk}.${on ? '' : ' Put it on by tapping your picture.'}`, 5600); return true;
 }
 const SAY = { bucket: 'It goes on your head, obviously.', bunny: 'Nobody has ever needed one of these more.', fox: 'Very bushy. Very smug.', cat: 'All 5 pearls! They were guarding some ears.', octohat: 'She was in there all along.', wings: 'Of course there was something up here.', swirl: 'A new hairstyle! Somebody left it up here on purpose.' };
 const me = () => w.players[0];
 
 function start(from = null) {
-  w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.follow(w, p, 0, true); music.at('play');
+  w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.size(); stage.follow(w, p, 0, true); music.at('play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
 }
 const inCove = () => level.id === 'cove', boss = () => { const c = level.clams.at(-1); return { x: c.x, y: c.y }; };
 // Go somewhere: a level, or a spot in this one. With a quick fade, so that nobody gets dizzy.
-function enter(id, from = null, choose = false) { fade(() => { level = LEVELS[id]; start(from); hide(); unchoose(true); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); bag.hidden = false; document.activeElement?.blur(); if (choose) choosing(); else if (id === '1-1' && !from) stage.word(me().x + 120, me().y - 190, 'Low Tide', '#ffe9a8'); }); }
+function enter(id, from = null) { fade(() => { level = LEVELS[id]; start(from); hide(); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); document.activeElement?.blur(); if (id === '1-1' && !from) stage.word(me().x + 120, me().y - 190, 'Low Tide', '#ffe9a8'); }); }
 function fade(then) { host.classList.add('dim'); setTimeout(() => { then(); setTimeout(() => host.classList.remove('dim'), 60); }, 260); }
 const doorTo = (id) => { const o = LEVELS.cove.things.find((x) => x.t === 'way' && x.to === id); return o ? { x: o.x, y: o.y } : null; };
 function pass(to) { if (to === 'plug') return enter('1-1'); host.classList.add('dim'); setTimeout(() => travel(to), 240); }
 const toCove = () => enter('cove', doorTo('plug'));
 
-/* ---------- every game on one screen, until she starts to move ---------- */
-function choosing() {
-  unchoose(true); mode = 'play'; keysUp(); bag.hidden = true; host.append(chooser({ touch: touching(), gear: () => settings(back), pick: (id) => { audio.wake(); pass(id); }, move: () => { fill(); unchoose(); }, mermaid: () => aside(maker({ heading: 'My mermaid', needName: true, done: () => dress().then(back), back })) }));
-}
-const aside = (node) => { mode = 'pause'; show(node, { esc: back }); }, back = () => { hide(); mode = 'play'; last = 0; choosing(); };
-function unchoose(now) { const c = $('#choose'); if (!c || c.classList.contains('off')) return; bag.hidden = false; if (now) return c.remove(); c.classList.add('off'); setTimeout(() => c.remove(), 380); }
+/* ---------- home ---------- */
+// Her portrait is always there, and at home so are the settings.
+const mine = portrait(() => { if (mode !== 'play') return; if (!inCove()) return things(); mode = 'things'; keysUp(); show(maker({ heading: 'My mermaid', needName: true, done: () => dress().then(resume), back: resume }), { esc: resume }); }); host.append(mine, ...corners(null, () => settings(resume)));
 // Two different screens. This one is hers: what she wears and what she carries. The other one is for settings.
 const resume = () => { hide(); mode = 'play'; last = 0; document.activeElement?.blur(); };
 function things() {
   if (mode !== 'play' && mode !== 'things') return; mode = 'things'; keysUp(); $('#toast').hidden = true; const p = me(), doll = new Merfolk(playerLook(save.look), { mood: 'happy' }), look = { ...save.look }; doll.svg.setAttribute('viewBox', '-150 -400 300 440'); let list;
   const count = () => list.replaceChildren(have('heart', `${p.hearts} of ${p.max}`, 'hearts'), have('shell', String(p.shells), 'shells'), have('pearl', `${w.got.pearls.size} of ${level.pearls}`, 'pearls')), wear = () => { save.look = { ...save.look, hat: look.hat, ears: look.ears, back: look.back, style: look.style, style0: look.style0 }; persist(); doll.setLook(playerLook(save.look)); doll.update(0); changed(); count(); };
   const have = (n, k, text) => h('li', {}, icon(n, 30), h('b', {}, k), text);
-  list = h('ul', { class: 'have' }); count(); const carry = inCove() ? [] : [h('h2', {}, 'Carrying'), list]; show(panel('wide', h('h1', {}, 'My things'), h('div', { class: 'mine' }, h('div', { class: 'doll' }, doll.svg), h('div', {}, wearing(look, wear, { hints: true }), carry)), h('div', { class: 'row' }, first(btn('Keep going', resume)))), { esc: resume });
+  list = h('ul', { class: 'have' }); count(); const carry = inCove() ? [] : [h('h2', {}, 'Carrying'), list]; show(panel('wide', h('h1', {}, save.name || 'My mermaid'), h('div', { class: 'mine' }, h('div', { class: 'doll' }, doll.svg), h('div', {}, wearing(look, wear, { hints: true }), carry)), h('div', { class: 'row' }, first(btn('Keep going', resume)))), { esc: resume });
 }
 function pause() {
-  if (mode !== 'play' && mode !== 'pause') return; mode = 'pause'; keysUp(); $('#toast').hidden = true; const house = inCove() ? () => { resume(); choosing(); } : () => enter('cove', doorTo('plug'), true);
-  show([panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, playBtn(resume), inCove() ? null : btn('Back to the last clam', () => { resume(); w.back(me()); }, 'go soft'), !inCove() && prog.won['1-1'] ? btn('Go to the boss', () => enter('1-1', boss()), 'go soft') : null), controls()), ...corners(house, () => settings(pause))], { esc: resume });
+  if (mode !== 'play' && mode !== 'pause') return; if (inCove()) return settings(resume); mode = 'pause'; keysUp(); $('#toast').hidden = true;
+  show([panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, playBtn(resume), btn('Back to the last clam', () => { resume(); w.back(me()); }, 'go soft'), prog.won['1-1'] ? btn('Go to the boss', () => enter('1-1', boss()), 'go soft') : null), controls()), ...corners(toCove, () => settings(pause))], { esc: resume });
 }
 // Sound for everybody, and a few things for parents. One code carries the progress in every game.
 const PRE = 'mermaid-', packed = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(PRE)).map((k) => [k, localStorage.getItem(k)])))))), unpack = (t) => { const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)))), all = Object.entries(d); if (!all.length || all.some(([k, v]) => !k.startsWith(PRE) || typeof v !== 'string' || typeof JSON.parse(v) !== 'object')) throw 0; return all; };
@@ -79,7 +75,7 @@ function settings(done) {
   show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), p('There are no accounts, no ads, and no chat. Progress is saved only in this browser. The game for two is the only one that connects to anybody, and only to a friend you invite.'), p('Each game has its own page like this one, with what it teaches and how she is doing.'), h('h2', {}, 'Move all progress to another device'), p('Copy the save code here, then paste it into the same box on the other device.'), box, row, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done });
 }
 function finish() {
-  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); const hat = !prog.own.includes('crabhat'); if (hat) prog.own.push('crabhat'); keep(); mode = 'end'; stats.hidden = bag.hidden = true; const secret = prog.own.includes('bucket');
+  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); const hat = !prog.own.includes('crabhat'); if (hat) prog.own.push('crabhat'); keep(); mode = 'end'; stats.hidden = true; const secret = prog.own.includes('bucket');
   show(panel('small', h('h1', {}, 'You got past Low Tide!'), h('p', {}, 'Claude waves with both claws until you are out of sight.'), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, secret ? 'Norman was right about the floor.' : 'You did not find out why Norman points at the floor.'), hat ? h('li', {}, h('b', {}, 'New hat: a small crab. '), 'He has decided to come with you.') : null),
     hat ? h('div', { class: 'row mid', style: 'margin-bottom:14px' }, btn('Wear the crab', async (e) => { save.look = { ...save.look, hat: 'crabhat' }; persist(); await dress(); toast('The crab is very pleased.'); }, 'go soft')) : null, h('div', { class: 'row mid' }, first(btn('Back to the cove', toCove)), btn('Play again', () => enter('1-1'), 'go soft'))), { esc: toCove });
 }
@@ -88,22 +84,24 @@ function finish() {
 const MAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'jump', KeyZ: 'jump', KeyX: 'spin', KeyJ: 'spin', KeyC: 'shot', KeyK: 'shot' };
 const held = new Set(), tapped = new Set(); const keysUp = () => { held.clear(); tapped.clear(); lift(); };
 addEventListener('keydown', (e) => {
-  if (host.classList.contains('dim')) return; if ($('#choose') && mode === 'play' && !$('#choose').classList.contains('off')) { if (e.code === 'Escape') return unchoose(); if (e.target.closest?.('#choose') && ['Enter', 'Space'].includes(e.code)) return; }
+  if (host.classList.contains('dim')) return;
   if (e.code === 'Escape' || (e.code === 'KeyP' && mode === 'play')) { if (mode === 'play') { e.preventDefault(); pause(); } else if (onEsc) onEsc(); return; }
-  if (e.code === 'KeyE' && !e.repeat && (mode === 'play' || mode === 'things')) { e.preventDefault(); return mode === 'play' ? things() : resume(); }
+  if (e.code === 'KeyE' && !e.repeat && (mode === 'play' || mode === 'things')) { e.preventDefault(); return mode !== 'play' ? resume() : inCove() ? mine.click() : things(); }
   if (mode !== 'play') { const row = [...ov.querySelectorAll('button')]; if (/^Arrow/.test(e.code) && row.length && !e.target.matches?.('input')) { const i = row.indexOf(document.activeElement); row[(i + (/Right|Down/.test(e.code) ? 1 : row.length - 1)) % row.length].focus(); e.preventDefault(); } return; }
-  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = MAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) { held.add(e.code); tapped.add(k); stage.pad = false; thumbs(false); unchoose(); audio.wake(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.target.closest?.('button') && ['Enter', 'Space'].includes(e.code)) return; if (e.code === 'Enter' && inCove()) { const o = me().doorway(); if (o) { audio.wake(); w.goIn(o); } return; } const k = MAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) { held.add(e.code); tapped.add(k); stage.pad = false; thumbs(false); audio.wake(); }
 });
-addEventListener('keyup', (e) => held.delete(e.code)); addEventListener('blur', () => { keysUp(); if (mode === 'play') pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); }); bag.onclick = () => things(); $('#menuBtn').onclick = () => (mode === 'play' ? pause() : null);
+addEventListener('keyup', (e) => held.delete(e.code)); addEventListener('blur', () => { keysUp(); if (mode === 'play' && !inCove()) pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !inCove()) pause(); }); $('#menuBtn').onclick = () => (mode === 'play' ? pause() : null);
 let padWas = {};
 // A finger anywhere brings the thumb controls. Touching a door goes in, and so does clicking one.
-addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { thumbs(true); stage.pad = false; } }, true);
-$('#world').addEventListener('click', (e) => { if (mode !== 'play' || w.over || !inCove()) return; const [x, y] = stage.under(e.clientX, e.clientY), o = w.things.find((q) => q.t === 'way' && Math.abs(q.x - x) < 90 && y < q.y + 10 && y > q.y - (q.gate ? 350 : 285)); if (!o) return; audio.wake(); const p = me(); if (p.ground && Math.abs(p.y - o.y) < 8 && Math.abs(p.x - o.x) < 260) w.goIn(o); else pass(o.to); });
-pad(host, (k) => { audio.wake(); if (mode === 'play') { tapped.add(k); unchoose(); } });
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { fill(); thumbs(true); stage.pad = false; } }, true);
+// Is there a passage under this spot? Close by she swims in, and from further off she is simply there.
+function knock(cx, cy) { if (mode !== 'play' || w.over || !inCove()) return; const [x, y] = stage.under(cx, cy), hit = (q) => q.t === 'way' && Math.abs(q.x - x) < (q.gate ? 120 : 92) && y < q.y + 14 && y > q.y - (q.gate ? 292 : 182), o = w.things.find((q) => !q.gate && hit(q)) || w.things.find(hit); if (!o) return; audio.wake(); const p = me(); if (p.ground && Math.abs(p.y - o.y) < 8 && Math.abs(p.x - o.x) < 260) w.goIn(o); else pass(o.to); }
+$('#world').addEventListener('click', (e) => knock(e.clientX, e.clientY));
+pad(host, (k) => { audio.wake(); if (mode === 'play') { tapped.add(k); } }, knock);
 function pads() {
   const o = {}; for (const g of navigator.getGamepads?.() || []) { if (!g || !g.connected) continue; const b = (i) => !!g.buttons[i]?.pressed, x = g.axes[0] || 0, y = g.axes[1] || 0; o.l ||= x < -0.35 || b(14); o.r ||= x > 0.35 || b(15); o.u ||= y < -0.5 || b(12); o.d ||= (y > 0.5 && y > Math.abs(x) * 0.8) || b(13); o.jump ||= b(0); o.spin ||= b(2) || b(1); o.shot ||= b(3) || b(5) || b(7); o.menu ||= b(9); o.bag ||= b(8); }
-  const hit = (k) => o[k] && !padWas[k]; if (Object.values(o).some(Boolean)) { if (!stage.pad) { stage.pad = true; thumbs(false); } if (mode === 'play' && !o.menu && !o.bag) unchoose(); }
-  if (mode === 'play') { if (hit('menu')) pause(); else if (hit('bag')) things(); } else if (!ov.hidden) { const row = [...ov.querySelectorAll('button')], i = row.indexOf(document.activeElement); if (row.length) { if (hit('r') || hit('d')) row[(i + 1) % row.length].focus(); if (hit('l') || hit('u')) row[(i + row.length - 1) % row.length].focus(); if (hit('jump')) (row[i] || row[0]).click(); if ((hit('menu') || (hit('bag') && mode === 'things')) && onEsc) onEsc(); } padWas = o; return {}; }
+  const hit = (k) => o[k] && !padWas[k]; if (Object.values(o).some(Boolean)) { if (!stage.pad) { stage.pad = true; thumbs(false); } }
+  if (mode === 'play') { if (hit('menu')) pause(); else if (hit('bag')) inCove() ? mine.click() : things(); } else if (!ov.hidden) { const row = [...ov.querySelectorAll('button')], i = row.indexOf(document.activeElement); if (row.length) { if (hit('r') || hit('d')) row[(i + 1) % row.length].focus(); if (hit('l') || hit('u')) row[(i + row.length - 1) % row.length].focus(); if (hit('jump')) (row[i] || row[0]).click(); if ((hit('menu') || (hit('bag') && mode === 'things')) && onEsc) onEsc(); } padWas = o; return {}; }
   padWas = o; return o;
 }
 // A tap shorter than one frame still counts.
@@ -163,21 +161,21 @@ function numbers() {
 const movers = () => [...w.players, ...w.things, ...w.shots, ...(w.boss ? [w.boss] : [])];
 function frame(now) {
   requestAnimationFrame(frame); if (!w || !stage.pics) return; let dt = last ? (now - last) / 1000 : 0; last = now; if (dt > 0.1) dt = 0.1; if (dt <= 0) return; const joy = pads();
-  stage.thumbs = touching(); stage.wide = !!w.locked; if (stage.size()) redress(); if (mode === 'play') pace(dt);
+  stage.thumbs = touching(); stage.wide = !!w.locked; if (inCove() && mode === 'play' && level.tall !== upright()) { level = LEVELS.cove = cove(upright()); start(); } if (stage.size()) redress(); if (mode === 'play') pace(dt);
   if (mode === 'play') {
-    left += dt; let n = 0; while (left >= DT && mode === 'play') { left -= DT; if (left < DT) for (const o of movers()) { o.px = o.x; o.py = o.y; } if (w.froze <= 0 && !w.over) clock += DT; w.step([w.over ? {} : hands(joy)]); n++; tapped.clear(); }
+    left += dt; let n = 0; while (left >= DT && mode === 'play') { left -= DT; if (left < DT) for (const o of movers()) { o.px = o.x; o.py = o.y; } if (w.froze <= 0 && !w.over) clock += DT; w.step([w.over ? {} : hands(joy)]); if (level.home) { const q = me(), a = stage.cam.x + 34, z = stage.cam.x + stage.vw - 34; if (q.x < a || q.x > z) { q.x = Math.max(a, Math.min(z, q.x)); q.vx = 0; } } n++; tapped.clear(); }
     for (const e of w.events.splice(0)) react(e); if (mode !== 'play') return;
   }
   const k = mode === 'play' ? left / DT : 1, all = movers(), real = all.map((o) => [o.x, o.y]); for (const o of all) if (o.px !== undefined && Math.hypot(o.x - o.px, o.y - o.py) < 60) { o.x = o.px + (o.x - o.px) * k; o.y = o.py + (o.y - o.py) * k; }
-  const p = me(), b = stage.pal; const still = mode === 'pause' || mode === 'things'; if (!still) { const tx = p.x - p.face * 66, ty = p.y - (p.wet ? 74 : 104) + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
+  const p = me(), b = stage.pal; const still = mode === 'pause' || mode === 'things'; if (!still) { const big = level.big || 1, tx = p.x - p.face * 66 * big, ty = p.y - (p.wet ? 74 : 104) * big + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
   stage.draw(w, p, still ? 0 : dt); all.forEach((o, i) => { [o.x, o.y] = real[i]; }); if (mode === 'play') numbers();
 }
 // If this computer cannot keep up, draw a little less sharply. Speed matters more than sharpness here.
 let slowly = 0, counted = 0; function pace(dt) { counted++; if (dt > 0.021) slowly++; if (counted < 150) return; const sharp = Math.min(stage.sharp || 2, window.devicePixelRatio || 1); if (slowly > 75 && sharp > 1) { prog.sharp = stage.sharp = Math.max(1, sharp - 0.5); keep(); } slowly = counted = 0; }
 let redraw = null; function redress() { clearTimeout(redraw); redraw = setTimeout(async () => { if (Math.abs((stage.drawnAt || 0) - stage.k) / stage.k < 0.08) return; stage.drawnAt = stage.k; [stage.pics] = await Promise.all([pictures(stage.k * 1.05), dress()]); drawn = ''; }, stage.pics ? 250 : 0); }
 
-// The list of games is there straight away. The cove behind it takes a moment to paint.
+// Home takes a moment to paint.
 if (matchMedia('(pointer: coarse)').matches) thumbs(true); stage.thumbs = touching(); stage.sharp = prog.sharp; stage.size(); stage.drawnAt = stage.k;
-const came = (() => { try { const f = sessionStorage.getItem('mermaid-from'); sessionStorage.removeItem('mermaid-from'); return f; } catch { return null; } })(); start(came ? doorTo(came) : null); mode = 'play'; stats.hidden = true; choosing(); host.classList.add('dim');
+const came = (() => { try { const f = sessionStorage.getItem('mermaid-from'); sessionStorage.removeItem('mermaid-from'); return f; } catch { return null; } })(); start(came ? doorTo(came) : null); mode = 'play'; stats.hidden = true; host.classList.add('dim');
 await Promise.all([document.fonts.load('700 19px Andika'), document.fonts.load("800 27px 'Sansita Swashed'")]).catch(() => {}); [stage.pics] = await Promise.all([pictures(stage.k * 1.05), dress()]); requestAnimationFrame(frame); requestAnimationFrame(() => host.classList.remove('dim'));
 export const peek = { get w() { return w; }, stage, get mode() { return mode; }, enter };

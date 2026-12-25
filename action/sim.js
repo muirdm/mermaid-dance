@@ -7,7 +7,7 @@ export const FEEL = {
   w: 34, h: 82, run: 335, accel: 3900, stop: 4600, turn: 6400, airAccel: 3000, airStop: 1500,
   jump: 790, double: 700, gUp: 2200, gCut: 5600, gDown: 3150, gHang: 1250, hang: 85, fall: 880,
   coyote: 0.1, buffer: 0.14, corner: 15, step: 15,
-  spin: 0.25, spinWait: 0.07, spinR: 108, spinTall: 0.62, spinUp: 42, float: 90, drop: 1050, bounce: 800,
+  spin: 0.25, spinWait: 0.07, spinR: 108, spinTall: 0.62, spinUp: 42, float: 90, drop: 960, poise: 0.15, high: 126, bounce: 800,
   bubbles: 3, bubbleWait: 0.09, bubbleBack: 0.9,
   swim: 385, swimAccel: 2700, swimDrag: 1500, kick: 520, leap: 930,
   hearts: 5, safe: 1.3,
@@ -66,7 +66,7 @@ export class World {
 }
 
 export class Player {
-  constructor(w, { hearts = FEEL.hearts, magnet = 46, clip = FEEL.bubbles, bouncy = 1, reach = FEEL.spinR } = {}, x, y) { Object.assign(this, { clip, bouncy, reach, w, x, y, vx: 0, vy: 0, face: 1, max: hearts, hearts, magnet, ground: false, on: null, coy: 0, buf: 0, dbl: true, held: false, was: { ...BLANK }, spin: 0, spinWait: 0, spinBuf: 0, shotBuf: 0, spins: 0, floated: false, dive: false, ammo: clip, back: 0, shotWait: 0, safe: 0, wet: false, shells: 0, home: { x, y }, out: null, state: 'idle', air: 0, drop: 0, stun: 0, run: 0, land: 0, look: 0 }); }
+  constructor(w, { hearts = FEEL.hearts, magnet = 46, clip = FEEL.bubbles, bouncy = 1, reach = FEEL.spinR } = {}, x, y) { Object.assign(this, { clip, bouncy, reach, w, x, y, vx: 0, vy: 0, face: 1, max: hearts, hearts, magnet, ground: false, on: null, coy: 0, buf: 0, dbl: true, held: false, was: { ...BLANK }, spin: 0, spinWait: 0, spinBuf: 0, shotBuf: 0, spins: 0, floated: false, dive: false, poise: 0, downBuf: 0, ammo: clip, back: 0, shotWait: 0, safe: 0, wet: false, shells: 0, home: { x, y }, out: null, state: 'idle', air: 0, drop: 0, stun: 0, run: 0, land: 0, look: 0 }); }
   box() { return { x: this.x, y: this.y, w: FEEL.w - 6, h: FEEL.h - 10 }; }
   listen(i) { if (i.jump && !this.was.jump) this.buf = FEEL.buffer; if (i.spin && !this.was.spin) this.spinBuf = 0.12; this.was = { ...i }; }
   send(x, y, whole) { this.out = { x, y, t: 0, fx: this.x, fy: this.y, len: clamp(Math.hypot(x - this.x, y - this.y) / 1100, 0.55, 1.5), whole }; this.vx = this.vy = 0; this.spin = 0; this.dive = false; this.w.say('float', { x: this.x, y: this.y }); }
@@ -85,7 +85,10 @@ export class Player {
     // the spin: all the way around at once, hitting from the very first moment, and it never slows her down
     if (this.spinBuf && !this.spin && !this.spinWait && !this.stun) { this.spinBuf = 0; this.dive = false; this.spin = F.spin; this.spins++; w.say('spin', { x: this.x, y: this.y - 42, p: this }); if (!this.ground && !this.wet && !this.floated) { this.floated = true; this.vy = Math.min(this.vy, -F.float); } }
     // Down, pressed in the air, drops her like a stone. It has to be a fresh press, so letting herself down through a ledge doesn't count.
-    if (press.d && !this.ground && !this.wet && !this.dive && !this.stun) { this.dive = true; this.spin = 0; this.vy = F.drop; this.vx *= 0.3; w.say('dive', { x: this.x, y: this.y }); }
+    // Down: only from high up (nearly the top of a full jump). She stops in the air for a moment first, and then she goes.
+    this.downBuf = this.ground ? 0 : press.d ? 0.16 : Math.max(0, this.downBuf - DT); if (this.ground || this.wet || !this.dive) this.poise = 0;
+    if (this.downBuf && !this.ground && !this.wet && !this.dive && !this.stun && this.above() >= F.high) { this.dive = true; this.downBuf = 0; this.poise = F.poise; this.spin = 0; w.say('dive', { x: this.x, y: this.y }); }
+    if (this.dive && this.poise) { this.poise = Math.max(0, this.poise - DT); this.vx *= 0.86; this.vy = this.poise ? -45 : F.drop; }
     if (this.spin) { this.spin = Math.max(0, this.spin - DT); this.whirl(); if (!this.spin) this.spinWait = F.spinWait; }
     if (press.shot && !this.ammo) w.say('empty', { x: this.x + this.face * 30, y: this.y - 34 });
     if (this.shotBuf && !this.shotWait && this.ammo > 0 && !this.stun) { this.shotBuf = 0; this.back = 0; this.ammo--; this.shotWait = F.bubbleWait; const s = i.u && !dir && !this.wet; w.shots.push({ kind: 'bubble', ours: true, x: this.x + (s ? 0 : this.face * 30), y: this.y - 30, w: 34, h: 34, vx: s ? 0 : this.face * 560 + this.vx * 0.35, vy: s ? -560 : 0, age: 0 }); w.say('blow', { x: this.x, y: this.y }); }
@@ -93,6 +96,8 @@ export class Player {
     if (this.y > w.H * T + 60) this.hurt(1, true); if (this.ground && !this.on && !this.stun) { const c = Math.floor(this.x / T), r = Math.floor((this.y + 4) / T); if ([c - 1, c, c + 1].every((q) => w.tile(q, r) === ROCK && w.tile(q, r - 1) !== CORAL)) this.home = { x: this.x, y: this.y }; }
     this.run += Math.abs(this.vx) * DT; this.state = this.dive ? 'dive' : this.stun ? 'hurt' : this.wet ? 'swim' : !this.ground ? (this.vy < -60 ? 'up' : this.vy < 190 ? 'top' : 'down') : Math.abs(this.vx) > 30 ? 'run' : 'idle';
   }
+  // How far it is to whatever is under her.
+  above() { const w = this.w, a = Math.floor((this.x - FEEL.w / 2 + 2) / T), b = Math.floor((this.x + FEEL.w / 2 - 2) / T); for (let r = Math.max(0, Math.ceil(this.y / T - 0.02)); r < w.H; r++) for (let c = a; c <= b; c++) if (w.solid(c, r) || w.tile(c, r) === LEDGE) return r * T - this.y; return 9999; }
   doorway() { return this.w.things.find((o) => o.t === 'way' && Math.abs(o.x - this.x) < 66 && Math.abs(o.y - this.y) < 40); }
   // Past the last door she walks in by herself.
   enter(o) { const d = o.x - this.x; if (Math.abs(d) > 9 || !this.ground) return { ...BLANK, l: d < -9 ? 1 : 0, r: d > 9 ? 1 : 0 }; const w = this.w; this.x += d * 0.1; this.vx = 0; this.state = 'idle'; w.inside = (w.inside || 0) + DT; if (w.inside > (o.to ? 0.7 : 0.95) && !w.shut) { w.shut = true; w.say('shut', { x: o.x, y: o.y }); } return null; }

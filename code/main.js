@@ -12,7 +12,7 @@ import { h, btn, codeBlock, setup, open, close, editor } from './bench.js';
 import { paint } from './editor.js';
 import * as audio from '../js/audio.js';
 import { home } from '../js/boot.js';
-import { sounds, playBtn, corners, maker as changer } from '../js/ui.js';
+import { sounds, playBtn, corners, chaptersBtn, maker as changer } from '../js/ui.js';
 
 Object.assign(WHO, CAST); const $ = (s) => document.querySelector(s), game = $('#game'), ov = $('#overlay'), goon = $('#goon');
 let run = 0, onEsc = null, casting = [], go1 = null, mode = 'title';
@@ -84,7 +84,7 @@ function title() {
   halt(); mode = 'title'; game.classList.add('fullstage'); stage.setCast([]); stage.setScene(prog.done ? 'palace' : 'reef'); stage.setLook(true); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
   const on = prog.started; show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'The Rainbow'), h('span', {}, 'Pearl')), h('p', { class: 'sub' }, prog.done ? `Welcome back, Sorceress ${name()}.` : on ? `Chapter ${prog.pos.ch + 1}: ${QUEST[prog.pos.ch].title}` : 'Save Merlandia by learning to code.'),
     playBtn(() => (prog.done ? map() : on ? chapter(prog.pos.ch, prog.pos.i) : save.look && save.name ? chapter(0) : maker())),
-    h('div', { class: 'row also' }, on || prog.unlockAll ? btn('Chapters', map, 'go soft') : null, on ? btn('My mermaid', () => maker(title), 'go soft') : null), ...corners(home, () => grownups(title))], { cls: 'title' });
+    h('div', { class: 'row also' }, on || prog.unlockAll ? chaptersBtn(map) : null), ...corners(home, () => grownups(title), on ? () => maker(title) : null)], { cls: 'title' });
 }
 
 function maker(back) {
@@ -126,7 +126,7 @@ function pool() {
 }
 
 function toggle(label, get, set) { const b = h('button', { class: 'pill', type: 'button' }, label), d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); keep(); d(); }; d(); return b; }
-function pause() { if (mode === 'title' || !ov.hidden) return; audio.hush(); show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'menu' }, playBtn(hide), btn('Chapters', map, 'go soft'), btn('Kelp book', () => book(pauseAgain), 'go soft'))), ...corners(home, () => grownups(pauseAgain))], { esc: hide }); }
+function pause() { if (mode === 'title' || !ov.hidden) return; audio.hush(); show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'menu' }, playBtn(hide), chaptersBtn(map), btn('Kelp book', () => book(pauseAgain), 'go soft'))), ...corners(home, () => grownups(pauseAgain))], { esc: hide }); }
 const pauseAgain = () => { hide(); pause(); };
 
 function grownups(back) {

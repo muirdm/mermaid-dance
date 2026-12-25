@@ -1,17 +1,13 @@
-// Home. A little cove with a passage to every game, and nobody in it who bites.
+// Home. She stands in the middle, at the gate to the big adventure, and every other game has a passage on one side or the other.
+// All of it fits on one screen. There is room for more: SPOTS is a list of floors, and it can go up as far as it likes.
 import { T } from './sim.js';
 import { Builder } from './lowtide.js';
-export function cove() {
-  const b = new Builder(82, 28), G = 20;
-  b.ground(0, 81, G).rock(0, 1, 0, G).rock(80, 81, 0, G);
-  /* left: the detective agency, and the lagoon */
-  b.rock(2, 13, G - 3, G).rock(14, 15, G - 1, G); b.put('way', 7, G - 3, { to: 'mystery' }).deco('weed', 12, G - 3).ledge(12, G - 7, 3); b.put('way', 20, G, { to: 'typing' }).deco('weed', 24, G).deco('star', 17, G + 1.3);
-  /* the middle, where she starts: a pool to splash in */
-  b.fill(27, 32, G, G + 3, 0).water(27, 32, G + 1, G + 3).rock(27, 32, G + 4, G + 7); b.deco('post', 35.2, G, { text: 'west' }).deco('post', 41, G, { text: 'east' });
-  b.ledge(28, G - 4, 4).ledge(34, G - 7, 3).ledge(22, G - 7, 3); b.put('npc', 29.4, G - 4, { who: 'norman', down: true }).say(26, G - 4, 'norman', 'Down is the best way. But you may go where you like.', { w: 330, h: 60, at: [29.4, G - 6.4] });
-  /* right: the rainbow, the potion shop, the dock, and the way out to the big adventure */
-  b.rock(43, 58, G - 2, G); b.put('way', 47, G - 2, { to: 'code' }).put('way', 54, G - 2, { to: 'math' }).deco('weed', 50.4, G - 2);
-  b.fill(62, 68, G, G + 3, 0).water(62, 68, G + 1, G + 3).rock(62, 68, G + 4, G + 7).ledge(62, G, 7); b.put('way', 65, G, { to: 'escape' }).put('sponge', 60, G); b.put('npc', 70.6, G, { who: 'otto', flip: true }).say(68, G, 'otto', 'Somebody has let ALL of the sea out! My soup is just CARROTS now!', { w: 260, at: [70.6, G - 2] });
-  b.put('way', 76, G, { to: 'plug', gate: true });
-  return { id: 'cove', name: 'The cove', eye: 0.74, W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: [], marks: b.marks, decor: b.decor, pearls: 0, start: { x: 38.6 * T, y: G * T }, clams: [] };
+const LEFT = ['typing', 'code', 'math'], RIGHT = ['mystery', 'escape'], FLOOR = 4;
+export function cove(tall = false) {
+  const floors = Math.max(LEFT.length, RIGHT.length), W = 61, C = 30, G = floors * FLOOR + 5, off = tall ? 4.2 : 9, b = new Builder(W, G + 9); b.ground(0, W - 1, G);
+  const side = (list, d) => { for (let i = 0; i < floors; i++) { const x = C + d * off, y = G - i * FLOOR; if (i) b.ledge(tall ? Math.round(x) - (d < 0 ? 2 : 1) : x - 2, y, tall ? 4 : 5); if (list[i]) b.put('way', x, y, { to: list[i] }); else if (i) b.put('npc', x, y, { who: 'norman', down: true }).say(x - 3, y, 'norman', 'Something is going to go here. I am keeping it warm.', { w: 330, h: 60, at: [x - (tall ? 1.4 : 0), y - 2.4] }); } };
+  side(LEFT, -1); side(RIGHT, 1); b.put('way', C, G, { to: 'plug', gate: true });
+  if (!tall) b.deco('post', C - 4.4, G, { text: 'move' }).deco('post', C + 4.4, G, { text: 'jump' }).deco('weed', C - 12, G).deco('weed', C + 12.4, G).deco('weed', C - 17, G).deco('weed', C + 16, G).deco('castle', C + 19, G).deco('boat', C - 20, G);
+  const up = (floors - 1) * FLOOR + 4;
+  return { id: 'cove', name: 'Home', tall, home: { x: (C + 0.5) * T, y: G * T, wide: (off * 2 + (tall ? 4.6 : 4.4)) * T, high: (up + (tall ? 2.2 : 0.35)) * T, title: (G - up - (tall ? 0.45 : -2.95)) * T }, big: tall ? 1.35 : 1.6, W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: [], marks: b.marks, decor: b.decor, pearls: 0, start: { x: (C + 0.5) * T, y: G * T }, clams: [] };
 }
