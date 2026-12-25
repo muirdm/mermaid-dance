@@ -29,6 +29,8 @@ export function build() {
   b.rock(16, 18, G - 1, G).rock(19, 22, G - 2, G).row(16, 18, G - 2).row(19, 22, G - 3); b.deco('boat', 24, G).deco('post', 2.6, G, { text: 'move' }).deco('post', 14, G, { text: 'jump' }).deco('weed', 6, G).deco('star', 13, G + 1.4).deco('weed', 22, G - 2);
   /* 2. A small gap with a puddle at the bottom, so the first miss costs nothing. */
   b.ground(28, 31, G + 3).water(28, 31, G + 1, G + 2).arc(28, 31, G - 1, 1.2); b.ground(32, 58, G); b.fill(28, 28, G + 1, G + 2, AIR);
+  // A little cave under the boat, for anybody who looks before they leap.
+  b.hole(23, 27, G + 1, G + 2).water(23, 27, G + 1, G + 2).put('chest', 23.6, G + 3, { gives: 'bunny' });
   b.deco('post', 34, G, { text: 'bop' }).deco('post', 41, G, { text: 'spin' }).put('crab', 38, G, { hint: true, speed: 50 }).row(36, 37, G - 0.2); b.sand(43, 44, G - 4, G - 1).put('crab', 50, G, { speed: 90 }).put('crab', 53, G, { speed: 64 }); b.row(46, 48, G - 0.2); b.deco('castle', 47, G).deco('weed', 56, G);
   /* 3. A wall only a double jump can climb. A ledge halfway catches anybody who misses. */
   b.deco('post', 55, G, { text: 'double' }).ground(59, 84, G - 5); b.shells([57, G - 2], [57.4, G - 3.4], [57.8, G - 4.8], [58.4, G - 6]);
@@ -42,7 +44,7 @@ export function build() {
   b.shells([117, G - 2], [117, G], [117, G + 2], [119, G + 3.4], [121, G + 4], [123, G + 4]); b.put('puffer', 123, G + 3.4, { up: 40 }).put('puffer', 130, G + 2.6, { up: 60 }).put('puffer', 138, G + 4.6, { up: 34, dx: 40 }); b.row(127, 131, G + 1.6).row(135, 139, G + 5.4);
   b.pearl(122, 26.4).coral(116, 118, 26).coral(135, 140, 26); b.deco('post', 111.4, G - 6, { text: 'swim' });
   // The first locked road: a current too strong to swim against, with treasure in plain sight behind it.
-  b.rock(145, 160, G + 1, G + 4).rock(145, 160, 27, 27).water(145, 158, G + 5, 26).rock(159, 160, G + 1, 27); b.flows.push({ x: 142 * T, y: (G + 5) * T, w: 14 * T, h: 3 * T, vx: -2600, strong: true, stop: 340 }); b.put('chest', 157, 27, { gives: 'later', far: true }); b.say(143, 26, 'biscuit', "Too strong! We'll need a faster tail for that one.", { w: 260, h: 130 });
+  b.rock(145, 160, G + 1, G + 4).rock(145, 160, 27, 27).water(145, 158, G + 5, 26).rock(159, 160, G + 1, 27); b.flows.push({ x: 142 * T, y: (G + 5) * T, w: 14 * T, h: 3 * T, vx: -2600, strong: true, stop: 340 }); b.put('chest', 157, 27, { gives: 'fox', far: true }); b.say(143, 26, 'biscuit', "Too strong! We'll need a faster tail for that one.", { w: 260, h: 130 });
   b.shells([143, G + 2], [145, G], [147, G - 1.4]);
   b.ground(151, 182, G - 3).hole(145, 158, G + 5, 26).water(145, 158, G + 5, 26);
   /* 6. The wreck: up through the ribs, with gulls about. */

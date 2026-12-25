@@ -3,7 +3,6 @@ import { WHO } from '../js/story.js';
 import { QUEST, LEVELS, CUP, CAST, COLORS } from './quest.js';
 import { stage } from '../js/stage.js';
 import { save, persist } from '../js/store.js';
-import { Merfolk, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, DEFAULT_LOOK } from '../js/rig.js';
 import { itemSVG, scaleSVG, creature } from '../js/creatures.js';
 import { SCENES } from '../js/scenes.js';
 import { runAll, KelpError } from './kelp.js';
@@ -13,10 +12,10 @@ import { h, btn, codeBlock, setup, open, close, editor } from './bench.js';
 import { paint } from './editor.js';
 import * as audio from '../js/audio.js';
 import { home } from '../js/boot.js';
-import { sounds } from '../js/ui.js';
+import { sounds, maker as changer } from '../js/ui.js';
 
 Object.assign(WHO, CAST); const $ = (s) => document.querySelector(s), game = $('#game'), ov = $('#overlay'), goon = $('#goon');
-let run = 0, onEsc = null, doll = null, casting = [], go1 = null, mode = 'title';
+let run = 0, onEsc = null, casting = [], go1 = null, mode = 'title';
 const sleep = (ms) => { const r = run; return new Promise((res) => setTimeout(() => r === run && res(), ms)); };
 const name = () => save.name || 'Pearl', fill = (t) => t.replaceAll('{name}', name());
 const RAINBOW = Object.values(COLORS);
@@ -76,8 +75,8 @@ async function chapter(ch, from = 0, replay = false) {
 async function one(l) { if (l.cup) l.task = `Find a brain that beats ${l.title}.\n${RIVALS[l.race].about} Your crab still knows "sprint", "run", "rest" and "bump".`; halt(); enter(); const r = run; stage.setLook(true); stage.setCast([]); await level(l, l.ch, 'Trying it again'); if (r === run) map(); }
 
 /* ---------- screens ---------- */
-function show(node, { cls = '', esc = null } = {}) { doll = null; ov.className = cls; ov.replaceChildren(...[].concat(node)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true }); }
-function hide() { ov.hidden = true; ov.replaceChildren(); doll = null; onEsc = null; }
+function show(node, { cls = '', esc = null } = {}) { ov.className = cls; ov.replaceChildren(...[].concat(node)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true }); }
+function hide() { ov.hidden = true; ov.replaceChildren(); onEsc = null; }
 const panel = (cls, ...k) => h('div', { class: 'panelwrap' }, h('div', { class: 'panel ' + cls, role: 'dialog' }, ...k)), first = (b) => { b.dataset.first = '1'; return b; };
 const card = (t, text, a, b) => show(panel('small', h('h1', {}, t), h('p', {}, text), h('div', { class: 'row mid' }, first(btn(...a)), btn(b[0], b[1], 'go soft'))), { esc: title });
 
@@ -89,13 +88,7 @@ function title() {
 }
 
 function maker(back) {
-  const look = { ...DEFAULT_LOOK, ...save.look }, d = new Merfolk(playerLook(look, true), { mood: 'happy' }); d.setMode('dance'); const upd = () => { d.setLook(playerLook(look, true)); save.look = { ...look }; persist(); stage.setLook(true); };
-  const sw = (key, cols, n) => { const bs = cols.map((c, i) => h('button', { class: 'sw', type: 'button', style: `--c:${Array.isArray(c) ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c}`, 'aria-label': `${n} ${i + 1}`, onclick: () => { look[key] = i; m(); upd(); } })), m = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(look[key] === i))); m(); return h('div', { class: 'row' }, ...bs); };
-  const styles = { waves: 'Long waves', curls: 'Big curls', braid: 'Side braid' }, sb = HAIRSTYLES.map((s, i) => h('button', { class: 'pill', type: 'button', onclick: () => { look.style = i; sm(); upd(); } }, styles[s])), sm = () => sb.forEach((b, i) => b.setAttribute('aria-pressed', String(look.style === i))); sm();
-  const nm = h('input', { class: 'namebox', type: 'text', maxlength: '14', value: save.name || '', 'aria-label': 'Your name', autocomplete: 'off' });
-  const done = () => { const v = nm.value.replace(/[^a-zA-Z '\-]/g, '').trim(); if (!v) { toast('Type your name first.'); nm.focus(); return; } save.name = v; upd(); back ? back() : chapter(0); };
-  show(panel('', h('h1', {}, back ? 'Change my mermaid' : 'Who is going on this quest?'), h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('h2', {}, 'Name'), nm, h('h2', {}, 'Tail'), sw('tail', TAILS, 'Tail'), h('h2', {}, 'Hair'), sw('hair', HAIRS, 'Hair color'), h('div', { class: 'row', style: 'margin-top:8px' }, ...sb), h('h2', {}, 'Skin'), sw('skin', SKINS, 'Skin'))), h('div', { class: 'row', style: 'margin-top:20px' }, btn(back ? 'Done' : 'Start the quest', done), btn('Back', back || title, 'linkish'))), { esc: back || title }); nm.focus();
-  doll = d; const t0 = performance.now(); (function tick(t) { if (doll !== d) return; d.update(Math.max(0, t - t0) / 1000); requestAnimationFrame(tick); })(t0);
+  show(changer({ heading: back ? 'Change my mermaid' : 'Who is going on this quest?', princess: true, needName: true, text: back ? 'Done' : 'Start the quest', change: () => stage.setLook(true), done: () => (back ? back() : chapter(0)), back: back || title }), { esc: back || title });
 }
 
 function map() {

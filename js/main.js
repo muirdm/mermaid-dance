@@ -2,22 +2,21 @@
 import { save, persist, reset, exportSave, importSave, skill } from './store.js';
 import { STORY } from './story.js';
 import { SCENES } from './scenes.js';
-import { Merfolk, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, DEFAULT_LOOK } from './rig.js';
 import { stage } from './stage.js';
 import { Keyboard } from './keyboard.js';
 import { session, toast } from './typing.js';
 import { playChapter, playPractice, stop } from './game.js';
 import * as audio from './audio.js';
 import { home } from './boot.js';
-import { sounds } from './ui.js';
+import { sounds, maker as changer } from './ui.js';
 
 const game = document.querySelector('#game'), ov = document.querySelector('#overlay'), app = document.querySelector('#stage');
-let onEsc = null, doll = null, resume = null;
+let onEsc = null, resume = null;
 
 const h = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k.startsWith('on')) n[k] = v; else if (k === 'html') n.innerHTML = v; else if (k === 'style') n.style.cssText = v; else n.setAttribute(k, v); } n.append(...kids.filter((x) => x !== null && x !== undefined)); return n; };
 const btn = (text, fn, cls = 'go') => h('button', { class: cls, type: 'button', onclick: () => { audio.wake(); fn(); } }, text);
-function show(node, { title = false, esc = null } = {}) { doll = null; ov.className = title ? 'title' : ''; ov.replaceChildren(...[].concat(node)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; const f = ov.querySelector('[data-first]') || ov.querySelector('button'); f && f.focus({ focusVisible: false }); }
-function hide() { ov.hidden = true; ov.replaceChildren(); doll = null; onEsc = null; document.activeElement?.blur(); }
+function show(node, { title = false, esc = null } = {}) { ov.className = title ? 'title' : ''; ov.replaceChildren(...[].concat(node)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; const f = ov.querySelector('[data-first]') || ov.querySelector('button'); f && f.focus({ focusVisible: false, preventScroll: true }); }
+function hide() { ov.hidden = true; ov.replaceChildren(); onEsc = null; document.activeElement?.blur(); }
 const panel = (cls, ...kids) => h('div', { class: 'panelwrap' }, h('div', { class: 'panel ' + cls, role: 'dialog' }, ...kids));
 document.addEventListener('escape', () => (ov.hidden ? pause() : onEsc && onEsc()));
 document.querySelector('#menuBtn').onclick = () => pause();
@@ -60,15 +59,8 @@ function settings() {
 }
 
 function maker(first, back = title) {
-  const look = { ...DEFAULT_LOOK, ...save.look }; const d = new Merfolk(playerLook(look, save.best.ch > 9), { mood: 'happy' }); d.setMode('dance');
-  const upd = () => { d.setLook(playerLook(look, save.best.ch > 9)); save.look = { ...look }; persist(); stage.setLook(save.best.ch > 9); };
-  const sw = (key, cols, name) => { const bs = cols.map((c, i) => h('button', { class: 'sw', type: 'button', style: `--c:${Array.isArray(c) ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c}`, 'aria-label': `${name} ${i + 1}`, onclick: () => { look[key] = i; m(); upd(); } })); const m = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(look[key] === i))); m(); return h('div', { class: 'row' }, ...bs); };
-  const done = btn(first ? 'Start the story' : 'Done', () => { upd(); first ? go(0, 0) : back(); }); done.dataset.first = '1';
-  const names = { waves: 'Long waves', curls: 'Big curls', braid: 'Side braid' };
-  show(panel('', h('h1', {}, first ? 'Which mermaid are you?' : 'Change my mermaid'), h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('h2', {}, 'Tail'), sw('tail', TAILS, 'Tail'), h('h2', {}, 'Hair'), sw('hair', HAIRS, 'Hair color'), h('div', { style: 'height:8px' }), radio(HAIRSTYLES.map((s, i) => [i, names[s]]), () => look.style, (v) => { look.style = v; upd(); }), h('h2', {}, 'Skin'), sw('skin', SKINS, 'Skin'),
-    first ? h('h2', {}, 'How much typing have you done?') : null, first ? radio([['full', "I'm new to it"], ['short', 'I know some already']], () => save.pace, (v) => (save.pace = v)) : null,
-    first ? h('div', { class: 'row', style: 'margin-top:10px' }, toggle('Read the story aloud to me', () => save.settings.speak, (v) => (save.settings.speak = v))) : null)), h('div', { class: 'row', style: 'margin-top:22px' }, done, btn('Back', back, 'linkish'))), { esc: back });
-  doll = d; const t0 = performance.now(); (function tick(n) { if (doll !== d) return; d.update(Math.max(0, n - t0) / 1000); requestAnimationFrame(tick); })(t0);
+  const royal = () => save.best.ch > 9, extra = first ? h('div', {}, h('h2', {}, 'How much typing have you done?'), radio([['full', "I'm new to it"], ['short', 'I know some already']], () => save.pace, (v) => (save.pace = v)), h('div', { class: 'row', style: 'margin-top:10px' }, toggle('Read the story aloud to me', () => save.settings.speak, (v) => (save.settings.speak = v)))) : null;
+  show(changer({ heading: first ? 'Which mermaid are you?' : 'Change my mermaid', princess: royal(), extra, text: first ? 'Start the story' : 'Done', change: () => stage.setLook(royal()), done: () => (first ? go(0, 0) : back()), back }), { esc: back });
 }
 
 const bgOf = (c) => { const b = c.beats.filter((x) => x.t === 'scene').map((x) => x.bg), i = b.find((x) => x !== 'grotto') || b[0]; return SCENES[i]; };

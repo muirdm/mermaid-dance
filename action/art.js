@@ -58,10 +58,6 @@ gate: [320, 300, 290, `<path d="M10 300 V120 C10 40 90 6 160 6 C230 6 310 40 310
   post: [120, 96, 78, `<path d="M52 96 V50 H68 V96Z" fill="#8a5a3a"/><path d="M8 6 H112 C116 6 118 8 118 12 V52 C118 56 116 58 112 58 H8 C4 58 2 56 2 52 V12 C2 8 4 6 8 6Z" fill="#e0a060"/><path d="M10 14 H110" stroke="#f3c890" stroke-width="5" stroke-linecap="round"/>`],
   bucketsign: [140, 110, 88, `<path d="M62 110 V60 H76 V110Z" fill="#8a5a3a"/><path d="M4 10 H136 V66 H4Z" fill="#fff3d9"/><path d="M50 22 H90 L84 56 H56Z" fill="#ff6f59"/><path d="M50 24 C52 6 88 6 90 24" stroke="#7a3a2a" stroke-width="5" fill="none"/><path d="M16 38 L36 38 M28 28 L38 38 L28 48 M124 30 v18" stroke="#6b2d73" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`],
 };
-export const HATS = {
-  bucket: `<g transform="rotate(-9)"><path d="M-34 -64 L-27 -114 H27 L34 -64 Q0 -52 -34 -64Z" fill="#ff6f59"/><path d="M-36 -64 Q0 -50 36 -64 L38 -73 Q0 -60 -38 -73Z" fill="#ffd45e"/><path d="M-27 -112 C-24 -140 24 -140 27 -112" fill="none" stroke="#7a3a2a" stroke-width="5"/><path d="M0 -104 l4 9 l10 1 l-8 7 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -7 l10 -1z" fill="#ffd45e"/></g>`,
-  crabhat: `<g transform="translate(0 -84)">${ln('M-20 2 L-32 12 M20 2 L32 12', 6, '#d6432f')}<path d="M-28 -6 C-28 -26 -14 -32 0 -32 C14 -32 28 -26 28 -6 C28 6 14 10 0 10 C-14 10 -28 6 -28 -6Z" fill="#ff7a5c"/>${ln('M-10 -30 L-11 -42 M10 -30 L11 -42', 4, '#ff7a5c')}${eye(-11, -42, 8, 0)}${eye(11, -42, 8, 0)}${ln('M-8 -8 Q0 -2 8 -8', 3.4)}<path d="M-28 -12 C-46 -14 -46 -34 -32 -40 C-30 -32 -26 -30 -22 -30 C-18 -22 -20 -14 -28 -12Z M28 -12 C46 -14 46 -34 32 -40 C30 -32 26 -30 22 -30 C18 -22 20 -14 28 -12Z" fill="#ff7a5c"/></g>`,
-};
 
 /* ---------- turning drawings into pictures ---------- */
 const load = (svg) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('picture')); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
@@ -107,11 +103,10 @@ const POSES = {
 };
 const MOOD = { hurt: 'oh', float: 'oh', cheer: 'happy', spin: 'happy', up: 'happy' };
 export const HER = 0.335; // how big she is drawn: pixels in the world for each unit of the puppet
-export async function mermaid(look, hat, k) {
+export async function mermaid(look, k) {
   const out = {}, rig = new Merfolk(playerLook(look)), jobs = []; rig.phase = 1.2; rig.svg.setAttribute('viewBox', '-200 -420 400 540'); const W = 400 * HER * k, H = 540 * HER * k; rig.svg.setAttribute('width', W); rig.svg.setAttribute('height', H); rig.p.shadow.remove(); rig.p.shadow = { setAttribute() {} };
   // look the way she is going
-  for (const e of rig.eyes) { const g = e.parentNode; g.setAttribute('transform', g.getAttribute('transform').replace(/translate\(([-\d.]+)/, (_, x) => `translate(${+x + 6}`)); } rig.p.mouth.setAttribute('transform', 'translate(7 0)'); rig.p.brow.setAttribute('transform', 'translate(6 0)'); rig.p.brow.setAttribute('stroke-width', '4'); const loose = [rig.p.hb.innerHTML, rig.p.hf.innerHTML];
-  if (hat && HATS[hat]) rig.p.head.insertAdjacentHTML('beforeend', HATS[hat]);
+  for (const e of rig.eyes) { const g = e.parentNode; g.setAttribute('transform', g.getAttribute('transform').replace(/translate\(([-\d.]+)/, (_, x) => `translate(${+x + 6}`)); } rig.p.mouth.setAttribute('transform', 'translate(7 0)'); rig.p.brow.setAttribute('transform', 'translate(6 0)'); rig.p.brow.setAttribute('stroke-width', '4'); rig.p.extra.setAttribute('transform', 'translate(6 0)'); const loose = [rig.p.hb.innerHTML, rig.p.hf.innerHTML];
   for (const [name, [n, f]] of Object.entries(POSES)) { out[name] = []; for (let i = 0; i < n; i++) { rig.pose = () => f(n > 1 ? i / n : 0); rig.setMood(MOOD[name] || 'smile'); rig.update(1); const o = rig.pose(), at = rig.p.head.getAttribute('transform') + ' scale(1.46)'; for (const q of ['head', 'hb']) rig.p[q].setAttribute('transform', at); rig.p.hb.innerHTML = loose[0]; rig.p.hf.innerHTML = loose[1]; comb(rig.p.hb, o.hair, o.lift || 0); comb(rig.p.hf, o.hair * 0.4, (o.lift || 0) * 0.5); const s = new XMLSerializer().serializeToString(rig.svg); jobs.push(load(s).then((img) => { const c = canvas(W, H); c.getContext('2d').drawImage(img, 0, 0, W, H); out[name][i] = c; })); } }
   await Promise.all(jobs); return { frames: out, w: 400 * HER, h: 540 * HER, ox: 200 * HER, oy: 420 * HER };
 }

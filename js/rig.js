@@ -1,16 +1,20 @@
 // The merfolk puppet: one procedural rig used for the player, the sorceress,
 // Triton and the dragon prince. Origin (0,0) is the ground under the tail.
 
+import { drawThing } from './wardrobe.js';
 const D = Math.PI / 180;
 let uid = 0;
 
-export const SKINS = ['#ffd9bf', '#f2b98c', '#d1905f', '#a4643c', '#6d3f2a'];
-export const HAIRS = ['#4b2a63', '#2b2233', '#8a4b22', '#e9a93a', '#e86a9a', '#1f8a8a'];
+export const SKINS = ['#ffd9bf', '#f2b98c', '#d1905f', '#a4643c', '#6d3f2a', '#a8dcc6', '#cdbaf2'];
+export const HAIRS = ['#4b2a63', '#2b2233', '#8a4b22', '#e9a93a', '#e86a9a', '#1f8a8a', '#d2502e', '#f1ecfa', '#4a86e0', '#8f63dd', '#6fd3a4', '#c23a50'];
 export const TAILS = [
   ['#ff7a5c', '#ffb84d'], ['#19a7a0', '#7fe0c3'], ['#7a5bd6', '#c9a6ff'],
-  ['#e8548f', '#ffb3cf'], ['#2f7fd6', '#8fd3ff'], ['#5a9e3c', '#d3e26a'],
+  ['#e8548f', '#ffb3cf'], ['#2f7fd6', '#8fd3ff'], ['#5a9e3c', '#d3e26a'], ['#3a3357', '#ffd45e'],
+  ['#ffc93d', '#ff7a5c'], ['#e9ecff', '#a9b8f0'], ['#c23a50', '#ffb3a0'], ['#145f73', '#ff8fb8'], ['#ff9a62', '#fff0b8'],
 ];
-export const HAIRSTYLES = ['waves', 'curls', 'braid'];
+export const HAIRSTYLES = ['waves', 'curls', 'braid', 'ponytail', 'buns', 'bob', 'pigtails'];
+export const PATTERNS = ['scales', 'stripes', 'spots', 'stars', 'plain'];
+export const EYES = ['#2a1838', '#3f7fd6', '#3f9e5a', '#9a5a26', '#8a5bd6', '#d1497f'];
 export const DEFAULT_LOOK = { skin: 2, hair: 0, tail: 0, style: 0 };
 
 export function playerLook(look, princess) {
@@ -18,6 +22,8 @@ export function playerLook(look, princess) {
   return {
     skin: SKINS[l.skin], hair: HAIRS[l.hair], tail: TAILS[l.tail][0], trim: TAILS[l.tail][1],
     style: HAIRSTYLES[l.style], crown: princess ? 'princess' : null, necklace: true,
+    pattern: PATTERNS[l.pattern] || 'scales', eye: EYES[l.eyes] || EYES[0], lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
+    hat: l.hat || null, ears: l.ears || null, back: l.back || null,
   };
 }
 
@@ -57,6 +63,10 @@ function hairBack(style, c) {
     case 'waves': return `<path ${f} d="M0 -84 C-46 -86 -58 -48 -54 -20 C-52 0 -68 10 -62 32 C-58 48 -70 56 -60 76 C-46 88 -34 74 -26 82 C-12 90 12 90 26 82 C34 74 46 88 60 76 C70 56 58 48 62 32 C68 10 52 0 54 -20 C58 -48 46 -86 0 -84Z"/>`;
     case 'curls': return `<g ${f}><circle cx="0" cy="-66" r="32"/><circle cx="-32" cy="-60" r="27"/><circle cx="32" cy="-60" r="27"/><circle cx="-50" cy="-34" r="25"/><circle cx="50" cy="-34" r="25"/><circle cx="-50" cy="-6" r="23"/><circle cx="50" cy="-6" r="23"/><circle cx="-38" cy="14" r="19"/><circle cx="38" cy="14" r="19"/><circle cx="0" cy="-20" r="46"/></g>`;
     case 'braid': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/>`;
+    case 'ponytail': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-14 -84 C-50 -116 -94 -88 -86 -38 C-82 -8 -96 16 -76 44 C-74 22 -56 16 -54 -8 C-52 -34 -46 -56 -16 -64Z"/>`;
+    case 'buns': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><circle ${f} cx="-33" cy="-86" r="22"/><circle ${f} cx="33" cy="-86" r="22"/>`;
+    case 'bob': return `<path ${f} d="M0 -84 C-48 -86 -60 -46 -58 -16 C-57 2 -60 14 -52 20 C-36 26 -20 14 0 14 C20 14 36 26 52 20 C60 14 57 2 58 -16 C60 -46 48 -86 0 -84Z"/>`;
+    case 'pigtails': return `<path ${f} d="M0 -82 C-44 -82 -52 -46 -48 -14 C-46 4 -30 10 0 10 C30 10 46 4 48 -14 C52 -46 44 -82 0 -82Z"/><path ${f} d="M-42 -36 C-78 -46 -90 -8 -80 20 C-76 38 -86 50 -72 64 C-54 58 -48 36 -50 14 C-52 -6 -38 -16 -42 -36Z"/><path ${f} d="M42 -36 C78 -46 90 -8 80 20 C76 38 86 50 72 64 C54 58 48 36 50 14 C52 -6 38 -16 42 -36Z"/>`;
     case 'updo': return `<path ${f} d="M0 -80 C-44 -82 -52 -44 -46 -10 C-52 18 -42 40 -56 62 C-34 60 -26 34 -28 6 L28 6 C26 34 34 60 56 62 C42 40 52 18 46 -10 C52 -44 44 -82 0 -80Z"/><path ${f} d="M-22 -76 C-44 -106 -12 -132 14 -120 C38 -108 32 -78 14 -72Z"/>`;
     case 'wild': return `<path ${f} d="M0 -84 L-20 -116 L-26 -84 L-58 -104 L-50 -66 L-86 -70 L-60 -40 L-92 -22 L-58 -14 L-82 18 L-48 12 L-58 52 L-26 26 L26 26 L58 52 L48 12 L82 18 L58 -14 L92 -22 L60 -40 L86 -70 L50 -66 L58 -104 L26 -84 L20 -116Z"/>`;
     default: return `<path ${f} d="M0 -80 C-42 -82 -50 -48 -46 -22 C-44 -12 44 -12 46 -22 C50 -48 42 -82 0 -80Z"/>`;
@@ -67,8 +77,10 @@ function hairFront(style, c) {
   const f = `fill="${c}"`;
   const shine = `<path d="M-24 -66 Q-6 -76 14 -72" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>`;
   switch (style) {
-    case 'waves': return `<path ${f} d="M-43 -22 C-50 -62 -28 -84 2 -84 C32 -84 50 -60 43 -22 C39 -36 34 -51 22 -60 C6 -57 -20 -58 -32 -50 C-38 -42 -41 -32 -43 -22Z"/>${shine}`;
+    case 'ponytail': case 'waves': return `<path ${f} d="M-43 -22 C-50 -62 -28 -84 2 -84 C32 -84 50 -60 43 -22 C39 -36 34 -51 22 -60 C6 -57 -20 -58 -32 -50 C-38 -42 -41 -32 -43 -22Z"/>${shine}`;
     case 'curls': return `<g ${f}><circle cx="-37" cy="-52" r="12"/><circle cx="-22" cy="-67" r="14"/><circle cx="0" cy="-70" r="15"/><circle cx="22" cy="-67" r="14"/><circle cx="37" cy="-52" r="12"/></g>${shine}`;
+    case 'buns': case 'bob': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}`;
+    case 'pigtails': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C28 -84 50 -62 43 -20 C40 -40 28 -56 0 -65 C-28 -56 -40 -40 -43 -20Z"/>${shine}`;
     case 'braid': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}
       <g ${f}><ellipse cx="42" cy="4" rx="11" ry="12"/><ellipse cx="45" cy="21" rx="11" ry="12"/><ellipse cx="46" cy="38" rx="10" ry="12"/><ellipse cx="45" cy="54" rx="9" ry="11"/><path d="M39 66 Q46 90 54 66Z"/></g>
       <rect x="37" y="60" width="16" height="7" rx="3.5" fill="#ffd45e"/>`;
@@ -123,10 +135,11 @@ export class Merfolk {
     const arm = (s) => `<g data-p="arm${s}"><path data-p="armp${s}" fill="none" stroke="${L.sleeve || L.skin}" stroke-width="${11 * Math.sqrt(w)}" stroke-linecap="round" stroke-linejoin="round"/><g data-p="hand${s}"><path d="M-5 -2 C-8 8 -7 19 0 22 C7 19 8 8 5 -2Z" fill="${L.skin}"/><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" fill="none" stroke="${L.skin}" stroke-width="4.5" stroke-linecap="round"/></g></g>`;
     const inner = `
       <g data-p="hb">${hairBack(L.style, L.hair)}${L.horns ? `<path d="M-26 -72 C-44 -84 -44 -104 -34 -116 C-32 -100 -22 -92 -12 -82Z M26 -72 C44 -84 44 -104 34 -116 C32 -100 22 -92 12 -82Z" fill="#f2c14e"/>` : ''}</g>
+      <g data-p="back">${drawThing(L.back, L)}</g>
       <path data-p="spikes" fill="${L.trim}"/>
       <g data-p="fluke"><g data-p="lobeL"><path d="M0 -4 C-15 8 -21 34 -7 58 C3 47 11 24 7 0Z" fill="${L.trim}"/><path d="M-2 10 Q-8 28 -6 44" stroke="${L.tail}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g data-p="lobeR"><path d="M0 -4 C15 8 21 34 7 58 C-3 47 -11 24 -7 0Z" fill="${L.trim}"/><path d="M2 10 Q8 28 6 44" stroke="${L.tail}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g>
       <path data-p="tail" fill="${L.tail}"/>
-      <path data-p="scales" fill="none" stroke="${L.trim}" stroke-width="2.6" stroke-linecap="round" stroke-opacity=".75"/>
+      <path data-p="scales" fill="none" stroke="${L.trim}" stroke-width="${{ spots: 8, stripes: 5, stars: 3.4 }[L.pattern] || 2.6}" stroke-linecap="round" stroke-opacity=".75"/>
       ${L.gown ? `<path data-p="gown" fill="${L.gown}"/><path data-p="hem" fill="none" stroke="${L.gownTrim}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
       <g data-p="torso">
         <path d="M-8 -78 L-8 -96 L8 -96 L8 -78Z" fill="${L.skin}"/>
@@ -139,15 +152,17 @@ export class Merfolk {
       </g>
       ${arm('L')}${arm('R')}
       <g data-p="head">
+        ${drawThing(L.ears, L)}
         <path d="M-40 -30 C-54 -42 -62 -36 -64 -26 C-58 -24 -58 -18 -60 -12 C-50 -10 -42 -16 -38 -22Z M40 -30 C54 -42 62 -36 64 -26 C58 -24 58 -18 60 -12 C50 -10 42 -16 38 -22Z" fill="${L.trim}"/>
         <path d="M0 4 C-24 4 -42 -14 -42 -38 C-42 -62 -24 -76 0 -76 C24 -76 42 -62 42 -38 C42 -14 24 4 0 4Z" fill="${L.skin}"/>
         ${eye(-17)}${eye(17)}
         <path data-p="brow" d="${browY.join(' ')}" fill="none" stroke="${L.beard ? '#cfe3da' : ink}" stroke-width="3" stroke-linecap="round"/>
         <ellipse cx="-27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/><ellipse cx="27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/>
         ${L.beard ? `<path d="M-42 -30 C-46 10 -30 46 0 58 C30 46 46 10 42 -30 C34 -20 24 -24 0 -25 C-24 -24 -34 -20 -42 -30Z" fill="${L.hair}"/><path d="M-18 14 Q-12 32 -4 42 M18 14 Q12 32 4 42 M0 10 V34" stroke="#b9d6ca" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
+        <g data-p="extra">${L.freckles ? `<path d="M-31 -24 h0 M-25 -21 h0 M-20 -25 h0 M31 -24 h0 M25 -21 h0 M20 -25 h0" stroke="#a8603c" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/>` : ''}${L.glasses ? `<path d="M-3 -34 Q0 -38 3 -34 M-31 -36 L-40 -40 M31 -36 L40 -40" fill="none" stroke="#c23a50" stroke-width="3.4" stroke-linecap="round"/><circle cx="-17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/><circle cx="17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/>` : ''}</g>
         <g data-p="mouth"></g>
         <g data-p="hf">${hairFront(L.style, L.hair)}</g>
-        ${crown(L.crown)}
+        ${drawThing(L.hat, L) || crown(L.crown)}
       </g>`;
     // The white edge comes from a fatter copy behind her. That works for shapes, but arms are thick lines, so they need a fatter line of their own.
     const armW = 11 * Math.sqrt(w) + 9, armE = (s) => `<path data-p="arme${s}" stroke-width="${armW}"/><g data-p="hande${s}"><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" stroke-width="13.5"/></g>`;
@@ -232,9 +247,11 @@ export class Merfolk {
     const f1 = (n) => n.toFixed(1);
     const line = (pts) => pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join(' L');
     P.tail.setAttribute('d', `M${line(L)} L${line(R.slice().reverse())}Z`);
-    let sc = '';
+    let sc = ''; const pat = this.look.pattern;
     for (let i = 1; i < N - 1; i++) {
-      const [x, y, nx, ny, wd, tx, ty] = C[i]; const cnt = i < 4 ? 3 : i < 8 ? 2 : 1, ww = wd * 0.82, off = i % 2 ? 0 : 0.12;
+      const [x, y, nx, ny, wd, tx, ty] = C[i]; if (pat === 'plain') break;
+      if (pat === 'stripes') { const v = wd - 5; if (i % 2) sc += `M${f1(x + nx * v)} ${f1(y + ny * v)}Q${f1(x + tx * 11)} ${f1(y + ty * 11)} ${f1(x - nx * v)} ${f1(y - ny * v)}`; continue; }
+      if (pat === 'spots' || pat === 'stars') { for (const q of i > 7 ? [0] : i % 2 ? [-0.55, 0.55] : [0]) { const X = x + nx * wd * q, Y = y + ny * wd * q; if (pat === 'spots') sc += `M${f1(X)} ${f1(Y)}h0`; else for (let e = 0; e < 3; e++) { const g = (e * Math.PI) / 3 + 0.5, r = i > 7 ? 3.4 : 5.2; sc += `M${f1(X - Math.cos(g) * r)} ${f1(Y - Math.sin(g) * r)}L${f1(X + Math.cos(g) * r)} ${f1(Y + Math.sin(g) * r)}`; } } continue; } const cnt = i < 4 ? 3 : i < 8 ? 2 : 1, ww = wd * 0.82, off = i % 2 ? 0 : 0.12;
       for (let j = 0; j < cnt; j++) {
         const s0 = -1 + (2 * j) / cnt + off * (j === 0 ? 1 : 0), s1 = -1 + (2 * (j + 1)) / cnt - off * (j === cnt - 1 ? 1 : 0), sm = (s0 + s1) / 2;
         sc += `M${f1(x + nx * ww * s0)} ${f1(y + ny * ww * s0)}Q${f1(x + nx * ww * sm + tx * 9)} ${f1(y + ny * ww * sm + ty * 9)} ${f1(x + nx * ww * s1)} ${f1(y + ny * ww * s1)}`;
@@ -260,6 +277,7 @@ export class Merfolk {
 
     // Torso, head and hair follow the hips.
     P.torso.setAttribute('transform', `translate(${f1(o.hx)} ${f1(o.hy)}) rotate(${f1(o.lean)})`);
+    if (this.look.back) P.back.setAttribute('transform', `translate(${f1(o.hx)} ${f1(o.hy)}) rotate(${f1(o.lean + Math.sin((t + this.phase) * 3) * 6)})`);
     const nk = [o.hx + Math.sin(ln) * 90, o.hy - Math.cos(ln) * 90];
     P.head.setAttribute('transform', `translate(${f1(nk[0])} ${f1(nk[1])}) rotate(${f1(o.lean * 0.4 + o.head)})`);
     P.hb.setAttribute('transform', `translate(${f1(nk[0])} ${f1(nk[1])}) rotate(${f1(o.lean * 0.4 + o.head + o.hair)})`);
