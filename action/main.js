@@ -9,7 +9,7 @@ import { THINGS } from '../js/wardrobe.js';
 import { Merfolk, playerLook, HAIRSTYLES } from '../js/rig.js';
 import { play } from './sfx.js';
 import { save, persist } from '../js/store.js';
-import { $, h, btn, panel, first, sounds, maker, wearing, playBtn, corners, portrait } from '../js/ui.js';
+import { $, h, btn, panel, first, sounds, maker, playBtn, corners, portrait } from '../js/ui.js';
 import { go as travel } from '../js/boot.js';
 import * as audio from '../js/audio.js';
 import { fill } from '../js/full.js';
@@ -36,7 +36,7 @@ const player = () => { const o = { hearts: FEEL.hearts, magnet: 46, clip: FEEL.b
 const changed = () => { const p = me(), o = player(), full = p.hearts === p.max; Object.assign(p, { magnet: o.magnet, max: o.hearts, clip: o.clip, bouncy: o.bouncy, reach: o.reach }); p.hearts = full ? p.max : Math.min(p.max, p.hearts); p.ammo = Math.min(p.ammo, p.clip); return dress(); };
 // Something new. She puts it on straight away, unless she is already wearing something there.
 function find(id, x, y, line) {
-  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); const hair = t.slot === 'style', on = hair || !save.look?.[t.slot]; if (on) { save.look = { ...save.look, ...(hair ? { style0: save.look?.style || 0, style: HAIRSTYLES.indexOf(id) } : { [t.slot]: id }) }; persist(); changed(); } toast(`${line} ${t.perk}.${on ? '' : ' Put it on by tapping your picture.'}`, 5600); return true;
+  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); const hair = t.slot === 'style', on = hair || !save.look?.[t.slot]; if (on) { save.look = { ...save.look, ...(hair ? { style: HAIRSTYLES.indexOf(id) } : { [t.slot]: id }) }; persist(); changed(); } toast(`${line} ${t.perk}.${on ? '' : ' Tap your picture to put it on.'}`, 5600); return true;
 }
 const SAY = { bucket: 'It goes on your head, obviously.', bunny: 'Nobody has ever needed one of these more.', fox: 'Very bushy. Very smug.', cat: 'All 5 pearls! They were guarding some ears.', octohat: 'She was in there all along.', wings: 'Of course there was something up here.', swirl: 'A new hairstyle! Somebody left it up here on purpose.' };
 const me = () => w.players[0];
@@ -54,14 +54,11 @@ const toCove = () => enter('cove', doorTo('plug'));
 
 /* ---------- home ---------- */
 // Her portrait is always there, and at home so are the settings.
-const mine = portrait(() => { if (mode !== 'play') return; if (!inCove()) return things(); mode = 'things'; keysUp(); show(maker({ heading: 'My mermaid', needName: true, done: () => dress().then(resume), back: resume }), { esc: resume }); }); host.append(mine, ...corners(null, () => settings(resume)));
-// Two different screens. This one is hers: what she wears and what she carries. The other one is for settings.
+const mine = portrait(() => mode === 'play' && things()); host.append(mine, ...corners(null, () => settings(resume)));
+// Her page is the same one as in every other game.
 const resume = () => { hide(); mode = 'play'; last = 0; document.activeElement?.blur(); };
 function things() {
-  if (mode !== 'play' && mode !== 'things') return; mode = 'things'; keysUp(); $('#toast').hidden = true; const p = me(), doll = new Merfolk(playerLook(save.look), { mood: 'happy' }), look = { ...save.look }; doll.svg.setAttribute('viewBox', '-150 -400 300 440'); let list;
-  const count = () => list.replaceChildren(have('heart', `${p.hearts} of ${p.max}`, 'hearts'), have('shell', String(p.shells), 'shells'), have('pearl', `${w.got.pearls.size} of ${level.pearls}`, 'pearls')), wear = () => { save.look = { ...save.look, hat: look.hat, ears: look.ears, back: look.back, style: look.style, style0: look.style0 }; persist(); doll.setLook(playerLook(save.look)); doll.update(0); changed(); count(); };
-  const have = (n, k, text) => h('li', {}, icon(n, 30), h('b', {}, k), text);
-  list = h('ul', { class: 'have' }); count(); const carry = inCove() ? [] : [h('h2', {}, 'Carrying'), list]; show(panel('wide', h('h1', {}, save.name || 'My mermaid'), h('div', { class: 'mine' }, h('div', { class: 'doll' }, doll.svg), h('div', {}, wearing(look, wear, { hints: true }), carry)), h('div', { class: 'row' }, first(btn('Keep going', resume)))), { esc: resume });
+  if (mode !== 'play' && mode !== 'things') return; mode = 'things'; keysUp(); $('#toast').hidden = true; const shut = () => changed().then(resume); show(maker({ heading: 'My mermaid', needName: true, done: shut, back: shut }), { esc: shut });
 }
 function pause() {
   if (mode !== 'play' && mode !== 'pause') return; if (inCove()) return settings(resume); mode = 'pause'; keysUp(); $('#toast').hidden = true;
@@ -86,7 +83,7 @@ const held = new Set(), tapped = new Set(); const keysUp = () => { held.clear();
 addEventListener('keydown', (e) => {
   if (host.classList.contains('dim')) return;
   if (e.code === 'Escape' || (e.code === 'KeyP' && mode === 'play')) { if (mode === 'play') { e.preventDefault(); pause(); } else if (onEsc) onEsc(); return; }
-  if (e.code === 'KeyE' && !e.repeat && (mode === 'play' || mode === 'things')) { e.preventDefault(); return mode !== 'play' ? resume() : inCove() ? mine.click() : things(); }
+  if (e.code === 'KeyE' && !e.repeat && (mode === 'play' || mode === 'things')) { e.preventDefault(); return mode !== 'play' ? resume() : things(); }
   if (mode !== 'play') { const row = [...ov.querySelectorAll('button')]; if (/^Arrow/.test(e.code) && row.length && !e.target.matches?.('input')) { const i = row.indexOf(document.activeElement); row[(i + (/Right|Down/.test(e.code) ? 1 : row.length - 1)) % row.length].focus(); e.preventDefault(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.target.closest?.('button') && ['Enter', 'Space'].includes(e.code)) return; if (e.code === 'Enter' && inCove()) { const o = me().doorway(); if (o) { audio.wake(); w.goIn(o); } return; } const k = MAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) { held.add(e.code); tapped.add(k); stage.pad = false; thumbs(false); audio.wake(); }
 });
@@ -101,7 +98,7 @@ pad(host, (k) => { audio.wake(); if (mode === 'play') { tapped.add(k); } }, knoc
 function pads() {
   const o = {}; for (const g of navigator.getGamepads?.() || []) { if (!g || !g.connected) continue; const b = (i) => !!g.buttons[i]?.pressed, x = g.axes[0] || 0, y = g.axes[1] || 0; o.l ||= x < -0.35 || b(14); o.r ||= x > 0.35 || b(15); o.u ||= y < -0.5 || b(12); o.d ||= (y > 0.5 && y > Math.abs(x) * 0.8) || b(13); o.jump ||= b(0); o.spin ||= b(2) || b(1); o.shot ||= b(3) || b(5) || b(7); o.menu ||= b(9); o.bag ||= b(8); }
   const hit = (k) => o[k] && !padWas[k]; if (Object.values(o).some(Boolean)) { if (!stage.pad) { stage.pad = true; thumbs(false); } }
-  if (mode === 'play') { if (hit('menu')) pause(); else if (hit('bag')) inCove() ? mine.click() : things(); } else if (!ov.hidden) { const row = [...ov.querySelectorAll('button')], i = row.indexOf(document.activeElement); if (row.length) { if (hit('r') || hit('d')) row[(i + 1) % row.length].focus(); if (hit('l') || hit('u')) row[(i + row.length - 1) % row.length].focus(); if (hit('jump')) (row[i] || row[0]).click(); if ((hit('menu') || (hit('bag') && mode === 'things')) && onEsc) onEsc(); } padWas = o; return {}; }
+  if (mode === 'play') { if (hit('menu')) pause(); else if (hit('bag')) things(); } else if (!ov.hidden) { const row = [...ov.querySelectorAll('button')], i = row.indexOf(document.activeElement); if (row.length) { if (hit('r') || hit('d')) row[(i + 1) % row.length].focus(); if (hit('l') || hit('u')) row[(i + row.length - 1) % row.length].focus(); if (hit('jump')) (row[i] || row[0]).click(); if ((hit('menu') || (hit('bag') && mode === 'things')) && onEsc) onEsc(); } padWas = o; return {}; }
   padWas = o; return o;
 }
 // A tap shorter than one frame still counts.
@@ -139,7 +136,7 @@ function react(e) {
     case 'won': s.shake = 24; s.flash = 1; s.burst(e.x, e.y, 60, { c: ['#b5562f', '#f2d2a2', '#ffd45e', '#ff8fb8'], s: 640, z: 14, len: 1.3 }); foe.hidden = true; music.at('play'); break;
     case 'open': { const g = w.guest, at = [g.x / T - 0.5, g.y / T - 3.8]; line('claude', 'A teacup! It has a HANDLE.', at); line('claude', 'Your sea? I heard the plug go. Somebody was knocking on it first. From underneath.', at, 3.6); break; }
     case 'wake': s.burst(e.x, e.y, 14, { c: GOLD, s: 280, z: 7 }); s.word(e.x, e.y - 40, ['', 'Awake!', 'And another!', 'One more!', 'Everybody up!'][e.n], '#ffe9a8'); break;
-    case 'grumble': s.shake = 5; s.word(e.x, e.y - 40, 'Zzzz...', '#e9fdff'); if (!w.hint1 && e.miss >= 2) { w.hint1 = true; line('biscuit', 'They all nodded off again! Maybe they have to wake up in the right ORDER.'); } else if (!w.hint2 && e.miss >= 4) { w.hint2 = true; line('biscuit', 'Look at those footprints. They go all the way up the wall!'); } else if (!w.hint3 && e.miss >= 7) { w.hint3 = true; line('biscuit', 'In the painting, who got to the sea first?'); } break;
+    case 'grumble': s.shake = 5; s.word(e.x, e.y - 40, 'Zzzz...', '#e9fdff'); if (!w.hint1 && e.miss >= 2) { w.hint1 = true; line('biscuit', 'They all nodded off again! Maybe they have to wake up in the right ORDER.'); } else if (!w.hint2 && e.miss >= 4) { w.hint2 = true; line('biscuit', 'There is something up there. I cannot quite see it from down here.'); } else if (!w.hint3 && e.miss >= 7) { w.hint3 = true; line('biscuit', 'In the painting, who got to the sea first?'); } break;
     case 'opened': s.smashed(e.x); s.shake = 12; s.burst(e.x, e.y, 5, { c: ['#9a90ad', '#b8afc8'], s: 240, z: 9, r: 30, len: 0.8 }); break;
     case 'lever': s.shake = 6; s.burst(e.x, e.y, 10, { c: WET, s: 260, z: 7 }); s.word(e.x, e.y - 50, e.high ? 'In it comes!' : 'Out it goes!', '#bff0f5'); break;
     case 'again': s.chunks.clear(); break; case 'calm': foe.hidden = true; clinks = 0; music.at('play'); s.says = []; break;

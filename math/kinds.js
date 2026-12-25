@@ -2,6 +2,7 @@
 // and auto(d) says how to click through it.
 import { Q, q, add, sub, mul, div, cmp, eq, val, parse, str, html, pile, lcm, money, rich } from './frac.js';
 import { h, btn } from '../js/ui.js';
+import { stones, pairs, split } from './tables.js';
 import * as audio from '../js/audio.js';
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (vb, inner, cls = '') => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('class', cls); s.innerHTML = inner; return s; };
@@ -165,4 +166,4 @@ export const steps = {
   },
   auto(d) { const v = steps.solve(d), o = [], sel = (i) => (i < d.nums.length ? `.tale .num[data-n="${i}"]` : `.made .num[data-n="${i}"]`); d.path.forEach(([a, op, b], k) => { o.push(['click', sel(a)], ['click', `.op[data-op="${op}"]`], ['click', sel(b)], ['type', '.res', str(v[d.nums.length + k])], ['click', '.sumgo']); }); return [...o, ['click', '.made .mk:last-child .hand']]; },
 };
-export const KINDS = { pour, line, order, scale, table, coins, machine, garden, choose, ask, steps };
+export const KINDS = { stones, pairs, split, pour, line, order, scale, table, coins, machine, garden, choose, ask, steps };

@@ -42,10 +42,10 @@ export function build() {
   b.hole(59, 66, G - 2, G - 1).sand(59, 59, G - 2, G - 1).cover(60, 66, G - 2, G - 1).put('chest', 64.5, G, { gives: 'octohat' });
   b.put('crab', 66, G - 5).put('urchin', 72, G - 5).say(67, G - 5, 'biscuit', "Don't land on the spiky ones! Spin at them.", { w: 200 }); b.row(68, 70, G - 5.2).arc(70, 74, G - 6.2, 1.6); b.deco('ribs', 63, G - 5).deco('weed', 76, G - 5).deco('bucketsign', 79, G - 5); b.put('clam', 81, G - 5);
   b.ledge(63, G - 8, 4).ledge(68, G - 11, 3).pearl(69, G - 12);
-  /* The sleeping statues. The door only opens when they are all awake, and the order is painted on the wall, higher up than she can see from the floor. */
+  /* The sleeping statues. The door only opens when they are all awake, and the order is painted on the wall, higher up than she can see from the floor. After a while with no luck, a rainbow arrow starts to show the way. */
   b.ground(85, 120, G - 5).rock(84, 87, 1, G - 14).rock(119, 120, 0, G - 10).fill(119, 120, G - 9, G - 6, DOOR);
   b.put('statue', 91, G - 5, { k: 0 }).ledge(95, G - 9, 4).put('statue', 96.5, G - 9, { k: 1 }).put('statue', 102, G - 5, { k: 2 }).ledge(106, G - 9, 4).put('statue', 107.5, G - 9, { k: 3 });
-  b.ledge(100, G - 12, 5).ledge(93, G - 15, 5).ledge(107, G - 15, 5).deco('mural', 102, G - 15.4).deco('prints', 102, G - 6.4).deco('weed', 88, G - 5).deco('weed', 114, G - 5).row(94, 96, G - 15.2).row(108, 110, G - 15.2);
+  b.ledge(100, G - 12, 5).ledge(93, G - 15, 5).ledge(107, G - 15, 5).deco('mural', 102, G - 15.4).deco('nudge', 102, G - 6.6).deco('weed', 88, G - 5).deco('weed', 114, G - 5).row(94, 96, G - 15.2).row(108, 110, G - 15.2);
   // The rock that hangs in the air. Nobody ever looks on top of it.
   b.put('chest', 85, 1, { gives: 'swirl' });
   b.say(86, G - 5, 'biscuit', 'They are fast asleep. Do you think they want a tap?', { w: 260 }); b.shift(36);
