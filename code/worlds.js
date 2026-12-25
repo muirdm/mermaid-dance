@@ -147,7 +147,7 @@ export const makeSim = (s) => (s.map ? new Grid(s) : s.rounds ? new Duel(s) : s.
 const tidy = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
 export const casesOf = (level) => level.cases || [{}];
 
-// Boxes a puzzle comes with are ordinary lines at the top of the program. She can read them and run them, but not change them.
+// Variables a puzzle comes with are ordinary lines at the top of the program. She can read them and run them, but not change them.
 const spell = (v) => (Array.isArray(v) ? `[${v.map(spell).join(', ')}]` : typeof v === 'string' ? `"${v}"` : String(v));
 export const locked = (spec) => spec.given || (spec.givens ? [`# ${spec.givenBy}`, ...Object.entries(spec.givens).map(([n, v]) => `${n} = ${spell(v)}`)].join('\n') : '');
 
@@ -171,12 +171,12 @@ export class Session {
       const got = this.kelp.out.slice(this.from ?? this.kelp.out.length), want = s.expect.map(String);
       for (let i = 0; i < Math.max(got.length, want.length); i++) { if (got[i] === undefined) return { msg: i ? `It stopped too soon. Next it should say: ${want[i]}` : `It should say: ${want[i]}`, hint: i ? '' : 'Nothing was said at all.' }; if (want[i] === undefined) return { msg: `It said one thing too many: ${got[i]}`, hint: '' }; if (tidy(got[i]) !== tidy(want[i])) return { msg: `It said ${got[i] === '' ? 'nothing at all' : got[i]}, but it should say ${want[i]}`, hint: want.length > 1 ? `That was thing number ${i + 1}.` : '' }; }
     }
-    if (s.boxes) for (const [n, v] of Object.entries(s.boxes)) { const b = this.kelp.frames[0].vars.get(n), g = b ? this.kelp.toJS(this.kelp.mem.get(b.a)) : undefined; if (g !== v) return { msg: `The box ${n} should have ${v} in it, but it has ${g === undefined ? 'gone missing' : g}.`, hint: '' }; }
+    if (s.boxes) for (const [n, v] of Object.entries(s.boxes)) { const b = this.kelp.frames[0].vars.get(n), g = b ? this.kelp.toJS(this.kelp.mem.get(b.a)) : undefined; if (g !== v) return { msg: `The variable ${n} should have ${v} in it, but it has ${g === undefined ? 'gone missing' : g}.`, hint: '' }; }
     return null;
   }
 }
 
-const NEED = { for: 'a for loop', while: 'a while loop', name: 'the box by its name', set: 'a box', '&': '&', '*': 'a star, to follow the address', '[]': 'square brackets [ ]', fn: 'your own spell, made with fn', method: 'a spell inside the shape', 'own call': 'your own spell by calling it', return: 'return', if: 'an if', math: 'some math', compare: 'a question', shape: 'a shape', '.add': 'add', '.to_number': 'to_number', '.to_letter': 'to_letter', nothing: 'nothing' };
+const NEED = { for: 'a for loop', while: 'a while loop', name: 'the variable by its name', set: 'a variable', '&': '&', '*': 'a star, to follow the address', '[]': 'square brackets [ ]', fn: 'your own spell, made with fn', method: 'a spell inside the shape', 'own call': 'your own spell by calling it', return: 'return', if: 'an if', math: 'some math', compare: 'a question', shape: 'a shape', '.add': 'add', '.to_number': 'to_number', '.to_letter': 'to_letter', nothing: 'nothing' };
 // Goals about how it is written, checked once it works.
 export function styleProblem(level, src) {
   const f = features(src); for (const n of level.need || []) if (!f.has(n)) return { msg: `That works! But this one wants you to use ${NEED[n] || n}.`, hint: 'Same answer, new trick.' };

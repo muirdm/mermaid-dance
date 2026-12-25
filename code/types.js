@@ -1,5 +1,5 @@
 // Kelp's type checker. It reads the whole program before anything runs.
-// Types are written on spells (fn) and shapes. Everything else is worked out from the first thing put in a box.
+// Types are written on spells (fn) and shapes. Everything else is worked out from the first value a variable gets.
 import { KelpError, ALIASES, BUILTINS, METHODS, close } from './kelp.js';
 const bad = (msg, line, hint = '') => { throw new KelpError(msg, line, hint); };
 
@@ -46,14 +46,14 @@ export function checkTypes({ body, defs, shapes }, { host = {} } = {}) {
 
     const need = (e) => { const t = ev(e); if (t === null) bad(`${e.name} doesn't give anything back.`, e.line, defs.has(e.name) || e.own ? 'To hand back an answer, use return, and put an arrow and its type after the brackets in its fn.' : 'So there is nothing to put here.'); return t; };
     const want = (e, t, msg, hint = '') => { const g = need(e); if (!same(t, g)) bad(msg(called(g)), e.line, hint); return g; };
-    const num = (e, o) => { const g = need(e); if (!same(N, g)) { if (e.e === 'text' && /^\d+$/.test(e.v)) bad(`"${e.v}" is text, because of the quotes.`, e.line, "Numbers don't need quotes. Take them off."); const k = get(g).k; if (k === 'text' && o === '+') bad("Kelp can't add text together.", e.line, 'To say things side by side, use commas: say("Hi ", name)'); if (k === 'letter') bad(`${o} works on numbers, but this is a letter.`, e.line, 'Turn it into a number first, with .to_number()'); if (k === 'addr') bad(`${o} works on numbers, but this is an address.`, e.line, `To use what is in the box, follow it with a star${e.e === 'name' ? `: *${e.name}` : ''}`); bad(`${o} works on numbers, but this is ${called(g)}.`, e.line, k === 'text' ? 'Numbers don\'t need quotes around them.' : ''); } return N; };
+    const num = (e, o) => { const g = need(e); if (!same(N, g)) { if (e.e === 'text' && /^\d+$/.test(e.v)) bad(`"${e.v}" is text, because of the quotes.`, e.line, "Numbers don't need quotes. Take them off."); const k = get(g).k; if (k === 'text' && o === '+') bad("Kelp can't add text together.", e.line, 'To say things side by side, use commas: say("Hi ", name)'); if (k === 'letter') bad(`${o} works on numbers, but this is a letter.`, e.line, 'Turn it into a number first, with .to_number()'); if (k === 'addr') bad(`${o} works on numbers, but this is an address.`, e.line, `To use the value it points at, follow it with a star${e.e === 'name' ? `: *${e.name}` : ''}`); bad(`${o} works on numbers, but this is ${called(g)}.`, e.line, k === 'text' ? 'Numbers don\'t need quotes around them.' : ''); } return N; };
     const truth = (e, who) => want(e, B, (g) => `${who} needs a yes or no question, but this is ${g}.`, 'Try comparing it with something, like: gold > 3');
 
     function name(n, line) {
-      if (vars.has(n)) return vars.get(n); if (fn?.d.owner && fields.get(fn.d.owner).some((f) => f.name === n)) bad(`There is no box called ${n}.`, line, `Did you mean self.${n}?`); if (later.has(n)) { const v = unknown(); vars.set(n, v); return v; }
+      if (vars.has(n)) return vars.get(n); if (fn?.d.owner && fields.get(fn.d.owner).some((f) => f.name === n)) bad(`There is no variable called ${n}.`, line, `Did you mean self.${n}?`); if (later.has(n)) { const v = unknown(); vars.set(n, v); return v; }
       if (n === 'self') bad('self only works in a spell that lives inside a shape.', line); if (isSpell(n)) bad(shapes.has(n) ? `${n} is a shape, so it needs curly brackets.` : `${n} is a spell, so it needs round brackets.`, line, shapes.has(n) ? `Like this: ${n}{${fields.get(n)[0].name}: ...}` : `Like this: ${n}()`);
-      if (fn && mainNames.has(n)) bad(`${fn.name} can't see the box called ${n}.`, line, 'A spell only sees its own boxes. Pass it in through the brackets.');
-      if (ALIASES[n]) bad(`Kelp says ${ALIASES[n]}, not ${n}.`, line); const near = [...vars.keys()].find((k) => close(k, n) <= 1); bad(`There is no box called ${n}.`, line, near ? `Did you mean ${near}?` : `Put something in it first, or if it's text, wrap it in quotes: "${n}"`);
+      if (fn && mainNames.has(n)) bad(`${fn.name} can't see the variable called ${n}.`, line, 'A spell only sees its own variables. Pass it in through the brackets.');
+      if (ALIASES[n]) bad(`Kelp says ${ALIASES[n]}, not ${n}.`, line); const near = [...vars.keys()].find((k) => close(k, n) <= 1); bad(`There is no variable called ${n}.`, line, near ? `Did you mean ${near}?` : `Give it a value first, or if it's text, wrap it in quotes: "${n}"`);
     }
     // A dot works on a shape, or on the address of one.
     const shapeOf = (t) => { t = get(t); if (t.k === 'addr') t = get(t.of); return t.k === 'shape' ? t : null; };
@@ -71,7 +71,7 @@ export function checkTypes({ body, defs, shapes }, { host = {} } = {}) {
     function follow(e) { const b = get(need(e.a)); if (b.k === 'addr') return b.of; if (b.k === 'var') { const of = unknown(); if (b.maybe && e.a.e === 'nothing') bad('nothing is not the address of anything.', e.line); b.ref = at(of); return of; } bad(`* follows an address, but this is ${called(b)}.`, e.line, e.a.e === 'name' ? `${e.a.name} is right here already. Just write ${e.a.name}` : ''); }
     function args(e, params, noun = e.name) {
       if (e.args.length !== params.length) bad(`${noun} needs ${params.length} ${params.length === 1 ? 'thing' : 'things'} in its brackets, but got ${e.args.length}.`, e.line, params.length ? `It wants: ${noun}(${params.map((p) => `${p.name}: ${written(p.t)}`).join(', ')})` : `Like this: ${noun}()`);
-      params.forEach((p, i) => want(e.args[i], p.t, (g) => `${noun} wants ${called(p.t)} for ${p.name}, but this is ${g}.`, get(p.t).k === 'addr' && BOX.includes(e.args[i].e) ? `To pass its address, put & in front${e.args[i].e === 'name' ? `: &${e.args[i].name}` : ''}` : e.args[i].e === 'name' && get(vars.get(e.args[i].name) || N).k === 'addr' ? `To pass what is in the box, put a star in front: *${e.args[i].name}` : ''));
+      params.forEach((p, i) => want(e.args[i], p.t, (g) => `${noun} wants ${called(p.t)} for ${p.name}, but this is ${g}.`, get(p.t).k === 'addr' && BOX.includes(e.args[i].e) ? `To pass its address, put & in front${e.args[i].e === 'name' ? `: &${e.args[i].name}` : ''}` : e.args[i].e === 'name' && get(vars.get(e.args[i].name) || N).k === 'addr' ? `To pass the value it points at, put a star in front: *${e.args[i].name}` : ''));
     }
     function make(e) {
       const fs = fields.get(e.name); if (!fs) { const near = [...shapes.keys()].find((k) => close(k, e.name) <= 2); bad(`There is no shape called ${e.name}.`, e.line, near ? `Did you mean ${near}?` : `Say what goes in it first: shape ${e.name} {`); }
@@ -80,7 +80,7 @@ export function checkTypes({ body, defs, shapes }, { host = {} } = {}) {
     }
     function method(e) {
       const t = need(e.base), b = get(t), n = e.name, s = shapeOf(b), own = s && methods.get(s.name).get(n), who = e.base.e === 'name' ? e.base.name : 'it';
-      if (own) { if (b.k === 'shape' && !BOX.includes(e.base.e)) bad(`${n} needs a ${s.name} that lives in a box.`, e.line, 'Put it in a box first, then call it.'); e.own = true; args(e, own.params); return own.gives; }
+      if (own) { if (b.k === 'shape' && !BOX.includes(e.base.e)) bad(`${n} needs a ${s.name} that has a name.`, e.line, 'Put it in a variable first, then call it.'); e.own = true; args(e, own.params); return own.gives; }
       const none = (k) => { if (e.args.length !== k) bad(`${n} needs ${k ? 'one thing' : 'nothing'} in its brackets, but got ${e.args.length}.`, e.line, k ? `Like this: ${who}.add(5)` : `Like this: ${who}.${n}()`); }, row = b.k === 'list' || b.k === 'text' || (b.k === 'var' && !b.maybe);
       if (row && n === 'size') { none(0); if (b.k === 'var') b.ref = list(unknown()); return N; }
       if (row && n === 'add') { none(1); if (b.k === 'var') b.ref = list(unknown()); const of = b.k === 'text' ? L : get(t).k === 'text' ? L : get(t).of; want(e.args[0], of, (g) => `${e.base.e === 'name' ? who : 'This list'} holds ${plural(of)}, so you can't add ${g}.`, get(of).k === 'letter' ? 'Add one letter at a time, in single quotes.' : ''); return null; }
@@ -104,7 +104,7 @@ export function checkTypes({ body, defs, shapes }, { host = {} } = {}) {
     function ev(e) {
       switch (e.e) {
         case 'num': return N; case 'bool': return B; case 'nothing': return unknown(true); case 'letter': return L; case 'text': return T; case 'name': return name(e.name, e.line); case 'index': return index(e); case 'field': return field(e); case 'follow': return follow(e); case 'make': return make(e); case 'method': return method(e); case 'call': return call(e);
-        case 'at': { if (e.target.e === 'field' && shapeOf(ev(e.target.base)) && !lives(e.target.base)) bad('Only something in a box has an address.', e.line, 'Put it in a box first.'); return at(ev(e.target)); }
+        case 'at': { if (e.target.e === 'field' && shapeOf(ev(e.target.base)) && !lives(e.target.base)) bad('Only something in a variable has an address.', e.line, 'Put it in a variable first.'); return at(ev(e.target)); }
         case 'list': { const of = unknown(); for (const x of e.items) { const g = need(x); if (!same(of, g)) bad(`Everything in a list has to be the same type. This one has ${called(of)} and also ${called(g)}.`, x.line, 'To keep different things together, make a shape.'); } return list(of); }
         case 'neg': return num(e.a, '-'); case 'not': truth(e.a, 'not'); return B;
         case 'bin': {
@@ -122,24 +122,24 @@ export function checkTypes({ body, defs, shapes }, { host = {} } = {}) {
         case 'fn': case 'shape': return;
         case 'set': {
           if (s.target.e === 'name') {
-            const n = s.target.name; if (n === 'self') bad("self can't be changed.", s.line, 'Change one of its parts, like self.light = 5'); if (isSpell(n)) bad(`${n} is the name of a ${shapes.has(n) ? 'shape' : 'spell'}, so it can't be a box too.`, s.line, 'Pick another name for the box.');
-            const t = need(s.value); if (!vars.has(n)) { vars.set(n, t); return; } const was = vars.get(n), points = get(was).k === 'addr' && !same(was, t) && same(get(was).of, t); if (points) bad(`${n} holds an address, so it can't hold ${called(t)}.`, s.line, `To change the box it points at, put a star in front: *${n} = ...`);
-            if (!same(was, t)) bad(`${n} holds ${plural(was)}, so it can't hold ${called(t)}.`, s.line, s.value.e === 'text' && /^\d+$/.test(s.value.v) ? 'Take the quotes off, and it will be a number.' : get(t).k === 'addr' && same(get(t).of, was) && s.value.e === 'name' ? `To get what is in the box it points at, put a star in front: *${s.value.name}` : 'A box keeps the type it started with. Use a new box for this.'); return;
+            const n = s.target.name; if (n === 'self') bad("self can't be changed.", s.line, 'Change one of its parts, like self.light = 5'); if (isSpell(n)) bad(`${n} is the name of a ${shapes.has(n) ? 'shape' : 'spell'}, so it can't be a variable too.`, s.line, 'Pick another name for the variable.');
+            const t = need(s.value); if (!vars.has(n)) { vars.set(n, t); return; } const was = vars.get(n), points = get(was).k === 'addr' && !same(was, t) && same(get(was).of, t); if (points) bad(`${n} holds an address, so it can't hold ${called(t)}.`, s.line, `To change what it points at, put a star in front: *${n} = ...`);
+            if (!same(was, t)) bad(`${n} holds ${plural(was)}, so it can't hold ${called(t)}.`, s.line, s.value.e === 'text' && /^\d+$/.test(s.value.v) ? 'Take the quotes off, and it will be a number.' : get(t).k === 'addr' && same(get(t).of, was) && s.value.e === 'name' ? `To get the value it points at, put a star in front: *${s.value.name}` : 'A variable keeps the type it started with. Use a new variable for this.'); return;
           }
-          if (s.target.e === 'field' && !lives(s.target.base)) bad('There is no box here to put things in.', s.line, 'Put the shape in a box first.');
-          const t = s.target.e === 'field' ? field(s.target) : s.target.e === 'follow' ? follow(s.target) : index(s.target), v = need(s.value); if (!same(t, v)) bad(`This box holds ${plural(t)}, so it can't hold ${called(v)}.`, s.line, get(t).k === 'addr' && BOX.includes(s.value.e) ? 'To hold its address, put & in front.' : ''); return;
+          if (s.target.e === 'field' && !lives(s.target.base)) bad('There is no variable here to put things in.', s.line, 'Put the shape in a variable first.');
+          const t = s.target.e === 'field' ? field(s.target) : s.target.e === 'follow' ? follow(s.target) : index(s.target), v = need(s.value); if (!same(t, v)) bad(`This holds ${plural(t)}, so it can't hold ${called(v)}.`, s.line, get(t).k === 'addr' && BOX.includes(s.value.e) ? 'To hold its address, put & in front.' : ''); return;
         }
         case 'do': ev(s.call); return;
         case 'if': s.arms.forEach((a) => { truth(a.cond, 'if'); run(a.body); }); if (s.other) run(s.other); return;
         case 'for': {
           let t = N; if (s.list) { const g = need(s.list), l = get(g); if (l.k === 'number') bad('for needs a range or a list, but this is a number.', s.line, `Like this: for ${s.as || 'i'} in 0..${s.list.e === 'num' ? s.list.v : s.list.name || 'n'} {`); if (l.k === 'var' && !l.maybe) l.ref = list(unknown()); else if (l.k !== 'list' && l.k !== 'text') bad(`for goes through a list, but this is ${called(l)}.`, s.line, l.k === 'addr' ? 'A list is an address already, so just use its name.' : ''); const x = deref(g); t = l.k === 'text' ? L : x.of; if (s.real) t = at(t); } else for (const x of [s.from, s.to]) want(x, N, (g) => `A range goes from one number to another, but this is ${g}.`);
-          if (s.as) { if (isSpell(s.as)) bad(`${s.as} is the name of a spell, so it can't be a box too.`, s.line, 'Pick another name.'); if (!vars.has(s.as) || loops.has(s.as)) { vars.set(s.as, t); loops.add(s.as); } else if (!same(vars.get(s.as), t)) bad(`${s.as} holds ${plural(vars.get(s.as))} already.`, s.line, 'Pick another name after for.'); } run(s.body); return;
+          if (s.as) { if (isSpell(s.as)) bad(`${s.as} is the name of a spell, so it can't be a variable too.`, s.line, 'Pick another name.'); if (!vars.has(s.as) || loops.has(s.as)) { vars.set(s.as, t); loops.add(s.as); } else if (!same(vars.get(s.as), t)) bad(`${s.as} holds ${plural(vars.get(s.as))} already.`, s.line, 'Pick another name after for.'); } run(s.body); return;
         }
         case 'while': truth(s.cond, 'while'); run(s.body); return;
         case 'return': {
           if (!s.value) { if (fn.gives) bad(`${fn.d.name} promises to give back ${called(fn.gives)}, but this return is empty.`, s.line); return; }
           const g = need(s.value); if (!fn.gives) bad(`${fn.d.name} hands back ${called(g)}, but its first line doesn't say so.`, s.line, `Put an arrow and the type after the brackets, like this: fn ${fn.d.name}(${fn.d.params.length ? '...' : ''}) -> ${written(g).includes('?') ? 'number' : written(g)} {`);
-          if (!same(fn.gives, g)) bad(`${fn.d.name} promises to give back ${called(fn.gives)}, but this is ${called(g)}.`, s.line, get(g).k === 'addr' && same(get(g).of, fn.gives) ? 'Follow the address with a star to get what is in the box.' : '');
+          if (!same(fn.gives, g)) bad(`${fn.d.name} promises to give back ${called(fn.gives)}, but this is ${called(g)}.`, s.line, get(g).k === 'addr' && same(get(g).of, fn.gives) ? 'Follow the address with a star to get the value.' : '');
         }
       }
     }

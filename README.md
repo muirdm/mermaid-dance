@@ -59,13 +59,13 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `code/views.js` | Drawings for dancing, painting, sonar, racing and duels |
 | `code/words.js` | The plain-English meanings of the words in each puzzle's first hint |
 | `code/bench.js`, `code/editor.js` | The puzzle screen and the code editor |
-| `code/memview.js`, `code/board.js` | Drawings of the memory boxes and the maps |
+| `code/memview.js`, `code/board.js` | Drawings of the memory and the maps |
 | `code/main.js` | Story player, map, Kelp book, tide pool |
 | `code/progress.js` | Saved progress, kept apart from the typing game's |
 
 In the math and mystery games, the first line of a `task` (or its first sentence) is shown big, and the rest is small print.
 
-To add a puzzle, add an `L(...)` entry to `code/quest.js` with a `solution`. In a `task`, the first line is the goal, lines starting with `1. ` or `- ` are steps, and anything else is small print. Backticks mark code. If the puzzle starts with some boxes filled, list them in `givens` and say where they came from in `givenBy`; they show up as locked lines above her code. `npm test` then checks that the solution works, that the starting code does not already pass, and that nothing uses an idea before the chapter that teaches it.
+To add a puzzle, add an `L(...)` entry to `code/quest.js` with a `solution`. In a `task`, the first line is the goal, lines starting with `1. ` or `- ` are steps, and anything else is small print. Backticks mark code. If the puzzle starts with some variables set, list them in `givens` and say where they came from in `givenBy`; they show up as locked lines above her code. `npm test` then checks that the solution works, that the starting code does not already pass, and that nothing uses an idea before the chapter that teaches it.
 
 ## Opaline's Potion Shop and The Detective Agency
 

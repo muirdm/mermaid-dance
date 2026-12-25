@@ -56,7 +56,7 @@ export function lex(src) {
     if (['==', '!=', '<=', '>=', '->'].includes(two)) { i += 2; push('op', two, at); continue; }
     if (['+=', '-=', '*=', '/='].includes(two)) bad(`Kelp doesn't have ${two}`, line, `Write it out in full, like: gold = gold ${two[0]} 1`);
     if (two === '++' || two === '--') bad(`Kelp doesn't have ${two}`, line, `Write it out in full, like: gold = gold ${two[0]} 1`);
-    if (two === ':=') bad("Kelp doesn't have :=", line, 'Just use = to put something in a box.'); if (two === '=>') bad("Kelp doesn't have =>", line, 'An arrow looks like this: ->'); if (two === '//') bad('Notes in Kelp start with #', line, 'Like this: # remember the snacks');
+    if (two === ':=') bad("Kelp doesn't have :=", line, 'Just use = to give a variable a value.'); if (two === '=>') bad("Kelp doesn't have =>", line, 'An arrow looks like this: ->'); if (two === '//') bad('Notes in Kelp start with #', line, 'Like this: # remember the snacks');
     if (two === '&&') bad('Kelp uses the word and.', line, 'Write and instead of &&.'); if (c === '|') bad('Kelp uses the word or.', line, 'Write or instead of ||.');
     if (c === '!') bad('Kelp uses the word not.', line, 'Write not instead of !'); if (c === ';') bad("Kelp doesn't need the ;", line, 'Put each step on its own line instead.');
     if (c === '{') { i++; const make = !head && last && last.t === 'name' && /^[A-Z]/.test(last.v); head = false; open.push(make ? 'make' : '{'); push('op', '{', at); continue; }
@@ -77,7 +77,7 @@ export function parse(src) {
   const want = (v, why) => { if (!is(v)) bad(why || `Expected ${v} here, but found ${name(peek())}.`, here(), v === ')' ? 'Every ( needs a ) to go with it.' : ''); return next(); };
   const eol = (after) => {
     if (peek().t === 'eof' || is('}')) return; if (peek().t === 'nl') { next(); return; } const t = peek();
-    if (t.v === '=' && t.t === 'op') bad('One = puts something in a box. To ask a question, use two: ==', t.line);
+    if (t.v === '=' && t.t === 'op') bad('One = gives a variable its value. To ask a question, use two: ==', t.line);
     if (t.v === ')' || t.v === ']') bad(`There is one ${t.v} too many.`, t.line);
     if (t.t === 'name' && ALIASES[t.v] === '') alias(t.v, t.line);
     if (t.v === '..') bad('A range only works after for.', t.line, 'Like this: for i in 0..5 {'); if (t.v === ':' && t.t === 'op') bad("Kelp doesn't need the : here.", t.line, 'Just take it out.');
@@ -85,7 +85,7 @@ export function parse(src) {
   };
   // When a } is missing, the best clue is a line that is pushed in further than the } that closed it.
   const unclosed = (open) => { const st = []; for (const t of T) { if (t.t !== 'op') continue; if (t.v === '{') st.push(t); if (t.v === '}') { const o = st.pop(); if (o && o.line !== t.line && push(t.line) < push(o.line)) return bad(`The { on line ${o.line} never closes.`, o.line, 'Add a } after its last step.'); } } bad(`The { on line ${open.line} never closes.`, open.line, 'Add a } after its last step.'); };
-  const start = (what, eg) => { if (is('{')) return next(); const t = peek(); if (t.v === '=' && t.t === 'op') bad('One = puts something in a box. To ask a question, use two: ==', t.line); if (t.v === ':' && t.t === 'op') bad(`${what} needs a { here, not a :`, t.line, eg); if (t.t === 'name' && ALIASES[t.v] === '') alias(t.v, t.line); if (!over()) bad(`There is something extra here: ${name(t)}`, t.line, `${what} needs a { at the end of its line.`); return bad(`${what} needs a { at the end of its line.`, here(), eg); };
+  const start = (what, eg) => { if (is('{')) return next(); const t = peek(); if (t.v === '=' && t.t === 'op') bad('One = gives a variable its value. To ask a question, use two: ==', t.line); if (t.v === ':' && t.t === 'op') bad(`${what} needs a { here, not a :`, t.line, eg); if (t.t === 'name' && ALIASES[t.v] === '') alias(t.v, t.line); if (!over()) bad(`There is something extra here: ${name(t)}`, t.line, `${what} needs a { at the end of its line.`); return bad(`${what} needs a { at the end of its line.`, here(), eg); };
   const block = (open) => { const body = []; for (;;) { while (peek().t === 'nl') next(); if (peek().t === 'eof') unclosed(open); if (is('}')) { next(); return body; } body.push(statement(false, open)); } };
   // number, text, letter, truth, a shape's name, [type] or &type
   function type(why, example) {
@@ -144,13 +144,13 @@ export function parse(src) {
     if (t.t === 'name' && ALIASES[t.v] !== undefined && T[p + 1].v !== '=' && !defs.has(t.v)) alias(t.v, line);
     const from = p, e = expr();
     if (is('=')) {
-      if (!['name', 'index', 'field', 'follow'].includes(e.e)) bad('Only a box can go on the left of =', line, 'The name goes first, then =, then what to put in it.'); if (e.name === 'self' && e.e === 'name') bad("self can't be changed.", line, 'Change one of its parts, like self.light = 5');
-      next(); if (over()) bad('Nothing comes after the =', line, 'What should go in the box?'); const value = expr(); eol('the value'); return { s: 'set', target: e, value, line };
+      if (!['name', 'index', 'field', 'follow'].includes(e.e)) bad('Only a variable, an item, or a field can go on the left of =', line, 'The name goes first, then =, then what to put in it.'); if (e.name === 'self' && e.e === 'name') bad("self can't be changed.", line, 'Change one of its parts, like self.light = 5');
+      next(); if (over()) bad('Nothing comes after the =', line, 'What value should it get?'); const value = expr(); eol('the value'); return { s: 'set', target: e, value, line };
     }
     if (e.e === 'name' && !over()) { const w = peek(); if ((w.t === 'name' && T[p + 1].v === '=') || (w.v === ':' && w.t === 'op')) bad(`Kelp works out the type of ${w.v === ':' ? e.name : e.name === 'number' || e.name === 'text' ? w.v : e.name} by itself.`, line, 'Just write the name, then =, then what goes in it.'); if (w.t === 'text' || w.t === 'num' || w.t === 'name') bad(`${e.name} needs round brackets.`, line, `Like this: ${e.name}(${name(w)})`); }
     eol(p > from + 1 ? 'this step' : name(t));
     if (e.e === 'name') bad(`${e.name} is just sitting there.`, line, `To make it happen, write ${e.name}(). To see what's in it, write say(${e.name}).`);
-    if (e.e !== 'call' && e.e !== 'method') bad(e.e === 'bin' && e.op === '==' ? '== asks a question, but nobody is listening.' : 'This line works something out, then throws it away.', line, e.e === 'bin' && e.op === '==' ? 'To put something in a box, use one =' : 'Put it in a box, or say it.');
+    if (e.e !== 'call' && e.e !== 'method') bad(e.e === 'bin' && e.op === '==' ? '== asks a question, but nobody is listening.' : 'This line works something out, then throws it away.', line, e.e === 'bin' && e.op === '==' ? 'To give a variable a value, use one =' : 'Give it a name, or say it.');
     return { s: 'do', call: e, line };
   }
   const bin = (sub, ops) => () => { let a = sub(); while (peek().t !== 'text' && ops.includes(peek().v) && (peek().t === 'op' || peek().t === 'kw')) { const o = next(); a = { e: 'bin', op: o.v, a, b: sub(), line: o.line }; } return a; };
@@ -170,10 +170,10 @@ export function parse(src) {
     if (t.t === 'name') { next(); if (is('(')) return post({ e: 'call', name: t.v, args: args(t.v, line), line }); if (is('{') && /^[A-Z]/.test(t.v)) return post(make(t)); return post({ e: 'name', name: t.v, line }); }
     if (is('(')) { next(); const e = expr(); want(')'); return post(e); }
     if (is('[')) { next(); const items = []; while (!is(']')) { if (peek().t === 'eof') bad('This list never ends.', line, 'Every [ needs a ] to go with it.'); items.push(expr()); if (is(',')) next(); else if (!is(']')) bad('Put a comma between the things in the list.', line); } next(); return post({ e: 'list', items, line }); }
-    if (is('&')) { next(); const e = primary(); if (!['name', 'index', 'field', 'make'].includes(e.e)) bad(e.e === 'follow' ? '& and * undo each other.' : '& asks where a box is, so it needs the name of a box.', line, 'Like this: &gold'); return { e: 'at', target: e, line }; }
+    if (is('&')) { next(); const e = primary(); if (!['name', 'index', 'field', 'make'].includes(e.e)) bad(e.e === 'follow' ? '& and * undo each other.' : '& asks where a variable is, so it needs the name of a variable.', line, 'Like this: &gold'); return { e: 'at', target: e, line }; }
     if (is('*')) { next(); return { e: 'follow', a: primary(), line }; }
     if (t.t === 'kw') bad(`${t.v} can't go here.`, line, `${t.v} is one of Kelp's own words.`);
-    if (t.v === '=') bad('One = puts something in a box. To ask a question, use two: ==', line);
+    if (t.v === '=') bad('One = gives a variable its value. To ask a question, use two: ==', line);
     bad(over() ? 'This line stops too soon.' : `${name(t)} can't go here.`, here(), over() ? 'Something is missing at the end.' : '');
   }
   const post = (e) => {
@@ -191,7 +191,7 @@ export function parse(src) {
 }
 
 /* ---------- Running it ---------- */
-// An address knows which row of boxes it points into, so it stays right even when a list has to move.
+// An address knows which block it points into, so it stays right even when a list has to move.
 // as: 'list' or 'text' for the address of a whole row. sh: the shape it points at, if it is one.
 export class Addr { constructor(o) { this.k = 'addr'; this.as = null; this.sh = null; this.blk = null; this.fr = null; Object.assign(this, o); } get a() { return this.blk ? this.blk.at + this.off : this.off; } }
 class Spot extends Addr {} // where something is, on the way to finding out what it is
@@ -213,19 +213,19 @@ export class Kelp {
     this.push('main', null); checkTypes(this.ast, { host });
   }
 
-  /* shapes: how many boxes one takes up, and where each part is */
+  /* shapes: how many spots one takes up, and where each part is */
   parts(sh) {
     const s = this.ast.shapes.get(sh); if (s.at) return s; s.at = new Map(); let o = 0;
     for (const f of s.fields) { const inner = f.type.w === 'name' && this.ast.shapes.has(f.type.name) ? f.type.name : null, n = inner ? this.parts(inner).boxes : 1; s.at.set(f.name, { o, sh: inner, n }); o += n; } s.boxes = o; return s;
   }
 
-  /* memory: every box holds one thing */
+  /* memory: every spot holds one value */
   count(v, d) { if (isAddr(v) && v.blk && !v.blk.stone) { v.blk.count += d; if (v.blk.count === 0) this.zero.add(v.blk); } }
   put(a, v) { const old = this.mem.get(a); this.count(v, 1); this.mem.set(a, v); this.count(old, -1); this.touched.add(a); }
   wipe(a) { const old = this.mem.get(a); this.mem.delete(a); this.count(old, -1); }
   write(a, v) { if (isShape(v)) v.vs.forEach((x, i) => this.put(a + i, x)); else this.put(a, v); }
   hold(v) { if (isAddr(v)) { if (v.blk && !v.blk.stone) this.temps.push(v.blk); } else if (isShape(v)) v.vs.forEach((x) => this.hold(x)); return v; }
-  read(at) { const a = at.a; if (!this.mem.has(a)) bad(`Nobody owns box ${a} any more.`, this.line, 'Whatever lived there has gone.'); if (!at.sh) return this.hold(this.mem.get(a)); const n = this.parts(at.sh).boxes; return this.hold({ k: 'shape', sh: at.sh, vs: Array.from({ length: n }, (_, i) => this.mem.get(a + i)) }); }
+  read(at) { const a = at.a; if (!this.mem.has(a)) bad(`Nobody owns spot ${a} any more.`, this.line, 'Whatever lived there has gone.'); if (!at.sh) return this.hold(this.mem.get(a)); const n = this.parts(at.sh).boxes; return this.hold({ k: 'shape', sh: at.sh, vs: Array.from({ length: n }, (_, i) => this.mem.get(a + i)) }); }
   room(n = 1) { if (this.sp + n > STACK_END) bad('The stack is full! Spells keep calling spells and never finish.', this.line, 'A spell that calls itself needs a way to stop.'); }
   push(name, back) { this.frames.push({ name, base: this.sp, vars: new Map(), back, dead: false }); if (back !== null) { this.room(); this.mem.set(this.sp, { k: 'back', line: back }); this.sp++; } }
   pop() { const f = this.frames.pop(); f.dead = true; for (let a = f.base; a < this.sp; a++) this.wipe(a); this.sp = f.base; }
@@ -236,7 +236,7 @@ export class Kelp {
   gap(n) { let at = REEF; for (const b of this.blocks) { if (b.at - at >= n) break; at = b.at + b.boxes; } if (at + n > REEF_END) return -1; return at; }
   place1(b, at) { b.at = at; this.blocks.push(b); this.blocks.sort((x, y) => x.at - y.at); }
   alloc(b) { const at = this.gap(b.boxes); if (at < 0) this.full(); b.count = 0; this.place1(b, at); this.zero.add(b); this.temps.push(b); return b; }
-  full() { bad('The reef is full! There are no boxes left.', this.line, 'Something keeps taking boxes and holding on to them. Who still has their addresses?'); }
+  full() { bad('The reef is full! There is no room left.', this.line, 'Something keeps taking room and holding on to it. Who still has their addresses?'); }
   row(n, as = 'list', sh = null) { const stride = sh ? this.parts(sh).boxes : 1, room = n || 4, b = this.alloc({ kind: 'list', n, room, stride, sh, boxes: 1 + room * stride, line: this.line }); this.mem.set(b.at, n); this.touched.add(b.at); return new Addr({ blk: b, off: 1, as }); }
   // One more on the end. When there is no room left, the whole row finds a bigger place to live.
   add(v, x) {
@@ -255,13 +255,13 @@ export class Kelp {
       again = false; for (const b of [...this.zero]) { if (b.count > 0) { this.zero.delete(b); continue; } if (this.temps.includes(b)) continue; this.zero.delete(b); this.gone.push({ ...b, was: Array.from({ length: b.boxes }, (_, i) => this.mem.get(b.at + i)) }); this.blocks.splice(this.blocks.indexOf(b), 1); for (let i = 0; i < b.boxes; i++) this.wipe(b.at + i); again = true; }
     } if (this.gone.length > 12) this.gone.splice(0, this.gone.length - 12);
   }
-  // What would be left on the reef when the program's own boxes go? Only things that hold on to each other.
+  // What would be left on the reef when the program's own variables go? Only things that hold on to each other.
   circles() {
     const n = new Map(this.blocks.map((b) => [b, b.count])), todo = [...n].filter(([, c]) => !c).map(([b]) => b), less = (v) => { if (isAddr(v) && v.blk && !v.blk.stone && n.has(v.blk)) { const c = n.get(v.blk) - 1; n.set(v.blk, c); if (!c) todo.push(v.blk); } };
     for (let a = this.frames[0].base; a < this.sp; a++) less(this.mem.get(a)); while (todo.length) { const b = todo.pop(); if (!n.has(b)) continue; n.delete(b); for (let i = 0; i < b.boxes; i++) less(this.mem.get(b.at + i)); } return [...n.keys()];
   }
   len(v) { return v.blk.n; }
-  live(at, line) { if (at.fr?.dead) bad(`Nobody owns box ${at.a} any more.`, line, 'That box was given back when its spell finished.'); return at; }
+  live(at, line) { if (at.fr?.dead) bad(`Nobody owns spot ${at.a} any more.`, line, 'That spot was given back when its spell finished.'); return at; }
   isText(v) { return isAddr(v) && (v.as === 'text' || (v.as === 'list' && v.blk.n > 0 && !v.blk.sh && isLetter(this.mem.get(v.a)))); }
   str(v) { let s = ''; for (let i = 0; i < v.blk.n; i++) s += this.mem.get(v.a + i).c; return s; }
   item(v, i) { return this.read(new Addr({ blk: v.blk, off: 1 + i * v.blk.stride, sh: v.blk.sh })); }
@@ -312,12 +312,12 @@ export class Kelp {
   }
   // One part of a shape: where it is, or what it is when the shape is only passing through.
   *part(e) { const at = yield* this.shapeAt(e.base, e.name), f = this.parts(at.sh).at.get(e.name); if (isShape(at)) return f.sh ? { k: 'shape', sh: f.sh, vs: at.vs.slice(f.o, f.o + f.n) } : at.vs[f.o]; return new Spot({ blk: at.blk, fr: at.fr, off: at.off + f.o, sh: f.sh }); }
-  // Works out which box an expression means.
+  // Works out which spot an expression means.
   *place(e) {
     if (e.e === 'name') { const b = this.frame.vars.get(e.name); if (!b) bad(`Nothing has been put in ${e.name} yet.`, e.line, 'Put something in it before you use it.'); return new Addr({ fr: this.frame, off: b.a, sh: b.sh }); }
     if (e.e === 'follow') { const v = yield* this.need(e.a); if (v === null) bad("This is nothing, so there is nowhere to go.", e.line, 'Check whether it is nothing first.'); return this.live(v, e.line); }
     if (e.e === 'field') { const at = yield* this.part(e); return new Addr({ blk: at.blk, fr: at.fr, off: at.off, sh: at.sh }); }
-    const v = yield* this.need(e.base), i = yield* this.need(e.i), n = v.blk.n; if (i < 0 || i >= n) bad(n ? `There is no box ${i} here. The boxes are numbered 0 to ${n - 1}.` : `There is no box ${i} here. This one is empty.`, e.line, i === n && n ? 'Counting starts at 0, so the last box is one less than the size.' : '');
+    const v = yield* this.need(e.base), i = yield* this.need(e.i), n = v.blk.n; if (i < 0 || i >= n) bad(n ? `There is no item ${i} here. The items are numbered 0 to ${n - 1}.` : `There is no item ${i} here. This one is empty.`, e.line, i === n && n ? 'Counting starts at 0, so the last item is one less than the size.' : '');
     return new Addr({ blk: v.blk, off: 1 + i * v.blk.stride, sh: v.blk.sh });
   }
   *ev(e) {
