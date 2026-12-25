@@ -27,13 +27,14 @@ const stopAll = () => { token++; stepGo = null; stepping = false; asker = null; 
 export function close() { stopAll(); frozen = false; dirty = false; level = null; board?.destroy(); board = null; $('#hud').hidden = true; $('#game').classList.remove('puzzle', 'nomem', 'boarded', 'bigmem', 'predicting', 'sandbox', 'widesaid'); stage.el.classList.remove('fighting'); last = null; $('#toast').hidden = true; $('#foot').replaceChildren(); }
 
 // Put the puzzle back to how it was before Run: the mermaid at the start, pearls back, output empty.
-function rewind() { dirty = false; caseNow = 0; frozen = false; world(0); said([]); last = null; mem.clear(level.mem ? 'Boxes show up here when your program runs.' : ''); if (level.givens || level.cases?.[0].givens) peekGivens(); }
+function rewind() { dirty = false; caseNow = 0; frozen = false; world(0); said([]); last = null; mem.clear(level.mem ? 'Boxes show up here when your program runs.' : ''); if (hasTop(level)) peekGivens(); }
+const hasTop = (lv) => !!locked({ ...lv, ...casesOf(lv)[0] });
 
 /* ---------- opening a puzzle ---------- */
 export function open(lv, o) {
   close(); level = lv; bg = o.bg; color = o.color; onWin = o.onWin; count = 0; caseNow = 0; const game = $('#game'), c = game.classList; c.add('puzzle'); c.toggle('nomem', !lv.mem); c.toggle('bigmem', lv.mem === 'full'); c.toggle('predicting', !!lv.predict); c.toggle('sandbox', !!lv.sandbox); c.toggle('widesaid', !!lv.wide);
   world(0); brief(o); foot(); rest(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? carried(lv); said([]); mem.clear(lv.mem ? 'Boxes show up here when your program runs.' : '');
-  if (lv.givens || lv.cases?.[0].givens) peekGivens(); if (!lv.predict && matchMedia('(pointer: fine)').matches) { ed.ta.focus({ preventScroll: true }); const q = ed.value.indexOf('""'); if (q >= 0) ed.ta.setSelectionRange(q + 1, q + 1); else ed.ta.setSelectionRange(ed.value.length, ed.value.length); }
+  if (hasTop(lv)) peekGivens(); if (!lv.predict && matchMedia('(pointer: fine)').matches) { ed.ta.focus({ preventScroll: true }); const q = ed.value.indexOf('""'); if (q >= 0) ed.ta.setSelectionRange(q + 1, q + 1); else ed.ta.setSelectionRange(ed.value.length, ed.value.length); }
 }
 // Show what the locked lines will put in the boxes, before she runs anything.
 function peekGivens() { try { const s = new Session({ ...level, check: undefined }, 0, ''); while (!s.step().done); last = s.kelp; s.kelp.touched.clear(); drawMem(true); last = null; } catch { /* nothing to show */ } }
@@ -67,7 +68,7 @@ function idea() { const t = level.teach; result('idea', `New idea: ${t.title}`, 
 // What the help space shows when nothing else is going on.
 const rest = () => { if (level?.teach && !prog.solved[level.id]) idea(); else clearResult(); };
 // The first hint is a reminder of the words. Words that are already in the code, or that say nothing on their own, would not be a hint.
-const reminders = () => { const have = (level.start || '').split('\n').map((l) => l.trim()), w = (level.words || []).filter((x) => !(have.includes(x) && /^def /.test(x))); return level.predict || !w.some((x) => !/^(end|else)$/.test(x)) ? [] : w; };
+const reminders = () => { const have = (level.start || '').split('\n').map((l) => l.trim()), w = (level.words || []).filter((x) => !(have.includes(x) && /^fn /.test(x))); return level.predict || !w.some((x) => !/^\} else \{$/.test(x)) ? [] : w; };
 const glossary = (w) => h('dl', { class: 'gloss2' }, w.map((x) => h('div', {}, h('dt', { html: paint(x) }), h('dd', {}, meaning(x)))));
 const hintList = () => [...(reminders().length ? [null] : []), ...(level.hints || [])];
 
@@ -130,7 +131,8 @@ async function run(step) {
       for (;;) {
         r = ses.step(ans); ans = undefined; ticks++; if (!(await world1(r.events, my, ses))) return; if (r.done) break; const e = r.ev;
         if (e.t === 'line') {
-          const mine = e.line <= ses.lines; if (!mine && ses.kelp.frames.length === 1 && !frozen) { drawMem(true); frozen = true; } if (!mine) { ed.unmark(); note('Trying your spell out...'); } else ed.mark(e.line); drawMem(base() > 5);
+          const mine = e.line <= ses.lines, dull = e.line <= ses.top && ticks > ses.top * 2; if (dull) continue; // a locked loop has made its point after one turn
+           if (!mine && ses.kelp.frames.length === 1 && !frozen) { drawMem(true); frozen = true; } if (!mine) { ed.unmark(); note('Trying your spell out...'); } else ed.mark(e.line); drawMem(base() > 5);
           board?.update?.(ses.kelp); if (step && mine && !i) { const go = await new Promise((res) => { stepGo = () => res(true); }); stepGo = null; if (!go || my !== token) return; } else if (!(await wait(base() * (board ? 0.35 : 1), my))) return;
         } else if (e.t === 'say') { lines.push(e.text); if (ticks < 400 || ticks % 40 === 0) said(lines); if (!board && !lv.foe && base() > 5) { stage.say('me', e.text); stage.player.setMood('happy'); } audio.pluck(); if (!(await wait(base() * 0.8, my))) return; }
         else if (e.t === 'set') { drawMem(base() > 5); board?.update?.(ses.kelp); if (lv.screen && !mineNow(ses, e) && !(await wait(steady() * 0.12, my))) return; }

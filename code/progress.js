@@ -1,12 +1,11 @@
 // Saved progress for the quest. Her mermaid, name and sound settings are shared with the typing game (js/store.js).
 import { QUEST } from './quest.js';
 const KEY = 'mermaid-code/v1';
-const fresh = () => ({ v: 1, kelp: 2, quest: 2, pos: { ch: 0, i: 0 }, best: { ch: 0, i: 0 }, started: false, done: false, solved: {}, drafts: {}, scales: [], seen: [], speed: 'normal', unlockAll: false, programs: {}, open: null });
+const fresh = () => ({ v: 1, kelp: 3, quest: 2, pos: { ch: 0, i: 0 }, best: { ch: 0, i: 0 }, started: false, done: false, solved: {}, drafts: {}, scales: [], seen: [], speed: 'normal', unlockAll: false, programs: {}, open: null });
 let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch { d = null; }
 export const prog = d && d.v === 1 ? { ...fresh(), ...d, kelp: d.kelp, quest: d.quest } : fresh();
-// Kelp gained types: unfinished code for the later puzzles was written in the old way, so start those fresh.
-const TYPED = ['cheer', 'double', 'bigger', 'total', 'evens', 'dolls', 'swap', 'reverse', 'makelist', 'leak', 'chain', 'cure', 'rainbow', 'glump'];
-const freshen = () => { if (prog.kelp !== 2) { TYPED.forEach((id) => delete prog.drafts[id]); prog.kelp = 2; } }; freshen();
+// Kelp changed how it is written, so anything saved in the old way starts fresh. What she has solved stays solved.
+const freshen = () => { if (prog.kelp === 3) return; for (const k of Object.keys(prog.solved)) prog.solved[k] = true; prog.drafts = {}; prog.programs = {}; prog.open = null; prog.kelp = 3; }; freshen();
 export function keep() { try { localStorage.setItem(KEY, JSON.stringify(prog)); return true; } catch { return false; } }
 // The quest was rearranged (more kinds of puzzle, fewer swims), so an old bookmark points at the wrong page.
 // Put her back just after the puzzles she has already solved in a row, in the same chapter.

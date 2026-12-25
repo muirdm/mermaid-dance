@@ -95,7 +95,7 @@ const wrong = (want, px) => { for (let y = 0; y < want.length; y++) for (let x =
 export class Screen {
   constructor(spec) { this.events = []; this.want = spec.picture; this.h = this.want.length; this.w = this.want[0].length; this.px = this.want.map((r) => [...r].map(() => '.')); }
   host() { return {}; }
-  look(k) { const a = k.frames[0].vars.get('screen'), v = a === undefined ? null : k.mem.get(a); if (!v || v.k !== 'addr') return; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) this.px[y][x] = '.roygbivw'[k.mem.get(v.a + y * this.w + x)] || '.'; }
+  look(k) { const b = k.frames[0].vars.get('screen'), v = b ? k.mem.get(b.a) : null; if (!v || v.k !== 'addr') return; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) this.px[y][x] = '.roygbivw'[k.mem.get(v.a + y * this.w + x)] || '.'; }
   problem(k) { this.look(k); return wrong(this.want, this.px); }
 }
 
@@ -129,7 +129,7 @@ export class Race {
       if (this.me.x >= TRACK || this.it.x >= TRACK || this.turn > 80) this.over = true; this.events.push({ t: 'race', a, b, me: { ...this.me }, it: { ...this.it }, near }); } } }; }
   problem() { if (!this.over) return ['The race never finished.', '']; if (this.me.x >= TRACK && this.me.x >= this.it.x) return this.me.x === this.it.x ? ['A dead heat! The judges want a clear winner.', 'You were so close.'] : null; if (this.it.x < TRACK) return ['Nobody finished! The crowd has gone home for tea.', 'Both crabs kept bumping and resting. Try saving more energy before you bump.']; const by = this.it.x - this.me.x; return [`${this.rival.name} won, by ${by} ${by === 1 ? 'step' : 'steps'}.`, `${this.rival.about} What could beat that?`]; }
 }
-const RACE_CHECK = 'while racing()\n  go(think(energy(), gap()))\nend';
+const RACE_CHECK = 'while racing() {\n  go(think(energy(), gap()))\n}';
 
 /* ---------- duels: a boss asks, her program answers ---------- */
 // rounds: [{ show, want }]. In a haggle she calls listen() and answer(). In a duel the game calls her function.
@@ -149,18 +149,18 @@ export const casesOf = (level) => level.cases || [{}];
 
 // Boxes a puzzle comes with are ordinary lines at the top of the program. She can read them and run them, but not change them.
 const spell = (v) => (Array.isArray(v) ? `[${v.map(spell).join(', ')}]` : typeof v === 'string' ? `"${v}"` : String(v));
-export const locked = (spec) => (spec.givens ? [`# ${spec.givenBy}`, ...Object.entries(spec.givens).map(([n, v]) => `${n} = ${spec.givenAs?.[n] || spell(v)}`)].join('\n') : '');
+export const locked = (spec) => spec.given || (spec.givens ? [`# ${spec.givenBy}`, ...Object.entries(spec.givens).map(([n, v]) => `${n} = ${spell(v)}`)].join('\n') : '');
 
 // One run of one program against one version of a puzzle.
 export class Session {
   constructor(level, i, src) {
-    this.level = level; this.spec = { ...level, ...casesOf(level)[i] }; const s = this.spec; if (s.race) s.check = RACE_CHECK; if (s.rounds && !s.listen) s.check = s.rounds.map((r) => `answer(${r.call})`).join('\n'); const top = locked(s); if (top) src = `${top}\n${src}`; this.src = src; this.lines = src.split('\n').length;
+    this.level = level; this.spec = { ...level, ...casesOf(level)[i] }; const s = this.spec; if (s.race) s.check = RACE_CHECK; if (s.rounds && !s.listen) s.check = s.rounds.map((r) => `answer(${r.call})`).join('\n'); const top = locked(s); if (top) src = `${top}\n${src}`; this.top = top ? top.split('\n').length : 0; this.src = src; this.lines = src.split('\n').length;
     this.sim = makeSim(s); const host = this.sim ? this.sim.host() : {}; if (s.check) new Kelp(src, { host }); // so mistakes are reported against her lines, not the test's
     this.kelp = new Kelp(src + (s.check ? '\n' + s.check : ''), { host, seed: s.seed, maxSteps: s.steps }); this.gen = this.kelp.run(); this.from = s.check ? null : 0;
   }
   // Moves one event on. Returns { done, ev, events } where events are what happened in the world.
   step(answer) {
-    const r = this.gen.next(answer), ev = r.value; if (this.from === null && ev && ev.t === 'line' && this.kelp.frames.length === 1 && ev.line > this.lines) this.from = this.kelp.out.length;
+    const r = this.gen.next(answer), ev = r.value; if (this.from === null && ev && ev.t === 'line' && this.kelp.frames.length === 1 && ev.line > this.lines) { this.from = this.kelp.out.length; this.kelp.letGo(); }
     const events = this.sim ? this.sim.events.splice(0) : []; return { done: r.done, ev, events };
   }
   explain(e) { if (!(e instanceof KelpError)) return { msg: 'Something went wrong inside the game. Try again?', hint: String(e.message), line: null }; const over = e.line > this.lines; return { msg: e.message, hint: over ? `${e.hint} (I tried: ${this.spec.check.split('\n')[e.line - this.lines - 1]?.trim()})`.trim() : e.hint, line: over ? null : e.line }; }
@@ -171,12 +171,12 @@ export class Session {
       const got = this.kelp.out.slice(this.from ?? this.kelp.out.length), want = s.expect.map(String);
       for (let i = 0; i < Math.max(got.length, want.length); i++) { if (got[i] === undefined) return { msg: i ? `It stopped too soon. Next it should say: ${want[i]}` : `It should say: ${want[i]}`, hint: i ? '' : 'Nothing was said at all.' }; if (want[i] === undefined) return { msg: `It said one thing too many: ${got[i]}`, hint: '' }; if (tidy(got[i]) !== tidy(want[i])) return { msg: `It said ${got[i] === '' ? 'nothing at all' : got[i]}, but it should say ${want[i]}`, hint: want.length > 1 ? `That was thing number ${i + 1}.` : '' }; }
     }
-    if (s.boxes) for (const [n, v] of Object.entries(s.boxes)) { const a = this.kelp.frames[0].vars.get(n), g = a === undefined ? undefined : this.kelp.toJS(this.kelp.mem.get(a)); if (g !== v) return { msg: `The box ${n} should have ${v} in it, but it has ${g === undefined ? 'gone missing' : g}.`, hint: '' }; }
+    if (s.boxes) for (const [n, v] of Object.entries(s.boxes)) { const b = this.kelp.frames[0].vars.get(n), g = b ? this.kelp.toJS(this.kelp.mem.get(b.a)) : undefined; if (g !== v) return { msg: `The box ${n} should have ${v} in it, but it has ${g === undefined ? 'gone missing' : g}.`, hint: '' }; }
     return null;
   }
 }
 
-const NEED = { repeat: 'a repeat loop', while: 'a while loop', name: 'the box by its name', set: 'a box', '@': '@', '[]': 'square brackets [ ]', def: 'your own spell, made with def', 'own call': 'your own spell by calling it', return: 'return', if: 'an if', math: 'some math', compare: 'a question', shape: 'a shape', 'call:size': 'size()', 'call:free': 'free()', 'call:new': 'new()' };
+const NEED = { for: 'a for loop', while: 'a while loop', name: 'the box by its name', set: 'a box', '&': '&', '*': 'a star, to follow the address', '[]': 'square brackets [ ]', fn: 'your own spell, made with fn', method: 'a spell inside the shape', 'own call': 'your own spell by calling it', return: 'return', if: 'an if', math: 'some math', compare: 'a question', shape: 'a shape', '.add': 'add', '.to_number': 'to_number', '.to_letter': 'to_letter', nothing: 'nothing' };
 // Goals about how it is written, checked once it works.
 export function styleProblem(level, src) {
   const f = features(src); for (const n of level.need || []) if (!f.has(n)) return { msg: `That works! But this one wants you to use ${NEED[n] || n}.`, hint: 'Same answer, new trick.' };
