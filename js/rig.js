@@ -135,8 +135,8 @@ export class Merfolk {
     const browY = L.brows === 'angry' ? ['M-26 -52 L-10 -45', 'M26 -52 L10 -45'] : ['M-25 -47 Q-18 -52 -10 -48', 'M25 -47 Q18 -52 10 -48'];
     const arm = (s) => `<g data-p="arm${s}"><path data-p="armp${s}" fill="none" stroke="${L.sleeve || L.skin}" stroke-width="${11 * Math.sqrt(w)}" stroke-linecap="round" stroke-linejoin="round"/><g data-p="hand${s}"><path d="M-5 -2 C-8 8 -7 19 0 22 C7 19 8 8 5 -2Z" fill="${L.skin}"/><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" fill="none" stroke="${L.skin}" stroke-width="4.5" stroke-linecap="round"/></g></g>`;
     const inner = `
-      <g data-p="hb">${hairBack(L.style, L.hair)}${L.horns ? `<path d="M-26 -72 C-44 -84 -44 -104 -34 -116 C-32 -100 -22 -92 -12 -82Z M26 -72 C44 -84 44 -104 34 -116 C32 -100 22 -92 12 -82Z" fill="#f2c14e"/>` : ''}</g>
       <g data-p="back">${drawThing(L.back, L)}</g>
+      <g data-p="hb">${hairBack(L.style, L.hair)}${L.horns ? `<path d="M-26 -72 C-44 -84 -44 -104 -34 -116 C-32 -100 -22 -92 -12 -82Z M26 -72 C44 -84 44 -104 34 -116 C32 -100 22 -92 12 -82Z" fill="#f2c14e"/>` : ''}</g>
       <path data-p="spikes" fill="${L.trim}"/>
       <g data-p="fluke"><g data-p="lobeL"><path d="M0 -4 C-15 8 -21 34 -7 58 C3 47 11 24 7 0Z" fill="${L.trim}"/><path d="M-2 10 Q-8 28 -6 44" stroke="${L.tail}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g data-p="lobeR"><path d="M0 -4 C15 8 21 34 7 58 C-3 47 -11 24 -7 0Z" fill="${L.trim}"/><path d="M2 10 Q8 28 6 44" stroke="${L.tail}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g>
       <path data-p="tail" fill="${L.tail}"/>

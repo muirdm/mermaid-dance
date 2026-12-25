@@ -4,7 +4,7 @@ import { T, ROCK, LEDGE, CORAL, SAND, CRACK, DOOR, CLAUDE, FEEL } from './sim.js
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 const rand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 export const VIEW = 720; // the screen is always this many units tall
-const KEYS = { move: ['Go', '\u2190 \u2192'], jump: ['Jump', 'space'], bop: ['Land on it!', 'space'], out: ['This way', '\u2192'], west: ['Typing, clues', '\u2190'], east: ['Adventure', '\u2192'], spin: ['Spin', 'X'], double: ['Again in the air!', 'space space'], knock: ['Spin it back!', 'X'], swim: ['Swim', 'arrows'], dive: ['Up high', '\u2193'] };
+const KEYS = { move: ['Move', '\u2190 \u2192'], jump: ['Jump', 'space'], bop: ['Land on it!', 'space'], out: ['This way', '\u2192'], west: ['Typing, clues', '\u2190'], east: ['Adventure', '\u2192'], spin: ['Spin', 'X'], double: ['Again in the air!', 'space space'], knock: ['Spin it back!', 'X'], swim: ['Swim', 'arrows'], dive: ['Up high', '\u2193'] };
 
 export class Stage {
   constructor(cv) { this.cv = cv; this.g = cv.getContext('2d', { alpha: false }); this.cam = { x: 0, y: 0, lx: 0, ly: 0 }; this.shake = 0; this.bits = []; this.words = []; this.chunks = new Map(); this.k = 1; this.pics = null; this.her = []; this.t = 0; this.pad = false; this.flash = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; }
