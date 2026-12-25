@@ -226,12 +226,12 @@ a.linkish { color: inherit; display: inline-block; }
 .go.play { display: inline-flex; align-items: center; justify-content: center; gap: 11px; } .go.play svg { width: 1.05em; height: 1.05em; margin-bottom: -2px; }
 #overlay.title > .go.play { justify-self: start; font-size: clamp(28px, 3vw, 38px); padding: 17px 40px 20px 34px; border-radius: 26px 30px 24px 32px; }
 #overlay.title .also { margin-top: 20px; } #overlay.title .also .go { font-size: 18px; padding: 10px 18px 12px; } #overlay.title .also:empty { display: none; }
-.corner { position: fixed; z-index: 25; width: 56px; height: 56px; border: 0; padding: 11px; border-radius: 18px 21px 17px 20px; background: var(--shell); color: var(--plum); box-shadow: 0 4px 0 #2a183838; } .corner svg { display: block; width: 100%; height: 100%; } .corner:active { translate: 0 3px; box-shadow: 0 1px 0 #2a183838; }
-.corner.house { left: calc(14px + var(--sl)); top: calc(14px + var(--st)); } .corner.gear { left: calc(14px + var(--sl)); bottom: calc(16px + var(--sb)); }
+.edgebtn { position: fixed; z-index: 25; width: 56px; height: 56px; border: 0; padding: 11px; border-radius: 18px 21px 17px 20px; background: var(--shell); color: var(--plum); box-shadow: 0 4px 0 #2a183838; } .edgebtn svg { display: block; width: 100%; height: 100%; } .edgebtn:active { translate: 0 3px; box-shadow: 0 1px 0 #2a183838; }
+.edgebtn.house { left: calc(14px + var(--sl)); top: calc(14px + var(--st)); } .edgebtn.gear { left: calc(14px + var(--sl)); bottom: calc(16px + var(--sb)); }
 .ways { display: grid; gap: 12px; margin: 6px auto 14px; max-width: 330px; } .menu { grid-template-columns: 1fr !important; max-width: 300px; margin-inline: auto; }
-.panelwrap:has(~ .corner) { padding-inline: max(84px, calc(20px + var(--sl))); }
-@media (max-width: 820px) and (orientation: portrait) { #overlay.title { padding-top: calc(88px + var(--st)); padding-bottom: 90px; } .panelwrap:has(~ .corner) { padding: calc(82px + var(--st)) 16px calc(88px + var(--sb)); } }
-@media (max-height: 500px) { .corner { width: 48px; height: 48px; padding: 9px; } #overlay.title { padding: 8px 6vw 8px calc(80px + var(--sl)); } #overlay.title > .go.play { font-size: 24px; padding: 11px 28px 13px 22px; } #overlay.title .also { margin-top: 12px; } #overlay.title .also .go { font-size: 16px; padding: 8px 14px 10px; } }
+.panelwrap:has(~ .edgebtn) { padding-inline: max(84px, calc(20px + var(--sl))); }
+@media (max-width: 820px) and (orientation: portrait) { #overlay.title { padding-top: calc(88px + var(--st)); padding-bottom: 90px; } .panelwrap:has(~ .edgebtn) { padding: calc(82px + var(--st)) 16px calc(88px + var(--sb)); } }
+@media (max-height: 500px) { .edgebtn { width: 48px; height: 48px; padding: 9px; } #overlay.title { padding: 8px 6vw 8px calc(80px + var(--sl)); } #overlay.title > .go.play { font-size: 24px; padding: 11px 28px 13px 22px; } #overlay.title .also { margin-top: 12px; } #overlay.title .also .go { font-size: 16px; padding: 8px 14px 10px; } }
 
 /* ---------- Edge to edge. Phones with a notch, a camera column or a home bar keep the controls clear of them ---------- */
 html:has(#game:is(.work, .puzzle)), html:has(#console):not(:has(.fullstage)) { --edge: var(--sand) !important; }

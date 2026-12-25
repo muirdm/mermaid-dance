@@ -16,7 +16,7 @@ const HOUSE = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 4.500 
 const GEAR = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor">${[0, 45, 90, 135].map((a) => `<rect x="16.500" y="3" width="7" height="34" rx="2.500" transform="rotate(${a} 20 20)"/>`).join('')}<circle cx="20" cy="20" r="12.500"/></g><circle cx="20" cy="20" r="5.500" fill="#fff6f0"/></svg>`;
 const icon = (cls, label, svg, fn) => h('button', { class: cls, type: 'button', 'aria-label': label, title: label, html: svg, onclick: () => { audio.wake(); fn(); } });
 export const playBtn = (fn) => first(h('button', { class: 'go play', type: 'button', html: TRI + '<span>Play</span>', onclick: () => { audio.wake(); fn(); } }));
-export const corners = (home, gear) => [home ? icon('corner house', 'Home', HOUSE, home) : null, icon('corner gear', 'Settings', GEAR, gear)];
+export const corners = (home, gear) => [home ? icon('edgebtn house', 'Home', HOUSE, home) : null, icon('edgebtn gear', 'Settings', GEAR, gear)];
 export const toggle = (label, get, set) => { const b = h('button', { class: 'pill', type: 'button' }, label), d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); d(); }; d(); return b; };
 // Everything about sound, for every menu. The list of tracks stays folded up unless asked for.
 export const sounds = ({ list = false } = {}) => {
