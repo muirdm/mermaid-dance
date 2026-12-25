@@ -149,10 +149,14 @@ export class Merfolk {
         <g data-p="hf">${hairFront(L.style, L.hair)}</g>
         ${crown(L.crown)}
       </g>`;
+    // The white edge comes from a fatter copy behind her. That works for shapes, but arms are thick lines, so they need a fatter line of their own.
+    const armW = 11 * Math.sqrt(w) + 9, armE = (s) => `<path data-p="arme${s}" stroke-width="${armW}"/><g data-p="hande${s}"><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" stroke-width="13.5"/></g>`;
+    const edge = `<g fill="none" stroke="#fff6f0" stroke-linecap="round" stroke-linejoin="round">${armE('L')}${armE('R')}${L.gown ? '<path data-p="heme" stroke-width="14"/>' : ''}</g>`;
     this.svg.innerHTML = `
       <ellipse data-p="shadow" cx="0" cy="6" rx="60" ry="8" fill="#0b1033" opacity=".18"/>
       <g ${this.flip ? 'transform="scale(-1 1)"' : ''}>
         <use href="#${id}" stroke="#fff6f0" stroke-width="9" stroke-linejoin="round"/>
+        ${edge}
         <g id="${id}">${inner}</g>
       </g>`;
     this.p = {};
@@ -248,7 +252,7 @@ export class Merfolk {
       const l = [x + nx * fl, y + ny * fl], r = [x - nx * fl, y - ny * fl];
       const [mx, my, mnx, mny, mw] = C[4];
       P.gown.setAttribute('d', `M${f1(L[0][0])} ${f1(L[0][1])} Q${f1(mx + mnx * mw)} ${f1(my + mny * mw)} ${f1(l[0] + sw(0))} ${f1(l[1])} Q${f1(x)} ${f1(y + 22)} ${f1(r[0] + sw(2))} ${f1(r[1])} Q${f1(mx - mnx * mw)} ${f1(my - mny * mw)} ${f1(R[0][0])} ${f1(R[0][1])}Z`);
-      P.hem.setAttribute('d', `M${f1(l[0] + sw(0))} ${f1(l[1])} Q${f1(x)} ${f1(y + 22)} ${f1(r[0] + sw(2))} ${f1(r[1])}`);
+      const hd = `M${f1(l[0] + sw(0))} ${f1(l[1])} Q${f1(x)} ${f1(y + 22)} ${f1(r[0] + sw(2))} ${f1(r[1])}`; P.hem.setAttribute('d', hd); P.heme.setAttribute('d', hd);
     }
     P.fluke.setAttribute('transform', `translate(${f1(p3[0])} ${f1(p3[1])}) rotate(${f1(o.foot)})`);
     P.lobeL.setAttribute('transform', `rotate(${f1(o.spread)})`);
@@ -267,8 +271,8 @@ export class Merfolk {
       const au = o['a' + s] * D, af = o['f' + s] * D, l1 = 34, l2 = 30;
       const ex = X + d * Math.sin(au) * l1, ey = Y + Math.cos(au) * l1;
       const hx = ex + d * Math.sin(af) * l2, hy = ey + Math.cos(af) * l2;
-      P['armp' + s].setAttribute('d', `M${f1(X)} ${f1(Y)} Q${f1(ex)} ${f1(ey)} ${f1(hx)} ${f1(hy)}`);
-      P['hand' + s].setAttribute('transform', `translate(${f1(hx)} ${f1(hy)}) rotate(${f1(-d * o['h' + s])})`);
+      const ad = `M${f1(X)} ${f1(Y)} Q${f1(ex)} ${f1(ey)} ${f1(hx)} ${f1(hy)}`, ht = `translate(${f1(hx)} ${f1(hy)}) rotate(${f1(-d * o['h' + s])})`;
+      P['armp' + s].setAttribute('d', ad); P['arme' + s].setAttribute('d', ad); P['hand' + s].setAttribute('transform', ht); P['hande' + s].setAttribute('transform', ht);
     }
     if (this._sh !== o.fy) { this._sh = o.fy; P.shadow.setAttribute('cx', f1(o.fx * (this.flip ? -1 : 1))); P.shadow.setAttribute('rx', f1(58 + o.fy * 0.6)); }
   }

@@ -1,4 +1,4 @@
-// Plain-English meanings for the Reminder on each puzzle.
+// Plain-English meanings for the first hint on each puzzle.
 const SAYS = [
   [/^say\(.*,/, 'say several things side by side'], [/^say\(/, 'say something out loud'], [/^ask_number\(/, 'ask a question, and get a number back'], [/^ask\(/, 'ask a question, and get text back'], [/^random\(/, 'pick a surprise number between these two'],
   [/^right\(steps/, 'swim right as many squares as the box says'], [/^(right|left|up|down)\(/, (m) => `swim ${m[1]}. The number is how many squares.`], [/^grab\(/, 'pick up whatever is on your square'], [/^sing\(/, 'cure the gray fish on your square'], [/read\(/, 'read the number on the sign you are on'], [/^look\(/, 'see what is on the next square that way'],

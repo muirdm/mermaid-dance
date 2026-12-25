@@ -22,7 +22,7 @@ const SAY = { spit: 'getting ready to spit', giggle: 'trying not to giggle', sto
 let ed, mem, board = null, level = null, bg = 'reef', color = '#f0443e', token = 0, stepGo = null, stepping = false, onWin = null, count = 0, caseNow = 0, asker = null;
 export const editor = () => ed;
 
-export function setup() { ed = new Editor($('#edhost'), { onRun: () => run(false), onChange: (v) => { if (!level) return; if (dirty && !level.sandbox) { rewind(); clearResult(); } if (level.sandbox) level.onChange(v); else { prog.drafts[level.id] = v; keep(); } } }); mem = new MemView($('#mem')); addEventListener('resize', () => level && last && drawMem(true)); }
+export function setup() { ed = new Editor($('#edhost'), { onRun: () => run(false), onChange: (v) => { if (!level) return; if (dirty && !level.sandbox) { rewind(); rest(); } if (level.sandbox) level.onChange(v); else { prog.drafts[level.id] = v; keep(); } } }); mem = new MemView($('#mem')); addEventListener('resize', () => level && last && drawMem(true)); }
 const stopAll = () => { token++; stepGo = null; stepping = false; asker = null; };
 export function close() { stopAll(); frozen = false; dirty = false; level = null; board?.destroy(); board = null; $('#hud').hidden = true; $('#game').classList.remove('puzzle', 'nomem', 'boarded', 'bigmem', 'predicting', 'sandbox', 'widesaid'); stage.el.classList.remove('fighting'); last = null; $('#toast').hidden = true; $('#foot').replaceChildren(); }
 
@@ -32,7 +32,7 @@ function rewind() { dirty = false; caseNow = 0; frozen = false; world(0); said([
 /* ---------- opening a puzzle ---------- */
 export function open(lv, o) {
   close(); level = lv; bg = o.bg; color = o.color; onWin = o.onWin; count = 0; caseNow = 0; const game = $('#game'), c = game.classList; c.add('puzzle'); c.toggle('nomem', !lv.mem); c.toggle('bigmem', lv.mem === 'full'); c.toggle('predicting', !!lv.predict); c.toggle('sandbox', !!lv.sandbox); c.toggle('widesaid', !!lv.wide);
-  world(0); brief(o); foot(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? carried(lv); said([]); mem.clear(lv.mem ? 'Boxes show up here when your program runs.' : '');
+  world(0); brief(o); foot(); rest(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? carried(lv); said([]); mem.clear(lv.mem ? 'Boxes show up here when your program runs.' : '');
   if (lv.givens || lv.cases?.[0].givens) peekGivens(); if (!lv.predict && matchMedia('(pointer: fine)').matches) { ed.ta.focus({ preventScroll: true }); const q = ed.value.indexOf('""'); if (q >= 0) ed.ta.setSelectionRange(q + 1, q + 1); else ed.ta.setSelectionRange(ed.value.length, ed.value.length); }
 }
 // Show what is already in the boxes before she runs anything.
@@ -54,11 +54,22 @@ function hud(b, move) {
     h('div', { class: 'theirs' }, h('b', {}, b.s.foeName), h('span', { class: 'bar' }, h('i', { style: `width:${(100 * b.hp) / b.max}%` })), h('em', {}, move ? `is ${SAY[move] || move}` : '\u00a0')));
 }
 
-function brief(o) {
-  const t = level.teach, host = $('#brief'); host.replaceChildren(h('div', { class: 'where' }, o.where || ''), h('h2', {}, level.title), h('p', { class: 'task' }, level.task));
-  if (t) { const d = h('details', { class: 'teach', open: prog.solved[level.id] ? null : '' }, h('summary', {}, h('span', {}, 'New idea: '), t.title), h('div', { class: 'teachin' }, h('p', {}, t.text), t.code ? codeBlock(t.code) : null)); host.append(d); if (!prog.seen.includes(level.id)) { prog.seen.push(level.id); keep(); } }
-  if (level.words && !level.predict) host.append(h('details', { class: 'remind' }, h('summary', {}, 'Reminder: words you can use'), h('dl', {}, ...level.words.flatMap((w) => [h('dt', { html: paint(w) }), h('dd', {}, meaning(w))]))));
+// Instructions are written as lines: the goal first, then steps ("1. " or "- "), then any small print. `code` is code, and "words" are words to say.
+const words = (t) => t.split(/(`[^`]+`|"[^"]+")/).filter(Boolean).map((x) => (x[0] === '`' ? h('code', {}, x.slice(1, -1)) : x[0] === '"' ? h('q', {}, x.slice(1, -1)) : x));
+export function job(task) {
+  const [goal, ...rest] = task.split('\n'), out = [h('p', { class: 'goal' }, words(goal))]; let list = null;
+  for (const l of rest) { const m = /^(1\.|-) (.*)$/.exec(l); if (!m) { list = null; out.push(h('p', { class: 'small' }, words(l))); continue; } if (!list) { list = h(m[1] === '-' ? 'ul' : 'ol', {}); out.push(list); } list.append(h('li', {}, words(m[2]))); }
+  return h('section', { class: 'job', 'aria-label': 'What to do' }, out);
 }
+// The job and the code are one block, and they are what matters. Everything that helps comes and goes in one quiet place, under the Run button.
+function brief(o) { $('#brief').replaceChildren(h('div', { class: 'where' }, h('h2', {}, level.title), h('span', {}, o.where || '')), job(level.task)); if (level.teach && !prog.seen.includes(level.id)) { prog.seen.push(level.id); keep(); } }
+function idea() { const t = level.teach; result('idea', `New idea: ${t.title}`, t.text, t.code ? codeBlock(t.code) : null); }
+// What the help space shows when nothing else is going on.
+const rest = () => { if (level?.teach && !prog.solved[level.id]) idea(); else clearResult(); };
+// The first hint is a reminder of the words. Words that are already in the code, or that say nothing on their own, would not be a hint.
+const reminders = () => { const have = (level.start || '').split('\n').map((l) => l.trim()), w = (level.words || []).filter((x) => !(have.includes(x) && /^def /.test(x))); return level.predict || !w.some((x) => !/^(end|else)$/.test(x)) ? [] : w; };
+const glossary = (w) => h('dl', { class: 'gloss2' }, w.map((x) => h('div', {}, h('dt', { html: paint(x) }), h('dd', {}, meaning(x)))));
+const hintList = () => [...(reminders().length ? [null] : []), ...(level.hints || [])];
 
 function foot(running = false) {
   const f = $('#foot'); const speed = h('div', { class: 'speed', role: 'group', 'aria-label': 'Speed' }, ...['slow', 'normal', 'fast'].map((s) => h('button', { type: 'button', class: 'pill', 'aria-pressed': String(prog.speed === s), onclick: (e) => { prog.speed = s; keep(); [...e.target.parentNode.children].forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); } }, s[0].toUpperCase() + s.slice(1))));
@@ -66,15 +77,15 @@ function foot(running = false) {
   if (level.predict && !running) { const box = h('textarea', { id: 'guess', rows: '2', placeholder: 'It will say...', 'aria-label': 'What will it say?', spellcheck: 'false' }); if (f.querySelector('#guess')) box.value = f.querySelector('#guess').value; box.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); guess(); } }; row = h('div', { class: 'guessrow' }, box, btn('Check my guess', guess, 'go run')); }
   else row = running ? h('div', { class: 'row' }, btn('Stop', () => halt(), 'go run stop'), stepping ? btn('Next step', () => stepGo && stepGo(), 'go soft') : null, speed)
     : h('div', { class: 'row' }, btn('Run', () => run(false), 'go run'), btn('Step', () => run(true), 'go soft'), speed);
-  const more = running ? null : h('div', { class: 'row more' }, level.hints ? btn(hintLabel(), hint, 'linkish') : null, !level.predict && !level.sandbox ? btn('Start again', () => { ed.value = carried(level); delete prog.drafts[level.id]; keep(); rewind(); clearResult(); }, 'linkish') : null, level.extra || null);
-  const old = f.querySelector('.result'); f.replaceChildren(old && running === false ? old : h('div', { class: 'result', hidden: '' }), row, ...(more ? [more] : []));
+  const more = running ? null : h('div', { class: 'row more' }, level.hints ? btn(hintLabel(), hint, 'linkish') : null, level.sandbox && level.words ? btn('Words you can use', () => result('hint', 'Words you can use', '', glossary(level.words)), 'linkish') : null, level.teach ? btn('Show the new idea', idea, 'linkish ideab') : null, !level.predict && !level.sandbox ? btn('Start again', () => { ed.value = carried(level); delete prog.drafts[level.id]; keep(); rewind(); rest(); }, 'linkish') : null, level.extra || null);
+  const old = f.querySelector('.result'); f.replaceChildren(row, old && running === false ? old : h('div', { class: 'result', hidden: '' }), ...(more ? [more] : []));
 }
-const hintLabel = () => (count === 0 ? 'Give me a hint' : count < level.hints.length ? 'Another hint' : level.predict ? 'Read the hints again' : 'Show me one answer');
+const hintLabel = () => { const n = hintList().length; return count === 0 ? 'Give me a hint' : count < n ? 'Another hint' : level.predict ? 'Read the hints again' : 'Show me one answer'; };
 function hint() {
-  if (count < level.hints.length) { result('hint', level.hints[count], ''); count++; } else if (level.predict) { count = 0; hint(); return; } else result('hint', 'Here is one way to do it. There are always others. Try typing it in yourself, and work out what each line is for.', '', codeBlock(level.solution));
+  const list = hintList(); if (count < list.length) { const t = list[count], of = `Hint ${count + 1} of ${list.length}`; if (t === null) result('hint', `${of}: words you will need`, '', glossary(reminders())); else result('hint', of, t); count++; } else if (level.predict) { count = 0; hint(); return; } else result('hint', 'Here is one way to do it. There are always others. Try typing it in yourself, and work out what each line is for.', '', codeBlock(level.solution));
   foot();
 }
-function result(kind, msg, hintText, extra) { const r = $('#foot .result'); r.hidden = false; r.className = 'result ' + kind; const face = h('span', { class: 'face', 'aria-hidden': 'true' }); face.append(creature('biscuit')); r.replaceChildren(face, h('div', { role: 'status' }, h('b', {}, msg), hintText ? h('p', {}, hintText) : null, extra || null)); }
+function result(kind, msg, hintText, extra) { const r = $('#foot .result'); r.hidden = false; r.className = 'result ' + kind; const face = kind === 'idea' ? '' : h('span', { class: 'face', 'aria-hidden': 'true' }); if (face) face.append(creature('biscuit')); r.replaceChildren(face, h('div', { role: 'status' }, h('b', {}, msg), hintText ? h('p', {}, hintText) : null, extra || null)); }
 const clearResult = () => { const r = $('#foot .result'); if (r) { r.hidden = true; r.replaceChildren(); } };
 
 /* ---------- output ---------- */
@@ -109,7 +120,7 @@ const carried = (lv) => (lv.startFrom && typeof prog.solved[lv.startFrom] === 's
 export function halt() { stopAll(); rewind(); ed.unmark(); ed.lock(!!level.predict); $('#asker')?.remove(); foot(); result('hint', 'Stopped.', ''); }
 
 async function run(step) {
-  if (!level) return; audio.wake(); audio.hush(); stopAll(); const my = token, src = ed.value, lv = level; stepping = step; ticks = 0; caseNow = 0; clearResult(); $('#brief .teach')?.removeAttribute('open'); foot(true); ed.lock(true); $('#edhost').scrollIntoView?.({ block: 'nearest' });
+  if (!level) return; audio.wake(); audio.hush(); stopAll(); const my = token, src = ed.value, lv = level; stepping = step; ticks = 0; caseNow = 0; clearResult(); foot(true); ed.lock(true); $('#edhost').scrollIntoView?.({ block: 'nearest' });
   const total = casesOf(lv).length; let bad = null; if (lv.sandbox) lv.seed = 1 + Math.floor(Math.random() * 2e9);
   for (let i = 0; i < total && !bad; i++) {
     dirty = true; caseNow = i; frozen = false; world(i); said([]); if (i) { note(`Now with different ${lv.vary || (lv.cases[0].map ? 'squares' : lv.foe ? 'moves' : 'numbers')} (${i + 1} of ${total})`); if (!(await wait(650, my))) return; }

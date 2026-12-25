@@ -57,13 +57,13 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `code/types.js` | The type checker, which runs before the program does |
 | `code/worlds.js` | Puzzle rules: swimming, dancing, painting, sonar, crab racing, bosses, checking answers |
 | `code/views.js` | Drawings for dancing, painting, sonar, racing and duels |
-| `code/words.js` | The plain-English meanings in each puzzle's Reminder |
+| `code/words.js` | The plain-English meanings of the words in each puzzle's first hint |
 | `code/bench.js`, `code/editor.js` | The puzzle screen and the code editor |
 | `code/memview.js`, `code/board.js` | Drawings of the memory boxes and the maps |
 | `code/main.js` | Story player, map, Kelp book, tide pool |
 | `code/progress.js` | Saved progress, kept apart from the typing game's |
 
-To add a puzzle, add an `L(...)` entry to `code/quest.js` with a `solution`. `npm test` then checks that the solution works, that the starting code does not already pass, and that nothing uses an idea before the chapter that teaches it.
+To add a puzzle, add an `L(...)` entry to `code/quest.js` with a `solution`. In a `task`, the first line is the goal, lines starting with `1. ` or `- ` are steps, and anything else is small print. Backticks mark code. `npm test` then checks that the solution works, that the starting code does not already pass, and that nothing uses an idea before the chapter that teaches it.
 
 ## Opaline's Potion Shop and The Detective Agency
 

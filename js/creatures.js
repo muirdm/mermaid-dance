@@ -103,7 +103,7 @@ const ART = {
     <path d="M246 222 C186 238 134 220 144 188 C158 164 224 178 224 130" fill="none" stroke="#a8f0c8" stroke-width="9" stroke-linecap="round"/>
     <path d="M150 104 C146 132 112 146 78 138 C44 130 30 108 40 86 C50 62 90 54 118 62 C142 70 152 84 150 104Z" fill="#3fd0a0"/>
     ${eye(74, 90, 12)}${eye(108, 88, 11)}<path d="M58 112 Q82 118 104 110 Q100 132 80 132 Q62 130 58 112Z" fill="#7a1f3d"/>${blush(52, 106)}${blush(126, 106)}
-    <path d="M74 60 L98 4 L122 62 Q98 50 74 60Z" fill="#ff5f8a"/><path d="M82 42 L112 38 M89 24 L105 22" stroke="#ffd45e" stroke-width="7"/><circle cx="98" cy="4" r="9" fill="#ffd45e"/>
+    <path d="M74 60 L98 4 L122 62 Q98 50 74 60Z" fill="#ff5f8a"/><path data-in="" d="M82 42 L112 38 M89 24 L105 22" stroke="#ffd45e" stroke-width="7"/><circle cx="98" cy="4" r="9" fill="#ffd45e"/>
     <g class="glow" fill="#fff06a"><path d="M20 60 l16 -4 l-6 14 l14 -2 l-22 24 l6 -18 l-12 2z M190 60 l16 -4 l-6 14 l14 -2 l-22 24 l6 -18 l-12 2z M254 150 l12 -4 l-4 12 l10 -2 l-18 20 l5 -15 l-10 2z"/></g>`],
 
   zaza: ['0 0 340 220', `
@@ -158,7 +158,7 @@ const ART = {
   kevin: ['0 0 250 210', `
     <path d="M66 172 L52 196 M92 182 L84 204 M122 186 L120 208 M152 184 L158 206 M180 176 L194 198" stroke="#8a7fa8" stroke-width="8" stroke-linecap="round"/>
     <path d="M40 150 C36 96 84 60 138 62 C196 66 232 108 226 156 C210 190 60 194 40 150Z" fill="#c5bbdf"/>
-    <path d="M96 68 C84 100 84 150 96 182 M132 62 C124 98 124 152 134 188 M168 68 C164 100 166 150 176 180 M200 88 C198 114 200 144 208 166" stroke="#9d92bf" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path data-in="" d="M96 68 C84 100 84 150 96 182 M132 62 C124 98 124 152 134 188 M168 68 C164 100 166 150 176 180 M200 88 C198 114 200 144 208 166" stroke="#9d92bf" stroke-width="7" fill="none" stroke-linecap="round"/>
     <path d="M36 142 C34 110 52 88 76 88 C98 90 104 124 98 150 C88 170 44 170 36 142Z" fill="#d9d1ee"/>
     ${eye(54, 122, 10)}${eye(82, 120, 10)}${line('M54 146 Q66 152 78 145')}${blush(44, 140, 7)}
     <path d="M58 90 C48 66 34 56 20 54 M80 88 C80 64 72 48 60 40" stroke="#9d92bf" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -274,8 +274,8 @@ const ART = {
     ${eye(74, 98, 13)}${eye(116, 98, 13)}<g fill="none" stroke="#7a3b2c" stroke-width="5"><circle cx="74" cy="98" r="21"/><circle cx="117" cy="98" r="21"/></g>${line('M72 132 Q94 148 118 132')}${blush(56, 124, 9)}`],
 
   clarence: ['0 0 320 250', `
-    <path d="M22 150 C40 214 100 238 160 238 C220 238 280 214 298 150 C270 170 242 150 222 164 C200 180 180 152 160 166 C140 180 118 152 98 164 C78 176 48 168 22 150Z" fill="#c78ad6"/><path d="M60 176 L92 226 M106 178 L124 236 M160 180 V238 M214 178 L196 236 M260 176 L228 226" stroke="#a566b8" stroke-width="7" stroke-linecap="round"/>
-    <path d="M30 146 C60 172 92 146 108 158 C130 172 146 150 160 160 C176 172 194 148 212 158 C234 168 264 162 290 146 L282 132 H38Z" fill="#ff9fb5"/><g class="flap" style="transform-origin:160px 140px"><path d="M22 138 C26 60 92 14 160 14 C228 14 294 60 298 138 C270 122 244 142 222 128 C200 114 180 142 160 128 C140 114 120 142 98 128 C76 116 50 142 22 138Z" fill="#dba0e8"/><path d="M62 112 L96 32 M108 112 L128 18 M160 112 V14 M212 112 L192 18 M258 112 L224 32" stroke="#b978cc" stroke-width="7" stroke-linecap="round"/>${eye(124, 78, 15)}${eye(196, 78, 15)}${blush(92, 102, 11)}${blush(228, 102, 11)}</g>`],
+    <path d="M22 150 C40 214 100 238 160 238 C220 238 280 214 298 150 C270 170 242 150 222 164 C200 180 180 152 160 166 C140 180 118 152 98 164 C78 176 48 168 22 150Z" fill="#c78ad6"/><path data-in="" d="M60 176 L92 226 M106 178 L124 236 M160 180 V238 M214 178 L196 236 M260 176 L228 226" stroke="#a566b8" stroke-width="7" stroke-linecap="round"/>
+    <path d="M30 146 C60 172 92 146 108 158 C130 172 146 150 160 160 C176 172 194 148 212 158 C234 168 264 162 290 146 L282 132 H38Z" fill="#ff9fb5"/><g class="flap" style="transform-origin:160px 140px"><path d="M22 138 C26 60 92 14 160 14 C228 14 294 60 298 138 C270 122 244 142 222 128 C200 114 180 142 160 128 C140 114 120 142 98 128 C76 116 50 142 22 138Z" fill="#dba0e8"/><path data-in="" d="M62 112 L96 32 M108 112 L128 18 M160 112 V14 M212 112 L192 18 M258 112 L224 32" stroke="#b978cc" stroke-width="7" stroke-linecap="round"/>${eye(124, 78, 15)}${eye(196, 78, 15)}${blush(92, 102, 11)}${blush(228, 102, 11)}</g>`],
   gladys: ['0 0 300 280', `
     <path d="M196 60 V24 Q196 6 214 6 H252" fill="none" stroke="#8a5a1e" stroke-width="26" stroke-linecap="round"/><path d="M196 60 V24 Q196 6 214 6 H250" fill="none" stroke="#e8b04a" stroke-width="16" stroke-linecap="round"/><circle cx="256" cy="8" r="14" fill="#cdf1ff" stroke="#8a5a1e" stroke-width="6"/>
     <path d="M22 160 C22 86 74 50 150 50 C226 50 280 86 280 160 C280 232 226 262 150 262 C74 262 22 232 22 160Z" fill="#5fa39a"/><path d="M26 178 C70 204 232 204 276 178 C268 236 220 262 150 262 C80 262 34 236 26 178Z" fill="#437f7a"/><g fill="#d6ece8"><circle cx="52" cy="116" r="5"/><circle cx="82" cy="80" r="5"/><circle cx="124" cy="64" r="5"/><circle cx="178" cy="64" r="5"/><circle cx="220" cy="80" r="5"/><circle cx="250" cy="116" r="5"/></g>
@@ -297,14 +297,16 @@ const ART = {
 
 export const CREATURES = Object.keys(ART);
 
+// The white edge is a fatter copy of the drawing, placed behind it. Lines have to get fatter too, or legs and tentacles would lose their edge.
+// Stripes marked data-in belong inside the body, so they are left out.
+const fatter = (s, c) => s.replace(/<path data-in=""[^>]*\/>/g, '').replace(/stroke="(?!none)[^"]*"/g, `stroke="${c}"`).replace(/stroke-width="([\d.]+)"/g, (_, n) => `stroke-width="${+n + 8}"`);
 export function creature(name, c1 = '#ff6f59', c2 = '#c23a50') {
   const [vb, raw] = ART[name], inner = raw.replaceAll('VAR1', c1).replaceAll('VAR2', c2);
-  const id = 'cr' + ++uid;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', vb.split(' ').map((n, i) => +n + [-8, -8, 16, 16][i]).join(' '));
   svg.setAttribute('class', `puppet creature c-${name}`);
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = `<use href="#${id}" stroke="${name === 'dragon' ? '#e9fff8' : '#fff6f0'}" stroke-width="8" stroke-linejoin="round" ${name === 'dragon' ? 'opacity=".55"' : ''}/><g id="${id}">${inner}</g>`;
+  const c = name === 'dragon' ? '#e9fff8' : '#fff6f0'; svg.innerHTML = `<g stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" ${name === 'dragon' ? 'opacity=".55"' : ''}>${fatter(inner, c)}</g><g>${inner}</g>`;
   return svg;
 }
 
