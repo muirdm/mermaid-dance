@@ -18,4 +18,5 @@
 
 .juglist.n3 { grid-template-columns: repeat(3, auto); } .juglist.n1 { grid-template-columns: auto; } .order { background: #fff; border-radius: 6px 18px 8px 14px; box-shadow: 0 4px 0 #dba965; padding: 8px 18px 10px; font: 600 19px/1.2 var(--display); color: var(--plum); display: flex; align-items: center; gap: 12px; } .order .big { font-size: 27px; }
 /* a question that is all words gets a proper letter */
-.asksbig { font-size: clamp(20px, 1.7vw, 25px); line-height: 1.55; } .mlog .lab { max-width: 24ch; }
+ .mlog .lab { max-width: 24ch; }
+.job .tale { font-weight: 600; font-size: clamp(19px, 1.6vw, 25px) !important; line-height: 1.75 !important; max-width: none !important; } .job.over { pointer-events: none; }
