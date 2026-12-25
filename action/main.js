@@ -1,0 +1,134 @@
+// Who Pulled the Plug? Reads the keys, runs the rules, and hands the result to the painter.
+import { World, DT, FEEL, T, CLAUDE } from './sim.js';
+import { build } from './lowtide.js';
+import { Stage } from './draw.js';
+import { pictures, mermaid } from './art.js';
+import { play } from './sfx.js';
+import { save } from '../js/store.js';
+import { $, h, btn, panel, first, sounds, maker } from '../js/ui.js';
+import { home } from '../js/boot.js';
+import * as audio from '../js/audio.js';
+import * as music from '../js/music.js';
+
+const KEY = 'mermaid-action/v1', fresh = () => ({ v: 1, shells: 0, pearls: {}, chests: [], hats: [], wear: null, won: {}, best: {} }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); }
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
+const HATS = { bucket: { name: 'The bucket', perk: 'Shells fly to you from far away', magnet: 150 }, crabhat: { name: 'A small crab', perk: 'One more heart', hearts: 1 } };
+const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), level = build();
+let w = null, mode = 'load', onEsc = null, clock = 0, left = 0, last = 0, clinks = 0, drawn = '';
+
+/* ---------- cards ---------- */
+function show(node, { cls = '', esc = null } = {}) { ov.className = cls; ov.replaceChildren(...[].concat(node).filter(Boolean)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true }); }
+function hide() { ov.hidden = true; ov.replaceChildren(); onEsc = null; }
+function toast(t, ms = 4200) { const x = $('#toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (x.hidden = true), ms); }
+const K = (...k) => h('dt', {}, k.map((x) => h('kbd', {}, x)));
+const controls = () => h('dl', { class: 'keys' }, ...(stage.pad ? [K('Stick'), h('dd', {}, 'Move and swim'), K('A'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('Y'), h('dd', {}, 'Blow a bubble'), K('Down', 'X'), h('dd', {}, 'In the air: dive straight down')]
+  : [K('\u2190', '\u2192'), h('dd', {}, 'Move. Use all four arrows to swim'), K('Space'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('C'), h('dd', {}, 'Blow a bubble'), K('\u2193', 'X'), h('dd', {}, 'In the air: dive straight down')]));
+const dress = async () => { const k = stage.k * 1.05; stage.her[0] = await mermaid(save.look, prog.wear, k); stage.dressed = k; };
+const player = () => ({ hearts: FEEL.hearts + (HATS[prog.wear]?.hearts || 0), magnet: HATS[prog.wear]?.magnet || 46 });
+const me = () => w.players[0];
+
+function start(from = null) {
+  w = new World(level, { players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.follow(w, p, 0, true); music.at('plug');
+}
+function go(from) { audio.wake(); stage.pin = null; start(from); hide(); mode = 'play'; stats.hidden = false; document.activeElement?.blur(); if (!from) stage.word(me().x + 120, me().y - 190, 'Low Tide', '#ffe9a8'); }
+const boss = () => { const c = level.clams.at(-1); return { x: c.x, y: c.y }; };
+function title() {
+  mode = 'title'; stage.pin = [35.5, 19]; start({ x: 35.5 * T, y: 19 * T }); stats.hidden = foe.hidden = true; const again = (fn) => (save.look && save.name ? fn() : show(maker({ heading: 'Who is going to find out?', needName: true, done: () => dress().then(fn), back: title }), { esc: title }));
+  show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'Who Pulled'), h('span', {}, 'the Plug?')), h('p', { class: 'sub' }, 'The sea has gone out, and it has not come back.'),
+    h('div', { class: 'row' }, first(btn('Play', () => again(() => how(null)))), btn('Go straight to the boss', () => again(() => how(boss())), 'go soft')),
+    h('div', { class: 'row', style: 'margin-top:14px' }, btn('All games', home, 'linkish'), btn('Change my mermaid', () => show(maker({ heading: 'Change my mermaid', needName: true, done: () => dress().then(title), back: () => dress().then(title) }), { esc: title }), 'linkish'), btn('Sound', () => show(panel('', h('h1', {}, 'Sound'), sounds(), h('div', { class: 'row' }, first(btn('Done', title)))), { esc: title }), 'linkish'))], { cls: 'title' });
+}
+function how(from) { show(panel('small', h('h1', {}, 'How to move'), controls(), matchMedia('(pointer: coarse)').matches ? h('p', { class: 'wrong1' }, 'This one needs a keyboard or a game controller.') : null, h('div', { class: 'row mid' }, first(btn('Go!', () => go(from))))), { esc: title }); }
+function wardrobe() {
+  if (!prog.hats.length) return null; const pick = (id) => async () => { prog.wear = id; keep(); const p = me(), q = player(); p.magnet = q.magnet; p.max = q.hearts; p.hearts = Math.min(p.max, p.hearts); await dress(); pause(); };
+  return h('div', {}, h('h2', {}, 'Hat'), h('div', { class: 'hats' }, h('button', { class: 'card', type: 'button', 'aria-pressed': String(!prog.wear), onclick: pick(null) }, 'No hat'), ...prog.hats.map((id) => h('button', { class: 'card', type: 'button', 'aria-pressed': String(prog.wear === id), onclick: pick(id) }, HATS[id].name, h('small', {}, HATS[id].perk)))));
+}
+function pause() { if (mode !== 'play' && mode !== 'pause') return; mode = 'pause'; keysUp(); const on = () => { hide(); mode = 'play'; last = 0; document.activeElement?.blur(); }; show(panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, first(btn('Keep going', on)), btn('Back to the last clam', () => { on(); w.back(me()); }, 'go soft'), btn('Stop', title, 'go soft')), wardrobe(), controls(), sounds()), { esc: on }); }
+function finish() {
+  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); const hat = !prog.hats.includes('crabhat'); if (hat) prog.hats.push('crabhat'); keep(); mode = 'end'; stats.hidden = true; const secret = prog.hats.includes('bucket');
+  show(panel('small', h('h1', {}, 'You got past Low Tide!'), h('p', {}, 'Claude waves with both claws until you are out of sight.'), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, secret ? 'Norman was right about the floor.' : 'You did not find out why Norman points at the floor.'), hat ? h('li', {}, h('b', {}, 'New hat: a small crab. '), 'He has decided to come with you.') : null),
+    hat ? h('div', { class: 'row mid', style: 'margin-bottom:14px' }, btn('Wear the crab', async (e) => { prog.wear = 'crabhat'; keep(); await dress(); toast('The crab is very pleased.'); }, 'go soft')) : null, h('div', { class: 'row mid' }, first(btn('Play again', () => go(null))), btn('Fight Claude again', () => go(boss()), 'go soft'), btn('Stop', title, 'linkish'))), { esc: title });
+}
+
+/* ---------- hands ---------- */
+const MAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'jump', KeyZ: 'jump', KeyX: 'spin', KeyJ: 'spin', KeyC: 'shot', KeyK: 'shot' };
+const held = new Set(), tapped = new Set(); const keysUp = () => { held.clear(); tapped.clear(); };
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' || (e.code === 'KeyP' && mode === 'play')) { if (mode === 'play') { e.preventDefault(); pause(); } else if (onEsc) onEsc(); return; }
+  if (mode !== 'play') { const row = [...ov.querySelectorAll('button')]; if (/^Arrow/.test(e.code) && row.length && !e.target.matches?.('input')) { const i = row.indexOf(document.activeElement); row[(i + (/Right|Down/.test(e.code) ? 1 : row.length - 1)) % row.length].focus(); e.preventDefault(); } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = MAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) { held.add(e.code); tapped.add(k); stage.pad = false; }
+});
+addEventListener('keyup', (e) => held.delete(e.code)); addEventListener('blur', () => { keysUp(); if (mode === 'play') pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); }); $('#menuBtn').onclick = () => (mode === 'play' ? pause() : null);
+let padWas = {};
+function pads() {
+  const o = {}; for (const g of navigator.getGamepads?.() || []) { if (!g || !g.connected) continue; const b = (i) => !!g.buttons[i]?.pressed, x = g.axes[0] || 0, y = g.axes[1] || 0; o.l ||= x < -0.35 || b(14); o.r ||= x > 0.35 || b(15); o.u ||= y < -0.5 || b(12); o.d ||= y > 0.5 || b(13); o.jump ||= b(0); o.spin ||= b(2) || b(1); o.shot ||= b(3) || b(5) || b(7); o.menu ||= b(9); }
+  const hit = (k) => o[k] && !padWas[k]; if (Object.values(o).some(Boolean)) stage.pad = true;
+  if (mode === 'play') { if (hit('menu')) pause(); } else if (!ov.hidden) { const row = [...ov.querySelectorAll('button')], i = row.indexOf(document.activeElement); if (row.length) { if (hit('r') || hit('d')) row[(i + 1) % row.length].focus(); if (hit('l') || hit('u')) row[(i + row.length - 1) % row.length].focus(); if (hit('jump')) (row[i] || row[0]).click(); if (hit('menu') && onEsc) onEsc(); } padWas = o; return {}; }
+  padWas = o; return o;
+}
+// A tap shorter than one frame still counts.
+const hands = (pad) => { const o = {}; for (const c of held) o[MAP[c]] = 1; for (const k of tapped) o[k] = 1; for (const k of ['l', 'r', 'u', 'd', 'jump', 'spin', 'shot']) o[k] = o[k] || pad[k] ? 1 : 0; return o; };
+
+/* ---------- what just happened ---------- */
+const WET = ['#e9fdff', '#8fe0e6', '#bff0f5'], GOLD = ['#ffd45e', '#fff6f0', '#ff8fb8'], SANDY = ['#ecc07e', '#fbe0ac', '#b9834a'];
+const line = (who, text, at, wait = 0) => { stage.says.push({ who, text, at, t: -wait, len: 1.8 + text.length * 0.055 }); };
+function react(e) {
+  const p = me(), s = stage; play(e);
+  switch (e.e) {
+    case 'jump': s.burst(e.x, e.y, 6, { c: WET, s: 150, a: -1.57, w: 2.6, z: 5, len: 0.35 }); break;
+    case 'double': s.burst(e.x, e.y, 14, { c: WET, s: 260, a: 1.57, w: 2.4, z: 7, len: 0.45 }); s.burst(e.x, e.y, 1, { c: '#e9fdff', s: 0, g: 0, z: 30, len: 0.25, ring: true }); break;
+    case 'land': if (e.v > 420) s.burst(e.x, e.y, 6, { c: WET, s: 160, a: -1.57, w: 2.8, z: 5, len: 0.3 }); break;
+    case 'thud': s.shake = 9; s.burst(e.x, e.y, 18, { c: WET, s: 330, a: -1.57, w: 3, z: 8 }); break;
+    case 'splash': s.burst(e.x, e.y, e.big ? 20 : 9, { c: WET, s: e.big ? 380 : 220, a: -1.57, w: 1.7, z: 8, len: 0.6 }); break;
+    case 'kick': s.burst(e.x, e.y - 10, 5, { c: '#e9fdff', s: 80, g: -200, z: 6, len: 0.6, ring: true }); break;
+    case 'smash': s.smashed(e.x); s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 9, { c: SANDY, s: 280, z: 10, len: 0.7, r: 30 }); break;
+    case 'beat': s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 12, { c: GOLD, s: 330, z: 8, len: 0.45 }); break;
+    case 'caught': s.burst(e.x, e.y, 6, { c: '#e9fdff', s: 120, g: -60, z: 6, ring: true }); break; case 'pop': s.burst(e.x, e.y, 5, { c: '#e9fdff', s: 130, g: 0, z: 4, len: 0.25 }); break;
+    case 'knock': s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 10, { c: GOLD, s: 300, z: 6, len: 0.35 }); s.word(e.x, e.y - 30, 'Return to sender!', '#ffe9a8'); break;
+    case 'ouch': s.shake = 10; s.flash = 0.7; s.burst(e.x, e.y, 10, { c: ['#ff5d7e', '#fff'], s: 280, z: 7 }); break;
+    case 'got': if (e.t === 'pearl') { prog.pearls[level.id] = [...w.got.pearls]; keep(); s.word(e.x, e.y - 40, `Pearl ${w.got.pearls.size} of ${level.pearls}`, '#cfe4ff'); s.burst(e.x, e.y - 20, 16, { c: ['#cfe4ff', '#ffc6e4', '#fff'], s: 260, z: 7, len: 0.6 }); } else s.burst(e.x, e.y - 12, 4, { c: e.t === 'heart' ? '#ff5d7e' : '#ff8fb8', s: 130, z: 4, len: 0.25 }); break;
+    case 'saved': s.word(e.x, e.y - 60, 'Safe here', '#ffd6ea'); s.burst(e.x, e.y, 14, { c: ['#ffd6ea', '#fff', '#b48ad6'], s: 240, z: 7, len: 0.6 }); break;
+    case 'chest': s.burst(e.x, e.y, 26, { c: GOLD, s: 380, z: 8, len: 0.9 }); prog.chests = [...w.got.chests]; if (HATS[e.gives]) { if (!prog.hats.includes(e.gives)) prog.hats.push(e.gives); prog.wear = e.gives; keep(); const q = player(); p.magnet = q.magnet; p.max = q.hearts; dress(); s.word(e.x, e.y - 60, 'A bucket!', '#ffe9a8'); toast('It goes on your head, obviously. Shells now fly to you from far away.', 5200); } keep(); break;
+    case 'squawk': s.word(e.x, e.y - 50, 'SQUAWK!', '#fff'); break;
+    case 'say': line(e.who, e.text, e.at); if (e.who === 'knock') play({ e: 'door' }); else audio.speak(e.text, e.who); break;
+    case 'boss': s.shake = 16; music.at('plugboss'); foe.hidden = false; line('claude', 'WHO is standing on my lawn?', [w.L.boss.x / T - 0.5, w.L.boss.y / T - 4], 0.5); break;
+    case 'slam': s.shake = 15; s.burst(e.x, e.y, 22, { c: SANDY, s: 420, a: -1.57, w: 2.8, z: 11, len: 0.6 }); s.word(e.x, e.y - 120, 'Stuck!', '#ffe9a8'); break;
+    case 'bonk': s.shake = 12; s.word(e.x, e.y - 90, 'Bonk!', '#fff'); s.burst(e.x, e.y, 12, { c: SANDY, s: 300, z: 9 }); break;
+    case 'bosshit': s.shake = 9; s.burst(e.x, e.y, 16, { c: GOLD, s: 380, z: 9 }); clinks = -9; break;
+    case 'crack': s.shake = 22; s.flash = 0.6; s.burst(e.x, e.y, 34, { c: ['#b5562f', '#8a3a1f', '#f2d2a2'], s: 520, z: 14, len: 1 }); s.word(e.x, e.y - 80, e.part === 1 ? 'My window!' : 'My ROOF!', '#ffe9a8'); break;
+    case 'clink': s.burst(e.x, e.y, 5, { c: '#fff', s: 220, z: 4, len: 0.25 }); if (w.boss && ++clinks === 3) line('biscuit', 'His boat is too hard! Wait until he gets stuck.'); break;
+    case 'won': s.shake = 24; s.flash = 1; s.burst(e.x, e.y, 60, { c: ['#b5562f', '#f2d2a2', '#ffd45e', '#ff8fb8'], s: 640, z: 14, len: 1.3 }); foe.hidden = true; music.at('plug'); break;
+    case 'open': { const g = w.guest, at = [g.x / T - 0.5, g.y / T - 3.8]; line('claude', 'A teacup! It has a HANDLE.', at); line('claude', 'Your sea? I heard the plug go. Somebody was knocking on it first. From underneath.', at, 3.6); break; }
+    case 'again': s.chunks.clear(); break; case 'calm': foe.hidden = true; clinks = 0; music.at('plug'); s.says = []; break;
+    case 'finish': setTimeout(() => { if (mode === 'play') finish(); }, 1500); break;
+  }
+}
+
+/* ---------- numbers on top ---------- */
+const icon = (n, H) => { const s = stage.pics[n], c = document.createElement('canvas'), q = H / s.h; c.width = s.c.width; c.height = s.c.height; c.style.height = `${H}px`; c.style.width = `${s.w * q}px`; c.getContext('2d').drawImage(s.c, 0, 0); return c; };
+function numbers() {
+  const p = me(), b = w.boss, key = [p.hearts, p.max, p.shells, w.got.pearls.size, p.ammo, b?.hp].join(); if (key === drawn) return; const old = drawn.split(','); drawn = key; const some = (n, k, on, off, H) => Array.from({ length: k }, (_, i) => { const c = icon(i < n ? on : off, H); if (i >= n && on === off) c.className = 'out'; return c; });
+  stats.replaceChildren(h('span', { class: +old[0] > p.hearts ? 'hurt' : '', role: 'img', 'aria-label': `${p.hearts} hearts` }, ...some(p.hearts, p.max, 'heart', 'noheart', 34)), h('span', {}, icon('shell', 32), h('b', {}, String(p.shells))), h('span', { role: 'img', 'aria-label': `${w.got.pearls.size} pearls` }, ...some(w.got.pearls.size, level.pearls, 'pearl', 'pearl', 28)), h('span', { role: 'img', 'aria-label': `${p.ammo} bubbles` }, ...some(p.ammo, FEEL.bubbles, 'bubble', 'bubble', 28)));
+  if (b) { const n = CLAUDE.hp / 3; foe.replaceChildren('Claude, who lives here', h('div', { role: 'img', 'aria-label': `Claude: ${b.hp} of ${CLAUDE.hp}` }, ...[2, 1, 0].map((i) => h('i', { style: `--v:${Math.max(0, Math.min(1, (b.hp - i * n) / n))}` })))); }
+}
+
+/* ---------- the clock ---------- */
+// The rules run 120 times a second. The picture shows the moment in between, so it is smooth on any screen.
+const movers = () => [...w.players, ...w.things, ...w.shots, ...(w.boss ? [w.boss] : [])];
+function frame(now) {
+  requestAnimationFrame(frame); if (!w || !stage.pics) return; let dt = last ? (now - last) / 1000 : 0; last = now; if (dt > 0.1) dt = 0.1; if (dt <= 0) return; const pad = pads();
+  if (stage.size()) redress(); if (mode === 'play') pace(dt);
+  if (mode === 'play') {
+    left += dt; let n = 0; while (left >= DT && mode === 'play') { left -= DT; if (left < DT) for (const o of movers()) { o.px = o.x; o.py = o.y; } if (w.froze <= 0 && !w.over) clock += DT; w.step([w.over ? {} : hands(pad)]); n++; tapped.clear(); }
+    for (const e of w.events.splice(0)) react(e); if (mode !== 'play') return;
+  }
+  const k = mode === 'play' ? left / DT : 1, all = movers(), real = all.map((o) => [o.x, o.y]); for (const o of all) if (o.px !== undefined && Math.hypot(o.x - o.px, o.y - o.py) < 60) { o.x = o.px + (o.x - o.px) * k; o.y = o.py + (o.y - o.py) * k; }
+  const p = me(), b = stage.pal; if (mode !== 'pause') { const tx = p.x - p.face * 66, ty = p.y - (p.wet ? 74 : 104) + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
+  stage.draw(w, p, mode === 'pause' ? 0 : dt); all.forEach((o, i) => { [o.x, o.y] = real[i]; }); if (mode === 'play') numbers();
+}
+// If this computer cannot keep up, draw a little less sharply. Speed matters more than sharpness here.
+let slowly = 0, counted = 0; function pace(dt) { counted++; if (dt > 0.021) slowly++; if (counted < 150) return; const sharp = Math.min(stage.sharp || 2, window.devicePixelRatio || 1); if (slowly > 75 && sharp > 1) { prog.sharp = stage.sharp = Math.max(1, sharp - 0.5); keep(); } slowly = counted = 0; }
+let redraw = null; function redress() { clearTimeout(redraw); redraw = setTimeout(async () => { if (Math.abs((stage.drawnAt || 0) - stage.k) / stage.k < 0.08) return; stage.drawnAt = stage.k; [stage.pics] = await Promise.all([pictures(stage.k * 1.05), dress()]); drawn = ''; }, stage.pics ? 250 : 0); }
+
+stage.sharp = prog.sharp; stage.size(); stage.drawnAt = stage.k; start(); await Promise.all([document.fonts.load('700 19px Andika'), document.fonts.load("800 27px 'Sansita Swashed'")]).catch(() => {}); [stage.pics] = await Promise.all([pictures(stage.k * 1.05), dress()]); requestAnimationFrame(frame); title();
+export const peek = { get w() { return w; }, stage, get mode() { return mode; } };
