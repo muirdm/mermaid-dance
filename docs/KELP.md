@@ -131,4 +131,4 @@ import { runAll } from './code/kelp.js';
 runAll('say(6 * 7)').out; // ["42"]
 ```
 
-`new Kelp(source, { host, givens }).run()` is a generator that yields after every line, which is how the game can pause and draw between steps. `host` adds functions, such as `right` and `grab`. The checker lives in `code/types.js`.
+`new Kelp(source, { host, givens }).run()` is a generator that yields after every line, which is how the game can pause and draw between steps. `host` adds functions, such as `right` and `grab`. When a puzzle comes with boxes already filled, the game writes them as locked lines at the top of the program (see `locked` in `code/worlds.js`), so nothing is ever set that she can't see. The checker lives in `code/types.js`.

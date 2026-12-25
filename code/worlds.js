@@ -147,12 +147,16 @@ export const makeSim = (s) => (s.map ? new Grid(s) : s.rounds ? new Duel(s) : s.
 const tidy = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
 export const casesOf = (level) => level.cases || [{}];
 
+// Boxes a puzzle comes with are ordinary lines at the top of the program. She can read them and run them, but not change them.
+const spell = (v) => (Array.isArray(v) ? `[${v.map(spell).join(', ')}]` : typeof v === 'string' ? `"${v}"` : String(v));
+export const locked = (spec) => (spec.givens ? [`# ${spec.givenBy}`, ...Object.entries(spec.givens).map(([n, v]) => `${n} = ${spec.givenAs?.[n] || spell(v)}`)].join('\n') : '');
+
 // One run of one program against one version of a puzzle.
 export class Session {
   constructor(level, i, src) {
-    this.level = level; this.spec = { ...level, ...casesOf(level)[i] }; const s = this.spec; if (s.race) s.check = RACE_CHECK; if (s.rounds && !s.listen) s.check = s.rounds.map((r) => `answer(${r.call})`).join('\n'); this.src = src; this.lines = src.split('\n').length;
-    this.sim = makeSim(s); const host = this.sim ? this.sim.host() : {}; if (s.check) new Kelp(src, { host, givens: s.givens }); // so mistakes are reported against her lines, not the test's
-    this.kelp = new Kelp(src + (s.check ? '\n' + s.check : ''), { host, givens: s.givens, seed: s.seed, maxSteps: s.steps }); this.gen = this.kelp.run(); this.from = s.check ? null : 0;
+    this.level = level; this.spec = { ...level, ...casesOf(level)[i] }; const s = this.spec; if (s.race) s.check = RACE_CHECK; if (s.rounds && !s.listen) s.check = s.rounds.map((r) => `answer(${r.call})`).join('\n'); const top = locked(s); if (top) src = `${top}\n${src}`; this.src = src; this.lines = src.split('\n').length;
+    this.sim = makeSim(s); const host = this.sim ? this.sim.host() : {}; if (s.check) new Kelp(src, { host }); // so mistakes are reported against her lines, not the test's
+    this.kelp = new Kelp(src + (s.check ? '\n' + s.check : ''), { host, seed: s.seed, maxSteps: s.steps }); this.gen = this.kelp.run(); this.from = s.check ? null : 0;
   }
   // Moves one event on. Returns { done, ev, events } where events are what happened in the world.
   step(answer) {

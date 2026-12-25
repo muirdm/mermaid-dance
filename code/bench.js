@@ -3,7 +3,7 @@ import { Editor, paint } from './editor.js';
 import { MemView } from './memview.js';
 import { Board } from './board.js';
 import { DanceView, PaintView, SonarView, RaceView, DuelView } from './views.js';
-import { makeSim, Session, casesOf, styleProblem } from './worlds.js';
+import { makeSim, Session, casesOf, locked, styleProblem } from './worlds.js';
 import { runAll, KelpError } from './kelp.js';
 import { prog, keep } from './progress.js';
 import { meaning } from './words.js';
@@ -35,11 +35,11 @@ export function open(lv, o) {
   world(0); brief(o); foot(); rest(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? carried(lv); said([]); mem.clear(lv.mem ? 'Boxes show up here when your program runs.' : '');
   if (lv.givens || lv.cases?.[0].givens) peekGivens(); if (!lv.predict && matchMedia('(pointer: fine)').matches) { ed.ta.focus({ preventScroll: true }); const q = ed.value.indexOf('""'); if (q >= 0) ed.ta.setSelectionRange(q + 1, q + 1); else ed.ta.setSelectionRange(ed.value.length, ed.value.length); }
 }
-// Show what is already in the boxes before she runs anything.
-function peekGivens() { try { const s = new Session({ ...level, check: undefined }, 0, ''); last = s.kelp; s.kelp.touched.clear(); drawMem(true); last = null; } catch { /* nothing to show */ } }
+// Show what the locked lines will put in the boxes, before she runs anything.
+function peekGivens() { try { const s = new Session({ ...level, check: undefined }, 0, ''); while (!s.step().done); last = s.kelp; s.kelp.touched.clear(); drawMem(true); last = null; } catch { /* nothing to show */ } }
 
 function world(i) {
-  const spec = { ...level, ...casesOf(level)[i] }; board?.destroy(); board = null; $('#hud').hidden = true; stage.el.classList.remove('fighting'); stage.player.setMode('float'); stage.player.setMood('smile');
+  const spec = { ...level, ...casesOf(level)[i] }; ed.fixed(locked(spec), i > 0); board?.destroy(); board = null; $('#hud').hidden = true; stage.el.classList.remove('fighting'); stage.player.setMode('float'); stage.player.setMood('smile');
   const kind = spec.map ? 'map' : spec.rounds ? 'duel' : spec.routine ? 'dance' : spec.race ? 'race' : spec.deep ? 'sonar' : spec.picture ? 'paint' : null, V = { duel: DuelView, dance: DanceView, race: RaceView, sonar: SonarView, paint: PaintView }[kind]; stage.el.dataset.kind = kind || ''; $('#game').classList.toggle('boarded', !!kind && kind !== 'duel' && kind !== 'dance');
   if (kind === 'map') { stage.setCast([]); stage.hush(); board = new Board($('#board'), makeSim(spec), { bg, color }); }
   else if (V) {
