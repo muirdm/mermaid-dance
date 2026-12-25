@@ -1,7 +1,7 @@
 // The merfolk puppet: one procedural rig used for the player, the sorceress,
 // Triton and the dragon prince. Origin (0,0) is the ground under the tail.
 
-import { drawThing } from './wardrobe.js';
+import { drawThing, drawGlove, inFront, sleeve, slotOf } from './wardrobe.js';
 const D = Math.PI / 180;
 let uid = 0;
 
@@ -24,7 +24,7 @@ export function playerLook(look, princess) {
     skin: SKINS[l.skin], hair: HAIRS[l.hair], tail: TAILS[l.tail][0], trim: TAILS[l.tail][1],
     style: HAIRSTYLES[l.style], crown: princess ? 'princess' : null, necklace: true,
     pattern: PATTERNS[l.pattern] || 'scales', fin: FINS[l.fin] || 'classic', eye: EYES[l.eyes] || EYES[0], lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
-    hat: l.hat || null, ears: l.ears || null, back: l.back || null,
+    hat: l.hat || null, ears: l.ears || null, back: slotOf(l.back) === 'back' ? l.back : null, waist: l.waist || (slotOf(l.back) === 'waist' ? l.back : null), hands: l.hands || null, // tails used to go on her back
   };
 }
 
@@ -150,9 +150,10 @@ export class Merfolk {
         }).join('') : '';
     const eye = (x) => `<g transform="translate(${x} -33)"><g data-p="eye"><ellipse rx="7.5" ry="10" fill="#fff" stroke="none"/><ellipse cy="1" rx="6" ry="8.4" fill="${L.eye || ink}" stroke="none"/><ellipse cy="2" rx="3.4" ry="5" fill="${ink}" stroke="none"/><circle cx="2" cy="-3" r="2.5" fill="#fff" stroke="none"/></g>${L.lashes ? `<path d="M${x < 0 ? -7 : 7} -6 l${x < 0 ? -6 : 6} -5 M${x < 0 ? -4 : 4} -9 l${x < 0 ? -4 : 4} -6" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : ''}</g>`;
     const browY = L.brows === 'angry' ? ['M-26 -52 L-10 -45', 'M26 -52 L10 -45'] : ['M-25 -47 Q-18 -52 -10 -48', 'M25 -47 Q18 -52 10 -48'];
-    const arm = (s) => `<g data-p="arm${s}"><path data-p="armp${s}" fill="none" stroke="${L.sleeve || L.skin}" stroke-width="${11 * Math.sqrt(w)}" stroke-linecap="round" stroke-linejoin="round"/><g data-p="hand${s}"><path d="M-5 -2 C-8 8 -7 19 0 22 C7 19 8 8 5 -2Z" fill="${L.skin}"/><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" fill="none" stroke="${L.skin}" stroke-width="4.5" stroke-linecap="round"/></g></g>`;
+    const arm = (s) => `<g data-p="arm${s}"><path data-p="armp${s}" fill="none" stroke="${L.sleeve || L.skin}" stroke-width="${11 * Math.sqrt(w)}" stroke-linecap="round" stroke-linejoin="round"/>${sleeve(L.hands) ? `<path data-p="slv${s}" fill="none" stroke="${sleeve(L.hands)}" stroke-width="13.5" stroke-linecap="round"/>` : ''}<g data-p="hand${s}"><path d="M-5 -2 C-8 8 -7 19 0 22 C7 19 8 8 5 -2Z" fill="${L.skin}"/><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" fill="none" stroke="${L.skin}" stroke-width="4.5" stroke-linecap="round"/>${drawGlove(L.hands, L, s === 'L' ? -1 : 1)}</g></g>`;
     const inner = `
       <g data-p="back">${drawThing(L.back, L)}</g>
+      <g data-p="waist">${inFront(L.waist) ? '' : drawThing(L.waist, L)}</g>
       <g data-p="hb">${hairBack(L.style, L.hair)}${L.horns ? `<path d="M-26 -72 C-44 -84 -44 -104 -34 -116 C-32 -100 -22 -92 -12 -82Z M26 -72 C44 -84 44 -104 34 -116 C32 -100 22 -92 12 -82Z" fill="#f2c14e"/>` : ''}</g>
       <path data-p="spikes" fill="${L.trim}"/>
       <g data-p="fluke"><g data-p="lobeL">${fin(L.fin, L)}</g><g data-p="lobeR"><g transform="scale(-1 1)">${fin(L.fin, L)}</g></g></g>
@@ -169,6 +170,7 @@ export class Merfolk {
         ${!L.gown && !L.top ? `<path d="M-15 -56 q7.5 7 15 0 q7.5 7 15 0 M-15 -45 q7.5 7 15 0 q7.5 7 15 0" stroke="${L.trim}" stroke-width="2.4" stroke-opacity=".8" fill="none" stroke-linecap="round"/>` : ''}
         ${pearls}
       </g>
+      <g data-p="belt">${inFront(L.waist) ? drawThing(L.waist, L) : ''}</g>
       ${arm('L')}${arm('R')}
       <g data-p="head">
         ${drawThing(L.ears, L)}
@@ -299,7 +301,7 @@ export class Merfolk {
 
     // Torso, head and hair follow the hips.
     P.torso.setAttribute('transform', `translate(${f1(o.hx)} ${f1(o.hy)}) rotate(${f1(o.lean)})`);
-    if (this.look.back) P.back.setAttribute('transform', `translate(${f1(o.hx)} ${f1(o.hy)}) rotate(${f1(o.lean + Math.sin((t + this.phase) * 3) * 6)})`);
+    const at = (sway) => `translate(${f1(o.hx)} ${f1(o.hy)}) rotate(${f1(o.lean + Math.sin((t + this.phase) * 3) * sway)})`; if (this.look.back) P.back.setAttribute('transform', at(4)); if (this.look.waist) { P.waist.setAttribute('transform', at(6)); P.belt.setAttribute('transform', at(1)); }
     const nk = [o.hx + Math.sin(ln) * 90, o.hy - Math.cos(ln) * 90];
     P.head.setAttribute('transform', `translate(${f1(nk[0])} ${f1(nk[1])}) rotate(${f1(o.lean * 0.4 + o.head)})`);
     P.hb.setAttribute('transform', `translate(${f1(nk[0])} ${f1(nk[1])}) rotate(${f1(o.lean * 0.4 + o.head + o.hair)})`);
@@ -312,7 +314,7 @@ export class Merfolk {
       const ex = X + d * Math.sin(au) * l1, ey = Y + Math.cos(au) * l1;
       const hx = ex + d * Math.sin(af) * l2, hy = ey + Math.cos(af) * l2;
       const ad = `M${f1(X)} ${f1(Y)} Q${f1(ex)} ${f1(ey)} ${f1(hx)} ${f1(hy)}`, ht = `translate(${f1(hx)} ${f1(hy)}) rotate(${f1(-d * o['h' + s])})`;
-      P['armp' + s].setAttribute('d', ad); P['arme' + s].setAttribute('d', ad); P['hand' + s].setAttribute('transform', ht); P['hande' + s].setAttribute('transform', ht);
+      P['armp' + s].setAttribute('d', ad); P['arme' + s].setAttribute('d', ad); P['hand' + s].setAttribute('transform', ht); P['hande' + s].setAttribute('transform', ht); if (P['slv' + s]) P['slv' + s].setAttribute('d', `M${f1((X + 2 * ex + hx) / 4)} ${f1((Y + 2 * ey + hy) / 4)} Q${f1((ex + hx) / 2)} ${f1((ey + hy) / 2)} ${f1(hx)} ${f1(hy)}`);
     }
     if (this._sh !== o.fy) { this._sh = o.fy; P.shadow.setAttribute('cx', f1(o.fx * (this.flip ? -1 : 1))); P.shadow.setAttribute('rx', f1(58 + o.fy * 0.6)); }
   }

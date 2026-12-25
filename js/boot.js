@@ -1,6 +1,7 @@
 // One address for everything. The main page is a cove she can walk about in, with a passage to each game. Going through one loads that game right here.
 import { TYPING, CODE, ADVENTURE, ACTION, STORY } from './shells.js';
 import * as music from './music.js';
+import { keepWorn } from './ui.js';
 const KEY = 'mermaid-place';
 const PLACES = {
   typing: { html: TYPING, css: [], load: () => import('./main.js'), title: 'Mermaid Dance: typing' },
@@ -27,4 +28,4 @@ if (window.history.state === null) history.replaceState({ place: where() }, '');
 // A tap on the dark part around a menu closes it, the same as Escape.
 let began = null; addEventListener('pointerdown', (e) => (began = e.target), true);
 document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
-music.begin(); open(where());
+keepWorn(); music.begin(); open(where());

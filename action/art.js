@@ -117,12 +117,18 @@ const POSES = {
   swim: [8, (t) => { const s = S(t * 2 * PI), c = S(t * 2 * PI - 1.3); return { fx: -120 + s * 6, fy: -70 + c * 30, foot: 88 + s * 30, spread: 34, hx: -4, hy: -98 + s * 3, lean: 44, head: -34, hair: 58 + c * 8, aL: 60 + s * 44, fL: 96 + s * 30, hL: 70, aR: 100 - s * 34, fR: 120, hR: 90, curl: 0 }; }],
   cheer: [8, (t) => { const s = S(t * 2 * PI); return { fx: -30, fy: -4 - Math.abs(s) * 16, foot: 60, spread: 50, hx: 2, hy: -106 - Math.abs(s) * 16, lean: s * 5, head: s * 6, hair: -s * 6, aL: 140 + s * 14, fL: 160, hL: 160, aR: 140 - s * 14, fR: 160, hR: 160, curl: 1 }; }],
 };
-const MOOD = { hurt: 'oh', float: 'oh', cheer: 'happy', spin: 'happy', up: 'happy' };
+// Her calmer moves get many more pictures, so that they are smooth. They are drawn a little later, when nobody is waiting.
+// swing: goes back and forth between two ends, so one way is enough. dance: the same dance as in every other game.
+const MORE = { idle: [22, true], dance: [30], swim: [18], run: [20], cheer: [12, true], float: [10, true] };
+const DANCE = [1, (t) => { const o = Merfolk.prototype.pose.call({ mode: 'dance', phase: 0 }, (t * 2) / 2.1); return { ...o, hy: o.hy + 24 }; }];
+const MOOD = { dance: 'happy', hurt: 'oh', float: 'oh', cheer: 'happy', spin: 'happy', up: 'happy' };
 export const HER = 0.335; // how big she is drawn: pixels in the world for each unit of the puppet
 export async function mermaid(look, k) {
   const out = {}, rig = new Merfolk(playerLook(look)), jobs = []; rig.phase = 1.2; rig.svg.setAttribute('viewBox', '-200 -420 400 540'); const W = 400 * HER * k, H = 540 * HER * k; rig.svg.setAttribute('width', W); rig.svg.setAttribute('height', H); rig.p.shadow.remove(); rig.p.shadow = { setAttribute() {} };
   // look the way she is going
   for (const e of rig.eyes) { const g = e.parentNode; g.setAttribute('transform', g.getAttribute('transform').replace(/translate\(([-\d.]+)/, (_, x) => `translate(${+x + 6}`)); } rig.p.mouth.setAttribute('transform', 'translate(7 0)'); rig.p.brow.setAttribute('transform', 'translate(6 0)'); rig.p.brow.setAttribute('stroke-width', '4'); rig.p.extra.setAttribute('transform', 'translate(6 0)'); const loose = [rig.p.hb.innerHTML, rig.p.hf.innerHTML];
-  for (const [name, [n, f]] of Object.entries(POSES)) { out[name] = []; for (let i = 0; i < n; i++) { rig.pose = () => f(n > 1 ? i / n : 0); rig.setMood(MOOD[name] || 'smile'); rig.update(1); const o = rig.pose(), at = rig.p.head.getAttribute('transform') + ' scale(1.46)'; for (const q of ['head', 'hb']) rig.p[q].setAttribute('transform', at); rig.p.hb.innerHTML = loose[0]; rig.p.hf.innerHTML = loose[1]; comb(rig.p.hb, o.hair, o.lift || 0); comb(rig.p.hf, o.hair * 0.4, (o.lift || 0) * 0.5); const s = new XMLSerializer().serializeToString(rig.svg); jobs.push(load(s).then((img) => { const c = canvas(W, H); c.getContext('2d').drawImage(img, 0, 0, W, H); out[name][i] = c; })); } }
-  await Promise.all(jobs); return { frames: out, w: 400 * HER, h: 540 * HER, ox: 200 * HER, oy: 420 * HER };
+  const paint = (name, f, t) => { rig.pose = () => f(t); rig.setMood(MOOD[name] || 'smile'); rig.update(1); const o = rig.pose(), at = rig.p.head.getAttribute('transform') + ' scale(1.46)'; for (const q of ['head', 'hb']) rig.p[q].setAttribute('transform', at); rig.p.hb.innerHTML = loose[0]; rig.p.hf.innerHTML = loose[1]; comb(rig.p.hb, o.hair, o.lift || 0); comb(rig.p.hf, o.hair * 0.4, (o.lift || 0) * 0.5); return load(new XMLSerializer().serializeToString(rig.svg)).then((img) => { const c = canvas(W, H); c.getContext('2d').drawImage(img, 0, 0, W, H); return c; }); };
+  for (const [name, [n, f]] of Object.entries(POSES)) { out[name] = []; for (let i = 0; i < n; i++) jobs.push(paint(name, f, n > 1 ? i / n : 0).then((c) => (out[name][i] = c))); }
+  let busy = false; const smooth = async () => { if (busy) return; busy = true; for (const [name, [n, swing]] of Object.entries(MORE)) { const f = (POSES[name] || DANCE)[1], list = []; for (let i = 0; i < n; i++) { list.push(await paint(name, f, swing ? Math.asin(-1 + (2 * i) / (n - 1)) / (2 * PI) : i / n)); await new Promise((r) => setTimeout(r, 4)); } list.swing = swing; out[name] = list; } };
+  await Promise.all(jobs); return { smooth, frames: out, w: 400 * HER, h: 540 * HER, ox: 200 * HER, oy: 420 * HER };
 }

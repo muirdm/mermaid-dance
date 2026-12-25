@@ -1,87 +1,101 @@
 {
 "cake-who-king": {
-"key": "f|今天是国王的生日。",
+"key": "f|jin1tian1shi4guo2wang2de5sheng1ri4|今天是国王的生日。",
 "off": 0,
+"tone": 0,
 "heard": "今天是国王的生日",
-"len": 2.56
+"len": 1.95
 },
 "cake-who-grandma": {
-"key": "f|今天是奶奶的生日。",
-"off": 0,
-"heard": "今天是奶奶的生日",
-"len": 2.51
+"key": "f|jin1tian1shi4nai3nai5de5sheng1ri4|今天是奶奶的生日。",
+"off": 1,
+"tone": 0,
+"heard": "今天是奶聂的生日",
+"len": 2.35
 },
 "cake-who-pig": {
-"key": "f|今天是小猪的生日。",
+"key": "f|jin1tian1shi4xiao3zhu1de5sheng1ri4|今天是小猪的生日。",
 "off": 0,
+"tone": 0,
 "heard": "今天是小猪的生日",
-"len": 2.52
+"len": 2.18
 },
 "cake-who-dino": {
-"key": "f|今天是恐龙的生日。",
+"key": "f|jin1tian1shi4kong3long2de5sheng1ri4|今天是恐龙的生日。",
 "off": 0,
+"tone": 0,
 "heard": "今天是恐龙的生日",
-"len": 2.55
+"len": 2.51
 },
 "cake-who-teacher": {
-"key": "f|今天是老师的生日。",
+"key": "f|jin1tian1shi4lao3shi1de5sheng1ri4|今天是老师的生日。",
 "off": 0,
+"tone": 0,
 "heard": "今天是老师的生日",
-"len": 2.51
+"len": 2.24
 },
 "cake-who-princess": {
-"key": "f|今天是公主的生日。",
+"key": "f|jin1tian1shi4gong1zhu3de5sheng1ri4|今天是公主的生日。",
 "off": 0,
+"tone": 0,
 "heard": "今天是公主的生日",
-"len": 2.51
+"len": 2.44
 },
 "cake-adj-big": {
-"key": "m|大家做了一个很大的蛋糕。",
+"key": "m|da4jia1zuo4le5yi2ge4hen3da4de5dan4gao1|大家做了一个很大的蛋糕。",
 "off": 0,
+"tone": 0,
 "heard": "大家做了一个很大的蛋糕",
-"len": 2.53
+"len": 2.81
 },
 "cake-adj-small": {
-"key": "m|大家做了一个很小的蛋糕。",
+"key": "m|da4jia1zuo4le5yi2ge4hen2xiao3de5dan4gao1|大家做了一个很小的蛋糕。",
 "off": 0,
+"tone": 0,
 "heard": "大家做了一个很小的蛋糕",
-"len": 2.58
+"len": 2.43
 },
 "cake-adj-stinky": {
-"key": "m|大家做了一个很臭的蛋糕。",
+"key": "m|da4jia1zuo4le5yi2ge4hen3chou4de5dan4gao1|大家做了一个很臭的蛋糕。",
 "off": 0,
+"tone": 0,
 "heard": "大家做了一个很臭的蛋糕",
-"len": 2.52
+"len": 2.41
 },
 "cake-adj-yummy": {
-"key": "m|大家做了一个很香的蛋糕。",
+"key": "m|da4jia1zuo4le5yi2ge4hen3xiang1de5dan4gao1|大家做了一个很香的蛋糕。",
 "off": 0,
+"tone": 0,
 "heard": "大家做了一个很香的蛋糕",
 "len": 2.51
 },
 "cake-adj-tall": {
-"key": "m|大家做了一个很高的蛋糕。",
+"key": "m|da4jia1zuo4le5yi2ge4hen3gao1de5dan4gao1|大家做了一个很高的蛋糕。",
 "off": 0,
+"tone": 0,
 "heard": "大家做了一个很高的蛋糕",
-"len": 2.53
+"len": 2.39
 },
 "cake-adj-ugly": {
-"key": "m|大家做了一个很丑的蛋糕。",
+"key": "m|da4jia1zuo4le5yi2ge4hen2chou3de5dan4gao1|大家做了一个很丑的蛋糕。",
 "off": 0,
+"tone": 0,
 "heard": "大家做了一个很丑的蛋糕",
-"len": 2.57
+"len": 2.37
 },
 "cake-in-sock": {
-"key": "f|蛋糕里有一只臭袜子！",
+"key": "f|dan4gao1li2you3yi4zhi1chou4wa4zi5|蛋糕里有一只臭袜子！",
 "off": 0,
-"heard": "蛋糕里有一只臭袜子",
-"len": 2.74
+"tone": 0,
+"heard": "但高里有一只臭袜子",
+"len": 2.53
 },
 "cake-in-poop": {
-"key": "f|蛋糕里有一坨大便！",
+"key": "f|dan4gao1li2you3yi4tuo2da4bian4|蛋糕里有一坨大便！",
 "off": 0,
-"heard": "蛋糕里有一坨大便",
-"len": 2.49
+"tone": 0,
+"heard": "但高黎有一坨大便",
+"len": 2.38
 },
 "cake-in-booger": {
 "key": "f|蛋糕里有很多鼻屎！",
@@ -2614,83 +2628,95 @@
 "len": 2.1
 },
 "w-751f65e5": {
-"key": "f|生日",
+"key": "f|sheng1ri4|生日",
 "off": 0,
+"tone": 0.23,
 "heard": "生日",
-"len": 0.82
+"len": 1.1
 },
 "w-86cb7cd5": {
-"key": "f|蛋糕",
+"key": "f|dan4gao1|蛋糕",
 "off": 0,
+"tone": 0.02,
 "heard": "蛋糕",
-"len": 0.86
-},
-"w-4eca5929": {
-"key": "f|今天",
-"off": 0,
-"heard": "今天",
-"len": 0.94
-},
-"w-662f": {
-"key": "f|是",
-"off": 0,
-"heard": "是",
-"len": 0.54
-},
-"w-56fd738b": {
-"key": "f|国王",
-"off": 0,
-"heard": "国王",
 "len": 0.84
 },
+"w-4eca5929": {
+"key": "f|jin1tian1|今天",
+"off": 0,
+"tone": 0.53,
+"heard": "今天",
+"len": 1.38
+},
+"w-662f": {
+"key": "f|shi4|是",
+"off": 0,
+"tone": 0.0,
+"heard": "是",
+"len": 0.5
+},
+"w-56fd738b": {
+"key": "f|guo2wang2|国王",
+"off": 0,
+"tone": 0.21,
+"heard": "国王",
+"len": 0.59
+},
 "w-7684": {
-"key": "f|的",
-"off": 2,
-"heard": "记得",
-"len": 0.61,
-"best": 1
+"key": "f|de5|的",
+"off": 0,
+"tone": 0.0,
+"heard": "的",
+"len": 1.66
 },
 "w-59765976": {
-"key": "f|奶奶",
-"off": 0,
-"heard": "奶奶",
-"len": 1.02
+"key": "f|nai3nai5|奶奶",
+"off": 1,
+"tone": 0.05,
+"heard": "奶酪",
+"len": 0.91
 },
 "w-5c0f732a": {
-"key": "f|小猪",
+"key": "f|xiao3zhu1|小猪",
 "off": 0,
+"tone": 0.01,
 "heard": "小猪",
-"len": 0.83
+"len": 0.75
 },
 "w-60509f99": {
-"key": "f|恐龙",
+"key": "f|kong3long2|恐龙",
 "off": 0,
-"heard": "空龙",
-"len": 0.93
+"tone": 0.2,
+"heard": "恐龙",
+"len": 0.85
 },
 "w-80015e08": {
-"key": "f|老师",
+"key": "f|lao3shi1|老师",
 "off": 0,
-"heard": "老失",
-"len": 0.82
+"tone": 0.02,
+"heard": "老师",
+"len": 0.69
 },
 "w-516c4e3b": {
-"key": "f|公主",
+"key": "f|gong1zhu3|公主",
 "off": 0,
+"tone": 0.2,
 "heard": "公主",
-"len": 0.89
+"len": 0.66
 },
 "w-59275bb6": {
-"key": "f|大家",
+"key": "f|da4jia1|大家",
 "off": 0,
+"tone": 0.42,
 "heard": "大家",
-"len": 0.87
+"len": 0.67
 },
 "w-505a": {
-"key": "f|做",
+"key": "f|zuo4|做",
 "off": 0,
+"tone": 0.0,
 "heard": "做",
-"len": 0.63
+"len": 0.56
 },
 "w-4e86": {
 "key": "f|了",

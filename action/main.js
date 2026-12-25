@@ -9,7 +9,7 @@ import { THINGS, SLOTS } from '../js/wardrobe.js';
 import { HAIRSTYLES, PATTERNS, FINS } from '../js/rig.js';
 import { play } from './sfx.js';
 import { save, persist } from '../js/store.js';
-import { $, h, btn, panel, first, sounds, maker, playBtn, corners, portrait } from '../js/ui.js';
+import { $, h, btn, panel, first, sounds, maker, playBtn, corners, portrait, chaptersBtn } from '../js/ui.js';
 import { go as travel } from '../js/boot.js';
 import * as audio from '../js/audio.js';
 import { fill } from '../js/full.js';
@@ -28,28 +28,30 @@ function show(node, { cls = '', esc = null } = {}) { ov.className = cls; ov.repl
 function hide() { ov.hidden = true; ov.replaceChildren(); onEsc = null; }
 function toast(t, ms = 4200) { const x = $('#toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (x.hidden = true), ms); }
 const K = (...k) => h('dt', {}, k.map((x) => h('kbd', {}, x)));
+const either = (a, b) => h('dt', {}, a.map((x) => h('kbd', {}, x)), h('i', {}, 'or'), b.map((x) => h('kbd', {}, x)));
 const controls = () => h('dl', { class: 'keys' }, ...(touching() ? [K('Stick'), h('dd', {}, 'Move and swim. Pull it down when you are up high, to drop like a stone'), K('Jump'), h('dd', {}, 'Tap it again in the air to jump twice'), K('Spin'), h('dd', {}, 'It hits everything around you'), K('Bubble'), h('dd', {}, 'Catches anybody it touches')] : stage.pad ? [K('Stick'), h('dd', {}, 'Move and swim'), K('A'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('Y'), h('dd', {}, 'Blow a bubble'), K('Down'), h('dd', {}, 'Up high: drop like a stone'), K('Back'), h('dd', {}, 'Your mermaid: hats, hair, shells and pearls')]
-  : [K('\u2190', '\u2192'), h('dd', {}, 'Move. Use all four arrows to swim'), K('Space'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('C'), h('dd', {}, 'Blow a bubble'), K('\u2193'), h('dd', {}, 'Up high: drop like a stone'), K('E'), h('dd', {}, 'Your mermaid: hats, hair, shells and pearls')]));
-const dress = async () => { const k = stage.k * 1.05 * (level.big || 1); stage.her[0] = await mermaid(save.look, k); stage.dressed = k; mine.redraw(); };
-const player = () => { const o = { hearts: FEEL.hearts, magnet: 46, clip: FEEL.bubbles, bouncy: 1, reach: FEEL.spinR }; for (const k of ['hat', 'ears', 'back']) Object.assign(o, PERK[save.look?.[k]] || {}); return o; };
+  : [either(['\u2190', '\u2192'], ['A', 'D']), h('dd', {}, 'Move. Use all four to swim'), either(['Space'], ['Z']), h('dd', {}, 'Jump. Press it again in the air to jump twice'), either(['X'], ['J']), h('dd', {}, 'Spin. It hits everything around you'), either(['C'], ['K']), h('dd', {}, 'Blow a bubble'), either(['\u2193'], ['S']), h('dd', {}, 'Up high: drop like a stone'), K('E'), h('dd', {}, 'Your mermaid: hats, hair, shells and pearls')]));
+const dress = async () => { const k = stage.k * 1.05 * (level.big || 1); stage.her[0] = await mermaid(save.look, k); stage.dressed = k; mine.redraw(); stage.her[0].smooth(); };
+const player = () => { const o = { hearts: FEEL.hearts, magnet: 46, clip: FEEL.bubbles, bouncy: 1, reach: FEEL.spinR }; for (const k of ['hat', 'ears', 'back', 'waist', 'hands']) Object.assign(o, PERK[save.look?.[k]] || {}); return o; };
 // She changed something: the perks change with it, and she is drawn again.
 const changed = () => { const p = me(), o = player(), full = p.hearts === p.max; Object.assign(p, { magnet: o.magnet, max: o.hearts, clip: o.clip, bouncy: o.bouncy, reach: o.reach }); p.hearts = full ? p.max : Math.min(p.max, p.hearts); p.ammo = Math.min(p.ammo, p.clip); return dress(); };
 // Something new. She puts it on straight away, unless she is already wearing something there.
 function find(id, x, y) {
-  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); audio.fanfare(); if (!{ style: HAIRSTYLES, pattern: PATTERNS, fin: FINS }[t.slot] && !save.look?.[t.slot]) { save.look = { ...save.look, [t.slot]: id }; persist(); changed(); } toast(`New ${{ hat: 'hat', ears: 'ears', back: 'tail or wings', style: 'hair', pattern: 'pattern', fin: 'tail fin' }[t.slot]}: ${t.name}`, 3600); return true;
+  if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); audio.fanfare(); if (!{ style: HAIRSTYLES, pattern: PATTERNS, fin: FINS }[t.slot] && !save.look?.[t.slot]) { save.look = { ...save.look, [t.slot]: id }; persist(); changed(); } toast(`${{ hat: 'New hat', ears: 'New ears', back: 'For your back', waist: 'For your waist', hands: 'New gloves', style: 'New hair', pattern: 'New pattern', fin: 'New tail fin' }[t.slot]}: ${t.name}`, 3600); return true;
 }
 const me = () => w.players[0];
 // Things that are earned. Every one counts something she does, for as long as it takes.
 function count(k, n = 1, top = false) { const f = (prog.feats ||= {}); f[k] = top ? Math.max(f[k] || 0, n) : (f[k] || 0) + n; const got = Object.keys(THINGS).filter((id) => THINGS[id].feat?.[0] === k && f[k] >= THINGS[id].feat[1] && !prog.own.includes(id)); keep(); got.forEach((id, i) => setTimeout(() => find(id, me().x, me().y - 60), 900 + i * 3800)); }
 const recount = () => count('chests', prog.chests.length, true);
 // What has happened on this trip, and in this fight. The dares look at these.
-let trip = {}, fight = {};
+let trip = {}, fight = {}, still = 0;
 
 function start(from = null) {
-  trip = { whole: !from, hurt: false, beat: 0, row: 0 }; fight = {};
+  trip = { whole: !from, hurt: false, beat: 0, row: 0, heads: 0, boings: 0 }; fight = {}; still = 0;
   w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.size(); stage.follow(w, p, 0, true); music.at('play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
 }
-const inCove = () => level.id === 'cove', boss = () => { const c = level.clams.at(-1); return { x: c.x, y: c.y }; };
+const inCove = () => level.id === 'cove', lastClam = (id) => { const c = LEVELS[id].clams.at(-1); return { x: c.x, y: c.y }; };
+const TRIPS = [{ id: '1-1', name: 'Low Tide', pic: 'boat0', boss: 'Claude', face: 'claudehappy', open: () => true }];
 // Go somewhere: a level, or a spot in this one. With a quick fade, so that nobody gets dizzy.
 function enter(id, from = null) { fade(() => { level = LEVELS[id]; start(from); hide(); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); document.activeElement?.blur(); if (id === '1-1' && !from) stage.word(me().x + 120, me().y - 190, 'Low Tide', '#ffe9a8'); }); }
 function fade(then) { host.classList.add('dim'); setTimeout(() => { then(); setTimeout(() => host.classList.remove('dim'), 60); }, 260); }
@@ -67,7 +69,12 @@ function things() {
 }
 function pause() {
   if (mode !== 'play' && mode !== 'pause') return; if (inCove()) return settings(resume); mode = 'pause'; keysUp(); $('#toast').hidden = true;
-  show([panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, playBtn(resume), btn('Back to the last clam', () => { resume(); w.back(me()); }, 'go soft'), prog.won['1-1'] ? btn('Go to the boss', () => enter('1-1', boss()), 'go soft') : null), controls()), ...corners(toCove, () => settings(pause))], { esc: resume });
+  show([panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, playBtn(resume), btn('Back to the last clam', () => { resume(); w.back(me()); }, 'go soft'), chaptersBtn(() => chapters(pause))), controls()), ...corners(toCove, () => settings(pause))], { esc: resume });
+}
+// Every level, and whoever lives at the end of it. She can go back to anywhere she has already finished.
+function chapters(back) {
+  mode = 'pause'; const go = (label, pic, fn, off) => h('button', { class: 'go soft spot1', type: 'button', disabled: off, 'aria-label': label, title: off ? 'Not yet' : label, onclick: () => { audio.wake(); fn(); } }, icon(pic, 46), h('span', {}, label));
+  show([panel('wide', h('h1', {}, 'Chapters'), h('ul', { class: 'trips' }, TRIPS.map((t) => h('li', {}, h('b', {}, t.name), go('From the start', t.pic, () => enter(t.id), !t.open()), go(t.boss, t.face, () => enter(t.id, lastClam(t.id)), !prog.won[t.id]), h('span', { class: 'seen' }, icon('pearl', 26), `${(prog.pearls[t.id] || []).length} of ${LEVELS[t.id].pearls}`, prog.best[t.id] ? h('em', {}, `Best time: ${Math.floor(prog.best[t.id] / 60)}:${String(prog.best[t.id] % 60).padStart(2, '0')}`) : null)))), h('div', { class: 'row' }, btn('Back', back, 'linkish'))), ...corners(toCove, () => settings(() => chapters(back)))], { esc: back });
 }
 // Sound for everybody, and a few things for parents. One code carries the progress in every game.
 const PRE = 'mermaid-', packed = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(PRE)).map((k) => [k, localStorage.getItem(k)])))))), unpack = (t) => { const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)))), all = Object.entries(d); if (!all.length || all.some(([k, v]) => !k.startsWith(PRE) || typeof v !== 'string' || typeof JSON.parse(v) !== 'object')) throw 0; return all; };
@@ -77,7 +84,7 @@ function settings(done) {
   show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), p('There are no accounts, no ads, and no chat. Progress is saved only in this browser. The game for two is the only one that connects to anybody, and only to a friend you invite.'), p('Each game has its own page like this one, with what it teaches and how she is doing.'), h('h2', {}, 'Move all progress to another device'), p('Copy the save code here, then paste it into the same box on the other device.'), box, row, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done });
 }
 function finish() {
-  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (trip.whole) { if (clock < 240) count('fast'); if (!trip.hurt) count('unhurt'); if (!trip.beat) count('gentle'); } if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); keep(); mode = 'end'; stats.hidden = true;
+  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (trip.whole) { if (clock < 240) count('fast'); if (!trip.hurt) count('unhurt'); if (!trip.beat) count('gentle'); if (p.shells >= 150) count('rich'); if (p.shells < 20) count('poor'); } if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); keep(); mode = 'end'; stats.hidden = true;
   show(panel('small', h('h1', {}, 'You got past Low Tide!'), h('p', {}, 'Claude waves with both claws until you are out of sight.'), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, `Time: ${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`)),
     h('div', { class: 'row mid' }, first(btn('Back to the cove', toCove)), btn('Play again', () => enter('1-1'), 'go soft'))), { esc: toCove });
 }
@@ -116,16 +123,16 @@ const stuck = () => { if (!w.told) { w.told = true; line('biscuit', 'He is stuck
 function react(e) {
   const p = me(), s = stage; play(e);
   switch (e.e) {
-    case 'boing': if (++trip.row === 3) count('row3'); break; case 'flat': if (e.n > 1) count('flat2'); break;
+    case 'boing': if (++trip.row === 3) count('row3'); if (e.t === 'urchin') count('urchin'); if (e.t === 'gull' && e.st === 'swoop') count('gull'); break; case 'sponge': trip.boings = trip.sponge === e.x ? trip.boings + 1 : 1; trip.sponge = e.x; if (trip.boings === 6) count('sponge6'); break; case 'dive': trip.from = e.y; break; case 'stomp': if (++trip.heads === 3) count('head3'); break; case 'spin': fight.spun = true; break; case 'flat': if (e.n > 1) count('flat2'); break;
     case 'jump': s.burst(e.x, e.y, 6, { c: WET, s: 150, a: -1.57, w: 2.6, z: 5, len: 0.35 }); break;
     case 'double': s.burst(e.x, e.y, 14, { c: WET, s: 260, a: 1.57, w: 2.4, z: 7, len: 0.45 }); s.burst(e.x, e.y, 1, { c: '#e9fdff', s: 0, g: 0, z: 30, len: 0.25, ring: true }); break;
-    case 'land': trip.row = 0; if (e.v > 420) s.burst(e.x, e.y, 6, { c: WET, s: 160, a: -1.57, w: 2.8, z: 5, len: 0.3 }); break;
-    case 'thud': trip.row = 0; s.shake = 9; s.burst(e.x, e.y, 18, { c: WET, s: 330, a: -1.57, w: 3, z: 8 }); break;
+    case 'land': trip.row = trip.heads = trip.boings = 0; if (e.v > 420) s.burst(e.x, e.y, 6, { c: WET, s: 160, a: -1.57, w: 2.8, z: 5, len: 0.3 }); break;
+    case 'thud': trip.row = trip.heads = trip.boings = 0; if (e.y - trip.from >= 460) count('deep'); s.shake = 9; s.burst(e.x, e.y, 18, { c: WET, s: 330, a: -1.57, w: 3, z: 8 }); break;
     case 'splash': trip.row = 0; s.burst(e.x, e.y, e.big ? 20 : 9, { c: WET, s: e.big ? 380 : 220, a: -1.57, w: 1.7, z: 8, len: 0.6 }); break;
     case 'kick': s.burst(e.x, e.y - 10, 5, { c: '#e9fdff', s: 80, g: -200, z: 6, len: 0.6, ring: true }); break;
     case 'smash': s.smashed(e.x); s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 9, { c: SANDY, s: 280, z: 10, len: 0.7, r: 30 }); break;
     case 'beat': if (!w.boss) trip.beat++; s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 12, { c: GOLD, s: 330, z: 8, len: 0.45 }); break;
-    case 'caught': if (e.n > 2) count('catch3'); s.burst(e.x, e.y, 6, { c: '#e9fdff', s: 120, g: -60, z: 6, ring: true }); break; case 'pop': s.burst(e.x, e.y, 5, { c: '#e9fdff', s: 130, g: 0, z: 4, len: 0.25 }); break;
+    case 'caught': if (e.n > 2) count('catch3'); if (w.things.filter((o) => o.called && o.bub).length > 1) count('helpers'); if (e.t === 'gull' && e.st === 'swoop') count('swoop'); s.burst(e.x, e.y, 6, { c: '#e9fdff', s: 120, g: -60, z: 6, ring: true }); break; case 'pop': s.burst(e.x, e.y, 5, { c: '#e9fdff', s: 130, g: 0, z: 4, len: 0.25 }); break;
     case 'knock': s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 10, { c: GOLD, s: 300, z: 6, len: 0.35 }); s.word(e.x, e.y - 30, 'Return to sender!', '#ffe9a8'); break;
     case 'ouch': trip.hurt = fight.hurt = true; s.shake = 10; s.flash = 0.7; s.burst(e.x, e.y, 10, { c: ['#ff5d7e', '#fff'], s: 280, z: 7 }); break;
     case 'got': if (e.t === 'pearl') { prog.pearls[level.id] = [...w.got.pearls]; keep(); s.word(e.x, e.y - 40, `Pearl ${w.got.pearls.size} of ${level.pearls}`, '#cfe4ff'); if (w.got.pearls.size === level.pearls) setTimeout(() => mode === 'play' && find('cat', me().x, me().y - 110), 900); s.burst(e.x, e.y - 20, 16, { c: ['#cfe4ff', '#ffc6e4', '#fff'], s: 260, z: 7, len: 0.6 }); } else s.burst(e.x, e.y - 12, 4, { c: e.t === 'heart' ? '#ff5d7e' : '#ff8fb8', s: 130, z: 4, len: 0.25 }); break;
@@ -133,15 +140,16 @@ function react(e) {
     case 'chest': s.burst(e.x, e.y, 26, { c: GOLD, s: 380, z: 8, len: 0.9 }); prog.chests = [...w.got.chests]; keep(); find(e.gives, e.x, e.y); count('chests', prog.chests.length, true); break;
     case 'squawk': s.word(e.x, e.y - 50, 'SQUAWK!', '#fff'); break;
     case 'say': line(e.who, e.text, e.at); if (e.who === 'knock') play({ e: 'door' }); else audio.speak(e.text, e.who); break;
-    case 'boss': fight = {}; s.shake = 16; music.at('playboss'); foe.hidden = false; line('claude', 'WHO is standing on my lawn?', [w.L.boss.x / T - 0.5, w.L.boss.y / T - 4], 0.5); break;
+    case 'tell': if (e.st === 'throw') fight.thrown = 0; break;
+    case 'boss': fight = { t: clock }; s.shake = 16; music.at('playboss'); foe.hidden = false; line('claude', 'WHO is standing on my lawn?', [w.L.boss.x / T - 0.5, w.L.boss.y / T - 4], 0.5); break;
     case 'slam': stuck(); s.shake = 15; s.burst(e.x, e.y, 22, { c: SANDY, s: 420, a: -1.57, w: 2.8, z: 11, len: 0.6 }); s.word(e.x, e.y - 120, 'Stuck!', '#ffe9a8'); break;
     case 'bonk': if (w.boss?.soft) stuck(); s.shake = 12; s.word(e.x, e.y - 90, 'Bonk!', '#fff'); s.burst(e.x, e.y, 12, { c: SANDY, s: 300, z: 9 }); break;
-    case 'bosshit': if (!e.nut) fight.other = true; s.shake = 9; s.burst(e.x, e.y, 16, { c: GOLD, s: 380, z: 9 }); clinks = -9; break;
+    case 'bosshit': if (!e.nut) fight.other = true; else if (++fight.thrown === 2) count('twonuts'); s.shake = 9; s.burst(e.x, e.y, 16, { c: GOLD, s: 380, z: 9 }); clinks = -9; break;
     case 'crack': s.shake = 22; s.flash = 0.6; s.burst(e.x, e.y, 34, { c: ['#b5562f', '#8a3a1f', '#f2d2a2'], s: 520, z: 14, len: 1 }); s.word(e.x, e.y - 80, e.part === 1 ? 'My window!' : 'My ROOF!', '#ffe9a8'); break;
     case 'clink': s.burst(e.x, e.y, 5, { c: '#fff', s: 220, z: 4, len: 0.25 }); if (w.boss && ++clinks === 3) line('biscuit', 'His boat is too hard! Wait until he gets stuck.'); break;
-    case 'won': s.shake = 24; s.flash = 1; s.burst(e.x, e.y, 60, { c: ['#b5562f', '#f2d2a2', '#ffd45e', '#ff8fb8'], s: 640, z: 14, len: 1.3 }); foe.hidden = true; music.at('play'); if (!fight.hurt) count('noscratch'); if (!fight.other) count('nuts'); if (p.hearts === 1) count('last'); break;
+    case 'won': s.shake = 24; s.flash = 1; s.burst(e.x, e.y, 60, { c: ['#b5562f', '#f2d2a2', '#ffd45e', '#ff8fb8'], s: 640, z: 14, len: 1.3 }); foe.hidden = true; music.at('play'); if (!fight.hurt) count('noscratch'); if (!fight.other) count('nuts'); if (!fight.spun) count('nospin'); if (clock - fight.t < 50) count('quick'); if (p.hearts === 1) count('last'); break;
     case 'open': { const g = w.guest, at = [g.x / T - 0.5, g.y / T - 3.8]; line('claude', 'A teacup! It has a HANDLE.', at); line('claude', 'Your sea? I heard the plug go. Somebody was knocking on it first. From underneath.', at, 3.6); break; }
-    case 'wake': s.burst(e.x, e.y, 14, { c: GOLD, s: 280, z: 7 }); s.word(e.x, e.y - 40, ['', 'Awake!', 'And another!', 'One more!', 'Everybody up!'][e.n], '#ffe9a8'); break;
+    case 'wake': if (e.n === 4 && !w.miss) count('wise'); s.burst(e.x, e.y, 14, { c: GOLD, s: 280, z: 7 }); s.word(e.x, e.y - 40, ['', 'Awake!', 'And another!', 'One more!', 'Everybody up!'][e.n], '#ffe9a8'); break;
     case 'grumble': s.shake = 5; s.word(e.x, e.y - 40, 'Zzzz...', '#e9fdff'); if (!w.hint1 && e.miss >= 2) { w.hint1 = true; line('biscuit', 'They all nodded off again! Maybe they have to wake up in the right ORDER.'); } else if (!w.hint2 && e.miss >= 4) { w.hint2 = true; line('biscuit', 'There is something up there. I cannot quite see it from down here.'); } else if (!w.hint3 && e.miss >= 7) { w.hint3 = true; line('biscuit', 'In the painting, who got to the sea first?'); } break;
     case 'yawn': s.word(e.x, e.y - 40, 'Yaaawn', '#cfe4ff'); break; case 'rap': s.shake = 3; s.burst(e.x, e.y, 6, { c: GOLD, s: 180, z: 5 }); break; case 'appear': s.burst(e.x, e.y - 30, 24, { c: GOLD, s: 340, z: 8, len: 0.8 }); break;
     case 'opened': s.smashed(e.x); s.shake = 12; s.burst(e.x, e.y, 5, { c: ['#9a90ad', '#b8afc8'], s: 240, z: 9, r: 30, len: 0.8 }); break;
@@ -172,7 +180,12 @@ function frame(now) {
   }
   const k = mode === 'play' ? left / DT : 1, all = movers(), real = all.map((o) => [o.x, o.y]); for (const o of all) if (o.px !== undefined && Math.hypot(o.x - o.px, o.y - o.py) < 60) { o.x = o.px + (o.x - o.px) * k; o.y = o.py + (o.y - o.py) * k; }
   const p = me(), b = stage.pal; const still = mode === 'pause' || mode === 'things'; if (!still) { const big = level.big || 1, tx = p.x - p.face * 66 * big, ty = p.y - (p.wet ? 74 : 104) * big + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
-  stage.draw(w, p, still ? 0 : dt); all.forEach((o, i) => { [o.x, o.y] = real[i]; }); if (mode === 'play') numbers();
+  stage.draw(w, p, still ? 0 : dt); all.forEach((o, i) => { [o.x, o.y] = real[i]; }); if (mode === 'play') numbers(); rest(p, mode === 'play' ? dt : 0);
+}
+// When she has been standing still for half a minute, her tail starts to dance. Somebody may be watching.
+function rest(p, dt) {
+  still = dt && p.state === 'idle' && p.ground && !w.over && !w.boss && Math.abs(p.vx) < 5 ? still + dt : dt ? 0 : still; stage.party = still > 30 && (still - 30) % 45 < 12; if (still < 33 || inCove() || trip.seen) return;
+  if (w.guest && Math.abs(w.guest.x - p.x) < 420) { trip.seen = true; count('ballet'); } else if (w.things.some((o) => o.who === 'kevin' && Math.hypot(o.x - p.x, o.y - p.y) < 170)) { trip.seen = true; count('kevin'); }
 }
 // If this computer cannot keep up, draw a little less sharply. Speed matters more than sharpness here.
 let slowly = 0, counted = 0; function pace(dt) { counted++; if (dt > 0.021) slowly++; if (counted < 150) return; const sharp = Math.min(stage.sharp || 2, window.devicePixelRatio || 1); if (slowly > 75 && sharp > 1) { prog.sharp = stage.sharp = Math.max(1, sharp - 0.5); keep(); } slowly = counted = 0; }

@@ -27,12 +27,14 @@ export const lineClip = (play, slot, pick) => [play, slot, ...slotsIn(play, slot
 export const askClip = (play, r, i) => `ask-${play}-${r}-${i}`, sayClip = (k) => `say-${k}`, url = (clip) => new URL(`./audio/${clip}.mp3`, import.meta.url).href;
 // The two storytellers take turns.
 export const reader = (play, i) => ((Object.keys(PLAYS).indexOf(play) + i) % 2 ? 'm' : 'f');
-const plain = (l) => l.map((x) => x.w || (/[“”]/.test(x.mark) ? '' : x.mark)).join('');
-export function clips() {
+const say1 = (l) => l.map((x) => x.w || (/[“”]/.test(x.mark) ? '' : x.mark)).join('');
+// raw: a list of words and marks, for the recorder, instead of one string.
+export function clips(raw) {
+  const plain = raw ? (l) => l.map((x) => x.w || x.mark) : say1;
   const out = [], seen = new Set(), use = (l) => l.forEach((x) => x.w && seen.add(x.w));
   for (const p in PLAYS) { use(title(p)); Object.keys(PLAYS[p].lines).forEach((slot, i) => { let sets = [{}]; for (const s of slotsIn(p, slot)) sets = sets.flatMap((a) => Object.keys(PLAYS[p].opts[s]).map((id) => ({ ...a, [s]: id }))); for (const a of sets) { const l = line(p, slot, { who: 'king', ...a }); use(l); if (PLAYS[p].lines[slot].includes('{ta}')) Object.values(TA).forEach((t) => seen.add(t)); out.push([lineClip(p, slot, a), reader(p, i), plain(l)]); } }); PLAYS[p].asks.forEach((a, r) => a.forEach((t, i) => { use(list(t)); out.push([askClip(p, r, i), r % 2 ? 'm' : 'f', plain(list(t))]); })); }
   audition.ears.forEach((e, i) => { use(e.words); out.push([e.clip, i % 2 ? 'm' : 'f', plain(e.words)]); }); audition.words.forEach((x) => seen.add(x.w)); audition.eyes.flat().forEach((x) => seen.add(x.w)); seen.add(audition.type);
   for (const k in SAY) { use(say(k).words); out.push([sayClip(k), SAY[k][0], plain(say(k).words)]); }
-  for (const w of seen) out.push([wordClip(w), 'f', w]); return out;
+  for (const w of seen) out.push([wordClip(w), 'f', raw ? [w] : w]); return out;
 }
 export const info = { id: 'zh', name: 'Mandarin', own: '中文', scripts: [['hans', 'Simplified'], ['hant', 'Traditional']], spell: 'pinyin', tag: { hans: 'zh-Hans', hant: 'zh-Hant' }, font: { name: 'Story Hanzi', file: new URL('./hanzi.woff2', import.meta.url).href } };
