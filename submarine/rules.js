@@ -12,7 +12,7 @@ export const roleOf = (S, seat) => ((VOYAGE[S.ch].beats.slice(0, S.i).filter((b)
 const cache = {};
 export function puzzle(S, solo) { const src = roundOf(S), K = KINDS[src.kind || beatAt(S).kind], id = `${S.ch}|${S.i}|${S.lvl.round}|${S.lvl.seed}|${!!solo}`; if (cache.id !== id) { cache.id = id; cache.d = { ...draw({ make: (r) => K.make(r, src.lv || 1, src) }, S.lvl.seed, K), solo: !!solo }; cache.K = K; } return cache; }
 export const begin = (ch = 0, i = 0) => land({ v: 1, key: 1, ch, i, q: [], fx: [0, []], lvl: null, done: false, card: false });
-function setup(S, round = 0, air = AIR) { S.lvl = { round, seed: Math.floor(Math.random() * 1e6), st: null, air, miss: 0, bad: [0, '', ''], nice: [0, ''], won: null }; S.lvl.st = puzzle(S).K.init(puzzle(S).d); }
+function setup(S, round = 0, air = AIR) { S.lvl = { round, seed: Math.floor(Math.random() * 1e6), st: null, air, miss: 0, asked: 0, bad: [0, '', ''], nice: [0, ''], won: null }; S.lvl.st = puzzle(S).K.init(puzzle(S).d); }
 // Skip along to the next thing that somebody has to look at.
 function land(S) { S.key++; S.ready = null; const names = []; S.lvl = null; if (S.q.length) return S; let b; while ((b = beatAt(S)) && QUIET.includes(b.t)) { if (b.t === 'fx') names.push(b.name); S.i++; } if (names.length) S.fx = [S.fx[0] + 1, names]; if (!b) { S.card = true; return S; } if (b.t === 'end') { S.done = true; S.card = true; return S; } if (b.t === 'level') setup(S); return S; }
 const next = (S) => { if (S.q.length) { S.q.shift(); if (!S.q.length) S.i++; } else S.i++; return land(S); };
@@ -26,7 +26,8 @@ export function play(S0, act, seat, now = Date.now(), solo = false) {
   if (act.t === 'word' && b.t === 'dance') { if (String(act.w).trim().toLowerCase().replace(/[^a-z]/g, '') === b.answer) return next(S); S.oops = [(S.oops?.[0] || 0) + 1]; return S; }
   if (!S.lvl || S.lvl.won) return null; const { d, K } = puzzle(S, solo), L = S.lvl;
   if (act.t === 'again') { L.st = K.init(d); S.key++; return S; }
-  if (act.t === 'skip') { if (L.miss < 4) return null; L.won = 'Never mind. Biscuit has hit it with a spoon, and it seems to be working now.'; return S; }
+  if (act.t === 'asked') { L.asked++; return S; }
+  if (act.t === 'skip') { if (L.miss < 4 && L.asked < 6) return null; L.won = 'Never mind. Biscuit has hit it with a spoon, and it seems to be working now.'; return S; }
   if (act.t !== 'move') return null; const role = roleOf(S, seat), r = K.act(d, L.st, act.a, role, now); if (!r) return null; L.st = r.st; if (r.nice) L.nice = [L.nice[0] + 1, r.nice];
   if (r.won) L.won = roundOf(S).win || b.win;
   if (r.bad) { L.miss++; L.air--; L.bad = [L.bad[0] + 1, ...r.bad]; if (L.air <= 0) { L.air = AIR; L.seed = (L.seed * 31 + 17) % 1e6; L.st = puzzle(S, solo).K.init(puzzle(S, solo).d); L.bad = [L.bad[0], 'Fwoomp! That was the last of the water. Your hair is completely flat.', 'Biscuit has filled the submarine up again. Here is a fresh one, with new numbers.']; S.key++; } }

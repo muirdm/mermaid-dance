@@ -38,7 +38,7 @@ const SAY = { bucket: 'It goes on your head, obviously.', bunny: 'Nobody has eve
 const me = () => w.players[0];
 
 function start(from = null) {
-  w = new World(level, { players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.follow(w, p, 0, true); music.at('play');
+  w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.follow(w, p, 0, true); music.at('play');
 }
 function go(from) { audio.wake(); stage.pin = null; start(from); hide(); mode = 'play'; stats.hidden = bag.hidden = false; document.activeElement?.blur(); if (!from) stage.word(me().x + 120, me().y - 190, 'Low Tide', '#ffe9a8'); }
 const boss = () => { const c = level.clams.at(-1); return { x: c.x, y: c.y }; };
@@ -115,6 +115,10 @@ function react(e) {
     case 'clink': s.burst(e.x, e.y, 5, { c: '#fff', s: 220, z: 4, len: 0.25 }); if (w.boss && ++clinks === 3) line('biscuit', 'His boat is too hard! Wait until he gets stuck.'); break;
     case 'won': s.shake = 24; s.flash = 1; s.burst(e.x, e.y, 60, { c: ['#b5562f', '#f2d2a2', '#ffd45e', '#ff8fb8'], s: 640, z: 14, len: 1.3 }); foe.hidden = true; music.at('play'); break;
     case 'open': { const g = w.guest, at = [g.x / T - 0.5, g.y / T - 3.8]; line('claude', 'A teacup! It has a HANDLE.', at); line('claude', 'Your sea? I heard the plug go. Somebody was knocking on it first. From underneath.', at, 3.6); break; }
+    case 'wake': s.burst(e.x, e.y, 14, { c: GOLD, s: 280, z: 7 }); s.word(e.x, e.y - 40, ['', 'Awake!', 'And another!', 'One more!', 'Everybody up!'][e.n], '#ffe9a8'); break;
+    case 'grumble': s.shake = 5; s.word(e.x, e.y - 40, 'Zzzz...', '#e9fdff'); if (!w.hint1 && e.miss >= 2) { w.hint1 = true; line('biscuit', 'They all nodded off again! Maybe they have to wake up in the right ORDER.'); } else if (!w.hint2 && e.miss >= 4) { w.hint2 = true; line('biscuit', 'Look at those footprints. They go all the way up the wall!'); } else if (!w.hint3 && e.miss >= 7) { w.hint3 = true; line('biscuit', 'In the painting, who got to the sea first?'); } break;
+    case 'opened': s.smashed(e.x); s.shake = 12; s.burst(e.x, e.y, 5, { c: ['#9a90ad', '#b8afc8'], s: 240, z: 9, r: 30, len: 0.8 }); break;
+    case 'lever': s.shake = 6; s.burst(e.x, e.y, 10, { c: WET, s: 260, z: 7 }); s.word(e.x, e.y - 50, e.high ? 'In it comes!' : 'Out it goes!', '#bff0f5'); break;
     case 'again': s.chunks.clear(); break; case 'calm': foe.hidden = true; clinks = 0; music.at('play'); s.says = []; break;
     case 'shut': s.shake = 5; setTimeout(() => { if (mode === 'play') finish(); }, 650); break;
     case 'empty': s.burst(e.x, e.y, 3, { c: '#e9fdff', s: 60, g: -40, z: 3, len: 0.3 }); break;

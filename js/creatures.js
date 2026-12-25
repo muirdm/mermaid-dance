@@ -9,6 +9,19 @@ const blush = (x, y, r = 8) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r *
 const line = (d, w = 4, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 const ART = {
+  pudding: ['0 0 200 230', `
+    <path d="M60 200 l-12 18 M84 208 l-6 18 M112 208 l6 18 M136 200 l12 18" fill="none" stroke="#e8708f" stroke-width="8" stroke-linecap="round"/>
+    <path d="M42 160 C40 122 66 104 98 104 C132 104 156 124 154 162 C152 196 128 212 98 212 C68 212 44 196 42 160Z" fill="#ff8fb8"/><path data-in="" d="M50 178 Q98 196 146 178 M58 194 Q98 208 138 194" fill="none" stroke="#e8708f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M44 150 C24 150 14 136 18 122 M152 150 C172 148 182 160 180 176" fill="none" stroke="#ff8fb8" stroke-width="11" stroke-linecap="round"/><path d="M180 176 C180 194 164 198 160 186" fill="none" stroke="#c9ced9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M12 84 C30 34 60 14 100 14 C142 14 172 36 188 84 C160 70 130 100 100 100 C70 100 40 70 12 84Z" fill="#23264f"/><path data-in="" d="M18 78 C42 68 70 92 100 92 C130 92 158 68 182 78" fill="none" stroke="#ffd45e" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="100" cy="50" r="15" fill="#fff"/><path d="M88 66 h24 v9 h-24z" fill="#fff"/><circle cx="94" cy="50" r="4" fill="${INK}"/><circle cx="106" cy="50" r="4" fill="${INK}"/>
+    ${eye(80, 134, 10)}${eye(116, 134, 10)}${line('M66 118 L90 124 M130 118 L108 124', 5)}${line('M84 164 Q98 154 112 164', 4.5)}${blush(64, 156, 9)}${blush(134, 156, 9)}`],
+  polly: ['0 0 200 190', `
+    <path d="M158 92 C182 62 198 62 196 82 C186 94 186 104 196 118 C194 138 176 134 156 112Z" fill="#ff9d2e"/><path d="M80 42 C94 10 132 8 144 36 L138 56Z" fill="#ffd45e"/><path d="M96 146 C100 170 124 176 134 160 L130 140Z" fill="#ffd45e"/>
+    <path d="M22 96 C26 54 66 34 108 38 C146 42 168 66 168 98 C168 130 138 152 104 152 C64 152 26 134 22 96Z" fill="#2fb7a3"/><path data-in="" d="M92 62 C104 82 104 114 92 134 M118 58 C132 82 132 114 118 140" fill="none" stroke="#ff8fb8" stroke-width="7" stroke-linecap="round"/>
+    <path d="M34 78 C12 78 2 96 14 118 C22 124 30 120 34 112 C44 104 44 88 34 78Z" fill="#ffc23d"/>${line('M10 102 Q24 100 36 104', 4)}
+    <path class="flap" style="transform-origin:104px 104px" d="M100 100 C122 92 138 104 136 124 C118 128 104 120 98 108Z" fill="#1f8a7c"/>${eye(62, 80, 12)}${line('M46 60 L72 66', 5)}${blush(70, 110, 9)}`],
+
   biscuit: ['-24 -6 280 160', `
     <g class="wag" style="transform-origin:26px 98px"><path d="M28 98 C10 84 -6 76 -16 80 C-8 90 -2 97 0 102 C-8 108 -14 118 -12 127 C4 125 18 113 30 104Z" fill="#4f86b8"/></g>
     <path d="M124 38 C122 16 104 4 90 3 C98 16 98 32 92 48Z" fill="#4f86b8"/>

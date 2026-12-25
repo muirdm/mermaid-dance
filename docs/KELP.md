@@ -13,7 +13,7 @@ Kelp exists to teach, so some things that would be handy at work are left out on
 ```
 # a note
 
-gold = 5                     # give a variable a value
+gold = 5                     # give a value a name
 gold = gold + 1              # change it
 say("I have ", gold)         # print, any number of things side by side
 
@@ -87,7 +87,7 @@ Conditions must be `true` or `false`. A `0` or an empty list is not "falsy"; tha
 
 You write types after a colon, in two places: each parameter of a function, and each part of a shape. If a function gives something back, its type goes after an arrow.
 
-Variables never need a type. A variable takes the type of its first value, and keeps it. `[]` takes its type from the first thing you add.
+Variables never need a type. A name takes the type of its first value, and keeps it. `[]` takes its type from the first thing you add.
 
 The whole program is checked before the first line runs, including functions that never get called. A function that promises an answer has to reach a `return` whichever way it goes. Making a shape means naming every part, in any order.
 

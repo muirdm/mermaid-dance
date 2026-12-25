@@ -1,7 +1,7 @@
 // The voyage of the Soggy Pickle. "one" is the player who opened the room, and "two" is their friend. {one} and {two} are their names.
 // Each level names a kind of puzzle and how hard it is. The numbers are new every time.
 import { s, n, pick, scene, cast, fx, gift, L } from '../js/kit.js';
-export const NAMES = { gladys: 'Gladys', sheldon: 'The giant squid', toasty: 'The toaster', grace: 'Admiral Grace', haggle: 'Haggle', bertha: 'Big Bertha', boing: 'Boing', kevin: 'Kevin', lettuce: 'Lettuce', goldie: 'Goldie', queen: 'Queen Wobble', clank: 'Captain Clank' };
+export const NAMES = { gladys: 'Gladys', sheldon: 'The giant squid', toasty: 'The toaster', grace: 'Admiral Grace', haggle: 'Haggle', bertha: 'Big Bertha', boing: 'Boing', kevin: 'Kevin', lettuce: 'Lettuce', goldie: 'Goldie', queen: 'Queen Wobble', clank: 'Captain Clank', pudding: 'Captain Pudding', polly: 'Polly' };
 const dance = (line, a, b, answer, clue) => ({ t: 'dance', line, a, b, answer, clue }), R = (kind, lv, more = {}) => ({ kind, lv, ...more });
 
 export const VOYAGE = [
@@ -20,8 +20,8 @@ export const VOYAGE = [
   s('biscuit', 'NOT THE HAIR!'),
   fx('shake'),
   s('gladys', 'Oh dear. Something has broken already. What a shame. I suppose you will have to stay and fix it.'),
-  L('p1', 'A whistling pipe', 'pipes', { lv: 1, npc: 'gladys', ask: 'It is one of the pipes. They have such moods.', win: 'Pop! The whistling stops. The pipe says thank you.' }),
-  L('d1', "The captain's uniform", 'dress', { lv: 1, npc: 'gladys', ask: 'We cannot sail without a captain. Ours is made of wax. Somebody has dressed him all wrong.', win: 'The wax captain looks magnificent. He has never lost a ship. He has never done anything at all.' }),
+  L('p1', 'Waking Gladys up', 'panel', { lv: 1, npc: 'gladys', ask: 'Nobody has touched those levers in years. I have quite forgotten what they do. One of them quacks.', win: 'Whirr, click, quack! Gladys gives a big stretch, and all of her rivets pop, one after another.' }),
+  L('d1', "The captain's uniform", 'dress', { lv: 2, npc: 'gladys', ask: 'We cannot sail without a captain. Ours is made of wax. Somebody has dressed him all wrong.', win: 'The wax captain looks magnificent. He has never lost a ship. He has never done anything at all.' }),
   s('gladys', 'Lovely. Now, the anchor. It takes two people, pulling at exactly the same time. The last crew never managed it. They are still in Tuesday.'),
   L('h1', 'Up with the anchor', 'heave', { lv: 1, npc: 'gladys', ask: 'Together, now. If one of you goes early, it falls on my foot. I have not got a foot. That is how heavy it is.', win: 'Clank, clank, clank, SPLOSH! The Soggy Pickle is moving!' }),
   n('There is a smell of burning. Something in the kitchen goes DING.'),
@@ -29,12 +29,40 @@ export const VOYAGE = [
   s('toasty', 'I AM THE CAPTAIN NOW.'),
   s('one', 'Is that... the toaster?'),
   s('gladys', 'He does this. He was top of his class. It was a class of toasters.'),
-  L('toaster', 'Boss: The toaster', 'pipes', { npc: 'toasty', ask: 'YOU WILL NEVER UNPLUG ME. I AM ON A SETTING THAT YOU DO NOT HAVE.', win: 'DING! Two slices of toast shoot out, and hit the ceiling. "OH," says the toaster, in a much smaller voice. "I FEEL A LOT BETTER. DOES ANYBODY WANT TOAST?"', rounds: [R('keypad', 1, { win: 'The first plug is out! His eyes go orange.' }), R('pipes', 1, { win: 'The steam is off! He is shaking crumbs everywhere.' }), R('heave', 1)] }),
+  L('toaster', 'Boss: The toaster', 'pipes', { npc: 'toasty', ask: 'YOU WILL NEVER UNPLUG ME. I AM ON A SETTING THAT YOU DO NOT HAVE.', win: 'DING! Two slices of toast shoot out, and hit the ceiling. "OH," says the toaster, in a much smaller voice. "I FEEL A LOT BETTER. DOES ANYBODY WANT TOAST?"', rounds: [R('panel', 2, { win: 'The first plug is out! His eyes go orange.' }), R('keypad', 1, { win: 'The steam is off! He is shaking crumbs everywhere.' }), R('heave', 1)] }),
   dance('We beat a TOASTER! Everybody dance! Mind the crumbs!', 'SAND', 'WICH', 'sandwich', 'Something that goes soggy.'),
 ] },
-/* 2 */ { id: 'outside', title: 'Something is out there', bg: 'sub', icon: 'bubble', idea: 'Strange songs in the deep', beats: [
+/* 2 */ { id: 'jail', title: 'Locked up', bg: 'sub', icon: 'lantern', idea: 'Pirates! And a very small captain', beats: [
   scene('sub', 'gladys'),
-  n('Day two. The sea outside the portholes has gone from blue to very blue to a sort of navy.'),
+  n('Day two. You are both fast asleep when there is a very loud BONK.'),
+  fx('boom'),
+  s('gladys', 'We seem to have visitors. They have not wiped their tails.'),
+  cast('pudding'),
+  s('pudding', 'HA HA! I am the DREAD PIRATE PUDDING! This is MY submarine now!'),
+  s('biscuit', 'You are very small.'),
+  s('pudding', 'I am NOT small. I am FAR AWAY.'),
+  pick(['Please may we have our submarine back?', ['pudding', 'No! But thank you for asking so nicely. Nobody ever does.']], ['That is a very big hat.', ['pudding', 'It is a NORMAL hat! Everybody ELSE has a small one!']], ['We have a toaster, and we are not afraid to use it.', ['pudding', 'I have MET your toaster. We are not speaking.']]),
+  s('pudding', 'LOCK THEM UP! In the jail! One in each cell, so that they cannot chat!'),
+  s('one', 'This submarine has a JAIL?'),
+  s('gladys', 'It was the seventies, dear. Everybody had one.'),
+  fx('shake'),
+  L('cells', 'The cells', 'cells', { ask: 'I am too wide to fit through the bars. I will wait up here, and worry.', win: 'You are both out! You float up the stairs, very, very quietly. Then you hear somebody coming. One of you dives into the kitchen, and the other one dives into the food cupboard.' }),
+  cast('polly'),
+  s('polly', 'WHO GOES THERE? I HEARD A THING. I HEAR ALL THE THINGS.'),
+  s('biscuit', 'That is Polly. She is the lookout. If she screams, every pirate on the ship will come running.'),
+  L('galley', 'The lookout', 'galley', { npc: 'polly', ask: 'I HAVE BEEN AWAKE FOR NINE DAYS. I AM FINE. EVERYTHING IS FINE.', win: 'Past Polly there is a ladder. One of you climbs up to the steering room. The other one hides in the cabin underneath, because it has nicer cushions.' }),
+  s('two', 'There are pirates everywhere. How do we get rid of them ALL?'),
+  s('biscuit', 'Well. We know a very good JAIL.'),
+  L('cabin', "Boss: Captain Pudding", 'cabin', { npc: 'pudding', foeName: 'The Dread Pirate Pudding', ask: 'CREW! WHERE IS MY CREW? Honestly, the only thing they ever listen to is DINNER.', win: 'CLAAANG! The jail door slams shut, on every last one of them. "This is a very well made jail," says a small voice. "I am quite proud of it, actually."' }),
+  s('one', 'We have got our submarine back!'),
+  s('pudding', 'Can I at least have my cocoa?'),
+  s('polly', 'zzzz... MY cocoa... zzzz...'),
+  s('gladys', 'I have put them out at the next island. It has a very nice pudding shop. He cried a little bit.'),
+  dance('We escaped from JAIL! Dance! Dance like nobody is GUARDING you!', 'PRIS', 'ONER', 'prisoner', 'What neither of you is any more.'),
+] },
+/* 3 */ { id: 'outside', title: 'Something is out there', bg: 'sub', icon: 'bubble', idea: 'Strange songs in the deep', beats: [
+  scene('sub', 'gladys'),
+  n('Day three. The sea outside the portholes has gone from blue to very blue to a sort of navy.'),
   s('gladys', 'I do not wish to worry anybody. But something is singing at us.'),
   L('s1', 'A song in the dark', 'song', { lv: 1, npc: 'gladys', ask: 'It would be rude not to sing back. But sing the wrong thing, and it might be offended. Or in love.', win: 'The singing stops. Something enormous says "Hm!" in a pleased sort of way, and swims off.' }),
   s('biscuit', 'What WAS that?'),
@@ -50,7 +78,7 @@ export const VOYAGE = [
   s('bertha', 'You want to be careful, my dears. There is something ahead with ten arms. Nobody knows what it wants.'),
   dance('She is AWAKE! Dance, but do it QUIETLY! No! LOUDLY! I do not KNOW!', 'BLAN', 'KET', 'blanket', 'Good for sleeping under.'),
 ] },
-/* 3 */ { id: 'dark', title: 'Lights out', bg: 'sub', icon: 'lantern', idea: 'Who ate the sandwiches?', beats: [
+/* 4 */ { id: 'dark', title: 'Lights out', bg: 'sub', icon: 'lantern', idea: 'Who ate the sandwiches?', beats: [
   scene('sub', 'gladys'),
   fx('dark'),
   s('gladys', 'Oh no. The lights have gone out. And I had only just unscre... I mean, only just noticed.'),
@@ -69,7 +97,7 @@ export const VOYAGE = [
   s('one', 'What would he want with that many wrenches?'),
   dance('He is GONE! Dance! Has anybody checked UNDER the bread?', 'CUR', 'TAINS', 'curtains', 'What Haggle said he was measuring for.'),
 ] },
-/* 4 */ { id: 'arms', title: 'Ten arms', bg: 'sub', icon: 'star', idea: 'It has got hold of the ship', beats: [
+/* 5 */ { id: 'arms', title: 'Ten arms', bg: 'sub', icon: 'star', idea: 'It has got hold of the ship', beats: [
   scene('sub', 'gladys'),
   n('It is bedtime on the Soggy Pickle. There are not many beds, and there is a lot of arguing.'),
   L('b1', 'Who sleeps where?', 'bunks', { lv: 1, npc: 'gladys', ask: 'The passengers are being difficult. One of them snores. One of them bounces.', win: 'Everybody is tucked in. Somebody says "Boing," very softly.' }),
@@ -84,7 +112,7 @@ export const VOYAGE = [
   n('There is something stuck to the porthole. It is a note, and it is a bit damp.'),
   dance('Dance! It is what we DO! Even if we feel a bit FUNNY about it!', 'TENTA', 'CLES', 'tentacles', 'It has got ten of them.'),
 ] },
-/* 5 */ { id: 'secret', title: "Gladys's secret", bg: 'sub', icon: 'finder', idea: 'Why does everything keep breaking?', beats: [
+/* 6 */ { id: 'secret', title: "Gladys's secret", bg: 'sub', icon: 'finder', idea: 'Why does everything keep breaking?', beats: [
   scene('sub', 'gladys'),
   s('one', 'The note is all in doodles.'),
   L('c1', 'A note from the squid', 'code', { lv: 3, text: 'I ONLY WANTED A HUG', npc: 'biscuit', ask: 'Read it! Read it! No, wait. Is it scary? Read it QUIETLY.', win: 'You look at each other. It was never squeezing the ship. It was HUGGING it.' }),
@@ -103,7 +131,7 @@ export const VOYAGE = [
   s('biscuit', 'Do you know who ELSE is lonely? Somebody with TEN ARMS!'),
   dance('This is a sad one AND a happy one! Dance with BOTH ends!', 'FRI', 'END', 'friend', 'What Gladys needed.'),
 ] },
-/* 6 */ { id: 'museum', title: 'The wrong museum', bg: 'sub', icon: 'rainbow', idea: 'There is a sign, and it is not a nice one', beats: [
+/* 7 */ { id: 'museum', title: 'The wrong museum', bg: 'sub', icon: 'rainbow', idea: 'There is a sign, and it is not a nice one', beats: [
   scene('sub', 'gladys'),
   s('gladys', 'We are nearly there. The museum. I have not broken one single thing since Thursday. I have even been polishing.'),
   n('Up ahead there is a big sign. It says MUSEUM. Then the paint runs a bit. Underneath, it says SCRAPYARD.'),

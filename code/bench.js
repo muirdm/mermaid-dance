@@ -27,13 +27,13 @@ const stopAll = () => { token++; stepGo = null; stepping = false; asker = null; 
 export function close() { stopAll(); frozen = false; dirty = false; level = null; board?.destroy(); board = null; $('#hud').hidden = true; $('#game').classList.remove('puzzle', 'nomem', 'boarded', 'bigmem', 'predicting', 'sandbox', 'widesaid'); stage.el.classList.remove('fighting'); last = null; $('#toast').hidden = true; $('#foot').replaceChildren(); }
 
 // Put the puzzle back to how it was before Run: the mermaid at the start, pearls back, output empty.
-function rewind() { dirty = false; caseNow = 0; frozen = false; world(0); said([]); last = null; mem.clear(level.mem ? 'Your variables show up here when your program runs.' : ''); if (hasTop(level)) peekGivens(); }
+function rewind() { dirty = false; caseNow = 0; frozen = false; world(0); said([]); last = null; mem.clear(level.mem ? 'Names and their values show up here when your program runs.' : ''); if (hasTop(level)) peekGivens(); }
 const hasTop = (lv) => !!locked({ ...lv, ...casesOf(lv)[0] });
 
 /* ---------- opening a puzzle ---------- */
 export function open(lv, o) {
   close(); level = lv; bg = o.bg; color = o.color; onWin = o.onWin; count = 0; caseNow = 0; const game = $('#game'), c = game.classList; c.add('puzzle'); c.toggle('nomem', !lv.mem); c.toggle('bigmem', lv.mem === 'full'); c.toggle('predicting', !!lv.predict); c.toggle('sandbox', !!lv.sandbox); c.toggle('widesaid', !!lv.wide);
-  world(0); brief(o); foot(); rest(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? carried(lv); said([]); mem.clear(lv.mem ? 'Your variables show up here when your program runs.' : '');
+  world(0); brief(o); foot(); rest(); ed.lock(!!lv.predict); ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : prog.drafts[lv.id] ?? carried(lv); said([]); mem.clear(lv.mem ? 'Names and their values show up here when your program runs.' : '');
   if (hasTop(lv)) peekGivens(); if (!lv.predict && matchMedia('(pointer: fine)').matches) { ed.ta.focus({ preventScroll: true }); const q = ed.value.indexOf('""'); if (q >= 0) ed.ta.setSelectionRange(q + 1, q + 1); else ed.ta.setSelectionRange(ed.value.length, ed.value.length); }
 }
 // Show what the locked lines will set, before she runs anything.

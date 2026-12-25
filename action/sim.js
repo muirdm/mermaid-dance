@@ -1,7 +1,7 @@
 // Who Pulled the Plug? The rules of the world: moving, fighting, and everything that moves back.
 // No drawing in here. It runs in fixed steps, so it plays the same on every computer, and the tests can play it too.
 export const T = 48, DT = 1 / 120;
-export const AIR = 0, ROCK = 1, LEDGE = 2, CORAL = 3, SAND = 4, CRACK = 5;
+export const AIR = 0, ROCK = 1, LEDGE = 2, CORAL = 3, SAND = 4, CRACK = 5, DOOR = 6;
 // Everything about how she feels to steer lives here.
 export const FEEL = {
   w: 34, h: 82, run: 335, accel: 3900, stop: 4600, turn: 6400, airAccel: 3000, airStop: 1500,
@@ -9,7 +9,7 @@ export const FEEL = {
   coyote: 0.1, buffer: 0.14, corner: 15, step: 15,
   spin: 0.25, spinWait: 0.07, spinR: 108, spinTall: 0.62, spinUp: 42, float: 90, drop: 1050, bounce: 800,
   bubbles: 3, bubbleWait: 0.09, bubbleBack: 0.9,
-  swim: 315, swimAccel: 2100, swimDrag: 1500, kick: 470, leap: 830,
+  swim: 385, swimAccel: 2700, swimDrag: 1500, kick: 520, leap: 930,
   hearts: 5, safe: 1.3,
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sign = Math.sign, to = (v, t, d) => (v < t ? Math.min(t, v + d) : Math.max(t, v - d));
@@ -17,22 +17,36 @@ const hit = (a, b) => a.x - a.w / 2 < b.x + b.w / 2 && a.x + a.w / 2 > b.x - b.w
 export const BLANK = { l: 0, r: 0, u: 0, d: 0, jump: 0, spin: 0, shot: 0 };
 
 export class World {
-  constructor(level, { players = [{}], from = null, got = {} } = {}) {
-    this.L = level; this.W = level.W; this.H = level.H; this.g = Uint8Array.from(level.g); this.wet = level.wet; this.t = 0; this.events = []; this.things = []; this.shots = []; this.bits = []; this.froze = 0; this.boss = null; this.locked = null; this.rolls = 11; this.got = { pearls: new Set(got.pearls || []), chests: new Set(got.chests || []) }; this.over = false; this.said = new Set();
+  constructor(level, { players = [{}], from = null, got = {}, seed = 11 } = {}) {
+    this.L = level; this.W = level.W; this.H = level.H; this.g = Uint8Array.from(level.g); this.wet = level.wet; this.t = 0; this.events = []; this.things = []; this.shots = []; this.bits = []; this.froze = 0; this.boss = null; this.locked = null; this.rolls = (seed % 2147483646) + 1; for (let i = 0; i < 5; i++) this.rnd(); this.solved = new Set(); this.woke = []; this.miss = 0; this.order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; } const z = level.tide; this.tide = z ? { ...z, high: false, y: z.low * T } : null; this.got = { pearls: new Set(got.pearls || []), chests: new Set(got.chests || []) }; this.over = false; this.said = new Set();
     this.spawnAll(); this.at = from ?? level.start; this.players = players.map((p, i) => new Player(this, p, this.at.x + i * 30, this.at.y));
   }
   rnd() { this.rolls = (this.rolls * 48271) % 2147483647; return this.rolls / 2147483647; }
   say(e, o = {}) { this.events.push({ e, ...o }); }
   spawnAll() { this.things = this.L.things.map((o, i) => make(this, { ...o, id: i })).filter((o) => !(o.t === 'pearl' && this.got.pearls.has(o.n)) && !(o.kind === 'heart' && o.gone)); this.boss = null; this.locked = null; }
-  tile(cx, cy) { if (cx < 0 || cx >= this.W) return ROCK; if (cy < 0 || cy >= this.H) return AIR; const v = this.g[cy * this.W + cx]; if (this.locked && (cx < this.locked[0] || cx > this.locked[1])) return cy < this.H ? ROCK : v; return v; }
-  solid(cx, cy) { const v = this.tile(cx, cy); return v === ROCK || v === SAND || v === CRACK; }
-  isWet(x, y) { const cx = Math.floor(x / T), cy = Math.floor(y / T); return cy >= 0 && cy < this.H && cx >= 0 && cx < this.W && !!this.wet[cy * this.W + cx]; }
+  tile(cx, cy) { if (cx < 0 || cx >= this.W) return ROCK; if (cy < 0) cy = 0; if (cy >= this.H) return AIR; const v = this.g[cy * this.W + cx]; if (this.locked && (cx < this.locked[0] || cx > this.locked[1])) return cy < this.H ? ROCK : v; return v; }
+  solid(cx, cy) { const v = this.tile(cx, cy); return v === ROCK || v === SAND || v === CRACK || v === DOOR || (!!this.tide && this.floats(cx, cy)); }
+  // The barrels in the tide room ride up and down on the water, and they are solid wherever they are.
+  floats(cx, cy) { const z = this.tide, f = z.float; if (cx < f.x || cx >= f.x + f.w) return false; const top = Math.round(z.y / T) - f.h; return cy >= top && cy < top + f.h; }
+  isWet(x, y) { const z = this.tide; if (z && x > z.x0 * T && x < (z.x1 + 1) * T && y > z.y && y < z.bottom * T) return true; const cx = Math.floor(x / T), cy = Math.floor(y / T); return cy >= 0 && cy < this.H && cx >= 0 && cx < this.W && !!this.wet[cy * this.W + cx]; }
   smash(cx, cy) { const k = this.tile(cx, cy); if (k !== SAND && k !== CRACK) return; const todo = [[cx, cy]]; while (todo.length) { const [x, y] = todo.pop(); if (this.tile(x, y) !== k || x < 0 || x >= this.W) continue; this.g[y * this.W + x] = AIR; this.say('smash', { x: x * T + 24, y: y * T + 24, k }); todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } }
+  // Four stone animals, asleep. Tap them in the right order and they wake up. Tap a wrong one and they all nod off again.
+  tap(o) {
+    if (o.t === 'lever') { const z = this.tide; z.high = !z.high; o.pull = 0.3; this.say('lever', { x: o.x, y: o.y - 40, high: z.high }); return; } if (this.solved.has('statues') || this.woke.includes(o.k)) return;
+    if (this.order[this.woke.length] !== o.k) { const had = this.woke.length; this.woke = []; if (had) this.miss++; else this.miss += 0.5; this.say('grumble', { x: o.x, y: o.y - 60, miss: this.miss }); return; }
+    this.woke.push(o.k); this.say('wake', { x: o.x, y: o.y - 60, n: this.woke.length }); if (this.woke.length === 4) { this.solved.add('statues'); this.unlock(); }
+  }
+  unlock(quiet) { for (let i = 0; i < this.g.length; i++) if (this.g[i] === DOOR) { this.g[i] = AIR; if (!quiet) this.say('opened', { x: (i % this.W) * T + 24, y: Math.floor(i / this.W) * T + 24 }); } }
+  // The water takes a moment to come in or go out, and it carries whoever is standing on the barrels.
+  flowTide() {
+    const z = this.tide, to1 = (z.high ? z.top : z.low) * T; if (z.y === to1) return; const f = z.float, was = Math.round(z.y / T); z.y = to(z.y, to1, 330 * DT); const now = Math.round(z.y / T); if (now === was) return; const top = (now - f.h) * T;
+    for (const p of this.players) { if (p.out || p.x + 17 <= f.x * T || p.x - 17 >= (f.x + f.w) * T || p.y <= top || p.y - 78 >= top + f.h * T) continue; if (p.y - top <= T + 14) { p.y = top; p.vy = Math.min(p.vy, 0); } else { p.x = f.x * T - 18; p.vx = Math.min(p.vx, -60); } }
+  }
   nearest(x, y) { let b = null, d = 1e9; for (const p of this.players) { if (p.out) continue; const q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; b = p; } } return [b || this.players[0], d]; }
 
   step(inputs) {
     if (this.froze > 0) { this.froze -= DT; for (let i = 0; i < this.players.length; i++) this.players[i].listen(inputs[i] || BLANK); return; }
-    this.t += DT; for (const o of this.things) if (o.t === 'lift') lift(this, o);
+    this.t += DT; if (this.tide) this.flowTide(); for (const o of this.things) if (o.t === 'lift') lift(this, o);
     this.players.forEach((p, i) => p.step(inputs[i] || BLANK));
     for (const o of this.things) if (!o.dead && ACT[o.t]) ACT[o.t](this, o);
     if (this.boss) bossStep(this, this.boss); this.shotStep();
@@ -47,7 +61,7 @@ export class World {
     } this.shots = this.shots.filter((s) => !s.dead);
   }
   // Nobody has lives to run out of. She floats back in a bubble, good as new.
-  back(p) { const was = this.boss; this.spawnAll(); this.shots = []; this.g = Uint8Array.from(this.L.g); p.send(this.at.x, this.at.y, true); this.say('again'); if (was) { this.tries = (this.tries || 0) + 1; this.say('calm'); } }
+  back(p) { const was = this.boss; this.spawnAll(); this.shots = []; this.g = Uint8Array.from(this.L.g); if (this.solved.has('statues')) this.unlock(true); else this.woke = []; if (this.tide) { this.tide.high = false; this.tide.y = this.tide.low * T; } p.send(this.at.x, this.at.y, true); this.say('again'); if (was) { this.tries = (this.tries || 0) + 1; this.say('calm'); } }
 }
 
 export class Player {
@@ -93,12 +107,12 @@ export class Player {
   }
   swim(dir, up, flow) {
     const F = FEEL; this.coy = 0; this.floated = false; this.ground = false; const n = dir && up ? 0.75 : 1; this.vx = to(this.vx, dir * F.swim * n, (dir ? F.swimAccel : F.swimDrag) * DT); this.vy = to(this.vy, up * F.swim * n + (up ? 0 : 26), (up ? F.swimAccel : F.swimDrag) * DT);
-    if (this.buf) { this.buf = 0; this.held = true; this.vy = Math.min(this.vy, up > 0 ? F.kick : -F.kick); if (dir) this.vx = dir * F.swim * 1.25; this.w.say('kick', { x: this.x, y: this.y }); } if (flow) { const was = this.vx; this.vx += flow.vx * DT; this.vy += (flow.vy || 0) * DT; if (flow.strong) { const s = sign(flow.vx), deep = s < 0 ? this.x - flow.x : flow.x + flow.w - this.x; this.vx = was; if (!dir) this.vx = to(this.vx, s * 240, 2600 * DT); const lim = 330 - deep * 2.5; if (this.vx * -s > lim) this.vx = -s * Math.max(lim, -420); } }
+    if (this.buf) { this.buf = 0; this.held = true; this.vy = Math.min(this.vy, up > 0 ? F.kick : -F.kick); if (dir) this.vx = dir * F.swim * 1.25; this.w.say('kick', { x: this.x, y: this.y }); } if (flow) { const was = this.vx; this.vx += flow.vx * DT; this.vy += (flow.vy || 0) * DT; if (flow.strong) { const s = sign(flow.vx), deep = s < 0 ? this.x - flow.x : flow.x + flow.w - this.x; this.vx = was; if (!dir) this.vx = to(this.vx, s * 240, 2600 * DT); const lim = 400 - deep * 2.9; if (this.vx * -s > lim) this.vx = -s * Math.max(lim, -420); } }
   }
   move() {
     const w = this.w, F = FEEL, hw = F.w / 2; if (this.on) { this.x += this.on.vx * DT; if (this.ground) this.y = this.on.y; }
     let nx = this.x + this.vx * DT; const s = sign(this.vx), r0 = Math.floor((this.y - F.h + 2) / T), r1 = Math.floor((this.y - 1) / T);
-    if (s) { const c = Math.floor((nx + s * hw) / T); let wall = -1; for (let r = r0; r <= r1; r++) if (w.solid(c, r)) { wall = r; break; } if (wall >= 0) { const top = wall * T; if (wall === r1 && r1 > r0 && this.y - top <= F.step && this.vy >= 0 && !this.wet && this.clear(nx, top)) { this.y = top; this.vy = 0; } else { nx = s > 0 ? c * T - hw - 0.01 : (c + 1) * T + hw + 0.01; this.vx = 0; } } } this.x = nx;
+    if (s) { const c = Math.floor((nx + s * hw) / T); let wall = null; for (let r = r0; r <= r1; r++) if (w.solid(c, r)) { wall = r; break; } if (wall !== null) { const top = wall * T; if (wall === r1 && r1 > r0 && this.y - top <= F.step && this.vy >= 0 && !this.wet && this.clear(nx, top)) { this.y = top; this.vy = 0; } else { nx = s > 0 ? c * T - hw - 0.01 : (c + 1) * T + hw + 0.01; this.vx = 0; } } } this.x = nx;
     const old = this.y, was = this.ground, fell = this.vy; let ny = this.y + this.vy * DT; this.ground = false; const on = this.on; this.on = null; this.onLedge = false;
     if (this.vy < 0) { const r = Math.floor((ny - F.h) / T), a = Math.floor((this.x - hw + 1) / T), b = Math.floor((this.x + hw - 1) / T); if (w.solid(a, r) || w.solid(b, r)) { let ok = false; for (let k = 1; k <= F.corner && !ok; k++) for (const q of [k, -k]) if (!w.solid(Math.floor((this.x + q - hw + 1) / T), r) && !w.solid(Math.floor((this.x + q + hw - 1) / T), r) && this.clear(this.x + q, this.y)) { this.x += q; ok = true; break; } if (!ok) { ny = (r + 1) * T + F.h + 0.01; this.vy = 0; } } }
     else {
@@ -113,7 +127,7 @@ export class Player {
   quake(y) { for (const o of this.w.things) if (o.foe && !o.dead && Math.abs(o.x - this.x) < 105 && Math.abs(o.y - y) < 60) beat(this.w, o, sign(o.x - this.x) || 1); }
   whirl() {
     const w = this.w, F = FEEL, X = this.x, Y = this.y - F.spinUp, near = (o, r = this.reach) => { const cx = clamp(X, o.x - o.w / 2, o.x + o.w / 2), cy = clamp(Y, o.y - o.h, o.y); return Math.hypot(cx - X, (cy - Y) / F.spinTall) < r; };
-    for (const o of w.things) if (o.foe && !o.dead && o.spun !== this.spins && near(o)) { o.spun = this.spins; beat(w, o, sign(o.x - X) || this.face); } for (const s of w.shots) if (!s.ours && near(s)) { s.ours = true; const b = w.boss, d = b && !b.done ? sign(b.x - X) || this.face : s.from && !s.from.dead ? sign(s.from.x - X) || this.face : sign(s.x - X) || this.face; s.vx = d * 760; s.vy = b ? -120 : s.from && !s.from.dead ? (s.from.y - 20 - s.y) / Math.max(0.1, Math.abs(s.from.x - s.x) / 760) : 0; s.g = 0; s.age = 0; w.froze = 0.04; w.say('knock', { x: s.x, y: s.y }); }
+    for (const o of w.things) if (o.foe && !o.dead && o.spun !== this.spins && near(o)) { o.spun = this.spins; beat(w, o, sign(o.x - X) || this.face); } for (const o of w.things) if ((o.t === 'statue' || o.t === 'lever') && o.spun !== this.spins && near(o)) { o.spun = this.spins; w.tap(o); } for (const s of w.shots) if (!s.ours && near(s)) { s.ours = true; const b = w.boss, d = b && !b.done ? sign(b.x - X) || this.face : s.from && !s.from.dead ? sign(s.from.x - X) || this.face : sign(s.x - X) || this.face; s.vx = d * 760; s.vy = b ? -120 : s.from && !s.from.dead ? (s.from.y - 20 - s.y) / Math.max(0.1, Math.abs(s.from.x - s.x) / 760) : 0; s.g = 0; s.age = 0; w.froze = 0.04; w.say('knock', { x: s.x, y: s.y }); }
     const cy = Math.floor(Y / T); for (let c = Math.floor((X - this.reach + 12) / T); c <= Math.floor((X + this.reach - 12) / T); c++) for (const r of [cy - 1, cy, cy + 1]) if (w.tile(c, r) === SAND) w.smash(c, r);
     if (w.boss && this.bossSpin !== this.spins && near(bossBody(w.boss))) { this.bossSpin = this.spins; if (!hurtBoss(w, 1, X + sign(w.boss.x - X) * 60, Y) && !w.boss.done && !w.boss.soft) { this.vx = -sign(w.boss.x - X) * 300; } }
   }
@@ -134,7 +148,7 @@ export class Player {
 }
 
 /* ---------- everybody else ---------- */
-const SIZE = { crab: [52, 40], urchin: [50, 46], gull: [66, 40], barnacle: [48, 52], puffer: [54, 50], shell: [26, 26], pearl: [38, 38], heart: [34, 34], clam: [64, 40], chest: [60, 46], sponge: [84, 44], lift: [120, 20], gate: [70, 170], npc: [70, 90], sign: [60, 60] };
+const SIZE = { crab: [52, 40], urchin: [50, 46], gull: [66, 40], barnacle: [48, 52], puffer: [54, 50], shell: [26, 26], pearl: [38, 38], heart: [34, 34], clam: [64, 40], chest: [60, 46], sponge: [84, 44], lift: [120, 20], gate: [70, 170], npc: [70, 90], statue: [70, 84], lever: [44, 62], sign: [60, 60] };
 const FOES = { crab: {}, urchin: { spiky: true }, gull: {}, barnacle: { still: true }, puffer: { spiky: true } };
 function make(w, o) { const [ww, hh] = SIZE[o.t] || [40, 40]; return { vx: 0, vy: 0, age: (o.id * 0.37) % 3, face: -1, w: o.w || ww, h: hh, hp: 1, x0: o.x, y0: o.y, dy: 0, ...(FOES[o.t] ? { foe: true, ...FOES[o.t] } : {}), grab: o.t === 'shell' || o.t === 'pearl' || o.t === 'heart', ...o, open: o.t === 'chest' && w.got.chests.has(o.gives) }; }
 export function beat(w, o, dir) { if (o.dead) return; o.dead = true; w.froze = Math.max(w.froze, 0.045); w.say('beat', { x: o.x, y: o.y - o.h / 2, t: o.t, dir }); const n = o.t === 'crab' || o.t === 'urchin' ? 2 : 3; for (let i = 0; i < n; i++) w.things.push(make(w, { t: 'shell', id: 900 + i, x: o.x, y: o.y - 10, vx: (i - (n - 1) / 2) * 130 + dir * 90, vy: -360 - w.rnd() * 130, loose: 0.35 })); }
@@ -161,7 +175,7 @@ const ACT = {
   },
   // Spits a pebble at her. A good spin sends it straight back.
   barnacle(w, o) { o.age += DT; if (o.bub) { o.bub -= DT; if (o.bub <= 0) o.bub = 0; return; } const [p, d] = w.nearest(o.x, o.y); o.tm = (o.tm ?? 0.6) + DT; o.face = sign(p.x - o.x) || -1; if (d < 560 && Math.abs(p.y - o.y) < 170) { if (o.tm > 1.75 && !o.tell) { o.tell = true; w.say('gulp', { x: o.x, y: o.y }); } if (o.tm > 2.15) { o.tm = 0; o.tell = false; const s = o.side ? o.side : o.face; w.shots.push({ kind: 'pebble', from: o, x: o.x + s * 26, y: o.y - 22, w: 22, h: 22, vx: s * 265, vy: 0, age: 0 }); w.say('spit', { x: o.x, y: o.y }); } } else { o.tm = Math.min(o.tm, 1.2); o.tell = false; } },
-  sponge(w, o) { o.squish = Math.max(0, (o.squish || 0) - DT); }, chest(w, o) { o.age += DT; }, clam(w, o) { o.age += DT; }, npc(w, o) { o.age += DT; },
+  lever(w, o) { o.pull = Math.max(0, (o.pull || 0) - DT); }, sponge(w, o) { o.squish = Math.max(0, (o.squish || 0) - DT); }, chest(w, o) { o.age += DT; }, clam(w, o) { o.age += DT; }, npc(w, o) { o.age += DT; },
 };
 
 /* ---------- Claude: a very large hermit crab who lives in a rowboat ---------- */

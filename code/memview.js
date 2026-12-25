@@ -1,4 +1,4 @@
-// Draws the sea floor: the program's own variables, the reef (lists, and shapes made with &), and arrows for every address.
+// Draws the sea floor: the program's own values, the reef (lists, and shapes made with &), and arrows for every address.
 import { REEF, REEF_END } from './kelp.js';
 const TINT = ['#e8548f', '#2f8fe0', '#2f9e4a', '#c9730a', '#7a5bd6', '#0f8f8a'];
 const el = (c, t) => { const d = document.createElement('div'); d.className = c; if (t !== undefined) d.textContent = t; return d; };
@@ -25,7 +25,7 @@ export class MemView {
       else { r = el('cells'); const head = box(b.at, get(0), { name: 'size', cls: 'head', ...o }); r.append(head); heads.set(b, head); for (let i = 0; i < b.n; i++) { if (b.sh) r.append(shape(b.at + 1 + i * b.stride, b.sh, `[${i}]`, (j) => get(1 + i * b.stride + j), o)); else r.append(box(b.at + 1 + i, get(1 + i), { name: `[${i}]`, cls: 'cell', ...o })); } const spare = b.boxes - 1 - b.n * b.stride; if (spare > 0 && !b.stone) { const s = el('spare', `room for ${b.room - b.n}`); r.append(s); } g.append(r); }
       return g;
     };
-    k.frames.forEach((f, i) => { const r = area(i ? `inside ${f.name}` : full ? 'your variables' : '', i ? 'inner' : 'main'); if (i && full) r.append(box(f.base, k.mem.get(f.base), { cls: 'back' })); const vars = [...f.vars.entries()]; vars.forEach(([n, b]) => r.append(b.sh ? shape(b.a, b.sh, n) : box(b.a, k.mem.get(b.a), { name: n }))); if (!vars.length && !i) r.append(el('memnote', 'No variables yet.')); });
+    k.frames.forEach((f, i) => { const r = area(i ? `inside ${f.name}` : full ? 'your names' : '', i ? 'inner' : 'main'); if (i && full) r.append(box(f.base, k.mem.get(f.base), { cls: 'back' })); const vars = [...f.vars.entries()]; vars.forEach(([n, b]) => r.append(b.sh ? shape(b.a, b.sh, n) : box(b.a, k.mem.get(b.a), { name: n }))); if (!vars.length && !i) r.append(el('memnote', 'No names yet.')); });
     const now = performance.now(); for (const b of k.gone) if (b.n) this.leaving.push([b, now]); for (const b of k.moved) this.movers.set(b, now); this.leaving = this.leaving.filter(([, t]) => now - t < 1400).slice(-2);
     if (full) {
       const used = k.blocks.reduce((a, b) => a + b.boxes, 0), dense = used > 70;
