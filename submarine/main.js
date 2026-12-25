@@ -51,7 +51,7 @@ function leave(bye = true) { join.n = (join.n || 0) + 1; link?.close(bye); link 
 function title() {
   if (mode !== 'title' || link) leave(); S = null; solo = false; seat = 0; mode = 'title'; clear(); game.className = 'fullstage'; stage.uncrowd(); stage.clearModes(); stage.el.classList.remove('lightsout'); stage.buddy(null); stage.setCast([]); stage.setScene('sub'); stage.setLook(false); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
   show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'The Leaky'), h('span', {}, 'Submarine')), h('p', { class: 'sub' }, prog.started && !prog.done ? `Chapter ${prog.pos.ch + 1}: ${VOYAGE[Math.min(prog.pos.ch, VOYAGE.length - 1)].title}` : 'A game for two. You each see half of the problem, so you have to talk.'),
-    playBtn(() => needMe(together)), ...corners(home, () => grownups(title), prog.started ? () => show(maker({ heading: 'Change my mermaid', hat: 'sailor', needName: true, done: title, back: title }), { esc: title }) : null)], { cls: 'title light', esc: home });
+    h('div', { class: 'row starts' }, playBtn(() => needMe(together))), ...corners(home, () => grownups(title), prog.started ? () => show(maker({ heading: 'Change my mermaid', hat: 'sailor', needName: true, done: title, back: title }), { esc: title }) : null)], { cls: 'title light', esc: home });
 }
 // It takes two. How will the other one get in?
 const together = () => show(panel('small', h('h1', {}, 'Who is coming with you?'), h('div', { class: 'ways' }, first(btn('Invite a friend', () => join(newCode(), true))), btn('I have the secret words', () => words(), 'go soft'), btn('Share one computer', sharing, 'go soft')), btn('Back', title, 'linkish')), { esc: title });

@@ -7,7 +7,7 @@ export const FEEL = {
   w: 34, h: 82, run: 335, accel: 3900, stop: 4600, turn: 6400, airAccel: 3000, airStop: 1500,
   jump: 790, double: 700, gUp: 2200, gCut: 5600, gDown: 3150, gHang: 1250, hang: 85, fall: 880,
   coyote: 0.1, buffer: 0.14, corner: 15, step: 15,
-  spin: 0.25, spinWait: 0.07, spinR: 108, spinTall: 0.62, spinUp: 42, float: 90, drop: 960, poise: 0.15, high: 126, bounce: 800,
+  spin: 0.25, spinWait: 0.07, spinR: 108, spinTall: 0.62, spinUp: 42, float: 90, drop: 1090, poise: 0.12, high: 126, bounce: 800,
   bubbles: 3, bubbleWait: 0.09, bubbleBack: 0.9,
   swim: 385, swimAccel: 2700, swimDrag: 1500, kick: 520, leap: 930,
   hearts: 5, safe: 1.3,

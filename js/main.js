@@ -27,8 +27,7 @@ export function title() {
   stop(); resume = null; stage.uncrowd(); stage.clearModes(); stage.setCast([]); game.classList.add('fullstage'); stage.setScene(save.done ? 'palace' : 'lagoon'); stage.setLook(save.best.ch > 9); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
   show([h('h1', { class: 'wordmark' }, h('span', {}, 'Mermaid'), h('span', {}, 'Dance')),
     h('p', { class: 'sub' }, started() && !save.done ? `Chapter ${save.pos.ch + 1}: ${STORY[save.pos.ch].title}` : save.done ? `Welcome back, Princess ${save.name}.` : 'A typing adventure under the sea.'),
-    playBtn(() => (save.done ? chapters(title) : started() ? go(save.pos.ch, save.pos.i) : maker(true))),
-    h('div', { class: 'row also' }, started() || save.unlockAll ? chaptersBtn(() => chapters(title)) : null), ...corners(home, () => grownups(title), started() ? () => maker(false, title) : null)], { title: true, esc: home });
+    h('div', { class: 'row starts' }, playBtn(() => (save.done ? chapters(title) : started() ? go(save.pos.ch, save.pos.i) : maker(true))), started() || save.unlockAll ? chaptersBtn(() => chapters(title)) : null), ...corners(home, () => grownups(title), started() ? () => maker(false, title) : null)], { title: true, esc: home });
 }
 
 async function go(ch, i = 0, replay = false) {

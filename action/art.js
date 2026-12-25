@@ -106,7 +106,7 @@ const POSES = {
   top: [1, () => ({ fx: -62, fy: 0, foot: 70, spread: 44, hx: 0, hy: -106, lean: 6, head: 0, hair: 4, lift: 0.3, aL: 92, fL: 104, hL: 90, aR: 92, fR: 104, hR: 90, curl: 1 })],
   down: [2, (t) => ({ fx: -56, fy: -36 + t * 14, foot: 120, spread: 56, hx: 0, hy: -104, lean: -2, head: 8, hair: 6 + t * 10, lift: 0.5 + t * 0.25, aL: 116 + t * 20, fL: 140, hL: 130, aR: 116 - t * 20, fR: 140, hR: 130, curl: 1 })],
   spin: [1, () => ({ fx: -118, fy: -64, foot: 96, spread: 34, hx: 0, hy: -98, lean: 16, head: -8, hair: 34, aL: 96, fL: 98, hL: 90, aR: 96, fR: 98, hR: 90, curl: 0 })],
-  dive: [1, () => ({ fx: 0, fy: 28, foot: 0, spread: 10, hx: 0, hy: -108, lean: 0, head: 0, hair: 0, lift: 0.95, aL: 150, fL: 172, hL: 170, aR: 150, fR: 172, hR: 170, curl: 0 })],
+  dive: [6, (t) => ({ fx: 0, fy: 20, foot: 0, spread: 84, whirl: Math.cos(t * 2 * PI + 0.4) * 1.25, hx: 0, hy: -108, lean: 0, head: 0, hair: 0, lift: 0.95, aL: 150, fL: 172, hL: 170, aR: 150, fR: 172, hR: 170, curl: 0 })],
   hurt: [1, () => ({ fx: -58, fy: -30, foot: 100, spread: 60, hx: 0, hy: -100, lean: -16, head: 14, hair: -22, aL: 110, fL: 60, hL: 90, aR: 110, fR: 60, hR: 90, curl: 1 })],
   float: [6, (t) => { const s = S(t * 2 * PI); return { fx: -52 + s * 6, fy: -34, foot: 100, spread: 44, hx: 0, hy: -100, lean: 4 + s * 4, head: s * 5, hair: s * 6, aL: 66 + s * 8, fL: 80, hL: 80, aR: 66 - s * 8, fR: 80, hR: 80, curl: 1 }; }],
   swim: [8, (t) => { const s = S(t * 2 * PI), c = S(t * 2 * PI - 1.3); return { fx: -120 + s * 6, fy: -70 + c * 30, foot: 88 + s * 30, spread: 34, hx: -4, hy: -98 + s * 3, lean: 44, head: -34, hair: 58 + c * 8, aL: 60 + s * 44, fL: 96 + s * 30, hL: 70, aR: 100 - s * 34, fR: 120, hR: 90, curl: 0 }; }],

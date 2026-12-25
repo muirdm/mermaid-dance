@@ -273,8 +273,9 @@ export class Merfolk {
       const hd = `M${f1(l[0] + sw(0))} ${f1(l[1])} Q${f1(x)} ${f1(y + 22)} ${f1(r[0] + sw(2))} ${f1(r[1])}`; P.hem.setAttribute('d', hd); P.heme.setAttribute('d', hd);
     }
     P.fluke.setAttribute('transform', `translate(${f1(p3[0])} ${f1(p3[1])}) rotate(${f1(o.foot)})`);
-    P.lobeL.setAttribute('transform', `rotate(${f1(o.spread)})`);
-    P.lobeR.setAttribute('transform', `rotate(${f1(-o.spread)})`);
+    const turn = o.whirl === undefined ? '' : `scale(${f1(o.whirl)} 1) `; // the fin going round like a rotor
+    P.lobeL.setAttribute('transform', `${turn}rotate(${f1(o.spread)})`);
+    P.lobeR.setAttribute('transform', `${turn}rotate(${f1(-o.spread)})`);
 
     // Torso, head and hair follow the hips.
     P.torso.setAttribute('transform', `translate(${f1(o.hx)} ${f1(o.hy)}) rotate(${f1(o.lean)})`);
