@@ -23,7 +23,7 @@ export class Keyboard {
       return `<g class="key ${plain ? 'plain' : ''} ${k.t || ''}" data-c="${k.c === '"' ? '&quot;' : k.c}" style="--fc:${FCOL[f] || '#c9bfd6'}"><rect class="side" x="${k.x}" y="${k.y + 4}" width="${k.w}" height="${K}" rx="9"/><g class="cap"><rect class="face" x="${k.x}" y="${k.y}" width="${k.w}" height="${K}" rx="9"/><text x="${k.x + k.w / 2}" y="${k.y + (k.t ? 26 : 21)}" class="${k.t ? 'small' : ''}">${lab}</text>${'fj'.includes(k.c) ? `<rect class="bump" x="${k.x + 14}" y="${k.y + 24}" width="15" height="3" rx="1.5"/>` : ''}</g></g>`;
     };
     host.innerHTML = `<svg viewBox="-34 -6 788 236" class="kb" aria-hidden="true"><g class="keys">${KEYS.map(key).join('')}</g><g class="hands"><g class="hand"><path class="skin" data-hand="0"/></g><g class="hand"><path class="skin" data-hand="1"/></g>${FCOL.map((c, i) => `<circle class="tip" data-f="${i}" r="7" fill="${c}"/>`).join('')}<circle class="tip" data-f="9" r="7" fill="${FCOL[8]}"/></g></svg>`;
-    this.svg = host.firstChild; this.keys = {}; this.tips = [];
+    this.svg = host.firstChild; const little = matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px)'), fit = () => { this.svg.classList.toggle('little', little.matches); this.svg.setAttribute('preserveAspectRatio', little.matches ? 'none' : 'xMidYMid meet'); this.svg.setAttribute('viewBox', little.matches ? '50 -4 582 198' : '-34 -6 788 236'); }; fit(); little.addEventListener?.('change', fit); this.keys = {}; this.tips = [];
     this.svg.querySelectorAll('.key').forEach((g) => { this.keys[g.dataset.c] = g; });
     this.svg.querySelectorAll('.tip').forEach((t) => (this.tips[+t.dataset.f] = t));
     this.skin = [...this.svg.querySelectorAll('.skin')];

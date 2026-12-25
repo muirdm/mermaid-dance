@@ -8,7 +8,7 @@ Five games that share one mermaid. They all live at [mermaid.dance](https://merm
 | The Rainbow Pearl | Programming, in a small language called [Kelp](docs/KELP.md) | [mermaid.dance/code](https://mermaid.dance/code/) |
 | The Detective Agency | Logic, evidence, and fair tests | [mermaid.dance/mystery](https://mermaid.dance/mystery/) |
 | Opaline's Potion Shop | Fourth grade math | [mermaid.dance/math](https://mermaid.dance/math/) |
-| The Leaky Submarine | Explaining and listening, for two players | [mermaid.dance/submarine](https://mermaid.dance/submarine/) |
+| The Leaky Submarine | Explaining and listening, for two players | [mermaid.dance/escape](https://mermaid.dance/escape/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 

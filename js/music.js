@@ -3,8 +3,8 @@ import { save, persist } from './store.js';
 import * as audio from './audio.js';
 import { TRACKS, PLACE } from '../music/tracks.js';
 const s = save.settings, made = new Map(), asked = new Map();
-let place = 'hub', worker = null, bus = null, now = null, level = -1, woken = false, pressed = null;
-export const nowPlaying = () => (TRACKS.some((t) => t.id === s.track) ? s.track : PLACE[place] || PLACE.hub);
+let place = 'play', worker = null, bus = null, now = null, level = -1, woken = false, pressed = null;
+export const nowPlaying = () => (TRACKS.some((t) => t.id === s.track) ? s.track : PLACE[place] || PLACE.play);
 const nameOf = (id) => TRACKS.find((t) => t.id === id).name;
 
 function compose(id) { // written in the background, so nothing stutters

@@ -1,6 +1,6 @@
 // World 1, level 1. Each stretch shows one new thing somewhere safe, then asks for it somewhere less safe.
 import { T, AIR, ROCK, LEDGE, CORAL, SAND, CRACK, DOOR } from './sim.js';
-class Builder {
+export class Builder {
   constructor(W, H) { this.W = W; this.H = H; this.g = new Uint8Array(W * H); this.wet = new Uint8Array(W * H); this.things = []; this.flows = []; this.marks = []; this.decor = []; this.pearls = 0; this.o = 0; }
   // Everything after this is built further along, so a new room can go in the middle.
   shift(n) { this.o += n; return this; }
