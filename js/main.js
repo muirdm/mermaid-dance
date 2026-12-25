@@ -28,7 +28,7 @@ export function title() {
   show([h('h1', { class: 'wordmark' }, h('span', {}, 'Mermaid'), h('span', {}, 'Dance')),
     h('p', { class: 'sub' }, started() && !save.done ? `Chapter ${save.pos.ch + 1}: ${STORY[save.pos.ch].title}` : save.done ? `Welcome back, Princess ${save.name}.` : 'A typing adventure under the sea.'),
     playBtn(() => (save.done ? chapters(title) : started() ? go(save.pos.ch, save.pos.i) : maker(true))),
-    h('div', { class: 'row also' }, started() || save.unlockAll ? chaptersBtn(() => chapters(title)) : null), ...corners(home, () => grownups(title), started() ? () => maker(false, title) : null)], { title: true });
+    h('div', { class: 'row also' }, started() || save.unlockAll ? chaptersBtn(() => chapters(title)) : null), ...corners(home, () => grownups(title), started() ? () => maker(false, title) : null)], { title: true, esc: home });
 }
 
 async function go(ch, i = 0, replay = false) {

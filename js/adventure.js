@@ -95,7 +95,7 @@ export function adventure(cfg) {
   function title() {
     halt(); mode = 'title'; game.classList.add('fullstage'); stage.setCast([]); stage.setScene(cfg.titleBg); stage.setLook(false); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy'); const on = prog.started;
     show([h('h1', { class: 'wordmark quest' }, h('span', {}, cfg.name[0]), h('span', {}, cfg.name[1])), h('p', { class: 'sub' }, prog.done ? `Welcome back, ${cfg.rank} ${name()}.` : on ? `${cfg.word} ${prog.pos.ch + 1}: ${chapters[prog.pos.ch].title}` : cfg.sub), playBtn(() => (prog.done ? map() : on ? chapter(prog.pos.ch, prog.pos.i) : save.look && save.name ? begin() : make())),
-      h('div', { class: 'row also' }, on || prog.unlockAll ? chaptersBtn(map) : null), corners(home, () => grownups(title), on ? () => make(title) : null)].flat(), { cls: 'title' + (cfg.light ? ' light' : '') });
+      h('div', { class: 'row also' }, on || prog.unlockAll ? chaptersBtn(map) : null), corners(home, () => grownups(title), on ? () => make(title) : null)].flat(), { cls: 'title' + (cfg.light ? ' light' : ''), esc: home });
   }
   function map() {
     halt(); mode = 'title'; game.classList.add('fullstage'); const to = prog.unlockAll ? { ch: 99, i: 0 } : prog.best;

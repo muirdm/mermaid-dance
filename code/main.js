@@ -84,7 +84,7 @@ function title() {
   halt(); mode = 'title'; game.classList.add('fullstage'); stage.setCast([]); stage.setScene(prog.done ? 'palace' : 'reef'); stage.setLook(true); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
   const on = prog.started; show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'The Rainbow'), h('span', {}, 'Pearl')), h('p', { class: 'sub' }, prog.done ? `Welcome back, Sorceress ${name()}.` : on ? `Chapter ${prog.pos.ch + 1}: ${QUEST[prog.pos.ch].title}` : 'Save Merlandia by learning to code.'),
     playBtn(() => (prog.done ? map() : on ? chapter(prog.pos.ch, prog.pos.i) : save.look && save.name ? chapter(0) : maker())),
-    h('div', { class: 'row also' }, on || prog.unlockAll ? chaptersBtn(map) : null), ...corners(home, () => grownups(title), on ? () => maker(title) : null)], { cls: 'title' });
+    h('div', { class: 'row also' }, on || prog.unlockAll ? chaptersBtn(map) : null), ...corners(home, () => grownups(title), on ? () => maker(title) : null)], { cls: 'title', esc: home });
 }
 
 function maker(back) {
