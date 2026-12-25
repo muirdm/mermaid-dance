@@ -80,6 +80,7 @@ const ART = {
   lips: [120, 80, `<path d="M8 38 C24 10 42 8 60 22 C78 8 96 10 112 38 C94 66 78 74 60 74 C42 74 26 66 8 38Z" fill="#ff4f7e"/>${ln('M12 38 C40 48 80 48 108 38', 5, '#b3265a')}`],
   book: [150, 110, `<path d="M75 22 C58 8 30 8 8 14 V98 C30 92 58 94 75 104 C92 94 120 92 142 98 V14 C120 8 92 8 75 22Z" fill="#fff6f0" stroke="#7a4fd0" stroke-width="7"/><path d="M75 24 V100 M24 34 H58 M24 52 H58 M24 70 H50 M92 34 H126 M92 52 H126 M92 70 H118" stroke="#b9a6d0" stroke-width="5"/>`],
   bath: [220, 130, `<path d="M10 56 H210 C210 100 190 118 160 118 H60 C30 118 10 100 10 56Z" fill="#fff"/><path d="M4 48 H216 V62 H4Z" fill="#cfe3ec"/>${[[50, 40, 18], [84, 32, 24], [124, 36, 20], [160, 34, 24], [186, 44, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e4f7ff"/>`).join('')}${ln('M50 118 L42 128 M170 118 L178 128', 9, '#ffc23d')}`],
+  mic: [90, 200, `${ln('M45 78 V190 M18 192 H72', 9, '#3b3152')}<circle cx="45" cy="40" r="30" fill="#6b7690"/><path d="M20 32 H70 M17 44 H73 M24 56 H66 M34 14 V66 M56 14 V66" stroke="#a9b1c6" stroke-width="4"/><path d="M22 62 H68 L62 84 H28Z" fill="#ffc23d"/>`],
   note: [80, 110, `${ln('M30 86 V18 L70 8 V74', 8, '#7a4fd0')}<ellipse cx="20" cy="88" rx="15" ry="11" fill="#7a4fd0"/><ellipse cx="60" cy="76" rx="15" ry="11" fill="#7a4fd0"/>`],
   tear: [40, 56, `<path d="M20 4 C28 20 36 28 36 38 C36 48 28 54 20 54 C12 54 4 48 4 38 C4 28 12 20 20 4Z" fill="#7cc8f0"/>`],
   heart: [70, 64, `<path d="M35 60 C-4 34 6 2 24 6 C32 8 35 16 35 16 C35 16 38 8 46 6 C64 2 74 34 35 60Z" fill="#ff5d7e"/>`],

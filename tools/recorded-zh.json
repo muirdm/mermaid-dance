@@ -2630,695 +2630,794 @@
 "w-751f65e5": {
 "key": "f|sheng1ri4|生日",
 "off": 0,
-"tone": 0.23,
+"tone": 0.2,
 "heard": "生日",
-"len": 1.1
+"len": 1.02,
+"v": 2
 },
 "w-86cb7cd5": {
 "key": "f|dan4gao1|蛋糕",
 "off": 0,
-"tone": 0.02,
+"tone": 0.04,
 "heard": "蛋糕",
-"len": 0.84
+"len": 0.7,
+"v": 2
 },
 "w-4eca5929": {
 "key": "f|jin1tian1|今天",
 "off": 0,
-"tone": 0.53,
+"tone": 0.17,
 "heard": "今天",
-"len": 1.38
+"len": 0.64,
+"v": 2
 },
 "w-662f": {
 "key": "f|shi4|是",
 "off": 0,
 "tone": 0.0,
 "heard": "是",
-"len": 0.5
+"len": 0.44,
+"v": 2
 },
 "w-56fd738b": {
 "key": "f|guo2wang2|国王",
 "off": 0,
-"tone": 0.21,
+"tone": 0.2,
 "heard": "国王",
-"len": 0.59
+"len": 0.97,
+"v": 2
 },
 "w-7684": {
 "key": "f|de5|的",
 "off": 0,
 "tone": 0.0,
 "heard": "的",
-"len": 1.66
+"len": 0.58,
+"v": 2
 },
 "w-59765976": {
 "key": "f|nai3nai5|奶奶",
-"off": 1,
-"tone": 0.05,
-"heard": "奶酪",
-"len": 0.91
+"off": 0,
+"tone": 0.29,
+"heard": "奶奶",
+"len": 0.7,
+"v": 2
 },
 "w-5c0f732a": {
 "key": "f|xiao3zhu1|小猪",
 "off": 0,
-"tone": 0.01,
+"tone": 0.07,
 "heard": "小猪",
-"len": 0.75
+"len": 0.72,
+"v": 2
 },
 "w-60509f99": {
 "key": "f|kong3long2|恐龙",
 "off": 0,
-"tone": 0.2,
+"tone": 0.21,
 "heard": "恐龙",
-"len": 0.85
+"len": 0.65,
+"v": 2
 },
 "w-80015e08": {
 "key": "f|lao3shi1|老师",
 "off": 0,
-"tone": 0.02,
+"tone": 0.07,
 "heard": "老师",
-"len": 0.69
+"len": 0.98,
+"v": 2
 },
 "w-516c4e3b": {
 "key": "f|gong1zhu3|公主",
 "off": 0,
-"tone": 0.2,
+"tone": 0.02,
 "heard": "公主",
-"len": 0.66
+"len": 0.75,
+"v": 2
 },
 "w-59275bb6": {
 "key": "f|da4jia1|大家",
 "off": 0,
-"tone": 0.42,
+"tone": 0.47,
 "heard": "大家",
-"len": 0.67
+"len": 0.53,
+"v": 2
 },
 "w-505a": {
 "key": "f|zuo4|做",
 "off": 0,
 "tone": 0.0,
-"heard": "做",
-"len": 0.56
+"heard": "坐",
+"len": 0.29,
+"v": 2
 },
 "w-4e86": {
 "key": "f|le5|了",
 "off": 1,
 "tone": 0.0,
-"heard": "那",
-"len": 0.28
+"heard": "嗯",
+"len": 0.5,
+"v": 2
 },
 "w-4e004e2a": {
 "key": "f|yi2ge4|一个",
 "off": 0,
-"tone": 0.22,
+"tone": 0.13,
 "heard": "一个",
-"len": 0.72
+"len": 0.71,
+"v": 2
 },
 "w-5f88": {
 "key": "f|hen3|很",
-"off": 1,
+"off": 0,
 "tone": 0.0,
-"heard": "肯",
-"len": 0.66
+"heard": "很",
+"len": 0.48,
+"v": 2
 },
 "w-5927": {
 "key": "f|da4|大",
 "off": 0,
 "tone": 0.0,
 "heard": "大",
-"len": 0.31
+"len": 0.49,
+"v": 2
 },
 "w-5c0f": {
 "key": "f|xiao3|小",
 "off": 0,
-"tone": 0.39,
+"tone": 0.0,
 "heard": "小",
-"len": 0.49
+"len": 0.55,
+"v": 2
 },
 "w-81ed": {
 "key": "f|chou4|臭",
 "off": 0,
 "tone": 0.0,
 "heard": "臭",
-"len": 0.44
+"len": 0.48,
+"v": 2
 },
 "w-9999": {
 "key": "f|xiang1|香",
 "off": 0,
 "tone": 0.0,
 "heard": "香",
-"len": 0.4
+"len": 0.44,
+"v": 2
 },
 "w-9ad8": {
 "key": "f|gao1|高",
 "off": 0,
-"tone": 0.35,
+"tone": 0.0,
 "heard": "高",
-"len": 0.31
+"len": 0.28,
+"v": 2
 },
 "w-4e11": {
 "key": "f|chou3|丑",
 "off": 0,
 "tone": 0.0,
-"heard": "愁",
-"len": 0.47
+"heard": "臭",
+"len": 0.6,
+"v": 2
 },
 "w-91cc": {
 "key": "f|li3|里",
-"off": 1,
+"off": 0,
 "tone": 0.0,
-"heard": "你",
-"len": 0.76
+"heard": "利",
+"len": 0.24,
+"v": 2
 },
 "w-6709": {
 "key": "f|you3|有",
 "off": 0,
 "tone": 0.0,
 "heard": "有",
-"len": 0.41
+"len": 0.69,
+"v": 2
 },
 "w-4e00": {
 "key": "f|yi1|一",
 "off": 0,
-"tone": 0.48,
+"tone": 0.36,
 "heard": "一",
-"len": 0.47
+"len": 0.57,
+"v": 2
 },
 "w-53ea": {
 "key": "f|zhi1|只",
 "off": 0,
 "tone": 0.0,
 "heard": "之",
-"len": 0.39
+"len": 0.41,
+"v": 2
 },
 "w-889c5b50": {
 "key": "f|wa4zi5|袜子",
 "off": 0,
-"tone": 0.2,
+"tone": 0.21,
 "heard": "袜子",
-"len": 0.81
+"len": 0.58,
+"v": 2
 },
 "w-5768": {
 "key": "f|tuo2|坨",
-"off": 1,
+"off": 0,
 "tone": 0.0,
-"heard": "图",
-"len": 0.43
+"heard": "坨",
+"len": 0.57,
+"v": 2
 },
 "w-59274fbf": {
 "key": "f|da4bian4|大便",
 "off": 0,
-"tone": 0.16,
+"tone": 0.03,
 "heard": "大便",
-"len": 2.24
+"len": 0.75,
+"v": 2
 },
 "w-591a": {
 "key": "f|duo1|多",
 "off": 0,
-"tone": 0.09,
+"tone": 0.0,
 "heard": "多",
-"len": 0.33
+"len": 0.37,
+"v": 2
 },
 "w-9f3b5c4e": {
 "key": "f|bi2shi3|鼻屎",
 "off": 0,
-"tone": 0.22,
+"tone": 0.03,
 "heard": "鼻屎",
-"len": 1.0
+"len": 0.8,
+"v": 2
 },
 "w-6761": {
 "key": "f|tiao2|条",
 "off": 1,
 "tone": 0.0,
 "heard": "调",
-"len": 0.49
+"len": 0.57,
+"v": 2
 },
 "w-9c7c": {
 "key": "f|yu2|鱼",
 "off": 0,
 "tone": 0.0,
 "heard": "鱼",
-"len": 0.33
+"len": 0.52,
+"v": 2
 },
 "w-518588e4": {
 "key": "f|nei4ku4|内裤",
 "off": 0,
 "tone": 0.02,
 "heard": "内裤",
-"len": 0.85
+"len": 0.77,
+"v": 2
 },
 "w-50477259": {
 "key": "f|jia3ya2|假牙",
 "off": 0,
-"tone": 0.2,
+"tone": 0.21,
 "heard": "假牙",
-"len": 0.72
+"len": 0.87,
+"v": 2
 },
 "w-5403": {
 "key": "f|chi1|吃",
 "off": 0,
 "tone": 0.0,
 "heard": "吃",
-"len": 0.47
+"len": 0.54,
+"v": 2
 },
 "w-53e3": {
 "key": "f|kou3|口",
-"off": 1,
+"off": 0,
 "tone": 0.0,
-"heard": "靠",
-"len": 0.38
+"heard": "口",
+"len": 0.58,
+"v": 2
 },
 "w-7136540e": {
 "key": "f|ran2hou4|然后",
 "off": 0,
-"tone": 0.01,
+"tone": 0.2,
 "heard": "然后",
-"len": 0.65
+"len": 0.51,
+"v": 2
 },
 "w-653e": {
 "key": "f|fang4|放",
 "off": 0,
 "tone": 0.0,
 "heard": "放",
-"len": 0.28
+"len": 0.35,
+"v": 2
 },
 "w-5c41": {
 "key": "f|pi4|屁",
 "off": 0,
 "tone": 0.0,
 "heard": "屁",
-"len": 0.48
+"len": 0.46,
+"v": 2
 },
 "w-62c9809a5b50": {
 "key": "f|la1du4zi5|拉肚子",
 "off": 0,
-"tone": 0.24,
+"tone": 0.25,
 "heard": "拉肚子",
-"len": 0.81
+"len": 0.96,
+"v": 2
 },
 "w-54ed": {
 "key": "f|ku1|哭",
 "off": 0,
 "tone": 0.0,
 "heard": "哭",
-"len": 0.54
+"len": 0.28,
+"v": 2
 },
 "w-98de": {
 "key": "f|fei1|飞",
 "off": 0,
 "tone": 0.0,
 "heard": "飞",
-"len": 0.33
+"len": 0.3,
+"v": 2
 },
 "w-8d70": {
 "key": "f|zou3|走",
 "off": 0,
 "tone": 0.0,
 "heard": "走",
-"len": 0.62
+"len": 0.61,
+"v": 2
 },
 "w-53d86210": {
 "key": "f|bian4cheng2|变成",
 "off": 0,
-"tone": 0.04,
+"tone": 0.07,
 "heard": "变成",
-"len": 0.78
+"len": 0.68,
+"v": 2
 },
 "w-5f0059cb": {
 "key": "f|kai1shi3|开始",
 "off": 0,
-"tone": 0.42,
+"tone": 0.05,
 "heard": "开始",
-"len": 0.79
+"len": 0.58,
+"v": 2
 },
 "w-8df3821e": {
 "key": "f|tiao4wu3|跳舞",
 "off": 0,
-"tone": 0.21,
+"tone": 0.06,
 "heard": "跳舞",
-"len": 0.83
+"len": 0.7,
+"v": 2
 },
 "w-751f6c14": {
 "key": "f|sheng1qi4|生气",
 "off": 0,
 "tone": 0.01,
 "heard": "生气",
-"len": 1.15
+"len": 0.7,
+"v": 2
 },
 "w-5230": {
 "key": "f|dao4|到",
 "off": 0,
 "tone": 0.0,
 "heard": "到",
-"len": 0.33
+"len": 0.31,
+"v": 2
 },
 "w-67084eae": {
 "key": "f|yue4liang5|月亮",
-"off": 1,
-"tone": 0.16,
-"heard": "月爱",
-"len": 1.14
+"off": 0,
+"tone": 0.31,
+"heard": "月亮",
+"len": 1.36,
+"v": 2
 },
 "w-4e0a": {
 "key": "f|shang4|上",
 "off": 0,
 "tone": 0.0,
 "heard": "上",
-"len": 0.61
+"len": 0.34,
+"v": 2
 },
 "w-53956240": {
 "key": "f|ce4suo3|厕所",
 "off": 0,
-"tone": 0.02,
+"tone": 0.12,
 "heard": "厕所",
-"len": 0.85
+"len": 0.7,
+"v": 2
 },
 "w-5b666821": {
 "key": "f|xue2xiao4|学校",
 "off": 0,
-"tone": 0.05,
+"tone": 0.08,
 "heard": "学校",
-"len": 0.58
+"len": 0.65,
+"v": 2
 },
 "w-5934": {
 "key": "f|tou2|头",
 "off": 0,
 "tone": 0.0,
 "heard": "头",
-"len": 0.43
+"len": 0.56,
+"v": 2
 },
 "w-6d77": {
 "key": "f|hai3|海",
 "off": 0,
 "tone": 0.0,
-"heard": "海",
-"len": 0.73
+"heard": "还",
+"len": 0.37,
+"v": 2
 },
 "w-5e8a": {
 "key": "f|chuang2|床",
 "off": 0,
 "tone": 0.0,
 "heard": "床",
-"len": 0.52
+"len": 0.35,
+"v": 2
 },
 "w-90fd": {
 "key": "f|dou1|都",
 "off": 0,
-"tone": 0.0,
+"tone": 0.07,
 "heard": "都",
-"len": 0.47
+"len": 0.36,
+"v": 2
 },
 "w-8bf4": {
 "key": "f|shuo1|说",
 "off": 0,
 "tone": 0.0,
 "heard": "说",
-"len": 0.47
+"len": 0.53,
+"v": 2
 },
 "w-8fd9": {
 "key": "f|zhe4|这",
 "off": 0,
 "tone": 0.0,
 "heard": "这",
-"len": 0.32
+"len": 0.65,
+"v": 2
 },
 "w-6700": {
 "key": "f|zui4|最",
 "off": 0,
 "tone": 0.0,
 "heard": "醉",
-"len": 0.4
+"len": 0.29,
+"v": 2
 },
 "w-597d": {
 "key": "f|hao3|好",
 "off": 0,
 "tone": 0.0,
 "heard": "好",
-"len": 1.44
+"len": 0.42,
+"v": 2
 },
 "w-597d7b11": {
 "key": "f|hao3xiao4|好笑",
 "off": 0,
-"tone": 0.06,
+"tone": 0.11,
 "heard": "好笑",
-"len": 0.57
+"len": 0.76,
+"v": 2
 },
 "w-5947602a": {
 "key": "f|qi2guai4|奇怪",
 "off": 0,
-"tone": 0.2,
+"tone": 0.08,
 "heard": "奇怪",
-"len": 0.65
+"len": 1.15,
+"v": 2
 },
 "w-60765fc3": {
 "key": "f|e3xin5|恶心",
 "off": 0,
-"tone": 0.53,
+"tone": 0.05,
 "heard": "恶心",
-"len": 0.66
+"len": 0.52,
+"v": 2
 },
 "w-5feb4e50": {
 "key": "f|kuai4le4|快乐",
 "off": 0,
-"tone": 0.48,
+"tone": 0.03,
 "heard": "快乐",
-"len": 0.98
+"len": 0.63,
+"v": 2
 },
 "w-6211": {
 "key": "f|wo3|我",
-"off": 1,
+"off": 0,
 "tone": 0.0,
-"heard": "哇",
-"len": 0.39
+"heard": "我",
+"len": 0.44,
+"v": 2
 },
 "w-8981": {
 "key": "f|yao4|要",
 "off": 0,
-"tone": 0.07,
+"tone": 0.0,
 "heard": "要",
-"len": 0.52
+"len": 0.42,
+"v": 2
 },
 "w-770b": {
 "key": "f|kan4|看",
 "off": 0,
 "tone": 0.0,
 "heard": "看",
-"len": 0.53
+"len": 0.33,
+"v": 2
 },
 "w-8fc7": {
 "key": "f|guo4|过",
 "off": 0,
 "tone": 0.0,
 "heard": "过",
-"len": 0.44
+"len": 0.34,
+"v": 2
 },
 "w-4e0d662f": {
 "key": "f|bu2shi4|不是",
 "off": 0,
-"tone": 0.02,
+"tone": 0.07,
 "heard": "不是",
-"len": 0.47
+"len": 0.43,
+"v": 2
 },
 "w-4eba": {
 "key": "f|ren2|人",
 "off": 0,
 "tone": 0.0,
 "heard": "人",
-"len": 0.38
+"len": 0.37,
+"v": 2
 },
 "w-4e1c897f": {
 "key": "f|dong1xi5|东西",
 "off": 0,
-"tone": 0.12,
+"tone": 0.21,
 "heard": "东西",
-"len": 0.81
+"len": 0.95,
+"v": 2
 },
 "w-53ef4ee5": {
 "key": "f|ke2yi3|可以",
 "off": 0,
-"tone": 0.26,
+"tone": 0.54,
 "heard": "可以",
-"len": 0.74
+"len": 0.53,
+"v": 2
 },
 "w-7a7f": {
 "key": "f|chuan1|穿",
 "off": 0,
-"tone": 0.55,
+"tone": 0.0,
 "heard": "穿",
-"len": 0.45
+"len": 0.36,
+"v": 2
 },
 "w-6700540e": {
 "key": "f|zui4hou4|最后",
 "off": 0,
-"tone": 0.02,
+"tone": 0.25,
 "heard": "最后",
-"len": 0.84
+"len": 0.65,
+"v": 2
 },
 "w-5728": {
 "key": "f|zai4|在",
 "off": 0,
 "tone": 0.0,
 "heard": "在",
-"len": 0.39
+"len": 0.65,
+"v": 2
 },
 "w-6c34": {
 "key": "f|shui3|水",
-"off": 1,
+"off": 0,
 "tone": 0.0,
-"heard": "追",
-"len": 0.26
+"heard": "水",
+"len": 0.65,
+"v": 2
 },
 "w-80014eba": {
 "key": "f|lao3ren2|老人",
 "off": 0,
-"tone": 0.2,
+"tone": 0.21,
 "heard": "老人",
-"len": 0.81
+"len": 0.48,
+"v": 2
 },
 "w-4e0d": {
 "key": "f|bu4|不",
-"off": 1,
-"tone": 0.08,
-"heard": "",
-"len": 1.42
+"off": 0,
+"tone": 0.0,
+"heard": "不",
+"len": 0.28,
+"v": 2
 },
 "w-559c6b22": {
 "key": "f|xi3huan5|喜欢",
 "off": 1,
-"tone": 0.02,
-"heard": "喜喝",
-"len": 0.78
+"tone": 0.01,
+"heard": "喜",
+"len": 1.15,
+"v": 2
 },
 "w-53bb": {
 "key": "f|qu4|去",
 "off": 0,
-"tone": 0.01,
+"tone": 0.0,
 "heard": "去",
-"len": 0.6
+"len": 0.38,
+"v": 2
 },
 "w-90a391cc": {
 "key": "f|na4li5|那里",
 "off": 0,
-"tone": 0.21,
+"tone": 0.25,
 "heard": "那里",
-"len": 0.63
+"len": 0.7,
+"v": 2
 },
 "w-7b11": {
 "key": "f|xiao4|笑",
 "off": 0,
 "tone": 0.0,
 "heard": "笑",
-"len": 0.46
+"len": 0.69,
+"v": 2
 },
 "w-9a6c6876": {
 "key": "f|ma2tong3|马桶",
 "off": 0,
-"tone": 0.01,
+"tone": 0.22,
 "heard": "马桶",
-"len": 0.78
+"len": 0.68,
+"v": 2
 },
 "w-665a4e0a": {
 "key": "f|wan3shang5|晚上",
 "off": 0,
-"tone": 0.21,
+"tone": 0.17,
 "heard": "晚上",
-"len": 2.73
+"len": 0.76,
+"v": 2
 },
 "w-5b9d5b9d": {
 "key": "f|bao3bao5|宝宝",
-"off": 0,
-"tone": 0.04,
-"heard": "宝宝",
-"len": 0.59
+"off": 1,
+"tone": 0.03,
+"heard": "宝贝",
+"len": 0.89,
+"v": 2
 },
 "w-60f3": {
 "key": "f|xiang3|想",
 "off": 0,
 "tone": 0.0,
 "heard": "想",
-"len": 1.1
+"len": 0.53,
+"v": 2
 },
 "w-6d7776d7": {
 "key": "f|hai3dao4|海盗",
 "off": 0,
-"tone": 0.14,
+"tone": 0.07,
 "heard": "海盗",
-"len": 0.74
+"len": 0.7,
+"v": 2
 },
 "w-53ef662f": {
 "key": "f|ke3shi4|可是",
 "off": 0,
-"tone": 0.2,
+"tone": 0.1,
 "heard": "可是",
-"len": 1.07
+"len": 0.58,
+"v": 2
 },
 "w-7ae09c7c": {
 "key": "f|zhang1yu2|章鱼",
 "off": 0,
-"tone": 0.22,
+"tone": 0.3,
 "heard": "章鱼",
-"len": 0.83
+"len": 0.72,
+"v": 2
 },
 "w-673a56684eba": {
 "key": "f|ji1qi4ren2|机器人",
 "off": 0,
-"tone": 0.22,
+"tone": 0.11,
 "heard": "机器人",
-"len": 1.0
+"len": 0.93,
+"v": 2
 },
 "w-59278c61": {
 "key": "f|da4xiang4|大象",
 "off": 0,
-"tone": 0.09,
+"tone": 0.01,
 "heard": "大象",
-"len": 0.86
+"len": 0.79,
+"v": 2
 },
 "w-536b751f7eb8": {
 "key": "f|wei4sheng1zhi3|卫生纸",
 "off": 0,
-"tone": 0.2,
+"tone": 0.13,
 "heard": "卫生纸",
-"len": 1.24
+"len": 1.13,
+"v": 2
 },
 "w-4f60": {
 "key": "f|ni3|你",
 "off": 0,
 "tone": 0.0,
 "heard": "你",
-"len": 0.36
+"len": 0.53,
+"v": 2
 },
 "w-5c4180a1": {
 "key": "f|pi4gu5|屁股",
 "off": 0,
-"tone": 0.07,
-"heard": "屁股",
-"len": 0.74
+"tone": 0.0,
+"heard": "屁故",
+"len": 1.04,
+"v": 2
 },
 "w-5c3f5e03": {
 "key": "f|niao4bu4|尿布",
 "off": 0,
-"tone": 0.01,
+"tone": 0.41,
 "heard": "尿布",
-"len": 0.67
+"len": 0.7,
+"v": 2
 },
 "w-5bb36015": {
 "key": "f|hai4pa4|害怕",
 "off": 0,
 "tone": 0.03,
 "heard": "害怕",
-"len": 0.77
+"len": 0.56,
+"v": 2
 },
 "w-5c31": {
 "key": "f|jiu4|就",
 "off": 0,
-"tone": 0.0,
+"tone": 0.4,
 "heard": "就",
-"len": 0.38
+"len": 0.29,
+"v": 2
 },
 "w-592758f0": {
 "key": "f|da4sheng1|大声",
 "off": 0,
-"tone": 0.01,
+"tone": 0.1,
 "heard": "大声",
-"len": 0.61
+"len": 0.96,
+"v": 2
 },
 "w-55316b4c": {
 "key": "f|chang4ge1|唱歌",
@@ -3370,72 +3469,81 @@
 "len": 1.5
 },
 "w-6254": {
-"key": "f|扔",
+"key": "f|reng1|扔",
 "off": 0,
+"tone": 0.0,
 "heard": "扔",
-"len": 0.6
+"len": 0.43
 },
 "w-5757": {
-"key": "f|块",
-"off": 1,
-"heard": "魁",
-"len": 0.67,
-"best": 1
+"key": "f|kuai4|块",
+"off": 0,
+"tone": 0.0,
+"heard": "快",
+"len": 0.48
 },
 "w-81ed8c468150": {
-"key": "f|臭豆腐",
+"key": "f|chou4dou4fu5|臭豆腐",
 "off": 0,
+"tone": 0.03,
 "heard": "臭豆腐",
-"len": 1.28
+"len": 1.0
 },
 "w-7830": {
-"key": "f|砰",
+"key": "f|peng1|砰",
 "off": 0,
-"heard": "碰",
-"len": 0.68
+"tone": 0.0,
+"heard": "砰",
+"len": 0.39
 },
 "w-5ea7": {
-"key": "f|座",
+"key": "f|zuo4|座",
 "off": 0,
+"tone": 0.0,
 "heard": "做",
-"len": 0.63
+"len": 0.4
 },
 "w-706b5c71": {
-"key": "f|火山",
+"key": "f|huo3shan1|火山",
 "off": 0,
+"tone": 0.02,
 "heard": "火山",
-"len": 0.83
+"len": 0.62
 },
 "w-67b6": {
-"key": "f|架",
-"off": 0,
-"heard": "假",
-"len": 0.62,
-"best": 1
+"key": "f|jia4|架",
+"off": 1,
+"tone": 0.0,
+"heard": "这",
+"len": 0.51
 },
 "w-98de673a": {
-"key": "f|飞机",
+"key": "f|fei1ji1|飞机",
 "off": 0,
+"tone": 0.31,
 "heard": "飞机",
-"len": 0.92
+"len": 0.68
 },
 "w-8f86": {
-"key": "f|辆",
+"key": "f|liang4|辆",
 "off": 0,
+"tone": 0.0,
 "heard": "亮",
 "len": 0.52
 },
 "w-6c7d8f66": {
-"key": "f|汽车",
+"key": "f|qi4che1|汽车",
 "off": 0,
+"tone": 0.09,
 "heard": "汽车",
-"len": 0.84
+"len": 0.82
 },
 "w-706b7bad": {
-"key": "f|火箭",
+"key": "f|huo3jian4|火箭",
 "off": 0,
+"tone": 0.1,
 "heard": "火箭",
-"len": 0.91
+"len": 0.6
 },
 "w-9f99": {
 "key": "f|龙",

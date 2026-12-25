@@ -67,6 +67,7 @@ def plan(parts):  # parts: words and marks
 
 # ---------- voice and ears ----------
 sample = ''.join(char(x[1]) if isinstance(x, list) else {'，': ',', '。': '.'}[x] for x in SAMPLE); jobs = [(n, who, *plan(parts), ''.join(p for p in parts if p not in '“”')) for n, who, parts in sorted(lines, key=lambda l: l[0][:2] != 'w-')]
+for s in ('qing3', 'ting1'): char(s)
 own = f'/tmp/lexicon-{lang}.txt'; open(own, 'w', encoding='utf8').write('\n'.join(book2) + '\n')
 for l in book2: assert all(t in known for t in l.split()[1:]), l
 tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(zipvoice=sherpa_onnx.OfflineTtsZipvoiceModelConfig(tokens=f'{zv}/tokens.txt', encoder=f'{zv}/encoder.int8.onnx', decoder=f'{zv}/decoder.int8.onnx', vocoder=voc, lexicon=own), num_threads=2)))
@@ -74,6 +75,16 @@ asr = sherpa_onnx.OfflineRecognizer.from_sense_voice(model=f'{ear}/model.int8.on
 VOICE = {w: sf.read(f'{here}/tools/voices/ref_{w}.wav', dtype='float32') for w in 'fm'}
 def talk(text, who, speed, steps=8):
     g = sherpa_onnx.GenerationConfig(); g.reference_audio, g.reference_sample_rate = VOICE[who]; g.reference_text = sample; g.num_steps = steps; g.speed = speed; r = tts.generate(text, g); return np.asarray(r.samples, dtype='float32'), r.sample_rate
+# A word all by itself comes out strange. So she says "Listen:" first, and that part is cut off at the pause.
+LEAD = ''.join(char(x) for x in ('qing3', 'ting1')) + ', '
+def alone(text, who, speed):
+    x, r = talk(LEAD + text, who, speed); h = int(r * .01); e = np.array([np.sqrt(np.mean(x[i:i + h] ** 2)) for i in range(0, len(x) - h, h)]); q = e < max(.006, e.max() * .045); best = (0, 0); i = 0
+    while i < len(q):
+        j = i
+        while j < len(q) and q[j]: j += 1
+        if j > i and i > 12 and j < len(q) - 8 and j - i > best[0]: best = (j - i, j)
+        i = max(j, i + 1)
+    return (x[max(0, best[1] - 3) * h:], r) if best[0] >= 7 else (None, r)
 def tidy(x, r):
     loud = np.where(np.abs(x) > 0.015)[0]; x = x[max(0, loud[0] - int(r * .05)): loud[-1] + int(r * .1)]; body = x[np.abs(x) > 0.02]; g = 0.11 / max(1e-4, np.sqrt(np.mean(body ** 2))); x = np.tanh(x * g * 1.1) / 1.1; k = int(r * .012); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); return x
 def hear(x, r):
@@ -113,15 +124,17 @@ def tones(x, r, who, syl):
 book = f'{here}/tools/recorded-{lang}.json'; done = json.load(open(book)) if os.path.exists(book) else {}; keep = {}; bad = 0
 for name, who, text, syl, hanzi in jobs:
     key = f'{who}|{"".join(syl)}|{hanzi}'; path = f'{out}/{name}.mp3'
-    if done.get(name, {}).get('key') == key and os.path.exists(path): keep[name] = done[name]; continue
+    if done.get(name, {}).get('key') == key and (len(syl) > 4 or done[name].get('v') == 2) and os.path.exists(path): keep[name] = done[name]; continue
     w = len(syl) <= 4; want = [s[:-1] for s in syl]; best = None
-    for k in range(9 if w else 5):
-        x, r = talk(text, who, [.78, .7, .85][k % 3] if w else [.92, .88, .97][k % 3]); x = tidy(x, r); got = hear(x, r); d = far(want, toneless(got)); t = tones(x, r, who, syl) if w else 0; score = t + d * (0.5 if len(syl) < 2 else 2)
+    for k in range(12 if w else 5):
+        x, r = alone(text, who, [.8, .72, .88][k // 2 % 3]) if w and k % 2 == 0 else talk(text, who, [.78, .7, .85][k % 3] if w else [.92, .88, .97][k % 3])
+        if x is None: continue
+        x = tidy(x, r); got = hear(x, r); d = far(want, toneless(got)); t = tones(x, r, who, syl) if w else 0; long = max(0, len(x) / r - .55 - .3 * len(syl)) * 3 if w else 0; score = t + long + d * (1 if len(syl) < 2 else 2)
         if best is None or score < best[0]: best = (score, x, r, got, d, t)
         if score < (.6 if w else .5): break
     _, x, r, got, d, t = best; sf.write('/tmp/clip.wav', x, r); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', '/tmp/clip.wav', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '40k', path], check=True)
-    keep[name] = {'key': key, 'off': d, 'tone': t, 'heard': got, 'len': round(len(x) / r, 2)}
-    if t > 1 or (d and len(syl) > 1): bad += 1; print('?', name, hanzi, ' '.join(syl), '->', got, 'words off', d, 'tones off', t, flush=True)
+    keep[name] = {'key': key, 'off': d, 'tone': t, 'heard': got, 'len': round(len(x) / r, 2), 'v': 2}
+    if t > 1 or d or (w and len(x) / r > .8 + .35 * len(syl)): bad += 1; print('?', name, hanzi, ' '.join(syl), '->', got, 'words off', d, 'tones off', t, flush=True)
     json.dump({**done, **keep}, open(book, 'w'), ensure_ascii=False, indent=0)
 json.dump(keep, open(book, 'w'), ensure_ascii=False, indent=0)
 for f in os.listdir(out):

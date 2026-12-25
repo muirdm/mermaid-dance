@@ -7,6 +7,7 @@ She picks the words, the puppets act them out, and the audience asks for things 
 - `theater.js`, `puppets.js` and `sound.js` are the stage, the cast and the noises.
 - `write.js` has the four ways to write a word: type it, build it, catch it, trace it.
 - `audition.js` finds out what she knows already.
+- `mic.js` is the open microphone, where she can write anything. `voice.js` and `voice-worker.js` say it aloud, in the browser.
 
 ## Adding a language
 
@@ -18,6 +19,8 @@ She picks the words, the puppets act them out, and the audience asks for things 
 
 ## Credits
 
-- Voices: Kokoro 82M v1.1-zh (Apache 2.0), recorded ahead of time with sherpa-onnx.
+- Recorded voices: ZipVoice (Apache 2.0), run ahead of time with sherpa-onnx by `tools/record.py`.
+- The live voice at the open microphone: Piper's Xiao Ya, made from the BZNSYP recordings (DataBaker), **for non-commercial use only**. It runs in the browser with ONNX Runtime Web (MIT). `lang/zh/voice.onnx` has its numbers stored in half the space.
+- The big word list (`lang/zh/more.txt`, made by `tools/words.py`): meanings from CC-CEDICT (CC BY-SA 4.0), how common a word is from jieba (MIT).
 - Characters: LXGW WenKai (SIL Open Font License 1.1), cut down to the ones used here.
 - Tracing: Hanzi Writer (MIT). Stroke data: Make Me a Hanzi, from the Arphic PL fonts (Arphic Public License, included in `lang/zh/strokes`).

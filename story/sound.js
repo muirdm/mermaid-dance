@@ -20,6 +20,11 @@ export function hush() { if (now) { const n = now; now = null; try { n.src.stop(
 // Says it, and is done when it has been said. started: told how long it is, as it begins.
 export async function speak(url, started) {
   hush(); audio.wake(); let buf; try { buf = await fetchClip(url); } catch { started?.(1.5); return new Promise((r) => setTimeout(r, 1500)); }
+  return play(buf, started);
+}
+// Something the live voice has just made up.
+export function tell(samples, rate, started) { audio.wake(); const b = audio.context().createBuffer(1, samples.length, rate); b.copyToChannel(samples, 0); return play(b, started); }
+function play(buf, started) {
   hush(); const ac = audio.context(), src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1.05; src.buffer = buf; src.connect(g).connect(ac.destination); audio.busy.voice = true; started?.(buf.duration);
   return new Promise((end) => { const me = { src, end }; now = me; const fin = () => { if (now === me) { now = null; audio.busy.voice = false; } end(); }; src.onended = fin; setTimeout(fin, buf.duration * 1000 + 700); src.start(); });
 }
