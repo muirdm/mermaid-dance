@@ -241,3 +241,6 @@ html:has(#game:is(.work, .puzzle)), html:has(#console):not(:has(.fullstage)) { -
 @media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) { #game:has(#console):not(.fullstage) { grid-template-rows: minmax(0, 1fr) auto; } #strip { height: auto; min-height: 118px; padding-block: 4px; } .kb.little { height: 44vw; } #console { padding-top: 2px; } }
 @media (max-width: 600px) and (orientation: portrait) { #strip { height: auto; min-height: 118px; padding-block: 4px 8px; } }
 #overlay.title.light > .go.play { background: #ffe9b0; color: var(--plum); box-shadow: 0 5px 0 #b98a3c; }
+/* iPhones: see js/full.js */
+html.longpage, html.longpage body { height: auto; overflow: visible; } html.longpage { overflow-y: auto; } html.longpage body { min-height: calc(100lvh + 90px); } html.longpage #game:not(.work, .puzzle) { position: fixed; inset: 0 0 auto; height: 100dvh; }
+@media (orientation: landscape) { html.longpage #game { position: fixed; inset: 0 0 auto; height: 100dvh; } }

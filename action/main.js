@@ -13,6 +13,7 @@ import { save, persist } from '../js/store.js';
 import { $, h, btn, panel, first, sounds, maker, wearing, playBtn, corners } from '../js/ui.js';
 import { go as travel } from '../js/boot.js';
 import * as audio from '../js/audio.js';
+import { fill } from '../js/full.js';
 import * as music from '../js/music.js';
 
 const KEY = 'mermaid-action/v1', fresh = () => ({ v: 1, shells: 0, pearls: {}, chests: [], own: [], won: {}, best: {} }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); }
@@ -54,7 +55,7 @@ const toCove = () => enter('cove', doorTo('plug'));
 
 /* ---------- every game on one screen, until she starts to move ---------- */
 function choosing() {
-  unchoose(true); mode = 'play'; keysUp(); bag.hidden = true; host.append(chooser({ touch: touching(), gear: () => settings(back), pick: (id) => { audio.wake(); pass(id); }, move: () => unchoose(), mermaid: () => aside(maker({ heading: 'My mermaid', needName: true, done: () => dress().then(back), back })) }));
+  unchoose(true); mode = 'play'; keysUp(); bag.hidden = true; host.append(chooser({ touch: touching(), gear: () => settings(back), pick: (id) => { audio.wake(); pass(id); }, move: () => { fill(); unchoose(); }, mermaid: () => aside(maker({ heading: 'My mermaid', needName: true, done: () => dress().then(back), back })) }));
 }
 const aside = (node) => { mode = 'pause'; show(node, { esc: back }); }, back = () => { hide(); mode = 'play'; last = 0; choosing(); };
 function unchoose(now) { const c = $('#choose'); if (!c || c.classList.contains('off')) return; bag.hidden = false; if (now) return c.remove(); c.classList.add('off'); setTimeout(() => c.remove(), 380); }
