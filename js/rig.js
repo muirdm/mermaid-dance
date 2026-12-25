@@ -67,8 +67,8 @@ function hairFront(style, c) {
   const f = `fill="${c}"`;
   const shine = `<path d="M-24 -66 Q-6 -76 14 -72" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>`;
   switch (style) {
-    case 'waves': return `<path ${f} d="M-43 -22 C-50 -62 -28 -84 2 -84 C32 -84 50 -60 43 -22 C38 -34 34 -48 20 -58 C2 -46 -26 -46 -34 -42 C-38 -36 -40 -30 -43 -22Z"/>${shine}`;
-    case 'curls': return `<g ${f}><circle cx="-34" cy="-50" r="13"/><circle cx="-20" cy="-62" r="15"/><circle cx="0" cy="-66" r="16"/><circle cx="20" cy="-62" r="15"/><circle cx="34" cy="-50" r="13"/></g>${shine}`;
+    case 'waves': return `<path ${f} d="M-43 -22 C-50 -62 -28 -84 2 -84 C32 -84 50 -60 43 -22 C39 -36 34 -51 22 -60 C6 -57 -20 -58 -32 -50 C-38 -42 -41 -32 -43 -22Z"/>${shine}`;
+    case 'curls': return `<g ${f}><circle cx="-37" cy="-52" r="12"/><circle cx="-22" cy="-67" r="14"/><circle cx="0" cy="-70" r="15"/><circle cx="22" cy="-67" r="14"/><circle cx="37" cy="-52" r="12"/></g>${shine}`;
     case 'braid': return `<path ${f} d="M-43 -20 C-50 -62 -28 -84 0 -84 C30 -84 50 -62 43 -20 C40 -40 34 -52 24 -54 L-26 -54 C-36 -50 -40 -38 -43 -20Z"/>${shine}
       <g ${f}><ellipse cx="42" cy="4" rx="11" ry="12"/><ellipse cx="45" cy="21" rx="11" ry="12"/><ellipse cx="46" cy="38" rx="10" ry="12"/><ellipse cx="45" cy="54" rx="9" ry="11"/><path d="M39 66 Q46 90 54 66Z"/></g>
       <rect x="37" y="60" width="16" height="7" rx="3.5" fill="#ffd45e"/>`;
@@ -119,7 +119,7 @@ export class Merfolk {
           const a = (i - 4) / 4; return `<circle cx="${a * 17}" cy="${-72 + 9 * (1 - a * a)}" r="3" fill="#fff4f8" stroke="#d9b7c9" stroke-width=".8"/>`;
         }).join('') : '';
     const eye = (x) => `<g transform="translate(${x} -33)"><g data-p="eye"><ellipse rx="7.5" ry="10" fill="#fff" stroke="none"/><ellipse cy="1" rx="6" ry="8.4" fill="${L.eye || ink}" stroke="none"/><ellipse cy="2" rx="3.4" ry="5" fill="${ink}" stroke="none"/><circle cx="2" cy="-3" r="2.5" fill="#fff" stroke="none"/></g>${L.lashes ? `<path d="M${x < 0 ? -7 : 7} -6 l${x < 0 ? -6 : 6} -5 M${x < 0 ? -4 : 4} -9 l${x < 0 ? -4 : 4} -6" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : ''}</g>`;
-    const browY = L.brows === 'angry' ? ['M-26 -52 L-10 -45', 'M26 -52 L10 -45'] : ['M-24 -48 Q-17 -53 -10 -49', 'M24 -48 Q17 -53 10 -49'];
+    const browY = L.brows === 'angry' ? ['M-26 -52 L-10 -45', 'M26 -52 L10 -45'] : ['M-25 -47 Q-18 -52 -10 -48', 'M25 -47 Q18 -52 10 -48'];
     const arm = (s) => `<g data-p="arm${s}"><path data-p="armp${s}" fill="none" stroke="${L.sleeve || L.skin}" stroke-width="${11 * Math.sqrt(w)}" stroke-linecap="round" stroke-linejoin="round"/><g data-p="hand${s}"><path d="M-5 -2 C-8 8 -7 19 0 22 C7 19 8 8 5 -2Z" fill="${L.skin}"/><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" fill="none" stroke="${L.skin}" stroke-width="4.5" stroke-linecap="round"/></g></g>`;
     const inner = `
       <g data-p="hb">${hairBack(L.style, L.hair)}${L.horns ? `<path d="M-26 -72 C-44 -84 -44 -104 -34 -116 C-32 -100 -22 -92 -12 -82Z M26 -72 C44 -84 44 -104 34 -116 C32 -100 22 -92 12 -82Z" fill="#f2c14e"/>` : ''}</g>
@@ -142,7 +142,7 @@ export class Merfolk {
         <path d="M-40 -30 C-54 -42 -62 -36 -64 -26 C-58 -24 -58 -18 -60 -12 C-50 -10 -42 -16 -38 -22Z M40 -30 C54 -42 62 -36 64 -26 C58 -24 58 -18 60 -12 C50 -10 42 -16 38 -22Z" fill="${L.trim}"/>
         <path d="M0 4 C-24 4 -42 -14 -42 -38 C-42 -62 -24 -76 0 -76 C24 -76 42 -62 42 -38 C42 -14 24 4 0 4Z" fill="${L.skin}"/>
         ${eye(-17)}${eye(17)}
-        <path d="${browY.join(' ')}" fill="none" stroke="${L.beard ? '#cfe3da' : ink}" stroke-width="3" stroke-linecap="round"/>
+        <path data-p="brow" d="${browY.join(' ')}" fill="none" stroke="${L.beard ? '#cfe3da' : ink}" stroke-width="3" stroke-linecap="round"/>
         <ellipse cx="-27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/><ellipse cx="27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/>
         ${L.beard ? `<path d="M-42 -30 C-46 10 -30 46 0 58 C30 46 46 10 42 -30 C34 -20 24 -24 0 -25 C-24 -24 -34 -20 -42 -30Z" fill="${L.hair}"/><path d="M-18 14 Q-12 32 -4 42 M18 14 Q12 32 4 42 M0 10 V34" stroke="#b9d6ca" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
         <g data-p="mouth"></g>

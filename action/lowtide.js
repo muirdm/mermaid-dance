@@ -29,20 +29,20 @@ export function build() {
   b.rock(16, 18, G - 1, G).rock(19, 22, G - 2, G).row(16, 18, G - 2).row(19, 22, G - 3); b.deco('boat', 24, G).deco('post', 2.6, G, { text: 'move' }).deco('post', 14, G, { text: 'jump' }).deco('weed', 6, G).deco('star', 13, G + 1.4).deco('weed', 22, G - 2);
   /* 2. A small gap with a puddle at the bottom, so the first miss costs nothing. */
   b.ground(28, 31, G + 3).water(28, 31, G + 1, G + 2).arc(28, 31, G - 1, 1.2); b.ground(32, 58, G); b.fill(28, 28, G + 1, G + 2, AIR);
-  b.deco('post', 34, G, { text: 'spin' }).put('crab', 39, G).row(36, 37, G - 0.2); b.sand(43, 44, G - 4, G - 1).put('crab', 50, G, { speed: 90 }).put('crab', 53, G, { speed: 64 }); b.row(46, 48, G - 0.2); b.deco('castle', 47, G).deco('weed', 56, G);
+  b.deco('post', 34, G, { text: 'bop' }).deco('post', 41, G, { text: 'spin' }).put('crab', 38, G, { hint: true, speed: 50 }).row(36, 37, G - 0.2); b.sand(43, 44, G - 4, G - 1).put('crab', 50, G, { speed: 90 }).put('crab', 53, G, { speed: 64 }); b.row(46, 48, G - 0.2); b.deco('castle', 47, G).deco('weed', 56, G);
   /* 3. A wall only a double jump can climb. A ledge halfway catches anybody who misses. */
   b.deco('post', 55, G, { text: 'double' }).ground(59, 84, G - 5); b.shells([57, G - 2], [57.4, G - 3.4], [57.8, G - 4.8], [58.4, G - 6]);
-  b.put('crab', 66, G - 5).put('urchin', 72, G - 5); b.row(68, 70, G - 5.2).arc(70, 74, G - 6.2, 1.6); b.deco('ribs', 63, G - 5).deco('weed', 76, G - 5).deco('bucketsign', 79, G - 5); b.put('clam', 81, G - 5);
+  b.put('crab', 66, G - 5).put('urchin', 72, G - 5).say(67, G - 5, 'biscuit', "Don't land on the spiky ones! Spin at them.", { w: 200 }); b.row(68, 70, G - 5.2).arc(70, 74, G - 6.2, 1.6); b.deco('ribs', 63, G - 5).deco('weed', 76, G - 5).deco('bucketsign', 79, G - 5); b.put('clam', 81, G - 5);
   b.ledge(63, G - 8, 4).ledge(68, G - 11, 3).pearl(69, G - 12);
   /* 4. Real gaps now, with ledges to cross. */
   b.ledge(88, G - 5, 3).ledge(94, G - 7, 3).arc(85, 88, G - 6, 1.2).arc(90, 94, G - 7.4, 1.4); b.ground(100, 112, G - 6); b.shells([97.5, G - 9], [98.6, G - 9]);
   b.put('barnacle', 110, G - 6).deco('post', 102, G - 6, { text: 'knock' }).deco('weed', 104, G - 6); b.row(105, 108, G - 6.2);
   /* 5. The tide pool: a long way down, and swimming. */
-  b.ground(113, 160, 27).water(113, 150, G - 3, 26); b.rock(113, 114, G - 3, 27); b.rock(120, 127, G - 3, G).rock(132, 141, G - 3, G + 1).rock(126, 134, G + 5, 26).rock(141, 144, G + 4, 26); b.hole(115, 119, G - 6, G - 4);
+  b.ground(113, 160, 27).water(113, 150, G - 3, 26); b.rock(113, 114, G - 3, 27); b.rock(120, 127, G - 3, G).rock(132, 141, G - 3, G + 1).rock(126, 134, G + 5, 26).rock(141, 144, G + 4, G + 4); b.hole(115, 119, G - 6, G - 4);
   b.shells([117, G - 2], [117, G], [117, G + 2], [119, G + 3.4], [121, G + 4], [123, G + 4]); b.put('puffer', 123, G + 3.4, { up: 40 }).put('puffer', 130, G + 2.6, { up: 60 }).put('puffer', 138, G + 4.6, { up: 34, dx: 40 }); b.row(127, 131, G + 1.6).row(135, 139, G + 5.4);
   b.pearl(122, 26.4).coral(116, 118, 26).coral(135, 140, 26); b.deco('post', 111.4, G - 6, { text: 'swim' });
   // The first locked road: a current too strong to swim against, with treasure in plain sight behind it.
-  b.rock(145, 160, G + 1, G + 4).rock(145, 160, 27, 27).water(145, 158, G + 5, 26).rock(159, 160, G + 1, 27); b.flows.push({ x: 145 * T, y: (G + 5) * T, w: 11 * T, h: 3 * T, vx: -2600, strong: true, stop: 340 }); b.put('chest', 157, 27, { gives: 'later', far: true }); b.say(142, 26, 'biscuit', "Too strong! We'll need a faster tail for that one.", { w: 260, h: 170 });
+  b.rock(145, 160, G + 1, G + 4).rock(145, 160, 27, 27).water(145, 158, G + 5, 26).rock(159, 160, G + 1, 27); b.flows.push({ x: 142 * T, y: (G + 5) * T, w: 14 * T, h: 3 * T, vx: -2600, strong: true, stop: 340 }); b.put('chest', 157, 27, { gives: 'later', far: true }); b.say(143, 26, 'biscuit', "Too strong! We'll need a faster tail for that one.", { w: 260, h: 130 });
   b.shells([143, G + 2], [145, G], [147, G - 1.4]);
   b.ground(151, 182, G - 3).hole(145, 158, G + 5, 26).water(145, 158, G + 5, 26);
   /* 6. The wreck: up through the ribs, with gulls about. */
@@ -57,6 +57,6 @@ export function build() {
   b.ledge(252, G - 6, 3).ledge(256, G - 9, 3).pearl(257, G - 10);
   /* 9. Claude's garden. */
   b.ground(263, 317, G).put('clam', 266, G).deco('mailbox', 270, G).deco('fence', 272.5, G).deco('fence', 275, G); b.row(268, 271, G - 0.2); b.say(267, G, 'biscuit', 'Somebody LIVES here. Look, a mailbox.', { w: 200 });
-  b.deco('fence', 278, G).deco('fence', 305, G); b.ledge(282, G - 3, 3).ledge(299, G - 3, 3); b.put('gate', 313, G); b.row(309, 311, G - 0.2); b.rock(316, 317, 0, G);
+  b.deco('fence', 278, G).deco('fence', 305, G); b.ledge(282, G - 3, 3).ledge(299, G - 3, 3); b.put('gate', 312.6, G).deco('post', 308, G, { text: 'out' }); b.rock(316, 317, 0, G);
   return { id: '1-1', name: 'Low Tide', sub: 'Where did the water go?', W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: b.flows, marks: b.marks, decor: b.decor, pearls: b.pearls, start: { x: 4.5 * T, y: G * T }, boss: { x: 299 * T, y: G * T, wake: 281 * T, wall: [277, 306] }, clams: b.things.filter((o) => o.t === 'clam').map((o) => ({ x: o.x, y: o.y })) };
 }
