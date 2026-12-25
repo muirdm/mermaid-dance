@@ -15,7 +15,7 @@ const where = () => { try { return sessionStorage.getItem(KEY); } catch { return
 const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = res; document.head.append(l); });
 
 async function open(place) {
-  if (!Object.hasOwn(PLACES, place)) place = 'play'; const p = PLACES[place]; document.title = p.title; if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.button(document.querySelector('#stage')); music.at(place); await p.load();
+  if (!Object.hasOwn(PLACES, place)) place = 'play'; const p = PLACES[place]; document.title = p.title; if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.at(place); await p.load();
 }
 // Each game keeps its own clocks and drawings running, so every trip starts with a clean page. Same address, though.
 export function go(place) { remember(place); history.pushState({ place }, ''); location.reload(); }

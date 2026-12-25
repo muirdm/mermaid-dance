@@ -10,6 +10,13 @@ export const h = (tag, props = {}, ...kids) => { const n = document.createElemen
 export const btn = (text, fn, cls = 'go') => h('button', { class: cls, type: 'button', onclick: () => { audio.wake(); fn(); } }, text);
 export const panel = (cls, ...k) => h('div', { class: 'panelwrap' }, h('div', { class: 'panel ' + cls, role: 'dialog' }, ...k));
 export const first = (b) => { b.dataset.first = '1'; return b; };
+// The same three controls in every game: Play in the middle, home in the top left corner, settings in the bottom left one.
+const TRI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.2v15.6c0 1.2 1.3 2 2.4 1.3l12.3-7.8c1-.6 1-2 0-2.6L8.400 2.9C7.300 2.200 6 3 6 4.200Z" fill="currentColor"/></svg>';
+const HOUSE = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 4.500 19.500h5V33c0 1.100.900 2 2 2h6V25h5v10h6c1.100 0 2-.900 2-2V19.500h5Z" fill="currentColor" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round"/></svg>';
+const GEAR = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor">${[0, 45, 90, 135].map((a) => `<rect x="16.500" y="3" width="7" height="34" rx="2.500" transform="rotate(${a} 20 20)"/>`).join('')}<circle cx="20" cy="20" r="12.500"/></g><circle cx="20" cy="20" r="5.500" fill="#fff6f0"/></svg>`;
+const icon = (cls, label, svg, fn) => h('button', { class: cls, type: 'button', 'aria-label': label, title: label, html: svg, onclick: () => { audio.wake(); fn(); } });
+export const playBtn = (fn) => first(h('button', { class: 'go play', type: 'button', html: TRI + '<span>Play</span>', onclick: () => { audio.wake(); fn(); } }));
+export const corners = (home, gear) => [home ? icon('corner house', 'Home', HOUSE, home) : null, icon('corner gear', 'Settings', GEAR, gear)];
 export const toggle = (label, get, set) => { const b = h('button', { class: 'pill', type: 'button' }, label), d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); d(); }; d(); return b; };
 // Everything about sound, for every menu. The list of tracks stays folded up unless asked for.
 export const sounds = ({ list = false } = {}) => {
@@ -32,7 +39,7 @@ export function wearing(look, change, { hints = false } = {}) {
 
 // Who is she? The one page for changing her, shared by every game.
 // hat: what this game gives her to wear. Something she found herself goes on instead. extra: anything else a game wants to ask.
-export function maker({ heading, hat, princess = false, needName, done, back, change, extra, text }) {
+export function maker({ heading, hat, princess = false, needName, done, back, change, extra, start }) {
   const look = { ...DEFAULT_LOOK, ...save.look }, dress = () => { const L = playerLook(look, princess); return hat ? { ...L, crown: hat } : L; }, d = new Merfolk(dress(), { mood: 'happy' }); d.setMode('dance'); let heads = [];
   const upd = () => { d.setLook(dress()); save.look = { ...look }; persist(); heads.forEach((f) => f()); change?.(); };
   const pick = (key, make, cls = 'row') => { const bs = make((i) => () => { look[key] = i; m(); upd(); }), m = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String((look[key] || 0) === i))); m(); return h('div', { class: cls }, ...bs); };
@@ -48,6 +55,6 @@ export function maker({ heading, hat, princess = false, needName, done, back, ch
   const body = h('div', { class: 'looks' }), tabs = pages.map(([n, make], i) => h('button', { class: 'tab', type: 'button', onclick: () => turn(i) }, n)), turn = (i) => { heads = []; body.replaceChildren(...pages[i][1]()); tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); }; turn(0);
   const nm = h('input', { class: 'namebox', type: 'text', maxlength: '14', value: save.name || '', placeholder: 'Your name', 'aria-label': 'Your name', autocomplete: 'off' });
   const fin = () => { if (needName) { const v = nm.value.replace(/[^a-zA-Z '\-]/g, '').trim(); if (!v) { nm.focus(); nm.placeholder = 'Type your name'; return; } save.name = v; } upd(); done(); }; nm.onkeydown = (e) => { if (e.key === 'Enter') fin(); };
-  const node = panel(extra ? 'change more' : 'change', h('div', { class: 'who' }, h('h1', {}, heading), needName ? nm : null), h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('div', { class: 'tabs' }, ...tabs), body)), extra || null, h('div', { class: 'row', style: 'margin-top:20px' }, first(btn(text || (needName && !save.name ? 'Start' : 'Done'), fin)), btn('Back', back, 'linkish')));
+  const node = panel(extra ? 'change more' : 'change', h('div', { class: 'who' }, h('h1', {}, heading), needName ? nm : null), h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('div', { class: 'tabs' }, ...tabs), body)), extra || null, h('div', { class: 'row', style: 'margin-top:20px' }, start || (needName && !save.name) ? playBtn(fin) : first(btn('Done', fin)), btn('Back', back, 'linkish')));
   const t0 = performance.now(); (function tick(t) { if (!node.isConnected && t > t0 + 500) return; d.update(Math.max(0, t - t0) / 1000); requestAnimationFrame(tick); })(t0); return node;
 }

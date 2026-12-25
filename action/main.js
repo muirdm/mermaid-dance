@@ -10,7 +10,7 @@ import { THINGS } from '../js/wardrobe.js';
 import { Merfolk, playerLook } from '../js/rig.js';
 import { play } from './sfx.js';
 import { save, persist } from '../js/store.js';
-import { $, h, btn, panel, first, sounds, maker, wearing } from '../js/ui.js';
+import { $, h, btn, panel, first, sounds, maker, wearing, playBtn, corners } from '../js/ui.js';
 import { go as travel } from '../js/boot.js';
 import * as audio from '../js/audio.js';
 import * as music from '../js/music.js';
@@ -54,7 +54,7 @@ const toCove = () => enter('cove', doorTo('plug'));
 
 /* ---------- every game on one screen, until she starts to move ---------- */
 function choosing() {
-  unchoose(true); mode = 'play'; keysUp(); bag.hidden = true; host.append(chooser({ touch: touching(), pick: (id) => { audio.wake(); pass(id); }, move: () => unchoose(), links: [['Change my mermaid', () => aside(maker({ heading: 'Change my mermaid', needName: true, done: () => dress().then(back), back }))], ['Music and sound', () => aside(panel('wide', h('h1', {}, 'Music and sound'), sounds({ list: true }), h('div', { class: 'row mid', style: 'margin-top:18px' }, first(btn('Done', back)))))]] }));
+  unchoose(true); mode = 'play'; keysUp(); bag.hidden = true; host.append(chooser({ touch: touching(), gear: () => settings(back), pick: (id) => { audio.wake(); pass(id); }, move: () => unchoose(), mermaid: () => aside(maker({ heading: 'My mermaid', needName: true, done: () => dress().then(back), back })) }));
 }
 const aside = (node) => { mode = 'pause'; show(node, { esc: back }); }, back = () => { hide(); mode = 'play'; last = 0; choosing(); };
 function unchoose(now) { const c = $('#choose'); if (!c || c.classList.contains('off')) return; bag.hidden = false; if (now) return c.remove(); c.classList.add('off'); setTimeout(() => c.remove(), 380); }
@@ -66,11 +66,21 @@ function things() {
   const have = (n, k, text) => h('li', {}, icon(n, 30), h('b', {}, k), text);
   list = h('ul', { class: 'have' }); count(); const carry = inCove() ? [] : [h('h2', {}, 'Carrying'), list]; show(panel('wide', h('h1', {}, 'My things'), h('div', { class: 'mine' }, h('div', { class: 'doll' }, doll.svg), h('div', {}, wearing(look, wear, { hints: true }), carry)), h('div', { class: 'row' }, first(btn('Keep going', resume)))), { esc: resume });
 }
-function pause() { if (mode !== 'play' && mode !== 'pause') return; mode = 'pause'; keysUp(); $('#toast').hidden = true; show(panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, first(btn('Keep going', resume)), inCove() ? btn('Show all the games', () => { resume(); choosing(); }, 'go soft') : [btn('Back to the last clam', () => { resume(); w.back(me()); }, 'go soft'), prog.won['1-1'] ? btn('Go straight to the boss', () => enter('1-1', boss()), 'go soft') : null, btn('Leave', toCove, 'go soft')]), controls(), sounds()), { esc: resume }); }
+function pause() {
+  if (mode !== 'play' && mode !== 'pause') return; mode = 'pause'; keysUp(); $('#toast').hidden = true; const house = inCove() ? () => { resume(); choosing(); } : () => enter('cove', doorTo('plug'), true);
+  show([panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, playBtn(resume), inCove() ? null : btn('Back to the last clam', () => { resume(); w.back(me()); }, 'go soft'), !inCove() && prog.won['1-1'] ? btn('Go to the boss', () => enter('1-1', boss()), 'go soft') : null), controls()), ...corners(house, () => settings(pause))], { esc: resume });
+}
+// Sound for everybody, and a few things for parents. One code carries the progress in every game.
+const PRE = 'mermaid-', packed = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(PRE)).map((k) => [k, localStorage.getItem(k)])))))), unpack = (t) => { const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)))), all = Object.entries(d); if (!all.length || all.some(([k, v]) => !k.startsWith(PRE) || typeof v !== 'string' || typeof JSON.parse(v) !== 'object')) throw 0; return all; };
+function settings(done) {
+  mode = 'pause'; const box = h('textarea', { 'aria-label': 'Save code', spellcheck: 'false' }), p = (t) => h('p', {}, t), row = h('div', { class: 'row', style: 'margin:8px 0 6px' });
+  const usual = () => row.replaceChildren(btn('Show save code', () => { box.value = packed(); box.select(); }, 'pill'), btn('Load save code', () => { let all; try { all = unpack(box.value); } catch { return toast('That is not a save code. Copy the whole thing and try again.'); } row.replaceChildren(h('b', {}, 'This replaces the progress in every game here.'), btn('Yes, replace it', () => { all.forEach(([k, v]) => localStorage.setItem(k, v)); location.reload(); }), btn('Keep mine', usual, 'go soft')); }, 'pill')); usual();
+  show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), p('There are no accounts, no ads, and no chat. Progress is saved only in this browser. The game for two is the only one that connects to anybody, and only to a friend you invite.'), p('Each game has its own page like this one, with what it teaches and how she is doing.'), h('h2', {}, 'Move all progress to another device'), p('Copy the save code here, then paste it into the same box on the other device.'), box, row, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done });
+}
 function finish() {
   const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); const hat = !prog.own.includes('crabhat'); if (hat) prog.own.push('crabhat'); keep(); mode = 'end'; stats.hidden = bag.hidden = true; const secret = prog.own.includes('bucket');
   show(panel('small', h('h1', {}, 'You got past Low Tide!'), h('p', {}, 'Claude waves with both claws until you are out of sight.'), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, secret ? 'Norman was right about the floor.' : 'You did not find out why Norman points at the floor.'), hat ? h('li', {}, h('b', {}, 'New hat: a small crab. '), 'He has decided to come with you.') : null),
-    hat ? h('div', { class: 'row mid', style: 'margin-bottom:14px' }, btn('Wear the crab', async (e) => { save.look = { ...save.look, hat: 'crabhat' }; persist(); await dress(); toast('The crab is very pleased.'); }, 'go soft')) : null, h('div', { class: 'row mid' }, first(btn('Back to the cove', toCove)), btn('Play again', () => enter('1-1'), 'go soft'), btn('Fight Claude again', () => enter('1-1', boss()), 'go soft'))), { esc: toCove });
+    hat ? h('div', { class: 'row mid', style: 'margin-bottom:14px' }, btn('Wear the crab', async (e) => { save.look = { ...save.look, hat: 'crabhat' }; persist(); await dress(); toast('The crab is very pleased.'); }, 'go soft')) : null, h('div', { class: 'row mid' }, first(btn('Back to the cove', toCove)), btn('Play again', () => enter('1-1'), 'go soft'))), { esc: toCove });
 }
 
 /* ---------- hands ---------- */

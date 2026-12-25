@@ -8,7 +8,7 @@ import { session, toast } from './typing.js';
 import { playChapter, playPractice, stop } from './game.js';
 import * as audio from './audio.js';
 import { home } from './boot.js';
-import { sounds, maker as changer } from './ui.js';
+import { sounds, playBtn, corners, maker as changer } from './ui.js';
 
 const game = document.querySelector('#game'), ov = document.querySelector('#overlay'), app = document.querySelector('#stage');
 let onEsc = null, resume = null;
@@ -25,11 +25,10 @@ const applySettings = () => document.body.classList.toggle('nohands', save.setti
 const started = () => save.pos.ch > 0 || save.pos.i > 0;
 export function title() {
   stop(); resume = null; stage.uncrowd(); stage.clearModes(); stage.setCast([]); game.classList.add('fullstage'); stage.setScene(save.done ? 'palace' : 'lagoon'); stage.setLook(save.best.ch > 9); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
-  const main = started() ? btn(save.done ? 'Read the ending again' : 'Keep swimming', () => go(save.pos.ch, save.pos.i)) : btn('Start the adventure', () => maker(true)); main.dataset.first = '1';
   show([h('h1', { class: 'wordmark' }, h('span', {}, 'Mermaid'), h('span', {}, 'Dance')),
     h('p', { class: 'sub' }, started() && !save.done ? `Chapter ${save.pos.ch + 1}: ${STORY[save.pos.ch].title}` : save.done ? `Welcome back, Princess ${save.name}.` : 'A typing adventure under the sea.'),
-    h('div', { class: 'row' }, main, started() ? btn('Practice', practice, 'go soft') : null, started() || save.unlockAll ? btn('Chapters', () => chapters(title), 'go soft') : null),
-    h('div', { class: 'row', style: 'margin-top:12px' }, started() ? btn('Change my mermaid', () => maker(false, title), 'linkish') : null, btn('All games', home, 'linkish'), btn('For grown-ups', () => grownups(title), 'linkish'))], { title: true });
+    playBtn(() => (save.done ? chapters(title) : started() ? go(save.pos.ch, save.pos.i) : maker(true))),
+    h('div', { class: 'row also' }, started() || save.unlockAll ? btn('Chapters', () => chapters(title), 'go soft') : null, started() ? btn('My mermaid', () => maker(false, title), 'go soft') : null), ...corners(home, () => grownups(title))], { title: true });
 }
 
 async function go(ch, i = 0, replay = false) {
@@ -47,8 +46,7 @@ function chapterDone(ch, replay) {
 
 function pause() {
   if (game.classList.contains('fullstage') || !ov.hidden) return; audio.hush(); const back = () => hide();
-  const first = btn('Keep swimming', back); first.dataset.first = '1';
-  show(panel('small', h('h1', {}, 'Paused'), h('div', { class: 'menu' }, first, btn('Back to the start', title, 'go soft')), settings()), { esc: back });
+  show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'menu' }, playBtn(back), btn('Chapters', () => { stop(); chapters(title); }, 'go soft'))), ...corners(home, () => grownups(() => { hide(); pause(); }))], { esc: back });
 }
 
 function toggle(label, get, set) { const b = h('button', { class: 'pill', type: 'button' }, label); const d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); d(); }; d(); return b; }
@@ -60,12 +58,12 @@ function settings() {
 
 function maker(first, back = title) {
   const royal = () => save.best.ch > 9, extra = first ? h('div', {}, h('h2', {}, 'How much typing have you done?'), radio([['full', "I'm new to it"], ['short', 'I know some already']], () => save.pace, (v) => (save.pace = v)), h('div', { class: 'row', style: 'margin-top:10px' }, toggle('Read the story aloud to me', () => save.settings.speak, (v) => (save.settings.speak = v)))) : null;
-  show(changer({ heading: first ? 'Which mermaid are you?' : 'Change my mermaid', princess: royal(), extra, text: first ? 'Start the story' : 'Done', change: () => stage.setLook(royal()), done: () => (first ? go(0, 0) : back()), back }), { esc: back });
+  show(changer({ heading: first ? 'Which mermaid are you?' : 'Change my mermaid', princess: royal(), extra, start: first, change: () => stage.setLook(royal()), done: () => (first ? go(0, 0) : back()), back }), { esc: back });
 }
 
 const bgOf = (c) => { const b = c.beats.filter((x) => x.t === 'scene').map((x) => x.bg), i = b.find((x) => x !== 'grotto') || b[0]; return SCENES[i]; };
 function chapters(back) {
-  show(panel('', h('h1', {}, 'Chapters'), h('ul', { class: 'chapters' }, ...STORY.map((c, i) => { const open = save.unlockAll || i <= save.best.ch, S = bgOf(c); const b = h('button', { type: 'button', onclick: () => go(i, 0, !(i === save.pos.ch && !save.unlockAll)) }, h('i', { class: 'pic', style: `background:linear-gradient(${S.water[0]}, ${S.water[1]})` }), h('span', {}, open ? c.title : 'Not found yet')); b.disabled = !open; return h('li', {}, b); })), btn('Back', back, 'go soft')), { esc: back });
+  show(panel('', h('h1', {}, 'Chapters'), h('ul', { class: 'chapters' }, ...STORY.map((c, i) => { const open = save.unlockAll || i <= save.best.ch, S = bgOf(c); const b = h('button', { type: 'button', onclick: () => go(i, 0, !(i === save.pos.ch && !save.unlockAll)) }, h('i', { class: 'pic', style: `background:linear-gradient(${S.water[0]}, ${S.water[1]})` }), h('span', {}, open ? c.title : 'Not found yet')); b.disabled = !open; return h('li', {}, b); })), h('div', { class: 'row' }, btn('Back', back), started() ? btn('Practice', practice, 'go soft') : null)), { esc: back });
 }
 
 function grownups(back) {
@@ -73,11 +71,11 @@ function grownups(back) {
   kb.heat((c) => { const s = skill(c === '/' ? '?' : c); if (!s || s.n < 5) return null; return s.acc > 0.95 ? '#8fdcae' : s.acc > 0.85 ? '#ffe08a' : '#ffb0a0'; });
   const days = Object.entries(save.days).sort().reverse().slice(0, 10), box = h('textarea', { 'aria-label': 'Save code', spellcheck: 'false' });
   const wipe = h('div', { class: 'row' }, btn('Start over from the beginning', () => wipe.replaceChildren(h('b', {}, 'This erases all progress in this browser.'), btn('Yes, erase it', () => { reset(); applySettings(); title(); }), btn('Keep it', again, 'go soft')), 'linkish'));
-  show(panel('', h('h1', {}, 'For grown-ups'),
+  show(panel('', h('h1', {}, 'Settings'), settings(), h('h2', {}, 'For parents'),
     h('p', {}, 'Mermaid Dance teaches touch typing two keys at a time, starting from the home row. Every line she types uses only keys she has already learned, and practice words lean towards the keys she finds hardest. Accuracy comes first: a wrong key never moves on and never costs anything. Ten to fifteen minutes a day works better than one long session.'),
     h('h2', {}, 'How each key is going'), heat, h('p', {}, 'Green keys are solid, yellow ones are getting there, and pink ones need more practice.'),
     h('h2', {}, 'Recent days'), days.length ? h('table', {}, h('tr', {}, ...['Day', 'Keys typed', 'Right first time', 'Words a minute'].map((t) => h('th', {}, t))), ...days.map(([d, v]) => h('tr', {}, ...[d, v.hits, Math.round((100 * v.hits) / Math.max(1, v.hits + v.miss)) + '%', v.ms > 5000 ? Math.round(v.hits / 5 / (v.ms / 60000)) : ''].map((t) => h('td', {}, String(t)))))) : h('p', {}, 'Nothing yet. Numbers show up here after the first lesson.'),
-    settings(), h('h2', {}, 'Lesson length'), radio([['full', 'Full'], ['short', 'Short']], () => save.pace, (v) => (save.pace = v)),
+    h('h2', {}, 'Lesson length'), radio([['full', 'Full'], ['short', 'Short']], () => save.pace, (v) => (save.pace = v)),
     h('h2', {}, 'Chapters'), h('div', { class: 'row' }, toggle('Unlock every chapter', () => save.unlockAll, (v) => (save.unlockAll = v))),
     h('h2', {}, 'Move progress to another computer'), h('p', {}, 'Progress is saved only in this browser. Copy the save code here, then paste it into the same box on the other computer.'), box,
     h('div', { class: 'row', style: 'margin:8px 0 18px' }, btn('Show save code', () => { box.value = exportSave(); box.select(); }, 'pill'), btn('Load save code', () => { try { importSave(box.value); applySettings(); toast('Progress loaded.'); again(); } catch { toast('That is not a save code. Copy the whole thing and try again.'); } }, 'pill')),

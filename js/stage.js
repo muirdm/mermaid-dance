@@ -34,7 +34,7 @@ class Stage {
 
   setLook(princess) { this.player.setLook(this.hat ? { ...playerLook(save.look, false), crown: this.hat } : playerLook(save.look, princess)); }
   setScene(name) {
-    if (name === this.sceneName) return; this.sceneName = name; const host = $('#scenery');
+    if (name === this.sceneName) return; this.sceneName = name; document.documentElement.style.setProperty('--edge', `color-mix(in srgb, ${SCENES[name].water[0]}, ${SCENES[name].water[1]})`); const host = $('#scenery');
     [...host.children].forEach((c) => { c.classList.add('leaving'); setTimeout(() => c.remove(), 700); });
     host.prepend(renderScene(name)); this.pan = 0;
   }

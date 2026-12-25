@@ -3,7 +3,7 @@ import { save } from './store.js';
 import { Merfolk, playerLook, FOLK } from './rig.js';
 import { creature, itemSVG } from './creatures.js';
 import { renderScene } from './scenes.js';
-import { h, btn } from './ui.js';
+import { h, btn, corners } from './ui.js';
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 const chapter = (d, n, word = 'Chapter') => (d.done ? 'Finished! Visit any time' : d.started ? `${word} ${Math.min(n, (d.pos?.ch || 0) + 1)} of ${n}` : 'New adventure');
 export const PLACES = [
@@ -14,8 +14,8 @@ export const PLACES = [
   { id: 'math', name: "Opaline's Potion Shop", kind: 'Math', bg: 'grotto', say: 'Mix it right, or somebody turns into a teapot.', who: () => [new Merfolk(FOLK.opaline, { flip: true }).svg], item: 'potion', state: () => chapter(read('mermaid-math/v1'), 7) },
   { id: 'escape', name: 'The Leaky Submarine', kind: 'Escape for two', bg: 'sub', say: 'Bring a friend. You each see half.', who: () => [creature('gladys')], state: () => chapter(read('mermaid-submarine/v1'), 7) },
 ];
-// pick(id): go there. move: she would rather swim about. links: the little buttons at the bottom.
-export function chooser({ pick, move, links, touch }) {
-  const door = (p) => { const b = h('button', { class: `place p-${p.id}`, type: 'button', onclick: () => pick(p.id) }), pic = h('span', { class: 'port' }); pic.append(renderScene(p.bg)); p.who().forEach((s) => { s.classList.add('host'); pic.append(s); }); if (p.item) pic.insertAdjacentHTML('beforeend', itemSVG(p.item, 'prop')); (p.bits || []).forEach((c, i) => pic.append(h('i', { class: `bub b${i}` }, c))); b.append(pic, h('span', { class: 'sign' }, h('b', {}, p.name), h('em', {}, p.kind), h('small', {}, p.state()))); return b; };
-  return h('div', { id: 'choose', onclick: (e) => { if (!e.target.closest('button')) move(); } }, h('h1', {}, 'Mermaid Dance'), h('div', { class: 'doors' }, PLACES.map(door)), h('p', { class: 'orswim' }, touch ? 'Or tap out here, and go exploring.' : 'Or press an arrow key, and go exploring.'), h('div', { class: 'row mid links' }, links.map(([t, f]) => btn(t, f, 'linkish'))));
+// pick(id): go there. move: she would rather swim about. mermaid: change her. gear: settings.
+export function chooser({ pick, move, mermaid, gear, touch }) {
+  const door = (p) => { const b = h('button', { class: `place p-${p.id}`, type: 'button', onclick: () => pick(p.id) }), pic = h('span', { class: 'port' }); pic.append(renderScene(p.bg)); p.who().forEach((s) => { s.classList.add('host'); pic.append(s); }); if (p.item) pic.insertAdjacentHTML('beforeend', itemSVG(p.item, 'prop')); (p.bits || []).forEach((c, i) => pic.append(h('i', { class: `bub b${i}` }, c))); b.append(pic, h('span', { class: 'sign' }, h('b', {}, p.name), h('em', {}, p.kind), p.state() === 'New adventure' ? null : h('small', {}, p.state()))); return b; };
+  return h('div', { id: 'choose', onclick: (e) => { if (!e.target.closest('button')) move(); } }, h('h1', {}, 'Mermaid Dance'), h('div', { class: 'doors' }, PLACES.map(door)), h('div', { class: 'row mid links' }, btn('My mermaid', mermaid, 'linkish'), h('p', { class: 'orswim' }, touch ? 'Or tap out here and explore' : 'Or press an arrow key and explore')), corners(null, gear));
 }
