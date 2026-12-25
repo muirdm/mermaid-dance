@@ -55,16 +55,30 @@ export const keypad = {
 };
 
 /* ---------- heave: both at the very same moment ---------- */
-const LV = Object.keys(LEVER), GAP = 1300;
+const LV = Object.keys(LEVER), GAP = 2000;
 export const heave = {
   tell: { a: 'You have to pull TOGETHER. But the note that says which lever you pull is in the other room. Tell them theirs, find out yours, count to three, and pull!', b: 'You have to pull TOGETHER. But the note that says which lever you pull is in the other room. Tell them theirs, find out yours, count to three, and pull!' },
   hints: { a: 'One of you says "three, two, one, PULL!" Pull on the word PULL.', b: 'One of you says "three, two, one, PULL!" Pull on the word PULL.' }, both: true,
   make: (r, lv) => ({ seq: range(2 + lv).map(() => ({ a: r.pick(LV), b: r.pick(LV) })) }), init: () => ({ n: 0 }),
-  act(d, st, a, role, now) { const want = d.seq[st.n]; if (a.c !== want[role]) return bad({ n: st.n }, `CLUNK. The ${a.c} lever was the wrong one.`, 'Each of you has to tell the other which one to pull.'); const oth = role === 'a' ? 'b' : 'a', o = st[oth]; if (!o || (!d.solo && now - o > GAP * 3)) return { st: { n: st.n, [role]: now } }; if (!d.solo && now - o > GAP) return bad({ n: st.n }, 'Not together! The levers slip back up.', 'Count down out loud, and pull on the same word.'); return st.n + 1 === d.seq.length ? { st: { n: st.n + 1 }, won: true } : { st: { n: st.n + 1 }, nice: 'HEAVE! That one is done. Here comes the next one.' }; },
+  act(d, st, a, role, now) { const want = d.seq[st.n]; if (a.c !== want[role]) return bad({ n: st.n }, `CLUNK. The ${a.c} lever was the wrong one.`, 'Each of you has to tell the other which one to pull.'); const oth = role === 'a' ? 'b' : 'a', o = st[oth]; if (!o) return { st: { n: st.n, [role]: now } }; if (!d.solo && now - o > GAP) return { st: { n: st.n, [role]: now }, nice: 'Nearly! That was not quite together. Count down out loud, and try again.' }; return st.n + 1 === d.seq.length ? { st: { n: st.n + 1 }, won: true } : { st: { n: st.n + 1 }, nice: 'HEAVE! That one is done. Here comes the next one.' }; },
   plan: (d, st) => (!st.a ? ['a', { c: d.seq[st.n].a }] : ['b', { c: d.seq[st.n].b }]), tap: (d, a) => [['click', `.lv1[data-c="${a.c}"]`]],
   view: { a: (host, d, ctx) => heaveView(host, d, ctx, 'a'), b: (host, d, ctx) => heaveView(host, d, ctx, 'b') },
 };
-function heaveView(host, d, ctx, me) { const oth = me === 'a' ? 'b' : 'a', note = h('div', { class: 'tellnote' }), pips = h('div', { class: 'pips1' }), bs = LV.map((c) => h('button', { type: 'button', class: 'lv1', 'data-c': c, 'aria-label': `The ${c} lever`, onclick: () => ctx.do({ c }) })); host.append(note, h('div', { class: 'levers' }, bs), pips); let t = 0; return (st) => { const w = d.seq[Math.min(st.n, d.seq.length - 1)]; note.replaceChildren(h('span', {}, 'Tell the other player: '), h('b', { style: `--c:${LEVER[w[oth]]}` }, `pull the ${w[oth].toUpperCase()} lever`)); clearTimeout(t); const down = st[me] && Date.now() - st[me] < GAP * 3; bs.forEach((b) => (b.innerHTML = lever(b.dataset.c, down && b.dataset.c === w[me]))); if (down) t = setTimeout(() => bs.forEach((b) => (b.innerHTML = lever(b.dataset.c, false))), d.solo ? 1e6 : GAP); pips.replaceChildren(...d.seq.map((_, i) => h('i', { class: i < st.n ? 'on' : '' }))); }; }
+// The levers are drawn once and only ever change class. Redrawing one while a finger is on it would make the browser forget the click.
+function heaveView(host, d, ctx, me) {
+  const oth = me === 'a' ? 'b' : 'a', note = h('div', { class: 'tellnote' }), pips = h('div', { class: 'pips1' }), who = h('p', { class: 'pulled', role: 'status' }); let mine = 0, theirs = 0, now = false, t = 0, t2 = 0, n = -1;
+  const pull = (b, c) => { b.classList.add('down'); clearTimeout(b.t); b.t = setTimeout(() => b.classList.remove('down'), 450); audio.pluck(); ctx.do({ c }); };
+  // It counts from the moment the button goes down, not when it comes back up. The click is only for keyboards.
+  const bs = LV.map((c) => h('button', { type: 'button', class: 'lv1', 'data-c': c, 'aria-label': `The ${c} lever`, onpointerdown: (e) => { if (!e.button) pull(e.currentTarget, c); }, onclick: (e) => { if (!e.detail) pull(e.currentTarget, c); }, html: lever(c) }));
+  host.append(note, h('div', { class: 'levers' }, bs), who, pips);
+  return (st) => {
+    const w = d.seq[Math.min(st.n, d.seq.length - 1)]; if (st.n !== n) { n = st.n; bs.forEach((b) => b.classList.remove('held')); note.replaceChildren(h('span', {}, 'Tell the other player: '), h('b', { style: `--c:${LEVER[w[oth]]}` }, `pull the ${w[oth].toUpperCase()} lever`)); pips.replaceChildren(...d.seq.map((_, i) => h('i', { class: i < st.n ? 'on' : '' }))); }
+    // Two computers never quite agree on the time, so each one counts down for itself from when it hears about a pull.
+    if ((st[me] || 0) !== mine) { mine = st[me] || 0; clearTimeout(t); bs.forEach((b) => b.classList.toggle('held', !!mine && b.dataset.c === w[me])); if (mine && !d.solo) t = setTimeout(() => { bs.forEach((b) => b.classList.remove('held')); say(); }, GAP); }
+    if ((st[oth] || 0) !== theirs) { theirs = st[oth] || 0; now = !!theirs; clearTimeout(t2); if (now && !d.solo) t2 = setTimeout(() => { now = false; say(); }, GAP); } say();
+    function say() { const m = bs.some((b) => b.classList.contains('held')), o = now; who.textContent = m ? 'You are pulling! Hold on...' : o ? 'The other player is pulling! NOW!' : 'Count down together, then pull on the same word.'; who.classList.toggle('hot', m || o); }
+  };
+}
 
 /* ---------- song: what does the whale want? ---------- */
 const MOOD = ['It is hungry.', 'It has lost its mom.', 'It has a cold.', 'It is telling a joke.', 'It is in love with the submarine.', 'It wants to know what time it is.', 'It is bored.', 'It thinks we are its cousin.'], NOTE = ['Low', 'Middle', 'High'], PITCH = [50, 57, 64];
