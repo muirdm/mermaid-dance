@@ -142,6 +142,11 @@ export class Player {
   ashore() {
     const w = this.w; let h = this.home; if (!!h.fl !== !!w.upside) { const q = w.team && (this.homes[+!!w.upside] || w.players.find((f) => f !== this && !f.down && !f.away && f.ground)); if (q) h = q; else if (w.far) { w.flip(); h = { x: h.x, y: w.H * T - (h.y - FEEL.h) }; } else w.flip(true); } this.send(h.x, h.y);
   }
+  // Coral hurts. But nobody should have to sit in a pit of it and wait for the end: if the walls are too high to jump, or it gets her twice, a bubble lifts her out.
+  prick(x, y) {
+    const w = this.w, wall = (d) => { let q = x, n = 0; while (!w.solid(q, y) && n++ < 60) q += d; if (n > 60 || q < 0 || q >= w.W) return 0; let h = 0; while (y - h > 0 && w.solid(q, y - h)) h++; return h; };
+    this.pricks = (this.pricks || 0) + 1; const lift = !this.wet && !this.shield && (this.pricks > 1 || (wall(-1) > 5 && wall(1) > 5)); if (lift) this.pricks = 0; this.hurt(-this.face, lift);
+  }
   // Out of hearts, but not alone: she floats about in a bubble until a friend pops it.
   sink() { this.down = DT; this.hearts = 0; this.out = this.tube = this.on = null; this.spin = 0; this.dive = false; this.shield = 0; this.vx = this.vy = 0; this.w.say('sunk', { x: this.x, y: this.y - 40 }); }
   adrift(i) {
@@ -172,7 +177,7 @@ export class Player {
     if (this.shield) this.shield = Math.max(0, this.shield - DT); if (press.shot && !this.ammo) w.say('empty', { x: this.x + this.face * 30, y: this.y - 34 });
     if (this.shotBuf && !this.shotWait && this.ammo > 0 && !this.stun) { this.shotBuf = 0; this.back = 0; this.ammo--; this.shotWait = F.bubbleWait; const s = i.u && !dir && !this.wet; const b = { kind: 'bubble', ours: true, from: this, x: this.x + (s ? 0 : this.face * 30), y: this.y - 30, w: 34, h: 34, vx: s ? 0 : this.face * 560 + this.vx * 0.35, vy: s ? -560 : 0, age: 0 }; w.shots.push(b); w.say('blow', { x: this.x, y: this.y, bx: b.x, by1: b.y, vx: b.vx, vy: b.vy }); }
     this.move(); this.touch(); if (!this.out && !this.stun && !w.over) { const o = this.on?.t === 'pipe' ? this.on : null; if (o && i.d) { this.into(o); return; } if (dir && (this.ground || this.wet)) { const s = w.things.find((q) => q.t === 'pipe' && q.face !== 'u' && (q.face === 'l' ? 1 : -1) === dir && Math.abs(q.x - this.x) < 34 && this.y <= q.y + 6 && this.y > q.y - 50); if (s) { this.into(s); return; } } } if (press.u && this.ground && !w.over) { const o = this.doorway(); if (o) w.goIn(o); }
-    if (this.y > w.H * T + 60) this.hurt(1, true); if (this.ground && !this.on && !this.stun) { const c = Math.floor(this.x / T), r = Math.floor((this.y + 4) / T); if ([c - 1, c, c + 1].every((q) => w.tile(q, r) === ROCK && w.tile(q, r - 1) !== CORAL)) this.home = { x: this.x, y: this.y, fl: !!w.upside }; if (w.team) this.homes[+!!w.upside] = this.home; }
+    if (this.y > w.H * T + 60) this.hurt(1, true); if (this.ground && !this.on && !this.stun) { const c = Math.floor(this.x / T), r = Math.floor((this.y + 4) / T); if ([c - 1, c, c + 1].every((q) => w.tile(q, r) === ROCK && w.tile(q, r - 1) !== CORAL)) { this.pricks = 0; this.home = { x: this.x, y: this.y, fl: !!w.upside }; } if (w.team) this.homes[+!!w.upside] = this.home; }
     this.run += Math.abs(this.vx) * DT; this.state = this.dive ? 'dive' : this.stun ? 'hurt' : this.wet ? 'swim' : !this.ground ? (this.vy < -60 ? 'up' : this.vy < 190 ? 'top' : 'down') : Math.abs(this.vx) > 30 ? 'run' : 'idle';
   }
   // Into a pipe, around all of its corners, and out of the other end like a cork.
@@ -227,7 +232,7 @@ export class Player {
   }
   up(v = FEEL.bounce) { this.vy = -v; this.held = true; this.dbl = true; this.floated = false; this.dive = false; this.ground = false; this.on = null; }
   touch() {
-    const w = this.w, b = this.box(); if (!this.wet || true) { const a = Math.floor((this.x - 11) / T), c = Math.floor((this.x + 11) / T); for (let q = a; q <= c; q++) for (const r of [Math.floor((this.y - 6) / T), Math.floor((this.y - 60) / T)]) if (w.tile(q, r) === CORAL && this.y > r * T + 16) { if (this.safe <= 0) this.hurt(-this.face); break; } }
+    const w = this.w, b = this.box(); if (!this.wet || true) { const a = Math.floor((this.x - 11) / T), c = Math.floor((this.x + 11) / T); for (let q = a; q <= c; q++) for (const r of [Math.floor((this.y - 6) / T), Math.floor((this.y - 60) / T)]) if (w.tile(q, r) === CORAL && this.y > r * T + 16) { if (this.safe <= 0) this.prick(q, r); break; } }
     for (const o of w.things) {
       if (o.dead || !hit(b, o)) { if (!o.dead && o.grab && !this.out && Math.hypot(o.x - this.x, o.y - 20 - (this.y - 40)) < this.magnet) o.pull = this; continue; }
       if (o.grab) { if (!w.far) o.pull ||= this; continue; } if (o.t === 'spark') { if (!o.gone) { o.gone = 0.01; w.ask('spark', o.nid); this.glow = FEEL.glowFor; w.say('spark', { x: o.x, y: o.y - 20 }); } continue; } if (o.t === 'shade' && o.small > 0.4) continue;
@@ -331,8 +336,9 @@ function stamp(w, o) {
   o.dy = o.y - was; if (o.st === 'down') { const box = { x: o.x, y: o.y, w: o.w - 16, h: 34 }; for (const p of w.players) if (!p.out && p.on !== o && p.y - 60 > o.y - o.h && hit(p.box(), box)) p.hurt(sign(p.x - o.x) || 1); for (const q of w.things) if (q.foe && !q.dead && hit(q, box)) beat(w, q, 0, true); }
 }
 // The lift on the other end of the bucket's rope. The more there is in the bucket, the higher it goes.
-function pan(w, o) { const k = w.things.find((q) => q.t === 'bucket'), n = k ? k.n || 0 : 0, up = o.up[Math.min(n, o.up.length - 1)], was = o.y, on = w.players.some((p) => p.on === o); o.vx = 0; o.y = to(o.y, o.y0 - (on && n < k.want ? 0 : up) * T, 150 * DT); o.dy = o.y - was; }
-ACT.bucket = (w, o) => { o.n ||= 0; o.sink = to(o.sink || 0, Math.min(1, o.n / o.want), 1.2 * DT); for (const q of w.things) if (q.t === 'blob' && !q.dead && !q.bub && Math.abs(q.x - o.x) < o.w / 2 - 8 && q.y > o.y - 20) { q.dead = true; o.n++; w.say('plunk', { x: o.x, y: o.y, n: o.n, want: o.want }); } };
+function pan(w, o) { const k = w.things.find((q) => q.t === 'bucket'), n = k ? k.n || 0 : 0, up = o.up[Math.min(n, o.up.length - 1)], was = o.y, on = w.players.some((p) => p.on === o); o.vx = 0; { const goal = o.y0 - (on && n < k.want ? 0 : up) * T; o.y = to(o.y, goal, (!on && goal > o.y ? 330 : 150) * DT); } o.dy = o.y - was; }
+// A spin beside the bucket knocks one of them off the scale again, so a lift that left without anybody comes back down.
+ACT.bucket = (w, o) => { o.n ||= 0; o.rest = Math.max(0, (o.rest || 0) - DT); if (o.n > 0 && !o.rest) for (const p of w.players) if (p.spin > 0 && !p.down && !p.away && Math.abs(p.x - o.x) < p.reach + o.w / 2 && p.y > o.y - 150 && p.y < o.y + 260) { o.n--; o.rest = 0.34; const d = sign(o.x - p.x) || 1, q = make(w, { t: 'blob', id: 881, x: o.x, y: o.y - 10 }); w.things.push(q); beat(w, q, d, true); break; } o.sink = to(o.sink || 0, Math.min(1, o.n / o.want), 1.2 * DT); for (const q of w.things) if (q.t === 'blob' && !q.dead && !q.bub && Math.abs(q.x - o.x) < o.w / 2 - 8 && q.y > o.y - 20) { q.dead = true; o.n++; w.say('plunk', { x: o.x, y: o.y, n: o.n, want: o.want }); } };
 // Drops another jelly whenever there are too few about.
 ACT.spout = (w, o) => { o.tm = (o.tm || 0) + DT; const [, d] = w.nearest(o.x, o.y), k = w.things.find((q) => q.t === 'bucket'); if (d < 1100 && o.tm > 1.6 && (!k || (k.n || 0) < k.more) && w.things.filter((q) => q.t === 'blob' && !q.dead && Math.abs(q.x - o.x) < 1500).length < o.max) { o.tm = 0; w.things.push(make(w, { t: 'blob', id: 880, x: o.x, y: o.y + 50, vy: 60 })); w.say('plop', { x: o.x, y: o.y + 40 }); } };
 // A jelly that is fond of her. It hops wherever she goes, off anything, into anything.

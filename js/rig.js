@@ -122,6 +122,8 @@ function crown(kind) {
 }
 
 const mix = (a, b, k) => a + (b - a) * k;
+// Eyebrows match the hair, only a little darker, so that they show on any skin.
+const brow = (c) => '#' + [1, 3, 5].map((i) => Math.round(mix(parseInt((c || '#2a1838').slice(i, i + 2), 16), [42, 24, 56][(i - 1) / 2], 0.24)).toString(16).padStart(2, '0')).join('');
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (k) => k * k * (3 - 2 * k);
 
@@ -179,7 +181,7 @@ export class Merfolk {
         <path d="M-40 -30 C-54 -42 -62 -36 -64 -26 C-58 -24 -58 -18 -60 -12 C-50 -10 -42 -16 -38 -22Z M40 -30 C54 -42 62 -36 64 -26 C58 -24 58 -18 60 -12 C50 -10 42 -16 38 -22Z" fill="${L.trim}"/>
         <path d="M0 4 C-24 4 -42 -14 -42 -38 C-42 -62 -24 -76 0 -76 C24 -76 42 -62 42 -38 C42 -14 24 4 0 4Z" fill="${L.skin}"/>
         ${eye(-17)}${eye(17)}
-        <path data-p="brow" d="${browY.join(' ')}" fill="none" stroke="${L.beard ? '#cfe3da' : ink}" stroke-width="3" stroke-linecap="round"/>
+        <path data-p="brow" d="${browY.join(' ')}" fill="none" stroke="${L.beard ? '#cfe3da' : brow(L.hair)}" stroke-width="3.6" stroke-linecap="round"/>
         <ellipse cx="-27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/><ellipse cx="27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/>
         ${L.beard ? `<path d="M-42 -30 C-46 10 -30 46 0 58 C30 46 46 10 42 -30 C34 -20 24 -24 0 -25 C-24 -24 -34 -20 -42 -30Z" fill="${L.hair}"/><path d="M-18 14 Q-12 32 -4 42 M18 14 Q12 32 4 42 M0 10 V34" stroke="#b9d6ca" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
         <g data-p="extra">${L.freckles ? `<path d="M-31 -24 h0 M-25 -21 h0 M-20 -25 h0 M31 -24 h0 M25 -21 h0 M20 -25 h0" stroke="#a8603c" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/>` : ''}${L.glasses ? `<path d="M-3 -34 Q0 -38 3 -34 M-31 -36 L-40 -40 M31 -36 L40 -40" fill="none" stroke="#c23a50" stroke-width="3.4" stroke-linecap="round"/><circle cx="-17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/><circle cx="17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/>` : ''}</g>
