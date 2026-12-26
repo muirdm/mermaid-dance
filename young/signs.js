@@ -22,7 +22,7 @@ const duo = (a, b, at, look = '', style = '') => { const s = h('span', { class: 
 export const doing = (k, who, thing) => (k === 'laugh' ? (() => { const s = duo(who, 'poop', 'up', k); s.lastChild.replaceChildren(FACES.funny()); return s; })() : duo(who, k !== 'dance' && k !== 'sing' && k !== 'cry' && k !== 'fly' && thing ? thing : EXTRA[k][0], EXTRA[k][1], k));
 const like = { // how something is: always that very thing
   big: (n) => duo(n, null, '', '', 'inset:-7% -7% -7% -7%'), small: (n) => duo(n, null, '', '', 'inset:58% 34% 4% 34%'), stinky: (n) => duo(n, 'fart', 'seat', 'smelly'), yummy: (n) => duo(n, 'flower', 'up'), tall: (n) => duo(n, 'up', 'pole', '', 'inset:0 22% 0 10%;transform:scale(.8,1.3)'), ugly: (n) => duo(n, 'booger', 'up', '', 'inset:12% 6% 0;filter:hue-rotate(70deg) saturate(.7) brightness(.85);transform:rotate(-9deg)'),
-  hot: (n) => duo(n, 'fire', 'fire'), red: (n) => duo(n, null, '', '', 'filter:sepia(1) saturate(7) hue-rotate(-48deg) brightness(.82)'), bright: (n) => duo(n, 'rays', 'back', '', 'inset:20%;filter:brightness(1.12)'), itchy: (n) => duo(n, 'itch', 'all'),
+  hot: (n) => duo(n, 'fire', 'fire'), red: (n) => { const s = duo(n), q = s.querySelector('svg'); q.innerHTML = q.innerHTML.replaceAll('#ffcdb0', '#f0443e').replaceAll('#e09a78', '#a81f28').replaceAll('#ff9d8f', '#ff8a80'); return s; }, bright: (n) => duo(n, 'rays', 'back', '', 'inset:20%;filter:brightness(1.12)'), itchy: (n) => duo(n, 'itch', 'all'),
 };
 const SIGN = {
   'cake adj': (id) => like[id]('cake'), 'lava adj': (id) => like[id]('butt'), 'cake best': (id) => { const s = h('span', { class: 'yg-pic' }); s.append(FACES[id]()); return s; },
