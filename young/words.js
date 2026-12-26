@@ -16,3 +16,12 @@ export const openers = (i) => (i ? NEXT[(i - 1) % NEXT.length] : START[0]);
 // The whole sentence for a page.
 export const sentence = (p, i = 0) => phrase(`${openers(i)} ${WHO[p.who]}${p.where ? ` 在 ${WHERE[p.where]}` : ''} ${DOES[p.does][0].replace('{x}', THING[p.thing] || '')} ！`);
 export const needs = (does) => !!DOES[does]?.[1];
+
+// What the storyteller asks before each choice in the four big stories. Always a whole question. A sentence that stops in the middle comes out with the wrong tune, and the last word gets the wrong tone.
+export const QUIZ = {
+  cake: { who: '今天 是 谁/shéi 的 生日 ？', adj: '大家 做 了 一个 什么样/shénmeyàng 的 蛋糕 ？', in: '蛋糕 里 有 什么/shénme ？', react: '{who} 吃 了 一 口 ， 然后 怎么/zěnme 了 ？', place: '蛋糕 生气 了 ， 飞 到 了 哪里/nǎlǐ ？', best: '这 是 一个 什么样/shénmeyàng 的 生日 ？' },
+  loo: { who: '晚上 ， 谁/shéi 想 上 厕所 ？', what: '马桶 里 有 什么/shénme ？', eat: '{what} 要 吃 什么/shénme ？', act: '{who} 很 害怕 ， 怎么办/zěnmebàn ？', turn: '砰 ！ 马桶 变成 了 什么/shénme ？', place: '{who} 每天 都 在 哪里/nǎlǐ 上 厕所 ？' },
+  lava: { who: '谁/shéi 吃 了 很 多 东西 ？', food: '{who} 吃 了 什么/shénme ？', adj: '{who} 的 屁股 怎么/zěnme 了 ？', out: '屁股 里 飞 出 了 什么/shénme ？', place: '大 屁 把 海盗 吹 到 了 哪里/nǎlǐ ？', wear: '医生 说 ， 快 穿上 什么/shénme ？', use: '大家 用 {who} 的 屁股 做 什么/shénme ？' },
+  hunt: { who: '谁/shéi 去 找 宝贝 ？', ride: '{who} 坐 着 什么/shénme 去 ？', rain: '下雨 了 ， 下 的 是 什么/shénme ？', smell: '海盗 闻起来 像 什么/shénme ？', task: '海盗 说 ， 要 做 什么/shénme ？', loot: '宝箱 里 有 什么/shénme ？', keep: '{who} 把 它 怎么/zěnme 了 ？' },
+};
+export const quiz = (play, slot, pick) => phrase(QUIZ[play][slot].replace(/\{(\w+)\}/g, (_, k) => (pick[k] === 'poop' ? '大便' : WHO[pick[k]])));
