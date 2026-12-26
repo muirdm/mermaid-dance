@@ -2,6 +2,7 @@
 import { World, DT, FEEL, T, CLAUDE } from './sim.js';
 import { build } from './lowtide.js';
 import { build2 } from './jelly.js';
+import { build3 } from './rush.js';
 import { cove } from './cove.js';
 import { pad, on as thumb, thumbs, touching, lift } from './touch.js';
 import { Stage } from './draw.js';
@@ -20,7 +21,7 @@ const KEY = 'mermaid-action/v1', fresh = () => ({ v: 1, shells: 0, pearls: {}, c
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
 prog.own = [...new Set([...prog.own, ...(prog.hats || [])])]; delete prog.hats; delete prog.wear;
 const PERK = { bucket: { magnet: 150 }, crabhat: { hearts: FEEL.hearts + 1 }, cat: { clip: FEEL.bubbles + 1 }, bunny: { bouncy: 1.17 }, fox: { reach: FEEL.spinR + 22 } };
-const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), host = $('#stage'), upright = () => innerHeight > innerWidth, LEVELS = { cove: cove(upright()), '1-1': build(), '2-1': build2() };
+const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), host = $('#stage'), upright = () => innerHeight > innerWidth, LEVELS = { cove: cove(upright()), '1-1': build(), '2-1': build2(), '3-1': build3() };
 let level = LEVELS.cove;
 let w = null, mode = 'load', onEsc = null, clock = 0, left = 0, last = 0, clinks = 0, drawn = '';
 
@@ -49,14 +50,15 @@ let trip = {}, fight = {}, still = 0;
 
 function start(from = null) {
   trip = { whole: !from, hurt: false, beat: 0, row: 0, heads: 0, boings: 0 }; fight = {}; still = 0;
-  w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.size(); stage.follow(w, p, 0, true); music.at(level.tune ? 'play2' : 'play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
+  w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.size(); stage.follow(w, p, 0, true); music.at(+level.id[0] > 1 ? `play${level.id[0]}` : 'play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
 }
 const inCove = () => level.id === 'cove', lastClam = (id) => { const c = LEVELS[id].clams.at(-1); return { x: c.x, y: c.y }; };
-const TRIPS = [{ id: '1-1', name: 'Low Tide', pic: 'boat0', boss: 'Claude', face: 'claudehappy', open: () => true }, { id: '2-1', name: 'The Jellyworks', pic: 'jars', boss: 'Gary', face: 'garyhappy', open: () => !!prog.won['1-1'] }];
+const TRIPS = [{ id: '1-1', name: 'Low Tide', pic: 'boat0', boss: 'Claude', face: 'claudehappy', open: () => true }, { id: '2-1', name: 'The Jellyworks', pic: 'jars', boss: 'Gary', face: 'garyhappy', open: () => !!prog.won['1-1'] }, { id: '3-1', name: 'Rush Hour', pic: 'cab', boss: 'The 8:15', face: 'eelhappy', open: () => !!prog.won['2-1'] }];
 // What the one at the end says: when she walks in, how it is beaten, and what he remembers afterward.
 const BOSS = {
   claude: { hello: 'WHO is standing on my lawn?', stuck: 'He is stuck! Spin, or jump on his head!', hard: 'His boat is too hard! Wait until he gets stuck.', cracks: ['My window!', 'My ROOF!'], name: 'Claude, who lives here', bye: ['A teacup! It has a HANDLE.', 'Your sea? I heard the plug go. Somebody was knocking on it first. From underneath.'], after: 'Claude waves with both claws until you are out of sight.' },
   gary: { hello: 'I am SO much jelly. Please help.', stuck: 'He went splat! Get him while he is flat!', hard: 'He just wobbles! Wait until he goes splat.', cracks: ['Oh, that is better!', 'I can see my FEET!'], name: 'Gary, nine days of jelly', bye: ['I am a dessert again! Thank you!', 'It was the knocking. It came up the pipes and shook the tap loose. It is still going, further down.'], after: 'Gary is the right size for one person now. He is very happy about it.' },
+  eel: { hello: 'I am LATE. Off the tracks!', stuck: 'He is out of breath! Now!', hard: 'You cannot stop a train like that! Wait until he stops by himself.', cracks: ['My TIMETABLE!', 'Now I am late for being late!'], name: 'The 8:15', bye: ['I stopped. I have never stopped before. It is lovely.', 'Something is knocking under the last station. There is nothing under the last station.'], after: 'The 8:15 now leaves whenever everybody is ready.' },
 };
 const theBoss = () => BOSS[level.boss?.kind || 'claude'], nextTrip = () => TRIPS.find((t) => t.open() && !prog.won[t.id]) || null;
 // Go somewhere: a level, or a spot in this one. With a quick fade, so that nobody gets dizzy.
@@ -161,6 +163,11 @@ function react(e) {
     case 'wobble': stage.wob = { x: e.x, y: e.y, t: 0, k: e.big ? 26 : 12 }; trip.row = trip.heads = 0; s.burst(e.x, e.y, e.big ? 18 : 7, { c: ['#ff7ab0', '#ffd6e6'], s: e.big ? 360 : 200, a: -1.57, w: 2.6, z: 7 }); if (e.big) s.shake = 6; break;
     case 'stamp': if (Math.abs(e.x - p.x) < 560) s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 8, { c: ['#fff', '#ffd6e6'], s: 240, a: -1.57, w: 3, z: 6 }); break;
     case 'valve': s.shake = 4; s.burst(e.x, e.y, 10, { c: '#fff', s: 220, z: 7 }); break;
+    case 'light': s.burst(e.x, e.y, 9, { c: e.stop ? '#ff6b6b' : '#7dea92', s: 190, z: 6 }); break;
+    case 'honk': s.word(e.x, e.y - 40, 'HONK!', '#ffe9a8'); break;
+    case 'whistle': s.word(e.x, e.y - 120, 'Toot toot!', '#ffe9a8'); break;
+    case 'dash': s.shake = 5; break;
+    case 'puff': s.word(e.x, e.y - 120, 'Phew!', '#ffe9a8'); stuck(); break;
     case 'plunk': s.shake = 5; s.burst(e.x, e.y, 14, { c: ['#ff7ab0', '#ffd6e6'], s: 300, a: -1.57, w: 2, z: 8 }); s.word(e.x, e.y - 60, e.n < e.want ? `${e.want - e.n} more?` : e.n === e.want ? 'Heavy!' : 'HEAVIER!', '#ffe9a8'); break;
     case 'plop': s.burst(e.x, e.y, 5, { c: '#ff7ab0', s: 120, z: 6 }); break; case 'burst': s.shake = 12; s.burst(e.x, e.y, 26, { c: ['#ff7ab0', '#ffd6e6'], s: 480, a: -1.57, w: 2, z: 10 }); break;
     case 'yawn': s.word(e.x, e.y - 40, 'Yaaawn', '#cfe4ff'); break; case 'rap': s.shake = 3; s.burst(e.x, e.y, 6, { c: GOLD, s: 180, z: 5 }); break; case 'appear': s.burst(e.x, e.y - 30, 24, { c: GOLD, s: 340, z: 8, len: 0.8 }); break;

@@ -9,7 +9,6 @@ for (const w of WRITE) words.get(w).alike = ALIKE[w] || [];
 export const writable = (w) => WRITE.includes(w), pieces = PARTS, means = MEANS, notes = NOTES;
 const inked = new Set(WRITE.flatMap((w) => [...words.get(w).hans, ...words.get(w).hant]));
 export const strokes = (c) => (inked.has(c) ? new URL(`./strokes/${c.codePointAt(0).toString(16)}.json`, import.meta.url).href : null);
-const hex = (w) => [...w].map((c) => c.codePointAt(0).toString(16)).join('');
 // Words that are not in any story. They come along when she opens the microphone.
 const others = new Map(), byLook = new Map(); let coming = null;
 export const word = (id) => words.get(id) || others.get(id) || { id, hans: id, hant: id, say: '', en: '', lv: 4, type: '' }, allWords = () => [...words.values()], everything = () => [...words.values(), ...others.values()], isExtra = (id) => !words.has(id);
@@ -24,24 +23,14 @@ export function line(play, slot, pick) {
 const list = (t) => t.split(' ').map((x) => (words.has(x) ? { w: x } : { mark: x }));
 export const options = (play, slot) => Object.keys(PLAYS[play].opts[slot]);
 export const option = (play, slot, id) => list(PLAYS[play].opts[slot][id]), title = (play) => list(PLAYS[play].title), asks = (play, r) => PLAYS[play].asks[r].map(list), say = (k) => ({ who: SAY[k][0], words: list(SAY[k][1]), en: SAY[k][2] });
-export const audition = { ears: AUDITION.ears.map(([t, ...pics], i) => ({ clip: `ear-${i}`, words: list(t), pics })), words: AUDITION.words.map(([w, ...pics]) => ({ w, clip: wordClip(w), pics })), eyes: AUDITION.eyes.map((tier) => tier.map(([w, ...pics]) => ({ w, pics }))), type: AUDITION.type };
-// Names of the recordings.
-export function wordClip(w) { return `w-${hex(w)}`; }
+export const audition = { ears: AUDITION.ears.map(([t, ...pics], i) => ({ clip: { words: list(t), who: i % 2 ? 'm' : 'f' }, pics })), words: AUDITION.words.map(([w, ...pics]) => ({ w, clip: wordClip(w), pics })), eyes: AUDITION.eyes.map((tier) => tier.map(([w, ...pics]) => ({ w, pics }))), type: AUDITION.type };
+// Things to say: words and marks, and which storyteller says them. alone: one word, all by itself.
+export function wordClip(w) { return { words: [{ w }], who: 'f', alone: true }; }
 export const slotsIn = (play, slot) => [...new Set([...PLAYS[play].lines[slot].matchAll(/\{(\w+)/g)].map((m) => m[1]).filter((s) => s !== 'ta'))];
-export const lineClip = (play, slot, pick) => [play, slot, ...slotsIn(play, slot).map((s) => pick[s])].join('-');
-export const askClip = (play, r, i) => `ask-${play}-${r}-${i}`, sayClip = (k) => `say-${k}`, url = (clip) => new URL(`./audio/${clip}.mp3`, import.meta.url).href;
+export const lineClip = (play, slot, pick) => ({ words: line(play, slot, pick), who: reader(play, Object.keys(PLAYS[play].lines).indexOf(slot)) });
+export const askClip = (play, r, i) => ({ words: asks(play, r)[i], who: r % 2 ? 'm' : 'f' }), sayClip = (k) => say(k);
 // The two storytellers take turns.
 export const reader = (play, i) => ((Object.keys(PLAYS).indexOf(play) + i) % 2 ? 'm' : 'f');
-const say1 = (l) => l.map((x) => x.w || (/[“”]/.test(x.mark) ? '' : x.mark)).join('');
-// raw: a list of words and marks, for the recorder, instead of one string.
-export function clips(raw) {
-  const plain = raw ? (l) => l.map((x) => x.w || x.mark) : say1;
-  const out = [], seen = new Set(), use = (l) => l.forEach((x) => x.w && seen.add(x.w));
-  for (const p in PLAYS) { use(title(p)); Object.keys(PLAYS[p].lines).forEach((slot, i) => { let sets = [{}]; for (const s of slotsIn(p, slot)) sets = sets.flatMap((a) => Object.keys(PLAYS[p].opts[s]).map((id) => ({ ...a, [s]: id }))); for (const a of sets) { const l = line(p, slot, { who: 'king', ...a }); use(l); if (PLAYS[p].lines[slot].includes('{ta}')) Object.values(TA).forEach((t) => seen.add(t)); out.push([lineClip(p, slot, a), reader(p, i), plain(l)]); } }); PLAYS[p].asks.forEach((a, r) => a.forEach((t, i) => { use(list(t)); out.push([askClip(p, r, i), r % 2 ? 'm' : 'f', plain(list(t))]); })); }
-  audition.ears.forEach((e, i) => { use(e.words); out.push([e.clip, i % 2 ? 'm' : 'f', plain(e.words)]); }); audition.words.forEach((x) => seen.add(x.w)); audition.eyes.flat().forEach((x) => seen.add(x.w)); seen.add(audition.type);
-  for (const k in SAY) { use(say(k).words); out.push([sayClip(k), SAY[k][0], plain(say(k).words)]); }
-  for (const w of seen) out.push([wordClip(w), 'f', raw ? [w] : w]); return out;
-}
 // The voice that can say anything, and which words bring somebody onto the stage.
 export * as live from './voice.js';
 export const dull = '的 了 着 得 在 是 不 就 从 把 给 跟 像 这 里 上 一 七 三 多 个 一个 只 条 坨 口 架 座 块 碗 道 种 它 他 她 也 最 都 起 出'.split(' '), micTitle = { hans: '大声说', hant: '大聲說' };

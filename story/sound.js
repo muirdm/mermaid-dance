@@ -1,6 +1,7 @@
-// Noises. All of them are made here, except for the two storytellers, who were recorded.
+// Noises. All of them are made here. The storytellers' voice is in voice.js.
 import * as audio from '../js/audio.js';
 import { save } from '../js/store.js';
+import { make, state } from './voice.js';
 const on = () => (save.settings.sound ? audio.context() : null);
 function hum(ac, type, f0, f1, len, vol, at = 0, wob = 0, rate = 30) { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len); if (wob) { const l = ac.createOscillator(), m = ac.createGain(); l.frequency.setValueAtTime(rate, t); l.frequency.linearRampToValueAtTime(rate * 0.6, t + len); m.gain.value = wob; l.connect(m).connect(o.frequency); l.start(t); l.stop(t + len); } g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.setValueAtTime(vol, t + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(lp).connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02); }
 function hiss(ac, f0, f1, len, vol, at = 0, q = 1) { const t = ac.currentTime + at, n = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = b; const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); n.connect(f).connect(g).connect(ac.destination); n.start(t); }
@@ -14,17 +15,15 @@ export const noise = (n, k) => { const a = on(); if (a && S[n]) S[n](a, k); };
 export const song = () => { const a = on(); if (a) [72, 74, 76, 79, 76, 74, 79, 81].forEach((m, i) => audio.note(m, i * 0.14, 0.2)); };
 
 /* ---------- the storytellers ---------- */
-const kept = new Map(); let now = null;
-export function fetchClip(url) { if (kept.has(url)) return kept.get(url); const p = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).then((b) => { audio.wake(); return audio.context().decodeAudioData(b); }).catch((e) => { kept.delete(url); throw e; }); kept.set(url, p); while (kept.size > 60) kept.delete(kept.keys().next().value); return p; }
-export function hush() { if (now) { const n = now; now = null; try { n.src.stop(); } catch { /* it had finished */ } n.end(); } audio.busy.voice = false; }
-// Says it, and is done when it has been said. started: told how long it is, as it begins.
-export async function speak(url, started) {
-  hush(); audio.wake(); let buf; try { buf = await fetchClip(url); } catch { started?.(1.5); return new Promise((r) => setTimeout(r, 1500)); }
-  return play(buf, started);
+let now = null;
+let turn = 0;
+export function hush() { turn++; if (now) { const n = now; now = null; try { n.src.stop(); } catch { /* it had finished */ } n.end(); } audio.busy.voice = false; }
+// Says it, and is done when it has been said. started: told how long it is, as it begins. Without a voice, the words still go by.
+export async function speak(line, started) {
+  hush(); audio.wake(); const mine = ++turn; let a = null; if (state.ready) try { a = await make(line); } catch { a = null; } if (mine !== turn) return;
+  if (!a) { const ms = 500 + 260 * line.words.length; started?.(ms / 1000); return new Promise((r) => setTimeout(r, ms)); } const b = audio.context().createBuffer(1, a.x.length, Math.round(a.rate)); b.copyToChannel(a.x, 0); return play(b, started);
 }
-// Something the live voice has just made up.
-export function tell(samples, rate, started) { audio.wake(); const b = audio.context().createBuffer(1, samples.length, rate); b.copyToChannel(samples, 0); return play(b, started); }
 function play(buf, started) {
-  hush(); const ac = audio.context(), src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1.05; src.buffer = buf; src.connect(g).connect(ac.destination); audio.busy.voice = true; started?.(buf.duration);
+  const ac = audio.context(), src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1.05; src.buffer = buf; src.connect(g).connect(ac.destination); audio.busy.voice = true; started?.(buf.duration);
   return new Promise((end) => { const me = { src, end }; now = me; const fin = () => { if (now === me) { now = null; audio.busy.voice = false; } end(); }; src.onended = fin; setTimeout(fin, buf.duration * 1000 + 700); src.start(); });
 }

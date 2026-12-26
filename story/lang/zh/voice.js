@@ -20,5 +20,8 @@ export function sounds(list) {
   for (const x of list) { if (x.mark) { flush(); if (STOP[x.mark]) out.push(IDS[STOP[x.mark]], IDS._); continue; } const cs = [...x.hans], sy = syllables(x.say, cs.length); w++; sy?.forEach((s, i) => run.push({ s, c: cs[i], w, one: cs.length === 1 })); }
   flush(); if (!list.at(-1)?.mark) out.push(IDS['。'], IDS._); out.push(IDS.$); return out;
 }
-export const from = (ids) => ids.map((i) => (i.w ? word(i.w) : i));
-export const model = { file: new URL('./voice.onnx', import.meta.url).href, bytes: 31996187, rate: 22050, scales: [0.6, 1.2, 0.75] };
+// What the voice is asked for. One word all by itself comes out clipped, because she learned from whole sentences. So she says "I say: ..." and only the word is kept (cut: from which sound to which).
+// Grandpa Turtle is the same voice, lower: made faster, and then played slower.
+const LEAD = [{ hans: '我说', say: 'wǒ shuō' }, { mark: '，' }], TURTLE = 0.8;
+export function ask({ words, who, alone }) { const list = words.map((i) => (i.w ? word(i.w) : i)), slow = who === 'm' ? TURTLE : 1; if (!alone) return { ids: sounds(list), scales: [0.6, 1.2 * slow, 0.7], rate: model.rate * slow }; const n = [...list[0].hans].length; return { ids: sounds([...LEAD, list[0], { mark: '。' }]), cut: [11, 11 + n * 4], scales: [0.5, 1.35, 0.5], rate: model.rate }; }
+export const model = { file: new URL('./voice.onnx', import.meta.url).href, bytes: 31996211, rate: 22050, hop: 256 };
