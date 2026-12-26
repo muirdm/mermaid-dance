@@ -7,7 +7,7 @@ import * as audio from '../js/audio.js';
 import { Theater } from '../story/theater.js';
 import { noise, song, speak, hush } from '../story/sound.js';
 import * as voice from '../story/voice.js';
-import { puppet } from '../story/puppets.js';
+import { puppet, names } from '../story/puppets.js';
 import { PLAYS, STEPS, ORDER, picOf } from '../story/plays.js';
 import * as lang from '../story/lang/zh/index.js';
 import { phrase, SETS, ASK, sentence, needs } from './words.js';
@@ -45,7 +45,7 @@ const svg = (d) => `<svg viewBox="0 0 40 40" aria-hidden="true">${d}</svg>`, ICO
   tick: svg('<path d="M8 21L17 30L33 11" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'), again: svg('<path d="M32 20A12 12 0 1 1 27 10.300" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M20 4L31 9L23 18Z" fill="currentColor"/>'),
   more: svg('<path d="M9 4H25L32 11V36H9Z" fill="#fff" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"/><path d="M20.500 15V29M13.500 22H27.500" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/>'), book: svg('<path d="M20 10C15 6.500 9 6 4.500 7V31.500C9 30.500 15 31 20 34.500C25 31 31 30.500 35.500 31.500V7C31 6 25 6.500 20 10Z" fill="currentColor"/><path d="M20 11V33" stroke="#fff6f0" stroke-width="2.500"/>'),
   dice: svg('<rect x="6" y="6" width="28" height="28" rx="7" fill="currentColor"/><g fill="#fff"><circle cx="14" cy="14" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="14" cy="26" r="3"/><circle cx="26" cy="26" r="3"/></g>'), back: svg('<path d="M24 8L12 20L24 32" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>') };
-const pic = (n) => { const s = h('span', { class: 'yg-pic' }); s.append(puppet(picOf(n))); return s; };
+const drawn = new Set(names()), pic = (n) => { const s = h('span', { class: 'yg-pic' }), k = picOf(n); s.append(puppet(drawn.has(k) ? k : 'heart')); return s; };
 // What somebody does is shown by whoever she picked, doing it.
 const EXTRA = { eat: ['noodles', 'mouth'], fart: ['fart', 'seat'], dance: ['note', 'up'], head: ['melon', 'head'], sing: ['mic', 'side'], turn: ['bubbles', 'all'], cry: ['tear', 'eyes'], kiss: ['lips', 'side'], fly: ['bubbles', 'under'], throw: ['fish', 'far'], sleep: ['moon', 'up'], poop: ['poop', 'seat'], laugh: ['dentures', 'side'], wear: ['undies', 'low'] };
 const doing = (k, who) => { const s = h('span', { class: `yg-pic yg-do yg-do-${k}` }, h('span', { class: 'yg-doer' }), h('span', { class: `yg-extra yg-x-${EXTRA[k][1]}` })); s.firstChild.append(puppet(who)); s.lastChild.append(puppet(EXTRA[k][0])); return s; };

@@ -6,7 +6,7 @@ import { h } from '../js/ui.js';
 const TALLNESS = { baby: 168, pig: 158, dino: 238, octopus: 196, elephant: 208, robot: 226, mermaid: 268, chicken: 150, poop: 130 };
 const who = (T, n, x, o = {}) => T.put(n, { x, h: TALLNESS[n] || 230, stick: true, ...o });
 // Which puppet goes with which choice, when they are not called the same.
-const PIC = { runs: 'toilet', dinofart: 'fart', farts: 'fart', feet: 'foot', ice: 'icepants', buns: 'bun', goldloo: 'goldloo', gramhead: 'grandma', good: 'heart', funny: 'dentures', weird: 'octopus', gross: 'snot', happy: 'cake', stinky: 'fart', big: 'elephant', small: 'baby', yummy: 'flower', tall: 'rocket', ugly: 'booger', cry: 'tear', fly: 'plane', dance: 'note', sing: 'note', flush: 'water', hot: 'fire', red: 'chili', bright: 'lantern', itchy: 'booger', kiss: 'lips', nails: 'scissors', read: 'book', head: 'king', ate: 'burp', school: 'school', wear: 'raincoat', bath: 'bath' };
+const PIC = { runs: 'toilet', dinofart: 'fart', farts: 'fart', feet: 'foot', ice: 'icepants', buns: 'bun', goldloo: 'goldloo', gramhead: 'grandma', good: 'heart', funny: 'dentures', weird: 'octopus', gross: 'snot', happy: 'cake', stinky: 'fart', big: 'elephant', small: 'baby', yummy: 'flower', tall: 'rocket', ugly: 'booger', cry: 'tear', fly: 'plane', dance: 'note', sing: 'mic', flush: 'water', hot: 'fire', red: 'chili', bright: 'fireworks', itchy: 'booger', kiss: 'lips', nails: 'scissors', read: 'book', head: 'king', ate: 'noodles', school: 'school', wear: 'raincoat', bath: 'bath' };
 export const picOf = (id) => PIC[id] || id;
 
 /* ---------- places ---------- */
