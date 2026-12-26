@@ -85,6 +85,18 @@ Both run on the same story engine.
 
 Every kind of puzzle has a `solve` that works out the answer from what the player can see. `npm test` uses it to check that each mystery has exactly one answer, and tries each math puzzle with hundreds of different numbers. A level with a `make(r)` gets new numbers each time it is opened.
 
+## The adventure, together
+
+Up to four players, each on their own screen, who can come and go in the middle of a level. One player's browser runs the world. The others show it about a tenth of a second late, and each moves its own mermaid at once. There is no server: the browsers find each other through public meeting points and then talk directly, encrypted, and the host lets each friend in.
+
+| File | What it does |
+| --- | --- |
+| `action/link.js` | Connects the browsers, keeps the list of who is in, and carries voices |
+| `action/share.js` | The shared world: what the host tells the others, and what they do with it |
+| `action/friends.js` | The invitation, the knock, and coming and going |
+| `action/sim.js` | The rules, including the extra and tougher enemies (`crowd`, `extras`) |
+| `test/share.test.mjs` | Plays every level and boss with up to four pretend players over a slow connection |
+
 ## The Leaky Submarine
 
 Two players each see half of every puzzle. There is still no server: the two browsers connect directly with WebRTC, for the game and for voice. [Trystero](https://github.com/dmotz/trystero) introduces them, using public Nostr relays run by volunteers. If the relays or the players' networks do not cooperate, "Share one computer" works without any connection.
