@@ -1,7 +1,7 @@
 // The Machine Below: put the old parts back, press go, and get the crabs out.
 import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
-import { ROOMS, NOTE } from './levels.js';
-import { U, part, icon, crab, STUFFS, cave, sandy, lift, steel } from './art.js';
+import { ROOMS, NOTE, HALLS } from './levels.js';
+import { U, part, icon, crab, STUFFS, cave, sandy, lift, steel, spout } from './art.js';
 import { film, CARVED } from './story.js';
 import { $, h, btn, panel, first, sounds, maker, playBtn, corners, chaptersBtn } from '../js/ui.js';
 import { save } from '../js/store.js';
@@ -33,8 +33,13 @@ function title() {
 const make = (back) => show(maker({ heading: back ? 'Change my mermaid' : 'Who is going down there?', needName: true, start: !back, done: back || begin, back: back || title }), { esc: back || title });
 const begin = () => reel('quake', () => enter(Math.max(0, ROOMS.findIndex((r, i) => open(i) && !prog.best[r.id]))));
 function reel(id, then) { if (!id || prog.films.includes(id)) return then(); halt(); onEsc = null; film(ov, [id], () => { prog.films.push(id); keep(); hide(); then(); }); }
+// The machine itself: five great wheels. The rooms of a wheel hang under it, and it turns once they are done.
+const hallOf = HALLS.map(([name, n], i) => { const from = HALLS.slice(0, i).reduce((k, [, q]) => k + q, 0); return { name, from, to: from + n }; }), turns = (h1) => ROOMS.slice(h1.from, h1.to).every((r) => prog.best[r.id]);
+const great = (on, n = 14) => `<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="mk-great${on ? ' on' : ''}">${Array.from({ length: n }, (_, i) => `<rect x="-6" y="-57" width="12" height="20" rx="3" transform="rotate(${(i * 360) / n})"/>`).join('')}<circle r="44"/><circle r="29" class="in"/><path d="M0 -36 V36 M-36 0 H36" class="sp"/><circle r="10"/></g></svg>`;
 function rooms() {
-  halt(); show([panel('wide', h('h1', {}, 'Chapters'), h('div', { class: 'mk-rooms' }, ROOMS.map((r, i) => { const n = prog.best[r.id] || 0, of = waiting(r), b = h('button', { type: 'button', class: 'mk-room' + (n >= of ? ' full' : ''), onclick: () => { audio.wake(); enter(i); } }, h('i', {}, String(i + 1)), h('b', {}, open(i) ? r.title : ''), n ? count(n, of) : h('span', { class: 'mk-n' })); b.disabled = !open(i); return b; })), h('div', { class: 'row' }, btn('Back', room ? back : title, 'linkish'))), ...corners(home, () => settings(rooms))], { esc: room ? back : title });
+  halt(); const card = (r, i) => { const n = prog.best[r.id] || 0, of = waiting(r), b = h('button', { type: 'button', class: 'mk-room' + (n >= of ? ' full' : ''), onclick: () => { audio.wake(); enter(i); } }, h('i', {}, String(i + 1)), h('b', {}, open(i) ? r.title : ''), n ? count(n, of) : h('span', { class: 'mk-n' })); b.disabled = !open(i); return b; }, now1 = hallOf.findIndex((q) => !turns(q));
+  show([panel('wide', h('h1', {}, 'Chapters'), h('div', { class: 'mk-wheels', 'aria-label': `${hallOf.filter(turns).length} of ${hallOf.length} wheels are turning`, html: hallOf.map((q) => great(turns(q))).join('') }), hallOf.map((q, i) => h('section', { class: 'mk-hall' + (open(q.from) ? '' : ' shut') }, h('h2', {}, q.name), h('div', { class: 'mk-rooms' }, ROOMS.slice(q.from, q.to).map((r, k) => card(r, q.from + k))))), h('div', { class: 'row' }, btn('Back', room ? back : title, 'linkish'))), ...corners(home, () => settings(rooms))], { esc: room ? back : title });
+  if (now1 > 0) ov.querySelectorAll('.mk-hall')[now1]?.scrollIntoView({ block: 'center' });
 }
 const back = () => hide();
 function pause() { if (!ov.hidden) return; if (running) stop(); show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'row mid' }, playBtn(back), chaptersBtn(rooms))), ...corners(home, () => settings(() => { hide(); pause(); }), () => make(() => { hide(); pause(); }))], { esc: back }); }
@@ -49,6 +54,8 @@ class View {
     this.svg = el('svg', { viewBox: '0 0 960 576', class: 'mk-svg', role: 'img', 'aria-label': 'The room' }); this.back = h('canvas', { class: 'mk-back', 'aria-hidden': 'true' }); this.stuff = h('div', { class: 'mk-stuff', 'aria-hidden': 'true' }); board.replaceChildren(h('div', { class: 'mk-pic' }, this.back, this.svg, this.stuff)); this.paint(); for (const k of ['cables', 'lifts', 'things', 'sand', 'mine', 'fx', 'ghost']) this.svg.append((this[k] = el('g', { class: 'l-' + k }))); this.nodes = new Map(); this.hand = null;
     const net = {}; room.things.forEach((o) => { const n = o[4]?.net; if (n !== undefined) (net[n] ||= []).push([(o[1] + PARTS[o[0]].size[0] / 2) * U, (o[2] + PARTS[o[0]].size[1] / 2) * U]); });
     for (const n in net) { const P = net[n].sort((a, b) => a[0] - b[0]); let d = ''; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]]; d += `M${a[0]} ${a[1]} H${(a[0] + b[0]) / 2} V${b[1]} H${b[0]}`; } this.cables.append(el('path', { d, class: 'cab', 'data-net': n }), el('path', { d, class: 'cab in', 'data-net': n })); }
+    // A pipe: where it goes in, where it comes out, and the way between them, each in its own color.
+    const COL = ['#4fae8f', '#c9823f', '#7a6bd0']; let pn = 0; const ends = {}; room.things.forEach((o) => { if (o[0] !== 'pipe') return; const [x, y, w = 0] = o[4].to, key = [x, y].join(), c = COL[pn++ % 3], A = [(o[1] + 0.5) * U, (o[2] + 0.5) * U], B = [(x + 0.5) * U, (y + 0.5) * U], mid = Math.min(11.6 * U, Math.max(A[1], B[1]) + (w === 3 ? 34 : 22) + pn * 9), d = `M${A[0]} ${A[1]} V${mid} H${B[0]} V${B[1]}`; this.cables.append(el('path', { d, class: 'pipe1' }), el('path', { d, class: 'pipe2', stroke: c })); if (!ends[key]) { ends[key] = 1; this.cables.append(el('g', { transform: `translate(${x * U} ${y * U})` }, spout(w, c))); } });
     room.things.forEach((o) => { if (o[0] === 'lifts') { const m0 = o[4], X = [o[1], m0.x2].map((x) => (x + 1) * U), Y = (o[2] - 1.15) * U; this.cables.append(el('path', { d: `M${X[0]} ${Y} H${X[1]}`, stroke: '#c3cbdd', 'stroke-width': 4 }), el('circle', { cx: X[0], cy: Y, r: 15, fill: '#8a95b0', stroke: '#1b2036', 'stroke-width': 5 }), el('circle', { cx: X[1], cy: Y, r: 15, fill: '#8a95b0', stroke: '#1b2036', 'stroke-width': 5 })); } });
   }
   // The cave never changes, so it is painted once, underneath everything else.
@@ -64,7 +71,7 @@ class View {
   thing(d, t) {
     const mine = !d.fixed, key = d.key || (d.key = `${mine ? 'p' : 'f'}${d.t}${d.x},${d.y},${d.turn}`), layer = SHELLS.includes(d.t) || d.t === 'step' ? 'mine' : mine ? 'mine' : 'things';
     if (d.t === 'lifts') { d.shapes.forEach((q, i) => { const n = this.node(key + i, 'lifts', () => el('g', {}, `<path class="rope" stroke="#c3cbdd" stroke-width="4"/><g class="deck">${lift(steel)}</g>`)); set(n.lastChild, 'transform', `translate(${q.x0 * U} ${q.y0 * U})`); set(n.firstChild, 'd', `M${(q.x0 + 1) * U} ${(d.y - 1.15) * U} V${(q.y0 - 0.7) * U}`); }); return; }
-    const n = this.node(key, layer, () => { const g = el('g', { transform: `translate(${d.x * U} ${d.y * U})`, class: 'pt ' + d.t + (mine ? ' mine' : '') }, part(d.t, d.turn, mine)); g._q = {}; for (const c of ['spin', 'arm', 'squash', 'run', 'door', 'pad', 'mk-gl', 'lamp', 'lit', 'here', 'wind', 'pile', 'eyes']) g._q[c] = g.querySelector('.' + c); return g; }), q = n._q, on = m.power(d);
+    const n = this.node(key, layer, () => { const g = el('g', { transform: `translate(${d.x * U} ${d.y * U})`, class: 'pt ' + d.t + (mine ? ' mine' : '') }, part(d.t, d.turn, mine)); g._q = {}; for (const c of ['spin', 'arm', 'squash', 'run', 'door', 'pad', 'mk-gl', 'lamp', 'lit', 'here', 'wind', 'pile', 'eyes', 'flap.l', 'flap.r']) g._q[c] = g.querySelector('.' + c); return g; }), q = n._q, on = m.power(d);
     switch (d.t) {
       case 'fan': d.r = (d.r || 0) + (on && running ? 13 : 0); set(q.spin, 'transform', `rotate(${d.r} 48 48)`); set(q.wind, '.opacity', on && running ? 0.35 + 0.35 * Math.sin(t * 9) : 0.4); break;
       case 'lever': set(q.arm, 'transform', `translate(0 ${(1.2 - d.s * 0.8) * U}) rotate(${(Math.atan2(d.s * 1.6, 3.8) * 180) / Math.PI})`); break;
@@ -74,18 +81,21 @@ class View {
       case 'gate': set(q.door, 'transform', `translate(0 ${-(d.s || 0) * 134})`); set(q.lamp, 'fill', on ? '#7be04e' : '#e8483f'); break;
       case 'socket': set(q['mk-gl'], '.opacity', d.full ? 0.32 + Math.sin(t * 4) * 0.07 : 0); set(q.here, '.opacity', d.full ? 0 : running ? 0.35 : 0.55 + Math.sin(t * 4) * 0.35); break;
       case 'switch': set(q.pad, 'transform', `translate(0 ${d.hit ? 7 : 0})`); break;
+      case 'magnet': set(q['mk-gl'], '.opacity', on && running ? 0.22 + Math.sin(t * 9) * 0.09 : 0); break;
+      case 'trap': { const k = d.open || 0; set(q['flap.l'], 'transform', `rotate(${k * 84} 0 4)`); set(q['flap.r'], 'transform', `rotate(${-k * 84} 96 4)`); break; }
+      case 'plate': set(q.pad, 'transform', `translate(0 ${d.low ? 6 : 0})`); break;
       case 'vent': set(q.lit, '.opacity', on ? 0.35 + Math.sin(t * 5) * 0.15 : 0); break;
       case 'hatch': set(q.eyes, '.opacity', d.left > 0 ? 1 : 0); break;
-      case 'digger': case 'glider': case 'bridge': { const left = (d.pile || 1) - (d.took || 0); set(n, '.opacity', left > 0 ? 1 : 0.18); if (d.pile > 1 && q.pile.dataset.n !== String(left)) { q.pile.dataset.n = left; q.pile.innerHTML = left > 0 ? `<circle cx="42" cy="12" r="11" fill="#1b2036"/><text x="42" y="17" text-anchor="middle">${left}</text>` : ''; } break; }
+      case 'digger': case 'glider': case 'bridge': case 'climber': { const left = (d.pile || 1) - (d.took || 0); set(n, '.opacity', left > 0 ? 1 : 0.18); if (d.pile > 1 && q.pile.dataset.n !== String(left)) { q.pile.dataset.n = left; q.pile.innerHTML = left > 0 ? `<circle cx="42" cy="12" r="11" fill="#1b2036"/><text x="42" y="17" text-anchor="middle">${left}</text>` : ''; } break; }
       default:
     }
   }
   body(b, t) {
     const n = this.node('b' + b.id, 'stuff', () => { const g = h('div', { class: 'bd ' + b.kind, html: `<svg viewBox="-40 -44 80 80" width="${80 * this.s1}" height="${80 * this.s1}">${b.kind === 'crab' ? `<g class="cr">${crab(b.id)}</g>` : STUFFS[b.kind]()}</svg>` }); g._a = g.querySelector('.a'); g._b = g.querySelector('.b'); g._r = g.querySelector('.roll'); return g; });
     if (b.kind !== 'crab') { this.move(n, b.x * U, b.y * U, 0, b.rider ? 1.25 : 1, 1); if (n._r && Math.abs(b.rot - (n._w ?? 9)) > 0.03) { n._w = b.rot; n._r.setAttribute('transform', `rotate(${(b.rot * 57.3).toFixed(1)})`); } return; }
-    const job = b.st === 'dig' ? 'digger' : b.st === 'build' ? 'bridge' : b.job === 'glider' ? 'glider' : null; if (n._j !== job) { n._j = job; n.querySelector('.cr').innerHTML = crab(b.id, job); n._a = n.querySelector('.a'); n._b = n.querySelector('.b'); }
-    const walking = b.st === 'run' || (b.ground > 0 && b.st === 'walk'), f = Math.floor(t * (b.st === 'run' ? 16 : 9) + b.id) % 2; const leg = walking && f; if (leg !== n._l) { n._l = leg; n._a.style.display = leg ? 'none' : ''; n._b.style.display = leg ? '' : 'none'; }
-    const tilt = b.st === 'dig' ? Math.sin(t * 24) * 9 : b.st === 'build' ? Math.sin(t * 14) * 6 : b.ground > 0 && b.nx ? Math.asin(Math.max(-1, Math.min(1, b.nx))) * 57.3 : b.in || b.held ? Math.sin(t * 5 + b.id) * 9 : Math.max(-16, Math.min(16, b.vy * 2)) * b.dir; this.move(n, b.x * U, b.y * U - 2 - (walking ? Math.abs(Math.sin(t * 9 + b.id)) * 2 : 0), tilt, 1, b.dir);
+    const job = b.st === 'dig' ? 'digger' : b.st === 'build' ? 'bridge' : b.job === 'glider' || b.job === 'climber' ? b.job : null; if (n._j !== job) { n._j = job; n.querySelector('.cr').innerHTML = crab(b.id, job); n._a = n.querySelector('.a'); n._b = n.querySelector('.b'); }
+    const walking = b.st === 'run' || b.st === 'climb' || (b.ground > 0 && b.st === 'walk'), f = Math.floor(t * (b.st === 'run' ? 16 : 9) + b.id) % 2; const leg = walking && f; if (leg !== n._l) { n._l = leg; n._a.style.display = leg ? 'none' : ''; n._b.style.display = leg ? '' : 'none'; }
+    const tilt = b.st === 'climb' ? -82 * b.dir : b.st === 'dig' ? Math.sin(t * 24) * 9 : b.st === 'build' ? Math.sin(t * 14) * 6 : b.ground > 0 && b.nx ? Math.asin(Math.max(-1, Math.min(1, b.nx))) * 57.3 : b.in || b.held ? Math.sin(t * 5 + b.id) * 9 : Math.max(-16, Math.min(16, b.vy * 2)) * b.dir; this.move(n, b.x * U, b.y * U - 2 - (walking ? Math.abs(Math.sin(t * 9 + b.id)) * 2 : 0), tilt, 1, b.dir);
   }
   // Crabs, rocks and bubbles are sheets of their own that only slide about. Nothing has to be painted again for that.
   move(n, x, y, r, s, d) { const k = this.s1, v = `translate3d(${((x - 40) * k).toFixed(1)}px, ${((y - 44) * k).toFixed(1)}px, 0) rotate(${r.toFixed(1)}deg) scale(${s * d}, ${s})`; if (v !== n._v) { n._v = v; n.style.transform = v; } }
@@ -113,7 +123,7 @@ function trays() {
   const f = small(FAST, 'Faster', () => { fast = !fast; f.setAttribute('aria-pressed', String(fast)); }, 'ff'); f.setAttribute('aria-pressed', String(fast)); f.disabled = !running; const r = small(BIN, 'Take all my parts out', () => { placed = []; picked = null; reset(); trays(); }); r.disabled = running || !placed.length; const q = small(BULB, 'Hint', hint, 'bulb'); q.style.visibility = falls >= 2 || tries() >= 4 ? '' : 'hidden';
   tray.replaceChildren(h('div', { class: 'mk-slots' + (soon ? ' soon' : locked && !can ? ' off' : '') }, slots, soon ? h('div', { class: 'mk-wait', 'aria-hidden': 'true', html: '<svg viewBox="0 0 60 60"><circle cx="30" cy="33" r="21" fill="#fff3dc" stroke="#1b2036" stroke-width="5"/><path d="M24 5 H36 M30 5 V12 M30 33 V21 M30 33 L38 38" stroke="#1b2036" stroke-width="5" stroke-linecap="round" fill="none"/></svg>' }) : null), h('div', { class: 'mk-btns' }, h('div', { class: 'mk-row' }, r, q, f), go));
 }
-const RUSH = 'The roof is coming down, so there is no time to plan. Press go first, then put the shells in their way.';
+const RUSH = 'Everything is coming down, so there is no time to plan. Press go first, then put the parts in while they walk.';
 function hint() { const t = room.hints[Math.min(hintAt, room.hints.length - 1)]; hintAt++; say(t, true); }
 // One line at the bottom of the picture: what a part is, or a hint.
 function say(t, idea) { let x = board.querySelector('.mk-say'); if (!t) return x?.remove(); if (!x) board.append((x = h('p', { class: 'mk-say', 'aria-live': 'polite', onclick: () => x.remove() }))); x.className = 'mk-say' + (idea ? ' idea' : ''); x.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => x.remove(), idea ? 12000 : 5000); }
@@ -160,7 +170,7 @@ board.addEventListener('pointerdown', (e) => {
 function run() { if (running) return; picked = null; say(''); view.svg.classList.remove('grid'); if (room.live) placed = []; reset(); running = true; prog.tries[room.id] = tries() + 1; keep(); play({ e: 'lever', high: true }); game.classList.add('running'); trays(); teach(); }
 function halt() { running = false; game.classList.remove('running'); game.querySelector('.mk-hand')?.remove(); }
 function stop() { const was = won; halt(); if (!was) falls++; if (room.live) placed = []; reset(); head(); trays(); if (was) finish(was); }
-const SND = { hello: () => play({ e: 'pop' }), boing: () => play({ e: 'sponge' }), knock: (e) => play({ e: e.v > 5 ? 'thud' : 'land' }), clack: () => play({ e: 'clink' }), fling: () => play({ e: 'dash' }), power: () => play({ e: 'hum' }), press: () => play({ e: 'lever' }), snap: () => play({ e: 'shut' }), ptoo: () => play({ e: 'puff' }), squeak: () => play({ e: 'creak' }), shell: () => play({ e: 'got', t: 'pearl' }), dig: () => play({ e: 'smash' }), tap: () => play({ e: 'knock' }), blub: () => play({ e: 'blow' }), pop: () => play({ e: 'pop' }), hop: () => play({ e: 'float' }), plop: () => play({ e: 'land' }), lost: () => play({ e: 'ouch' }), home: () => play({ e: 'got', t: 'heart' }), kick: () => play({ e: 'land' }) };
+const SND = { hello: () => play({ e: 'pop' }), boing: () => play({ e: 'sponge' }), knock: (e) => play({ e: e.v > 5 ? 'thud' : 'land' }), clack: () => play({ e: 'clink' }), fling: () => play({ e: 'dash' }), power: () => play({ e: 'hum' }), press: () => play({ e: 'lever' }), snap: () => play({ e: 'shut' }), ptoo: () => play({ e: 'puff' }), gulp: () => play({ e: 'gulp' }), squeak: () => play({ e: 'creak' }), shell: () => play({ e: 'got', t: 'pearl' }), dig: () => play({ e: 'smash' }), tap: () => play({ e: 'knock' }), blub: () => play({ e: 'blow' }), pop: () => play({ e: 'pop' }), hop: () => play({ e: 'float' }), plop: () => play({ e: 'land' }), lost: () => play({ e: 'ouch' }), home: () => play({ e: 'got', t: 'heart' }), kick: () => play({ e: 'land' }) };
 function hear(e) {
   SND[e.e]?.(e); switch (e.e) {
     case 'home': view.puff(e.x, e.y, 9, ['#ffe28a', '#fff', '#7be04e']); head(); idle = 0; break; case 'lost': view.puff(e.x, Math.min(e.y, 11.5), 10, ['#ff7a5c', '#fff3dc']); view.word(e.x, Math.min(e.y, 11) - 0.8, e.why === 'far' ? 'Too high!' : 'Ouch!'); head(); break;
@@ -179,7 +189,7 @@ function finish(n) {
   const of = waiting(room), was = prog.best[room.id] || 0; prog.best[room.id] = Math.max(was, n); keep(); count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length); if (room.live && n >= of) count1('notime', 1); game.classList.remove('stuck', 'enough'); const next = at + 1 < ROOMS.length, go = () => reel(CARVED[at + 1], () => (next ? enter(at + 1) : ending()));
   show(panel('small mk-done', h('h1', {}, n >= of ? 'Everybody is out!' : `${n} are out!`), h('div', { class: 'mk-gang', html: Array.from({ length: of }, (_, i) => `<svg viewBox="-26 -32 62 54" class="${i < n ? '' : 'no'}">${crab(i)}</svg>`).join('') }), h('div', { class: 'mk-sum' }, count(total(), ALL)), h('div', { class: 'row mid' }, first(btn('Next', go)), btn(n >= of ? 'Again' : 'Try for all of them', () => { hide(); redraw(); }, 'go soft'))), { esc: go });
 }
-function ending() { audio.fanfare(); show([panel('small', h('h1', {}, 'The first wheel turns'), h('p', {}, `${total()} crabs are out so far. The rest of the machine is further down, and it is waiting.`), h('div', { class: 'row mid' }, first(btn('Home', home)), btn('Chapters', rooms, 'go soft')))], { esc: title }); }
+function ending() { audio.fanfare(); count1('awake', 1); show([panel('small', h('h1', {}, 'The machine is awake'), h('div', { class: 'mk-wheels', html: hallOf.map(() => great(true)).join('') }), h('p', {}, total() >= ALL ? 'Everybody is out, and the ground can shake as much as it likes.' : `${total()} of ${ALL} crabs are out. The others are in no hurry anymore, but they would like to go home, too.`), h('div', { class: 'row mid' }, first(btn('Home', home)), btn('Chapters', rooms, 'go soft')))], { esc: title }); }
 
 addEventListener('keydown', (e) => { if (ov.classList.contains('film') && !ov.hidden) return; if (e.code === 'Escape') { if (!ov.hidden) onEsc?.(); else pause(); return; } if (!ov.hidden || !room || e.repeat) return; if (e.code === 'Space' && !e.target.closest?.('.mk-slot, .mk-s')) { e.preventDefault(); running ? stop() : run(); } if (e.code === 'KeyF') fast = !fast; });
 $('#menuBtn').onclick = pause; addEventListener('resize', () => { if (!room) return; view?.paint(); if (!running) teach(); });

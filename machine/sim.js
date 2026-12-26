@@ -24,10 +24,17 @@ export const PARTS = {
   gate: { size: [1, 3], turns: 1, shapes: (d) => [box(d.x + 0.25, d.y, d.x + 0.75, d.y + 3, { gate: d })] },
   socket: { size: [2, 2], turns: 1, shapes: (d) => [cap(d.x + 0.1, d.y + 0.35, d.x + 0.25, d.y + 1.85, 0.08), cap(d.x + 1.9, d.y + 0.35, d.x + 1.75, d.y + 1.85, 0.08), box(d.x + 0.2, d.y + 1.8, d.x + 1.8, d.y + 2, { soft: true })] },
   lifts: { size: [2, 1], turns: 1, shapes: (d) => [box(d.x, 0, d.x + 2, 0, { lift: d, side: 0 }), box(d.x2, 0, d.x2 + 2, 0, { lift: d, side: 1 })] },
+  magnet: { size: [1, 1], turns: 1, shapes: (d) => [cap(d.x + 0.5, d.y + 0.5, d.x + 0.5, d.y + 0.5, 0.42)] },
+  // A trapdoor is open while its cable has power. A plate gives power while something stands on it.
+  trap: { size: [2, 1], turns: 1, shapes: (d) => [box(d.x, d.y, d.x + 2, d.y + 0.35, { trap: d })] },
+  plate: { size: [2, 1], turns: 1, shapes: () => [] },
+  // turn: which way things come out. 0: right, 1: left, 2: up, 3: down. Crabs and cores fall or walk in at one end.
+  pipe: { size: [1, 1], turns: 1, shapes: () => [] },
+  climber: { size: [1, 1], turns: 1, shapes: () => [] },
   digger: { size: [1, 1], turns: 1, shapes: () => [] }, glider: { size: [1, 1], turns: 1, shapes: () => [] }, bridge: { size: [1, 1], turns: 1, shapes: () => [] },
   hatch: { size: [2, 2], turns: 2, shapes: () => [] }, door: { size: [2, 2], turns: 1, shapes: () => [] },
 };
-export const SHELLS = ['digger', 'glider', 'bridge'];
+export const SHELLS = ['digger', 'glider', 'bridge', 'climber'];
 export const cells = (t, x, y) => { const [w, h] = PARTS[t].size, out = []; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) out.push([x + i, y + j]); return out; };
 
 export class Machine {
@@ -64,14 +71,18 @@ export class Machine {
       case 'fan': if (live) { for (const b of this.bodies) { if (b.dead || b.held) continue; const dx = b.x - d.x - 1, dy = b.y - d.y - 1; let k = 0; if (d.turn === 2) { if (abs(dx) < 0.95 && dy < -0.6 && dy > -6.2) k = -1; } else { const s = d.turn ? -1 : 1; if (abs(dy) < 0.95 && dx * s > 0.6 && dx * s < 6.2) k = s; } if (!k) continue; if (b.kind === 'crab' && b.ground > 0 && b.job !== 'glider') continue; const a = b.kind === 'bubble' ? 17 : b.kind === 'crab' ? (b.job === 'glider' ? 12 : 9) : 26 / b.m; if (d.turn === 2) b.vy -= a * 1.6 * DT; else b.vx += k * a * DT; b.blown = this.n; } } break;
       case 'lever': { const was = d.s; d.s += d.w * DT; if (d.s >= 1 || d.s <= -1) { d.s = clamp(d.s, -1, 1); const v = abs(d.w); if (v > 2.2) { this.say('clack', { x: d.x + 2, y: d.y + 1 }); for (const b of this.bodies) if (b.seen === d && this.n - b.seenAt < 5 && !(b.flungAt > this.t - 0.6) && (b.x - d.x - 2) * d.w < 0) { b.vy = -Math.min(11, 4 + v * 1.2); b.vx = (b.x < d.x + 2 ? -1 : 1) * 2.5; if (b.kind === 'crab') b.dir = b.vx > 0 ? 1 : -1; b.ground = 0; b.top = b.y; b.flung = true; b.flungAt = this.t; this.say('fling', { x: b.x, y: b.y }); } } d.w = 0; } else d.w *= 1 - 0.6 * DT; void was; this.rest(d); break; }
       case 'lifts': { const [a, b] = d.load, f = b - a; d.w = clamp(d.w + f * 5 * DT, -2.4, 2.4) * (f ? 1 : 1 - 2 * DT); d.s += d.w * DT; if (d.s < 0 || d.s > d.high) { d.s = clamp(d.s, 0, d.high); d.w = 0; } d.load = [0, 0]; this.rest(d); break; }
-      case 'vent': if (live && d.age > 0.6 && (d.last === undefined || d.age - d.last > (d.gap || 0.9)) && (!d.max || (d.made || 0) < d.max)) { d.last = d.age; d.made = (d.made || 0) + 1; this.body('bubble', d.x + 0.5, d.y - 0.3); this.say('blub', { x: d.x, y: d.y }); } break;
+      case 'vent': if (live && d.age > 0.6 && (d.last === undefined || d.age - d.last > (d.gap || 0.9)) && (!d.max || (d.made || 0) < d.max)) { d.last = d.age; d.made = (d.made || 0) + 1; this.body(d.kind || 'bubble', d.x + 0.5, d.y + (d.kind ? 1.5 : -0.3)); this.say('blub', { x: d.x, y: d.y }); } break;
       case 'launcher': if (d.got) { if (d.age - d.at > 0.75) { const b = d.got; d.got = null; b.held = null; b.x = d.x + 1; b.y = d.y + 0.75; b.vx = (d.turn ? -1 : 1) * 5.6; b.vy = -9.6; b.top = b.y; b.ground = 0; if (b.kind === 'crab') { b.dir = d.turn ? -1 : 1; b.st = 'walk'; } d.rest = d.age + 0.5; this.say('ptoo', { x: b.x, y: b.y }); } } else if (!(d.rest > d.age)) for (const b of this.bodies) if (!b.dead && !b.held && b.kind !== 'bubble' && b.kind !== 'rock' && !b.in && b.y > d.y + 0.85 && b.y < d.y + 1.9 && abs(b.x - d.x - 1) < (b.kind === 'crab' && b.ground > 0 ? 1.2 : 0.55)) { d.got = b; d.at = d.age; b.held = d; b.vx = b.vy = 0; b.x = d.x + 1; b.y = d.y + 1.2; this.say('snap', { x: b.x, y: b.y }); break; } break;
       case 'gate': d.s = clamp((d.s || 0) + (live ? 2.4 : -1.6) * DT, 0, 1); d.shapes[0].y1 = d.y + 3 - d.s * 2.8; break;
       // Whoever steps in runs for a while, and everything on that cable runs with it. Then out on the other side, and on with the walk.
       case 'wheel': if (d.got) { this.live.add(d.net); d.spin = (d.spin || 0) + DT; if (d.age - d.at > (d.run || 3)) { const b = d.got; d.got = null; b.held = null; b.ran = true; b.st = 'walk'; b.x = d.x + 1.5; b.y = d.y + 3 - R; b.top = b.y; } } else for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && !b.ran && b.st === 'walk' && abs(b.x - d.x - 1.5) < 0.2 && b.y > d.y + 1 && b.y < d.y + 3) { d.got = b; d.at = d.age; b.held = d; b.st = 'run'; b.x = d.x + 1.5; b.y = d.y + 2.35; b.vx = b.vy = 0; this.say('squeak', { x: b.x, y: b.y }); break; } break;
       // The socket wants the core, and nothing else. Then the lights come on.
       case 'socket': if (!d.full) for (const b of this.bodies) if (b.kind === 'core' && !b.dead && !b.held && abs(b.x - d.x - 1) < 0.7 && b.y > d.y + 0.9 && b.y < d.y + 2) { d.full = true; b.held = d; b.x = d.x + 1; b.y = d.y + 1.35; b.vx = b.vy = 0; this.switchOn(d); this.say('hum', { x: b.x, y: b.y }); break; } break;
-      case 'digger': case 'glider': case 'bridge': if ((d.took || 0) < (d.pile || 1)) for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && !b.job && abs(b.x - d.x - 0.5) < 0.16 && b.y > d.y - 0.1 && b.y < d.y + 1.1) { d.took = (d.took || 0) + 1; this.wear(b, d.t); break; } break;
+      case 'magnet': if (live) for (const b of this.bodies) if (b.kind === 'core' && !b.dead && !b.held) { const dx = d.x + 0.5 - b.x, dy = d.y + 0.5 - b.y, q = dx * dx + dy * dy; if (q > 21 || q < 0.01) continue; const l = sq(q), a = Math.min(40, 240 / q); b.vx += (dx / l) * a * DT; b.vy += (dy / l) * a * DT; if (q < 0.75) { b.vx *= 1 - 4 * DT; b.vy *= 1 - 4 * DT; } } break;
+      case 'plate': for (const b of this.bodies) if (b.kind !== 'bubble' && !b.dead && !b.held && !b.in && b.x > d.x && b.x < d.x + 2 && b.y < d.y + 1 && b.y + b.r > d.y + 0.88) d.down = this.n; if (d.down !== undefined && this.n - d.down < 24) { this.live.add(d.net); if (!d.low) { d.low = true; this.say('press', { x: d.x, y: d.y }); } } else d.low = false; break;
+      case 'trap': d.open = clamp((d.open || 0) + (live ? 6 : -6) * DT, 0, 1); d.shapes[0].off = d.open > 0.4; break;
+      case 'pipe': if (d.to === undefined) break; for (const b of this.bodies) if (!b.dead && !b.held && !b.in && b.kind !== 'bubble' && b.kind !== 'rock' && !(b.piped > this.t - 0.4) && abs(b.x - d.x - 0.5) < 0.34 && abs(b.y - d.y - 0.5) < 0.5) { b.held = d; b.pipeAt = this.t; b.vx = b.vy = 0; b.x = d.x + 0.5; b.y = d.y + 0.5; this.say('gulp', { x: b.x, y: b.y }); } for (const b of this.bodies) if (b.held === d && this.t - b.pipeAt > (d.long || 0.7)) { const [x, y, w = 0] = d.to, v = [[1, 0], [-1, 0], [0, -1], [0, 1]][w]; b.held = null; b.piped = this.t; b.x = x + 0.5 + v[0] * 0.5; b.y = y + 0.5 + v[1] * 0.5; b.vx = v[0] * 2.4; b.vy = w === 2 ? -(d.push || 7) : v[1] * 1; b.top = b.y; b.ground = 0; if (b.kind === 'crab') { if (w < 2) b.dir = v[0]; b.st = 'walk'; } this.say('ptoo', { x: b.x, y: b.y }); } break;
+      case 'climber': case 'digger': case 'glider': case 'bridge': if ((d.took || 0) < (d.pile || 1)) for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && !b.job && abs(b.x - d.x - 0.5) < 0.16 && b.y > d.y - 0.1 && b.y < d.y + 1.1) { d.took = (d.took || 0) + 1; this.wear(b, d.t); break; } break;
       case 'door': for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && abs(b.x - d.x - 1) < 0.3 && b.y > d.y + 0.4 && b.y < d.y + 2.1) { b.dead = true; this.home++; this.say('home', { x: b.x, y: b.y, n: this.home }); } break;
       default:
     }
@@ -81,10 +92,13 @@ export class Machine {
 
   // Everything that pulls and pushes, for one short moment.
   push(b) {
-    b.age += DT; if (b.held || b.in) return; if (b.kind === 'crab' && (b.st === 'dig' || b.st === 'build') && b.ground > 0) return this.work(b);
+    b.age += DT; if (b.held || b.in) return; if (b.st === 'climb') return this.climb(b); if (b.kind === 'crab' && (b.st === 'dig' || b.st === 'build') && b.ground > 0) return this.work(b);
     let g = b.g; if (b.job === 'glider' && b.vy > 0) { g = 6; b.vy *= 1 - 3 * DT; b.vy = Math.min(b.vy, 1.7); b.vx *= 1 - 0.6 * DT; } b.vy += g * DT; const k = 1 - b.k * DT; b.vx *= b.kind === 'crab' && b.ground <= 0 ? 1 - 0.15 * DT : k; b.vy *= k; b.vx = clamp(b.vx, -13, 13); b.vy = clamp(b.vy, -15, 13);
     if (b.kind === 'crab') b.ground = Math.max(0, b.ground - 1); b.x += b.vx * DT; b.y += b.vy * DT; b.rot += (b.vx * DT) / b.r;
   }
+  // Is there rock right beside her, that she could climb? The edge of the picture does not count.
+  wall(b, y = b.y) { const x = Math.floor(b.x + b.dir * (R + 0.25)); return x >= 0 && x < W && this.solid(x, Math.floor(y)); }
+  climb(b) { b.vx = b.vy = 0; b.ground = 0; b.y -= 1.35 * DT; b.top = b.y; if (this.solid(Math.floor(b.x), Math.floor(b.y - R - 0.05)) || b.y < R) { b.st = 'walk'; b.dir *= -1; b.turned = b.age; b.y += 0.03; return; } if (!this.wall(b, b.y + R - 0.02)) { b.st = 'walk'; b.y -= 0.04; b.x += b.dir * 0.3; b.vx = b.dir * WALK; b.top = b.y; } }
   // A crab with a job to do stands still and does it, one block at a time.
   work(b) {
     b.vx = b.vy = 0; b.top = b.y; b.wait -= DT; if (b.wait > 0) return;
@@ -93,7 +107,7 @@ export class Machine {
   }
   collide(b) { if (b.in) return; for (const q of this.rock) this.meet(b, q); for (const q of this.sand) this.meet(b, q); for (const d of this.things) for (const q of d.shapes) this.meet(b, q, d); }
   meet(b, q, d) {
-    if (q.lip && b.kind === 'crab') return;
+    if (q.off) return; if (d && d.t === 'launcher' && b.kind === 'crab' && b.ground > 0 && (d.got || d.rest > d.age) && (d.x + 1 - b.x) * b.dir > 0) { if (abs(b.x - d.x - 1) < 1.25) { b.x = d.x + 1 - b.dir * 1.25; b.vx = 0; } return; } if (q.lip && b.kind === 'crab') return;
     if (b.x + b.r + q.r < Math.min(q.x0, q.x1) || b.x - b.r - q.r > Math.max(q.x0, q.x1) || b.y + b.r + q.r < Math.min(q.y0, q.y1) || b.y - b.r - q.r > Math.max(q.y0, q.y1)) return;
     let px, py; if (q.bar) { const ax = q.x1 - q.x0, ay = q.y1 - q.y0, l = ax * ax + ay * ay, t = l ? clamp(((b.x - q.x0) * ax + (b.y - q.y0) * ay) / l, 0, 1) : 0; px = q.x0 + ax * t; py = q.y0 + ay * t; } else { px = clamp(b.x, q.x0, q.x1); py = clamp(b.y, q.y0, q.y1); }
     let nx = b.x - px, ny = b.y - py, l = nx * nx + ny * ny; const far = b.r + q.r; if (l >= far * far) return;
@@ -107,7 +121,7 @@ export class Machine {
       const e = vn < -1.6 && !q.soft ? b.e : 0; let j = -(1 + e) * vn; if (q.see) { const inv = 1 + (ny * lev * ny * lev * b.m) / 0.5; j /= inv; d.w -= (j * b.m * ny * lev) / 0.5; if (vn < -3) this.say('knock', { x: b.x, y: b.y, v: -vn }); } b.vx += j * nx; b.vy += j * ny;
       if (vn < -2.4 && b.kind !== 'crab' && b.kind !== 'bubble' && !q.see) this.say('knock', { x: b.x, y: b.y, v: -vn }); if (q.press && !d.hit && b.kind !== 'bubble') { d.hit = d.age || DT; this.say('press', { x: b.x, y: b.y }); this.switchOn(d); } if (q.bell && !(d.rung > d.age - 1) && (vn < -0.8 || b.kind === 'crab')) { d.rung = d.age; this.rung++; this.say('ring', { x: d.x + 1, y: d.y + 1 }); }
     }
-    if (b.kind === 'crab') { if (ny < -0.55) { b.ground = 5; b.nx = nx; b.ny = ny; b.sx = sx; if (q.soft) b.top = b.y; } else if (nx * b.dir < -0.72 && b.st === 'walk' && !(b.turned > b.age - 0.15) && (b.ground > 0 || abs(b.vx) > 0.2 || !b.flung)) { b.dir *= -1; b.turned = b.age; if (b.ground <= 0) b.vx = b.dir * 0.8; } return; }
+    if (b.kind === 'crab') { if (ny < -0.55) { b.ground = 5; b.nx = nx; b.ny = ny; b.sx = sx; if (q.soft) b.top = b.y; } else if (nx * b.dir < -0.72 && b.st === 'walk' && !(b.turned > b.age - 0.15) && (b.ground > 0 || abs(b.vx) > 0.2 || !b.flung)) { if (b.job === 'climber' && b.ground > 0 && !d && this.wall(b)) { b.st = 'climb'; b.vx = b.vy = 0; b.ground = 0; return; } b.dir *= -1; b.turned = b.age; if (b.ground <= 0) b.vx = b.dir * 0.8; } return; }
     // Rolling along: the belt takes things with it, and presents do not roll.
     const tx = -ny, ty = nx, vt = b.vx * tx + b.vy * ty, want = (q.belt && this.power(d) ? (d.turn ? -1 : 1) * 2.3 * tx : 0) + sy * ty, rub = q.belt ? (ny < -0.6 ? 0.12 : 0) : b.rub || (q.soft ? 0.05 : 0.0008), dv = (want - vt) * rub; b.vx += dv * tx; b.vy += dv * ty;
   }
@@ -132,13 +146,13 @@ export class Machine {
   check() { if (!this.won && this.home >= this.L.need) { this.won = this.t; this.say('won'); } }
   over() { return this.due > 0 && this.home + this.lost >= this.due; }
   // Is anything still going to happen?
-  still() { return !this.things.some((d) => (d.t === 'hatch' && d.left) || d.got || (d.t === 'vent' && this.power(d) && (!d.max || (d.made || 0) < d.max))) && this.bodies.every((b) => b.held || (b.kind !== 'crab' && b.vx * b.vx + b.vy * b.vy < 0.02)); }
+  still() { return !this.things.some((d) => (d.t === 'hatch' && d.left) || d.got || (d.t === 'vent' && this.power(d) && (!d.max || (d.made || 0) < d.max))) && this.bodies.every((b) => (b.held && b.held.t !== 'pipe') || (b.kind !== 'crab' && b.vx * b.vx + b.vy * b.vy < 0.02)); }
 }
 PARTS.step = { size: [1, 1], turns: 1, shapes: (d) => [cap(d.x + 0.05, d.y + 0.1, d.x + 0.95, d.y + 0.1)] };
 
 // Can this part go here? Not in a rock, not in another part, and not off the edge.
 export function fits(level, placed, t, x, y, but = null) {
-  const taken = new Set(); level.map.forEach((r, j) => [...r].forEach((c, i) => (c === '#' || c === 's' || c === 'x') && taken.add(i + ',' + j))); for (const o of level.things || []) { const [k, a, b, , m] = o; if (k === 'lifts') { for (const q of [a, m.x2]) for (let j = 0; j <= m.high; j++) for (let i = 0; i < 2; i++) taken.add(q + i + ',' + (b + j)); } else for (const [i, j] of cells(k, a, b)) taken.add(i + ',' + j); } for (const o of placed) if (o !== but) for (const [i, j] of cells(o.t, o.x, o.y)) taken.add(i + ',' + j);
+  const taken = new Set(); level.map.forEach((r, j) => [...r].forEach((c, i) => (c === '#' || c === 's' || c === 'x') && taken.add(i + ',' + j))); for (const o of level.things || []) { const [k, a, b, , m] = o; if (k === 'lifts') { for (const q of [a, m.x2]) for (let j = 0; j <= m.high; j++) for (let i = 0; i < 2; i++) taken.add(q + i + ',' + (b + j)); } else for (const [i, j] of cells(k, a, b)) taken.add(i + ',' + j); if (m?.to) taken.add(m.to[0] + ',' + m.to[1]); } for (const o of placed) if (o !== but) for (const [i, j] of cells(o.t, o.x, o.y)) taken.add(i + ',' + j);
   return cells(t, x, y).every(([i, j]) => i >= 0 && j >= 0 && i < W && j < H && !taken.has(i + ',' + j));
 }
 export function run(level, placed, secs = 60, all = false) { const m = new Machine(level, placed), n = Math.round(secs / DT); for (let i = 0; i < n && !(all ? m.over() : m.won || m.due - m.lost < level.need); i++) { m.step(); if (i % 60 === 0 && i > 240 && m.still()) break; } return m; }

@@ -24,3 +24,9 @@ html:has(#game.mk) { --edge: #161f38; } .mk #menuBtn { top: calc(9px + var(--st)
 @media (orientation: portrait) { .mk.fullstage #mk-board { grid-area: 1 / 1 / 4 / 2; height: auto; container-type: size; } .mk-gang svg { width: 42px; height: 37px; } }
 .mk #toast { color: #2a1838; width: max-content; max-width: calc(100% - 170px); }
 @media (max-width: 600px) and (orientation: portrait) { #mk-top { padding: 8px 64px 10px 14px; gap: 10px; align-items: flex-start; } .mk-t p { font-size: 15px; } .mk-c { min-width: 88px; } .mk-c > i { width: 88px; } }
+
+/* pipes, and the five great wheels */
+.pipe1, .pipe2 { fill: none; stroke-linejoin: round; stroke-linecap: round; } .pipe1 { stroke: #1b2036; stroke-width: 25; opacity: .55; } .pipe2 { stroke-width: 15; opacity: .8; }
+.mk-wheels { display: flex; justify-content: center; margin: 2px 0 10px; } .mk-wheels svg { width: clamp(50px, 11vw, 104px); height: clamp(50px, 11vw, 104px); margin: 0 -4px; } .mk-great { fill: #b9c0d2; } .mk-great .in { fill: #dfe4ee; } .mk-great .sp { stroke: #b9c0d2; stroke-width: 9; } .mk-great.on { fill: #e8ad4f; animation: mkgreat 9s linear infinite; } .mk-great.on .in { fill: #fff3d6; } .mk-great.on .sp { stroke: #e8ad4f; } .mk-wheels svg:nth-child(even) .mk-great.on { animation-direction: reverse; } @keyframes mkgreat { to { transform: rotate(360deg); } }
+.mk-hall h2 { margin: 12px 0 6px; } .mk-hall.shut { opacity: .6; } .mk-hall.shut .mk-room { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .mk-great.on { animation: none; } }
