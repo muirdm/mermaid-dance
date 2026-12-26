@@ -141,12 +141,14 @@ const canvas = (w, h) => { const c = document.createElement('canvas'); c.width =
 function stick(img, w, h, edge, k) {
   const pad = Math.ceil(edge) + 2, c = canvas(w + pad * 2, h + pad * 2), g = c.getContext('2d'); if (edge > 0) { for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; g.drawImage(img, pad + Math.cos(a) * edge, pad + Math.sin(a) * edge, w, h); } g.globalCompositeOperation = 'source-in'; g.fillStyle = EDGE; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; } g.drawImage(img, pad, pad, w, h); return { c, w: c.width / k, h: c.height / k, pad: pad / k };
 }
+// A finished picture goes to the graphics chip and stays there. A hundred canvases would each cost memory, and each be copied again.
+const fixed = async (c) => { if (!globalThis.createImageBitmap) return c; try { const b = await createImageBitmap(c); c.width = c.height = 0; return b; } catch { return c; } };
 const white = (s) => { const c = canvas(s.c.width, s.c.height), g = c.getContext('2d'); g.drawImage(s.c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return { ...s, c }; };
 
 export async function pictures(k) {
   const out = {}; await Promise.all(Object.entries(PICS).map(async ([n, [vw, vh, H, art, edge = 2.4]]) => { const h = H * k, w = (vw / vh) * h, m = 12; const img = await load(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * (1 + (2 * m) / vw)}" height="${h * (1 + (2 * m) / vh)}" viewBox="${-m} ${-m} ${vw + 2 * m} ${vh + 2 * m}">${art}</svg>`); const mx = (m / vh) * H; const s = stick(img, w * (1 + (2 * m) / vw), h * (1 + (2 * m) / vh), edge * k, k); s.pad += mx; out[n] = s; }));
   for (const n of ['claudeface', 'claudedizzy', 'bigclaw', 'boat', 'boat1', 'boat2', 'leg', 'gary', 'eelhead', 'eelcar', 'eeltail', 'bern', 'hairold']) out[n + '!'] = white(out[n]);
-  await Promise.all([['otto', 128], ['kevin', 104], ['norman', 92], ['fizzwick', 124], ['glimmer', 104], ['queen', 150], ['biscuit', 46]].map(async ([n, H]) => { const el = creature(n), box = el.getAttribute('viewBox').split(' ').map(Number), h = H * k, w = (box[2] / box[3]) * h; el.setAttribute('width', w); el.setAttribute('height', h); const img = await load(new XMLSerializer().serializeToString(el)); out[n] = stick(img, w, h, 0, k); })); return out;
+  await Promise.all([['otto', 128], ['kevin', 104], ['norman', 92], ['fizzwick', 124], ['glimmer', 104], ['queen', 150], ['biscuit', 46]].map(async ([n, H]) => { const el = creature(n), box = el.getAttribute('viewBox').split(' ').map(Number), h = H * k, w = (box[2] / box[3]) * h; el.setAttribute('width', w); el.setAttribute('height', h); const img = await load(new XMLSerializer().serializeToString(el)); out[n] = stick(img, w, h, 0, k); })); await Promise.all(Object.values(out).map(async (s) => (s.c = await fixed(s.c)))); return out;
 }
 
 /* ---------- hair ---------- */
@@ -178,7 +180,7 @@ const POSES = {
 };
 // Her calmer moves get many more pictures, so that they are smooth. They are drawn a little later, when nobody is waiting.
 // swing: goes back and forth between two ends, so one way is enough. dance: the same dance as in every other game.
-const MORE = { idle: [22, true], dance: [30], swim: [18], run: [20], cheer: [12, true], float: [10, true] };
+const MORE = { run: [20], idle: [18, true], swim: [18], dance: [26], cheer: [12, true], float: [10, true] };
 const DANCE = [1, (t) => { const o = Merfolk.prototype.pose.call({ mode: 'dance', phase: 0 }, (t * 2) / 2.1); return { ...o, hy: o.hy + 24 }; }];
 const MOOD = { dance: 'happy', hurt: 'oh', float: 'oh', cheer: 'happy', spin: 'happy', up: 'happy' };
 export const HER = 0.335; // how big she is drawn: pixels in the world for each unit of the puppet
@@ -188,8 +190,8 @@ export async function mermaid(look, k) {
   rig.p.back.before(rig.p.hb);
   // look the way she is going
   for (const e of rig.eyes) { const g = e.parentNode; g.setAttribute('transform', g.getAttribute('transform').replace(/translate\(([-\d.]+)/, (_, x) => `translate(${+x + 6}`)); } rig.p.mouth.setAttribute('transform', 'translate(7 0)'); rig.p.brow.setAttribute('transform', 'translate(6 0)'); rig.p.brow.setAttribute('stroke-width', '4'); rig.p.extra.setAttribute('transform', 'translate(6 0)'); const loose = [rig.p.hb.innerHTML, rig.p.hf.innerHTML];
-  const paint = (name, f, t) => { rig.pose = () => f(t); rig.setMood(MOOD[name] || 'smile'); rig.update(1); const o = rig.pose(), at = rig.p.head.getAttribute('transform') + ' scale(1.46)'; for (const q of ['head', 'hb']) rig.p[q].setAttribute('transform', at); for (const q of ['back', 'waist']) rig.p[q].setAttribute('transform', `${rig.p[q].getAttribute('transform') || ''} scale(1.42)`); rig.p.hb.innerHTML = loose[0]; rig.p.hf.innerHTML = loose[1]; comb(rig.p.hb, o.hair, o.lift || 0); comb(rig.p.hf, o.hair * 0.4, (o.lift || 0) * 0.5); return load(new XMLSerializer().serializeToString(rig.svg)).then((img) => { const c = canvas(W, H); c.getContext('2d').drawImage(img, 0, 0, W, H); return c; }); };
+  const paint = (name, f, t) => { rig.pose = () => f(t); rig.setMood(MOOD[name] || 'smile'); rig.update(1); const o = rig.pose(), at = rig.p.head.getAttribute('transform') + ' scale(1.46)'; for (const q of ['head', 'hb']) rig.p[q].setAttribute('transform', at); for (const q of ['back', 'waist']) rig.p[q].setAttribute('transform', `${rig.p[q].getAttribute('transform') || ''} scale(1.42)`); rig.p.hb.innerHTML = loose[0]; rig.p.hf.innerHTML = loose[1]; comb(rig.p.hb, o.hair, o.lift || 0); comb(rig.p.hf, o.hair * 0.4, (o.lift || 0) * 0.5); return load(new XMLSerializer().serializeToString(rig.svg)).then((img) => { const c = canvas(W, H); c.getContext('2d').drawImage(img, 0, 0, W, H); return fixed(c); }); };
   for (const [name, [n, f]] of Object.entries(POSES)) { out[name] = []; for (let i = 0; i < n; i++) jobs.push(paint(name, f, n > 1 ? i / n : 0).then((c) => (out[name][i] = c))); }
-  let busy = false; const smooth = async () => { if (busy) return; busy = true; for (const [name, [n, swing]] of Object.entries(MORE)) { const f = (POSES[name] || DANCE)[1], list = []; for (let i = 0; i < n; i++) { list.push(await paint(name, f, swing ? Math.asin(-1 + (2 * i) / (n - 1)) / (2 * PI) : i / n)); await new Promise((r) => setTimeout(r, 4)); } list.swing = swing; out[name] = list; } };
-  await Promise.all(jobs); return { smooth, frames: out, w: 400 * HER, h: 540 * HER, ox: 200 * HER, oy: 420 * HER };
+  let busy = false, gone = false; const smooth = async () => { if (busy) return; busy = true; for (const [name, [n, swing]] of Object.entries(MORE)) { const f = (POSES[name] || DANCE)[1], list = []; for (let i = 0; i < n && !gone; i++) { list.push(await paint(name, f, swing ? Math.asin(-1 + (2 * i) / (n - 1)) / (2 * PI) : i / n)); await new Promise((r) => setTimeout(r, document.hidden ? 400 : 45)); } if (gone) return; list.swing = swing; out[name] = list; } };
+  await Promise.all(jobs); return { smooth, drop: () => (gone = true), frames: out, w: 400 * HER, h: 540 * HER, ox: 200 * HER, oy: 420 * HER };
 }

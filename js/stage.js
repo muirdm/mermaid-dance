@@ -5,6 +5,7 @@ import { SCENES, renderScene } from './scenes.js';
 import { PEARLS } from './lessons.js';
 import { save, shine } from './store.js';
 import { WHO } from './story.js';
+import { clock } from './clock.js';
 
 const $ = (s) => document.querySelector(s);
 const SIZE = { pudding: 44, polly: 46, biscuit: 27, gill: 50, pinch: 52, duncan: 60, moss: 56, otto: 66, norman: 46, glimmer: 52, puck: 62, evie: 62, zaza: 58, snip: 60, dragon: 84, opaline: 95, witch: 95, triton: 99, prince: 97, pearl: 34, cloth: 50, finder: 48 };
@@ -20,13 +21,14 @@ class Stage {
     this.addActor('biscuit', creature('biscuit'));
     this.t0 = performance.now(); this.onTick = null; this.speaker = null; let looked = 0;
     this.bubble.insertAdjacentHTML('beforeend', '<svg class="tail" aria-hidden="true"><path/></svg>'); this.tail = this.bubble.lastElementChild;
-    const loop = (now) => {
-      if (!this.bubble.hidden && now - looked > 90) { looked = now; this.point(); }
-      const t = (now - this.t0) / 1000; this.player.update(t);
+    const ov = $('#overlay'), game = $('#game'), loop = (now) => {
+      if (!this.bubble.hidden && now - looked > 160) { looked = now; this.point(); }
+      const t = (now - this.t0) / 1000; if (!game.classList.contains('work')) this.player.update(t);
       for (const k in this.folk) this.folk[k].update(t);
-      this.onTick && this.onTick(now); requestAnimationFrame(loop);
+      this.onTick && this.onTick(now);
     };
-    requestAnimationFrame(loop);
+    // Dancing and swimming need every picture. Somebody who is only floating there does not, and nobody has to move at all behind a menu.
+    const all = () => [this.player, ...Object.values(this.folk)]; clock(loop, () => (!ov.hidden && ov.querySelector('.panelwrap') ? 0 : this.onTick || all().some((f) => f.mode !== 'float') || this.el.classList.contains('swimming') ? 60 : 30));
     if (!document.body.dataset.quest) this.buildNecklace();
   }
   // Somebody else's mermaid, for games with two players.
