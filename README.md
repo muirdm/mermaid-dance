@@ -43,7 +43,8 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | --- | --- |
 | `js/story.js` | The whole story, as a list of beats. Edit dialogue here. |
 | `js/lessons.js` | Key order, word list, lesson builder |
-| `js/store.js` | Saved progress. Uses `localStorage` today; swap `read` and `write` here to add a server. |
+| `js/store.js` | The typing game's saved progress, in `localStorage` |
+| `js/backup.js`, `js/safe.js`, `js/words5.js` | Keeping progress safe: scrambled copies with friends, a save file, and the settings for both |
 | `js/game.js` | Plays the beats |
 | `js/typing.js`, `js/keyboard.js` | Typing input, on-screen keyboard and hands |
 | `js/rig.js` | The merfolk puppet and the mermaid dance |
@@ -154,3 +155,11 @@ Sansita Swashed and Andika are under the SIL Open Font License. Comic Mono is un
 ## Music
 
 The background music is written by the browser, so there are no audio files. `music/tracks.js` holds the seven tunes as text (one mark per step: a note name starts a note, `-` holds it, `.` is a rest) and which place plays which. `music/synth.js` is the synthesizer, `music/worker.js` runs it in the background, and `js/music.js` plays the result, turns it down when something else needs to be heard, and draws the music button. Keep new tunes in C major or A minor so they fit the notes the typing game plays.
+
+## Keeping progress safe
+
+Browsers sometimes throw away what a site has saved. There are two ways to get it back, both in the settings on the home screen.
+
+**A file** holds everything as plain JSON. **Friends** can each keep a scrambled copy. Turning that on makes up five silly words. PBKDF2 turns the words into a number and a key, and AES-GCM scrambles a snapshot of every game with that key. Whenever she is in a party, the snapshot goes to everybody in it over the same direct connection as the game (at most every 90 seconds, and only if something changed). A friend's browser stores it under the number and cannot open it: up to 20 people, with the last three copies of each. To bring it back, type the words while in a party with somebody who has a copy.
+
+The words are never sent anywhere. They carry about 39 bits, slowed down by 600,000 rounds, which is right for sparkly hats and not for real secrets. The lists in `js/words5.js` must stay as they are, or old words stop working.

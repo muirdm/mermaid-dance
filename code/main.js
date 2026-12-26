@@ -7,7 +7,7 @@ import { itemSVG, scaleSVG, creature } from '../js/creatures.js';
 import { SCENES } from '../js/scenes.js';
 import { runAll, KelpError } from './kelp.js';
 import { RIVALS, casesOf, locked } from './worlds.js';
-import { prog, keep, wipe, exportCode, importCode } from './progress.js';
+import { prog, keep, wipe } from './progress.js';
 import { h, btn, codeBlock, setup, open, close, editor } from './bench.js';
 import { paint } from './editor.js';
 import * as audio from '../js/audio.js';
@@ -129,12 +129,12 @@ function pause() { if (mode === 'title' || !ov.hidden) return; audio.hush(); sho
 const pauseAgain = () => { hide(); pause(); };
 
 function grownups(back) {
-  const again = () => grownups(back), box = h('textarea', { 'aria-label': 'Save code', spellcheck: 'false' }), done = LEVELS.filter((l) => prog.solved[l.id]).length;
+  const again = () => grownups(back), done = LEVELS.filter((l) => prog.solved[l.id]).length;
   const wipeRow = h('div', { class: 'row' }, btn('Start the quest over', () => wipeRow.replaceChildren(h('b', {}, 'This erases the quest and everything in the tide pool. The typing game is not touched.'), btn('Yes, erase it', () => { wipe(); title(); }), btn('Keep it', again, 'go soft')), 'linkish'));
   const mine = LEVELS.filter((l) => typeof prog.solved[l.id] === 'string').slice(-6).reverse();
   show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), h('p', {}, 'This game teaches real programming with a small language made for it, called Kelp. It looks a lot like Go and Rust, but there is just one way to do each thing, types are checked before anything runs, and the memory is right there on screen. By the end she has written loops, functions, recursion, pointers, growing lists, records with methods, linked lists and a sorting routine.'), h('p', {}, 'She will need to be comfortable reading, and to know her way around a keyboard. The typing game is good practice for that. Later chapters are truly tricky, so sitting together is part of the fun. Every puzzle has hints, and an answer after the last hint.'),
     h('h2', {}, 'Progress'), h('p', {}, `${done} of ${LEVELS.length} puzzles solved, and ${prog.scales.length} of 7 scales found.`), mine.length ? h('div', { class: 'pages' }, ...mine.map((l) => h('section', {}, h('h3', {}, l.title), codeBlock([locked({ ...l, ...casesOf(l)[0] }), prog.solved[l.id]].filter(Boolean).join('\n'))))) : null, h('h2', {}, 'Chapters'), h('div', { class: 'row' }, toggle('Unlock every puzzle', () => prog.unlockAll, (v) => (prog.unlockAll = v))),
-    h('h2', {}, 'Move progress to another computer'), h('p', {}, 'Progress is saved only in this browser. Copy the save code here, then paste it into the same box on the other computer.'), box, h('div', { class: 'row', style: 'margin:8px 0 18px' }, btn('Show save code', () => { box.value = exportCode(); box.select(); }, 'pill'), btn('Load save code', () => { try { importCode(box.value); toast('Progress loaded.'); again(); } catch { toast('That is not a save code. Copy the whole thing and try again.'); } }, 'pill')), wipeRow, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', back)))), { esc: back });
+    h('h2', {}, 'Keep progress safe'), h('p', {}, 'Progress is saved in this browser. In the settings on the home screen, you can back up every game at once, or move everything to another device.'), wipeRow, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', back)))), { esc: back });
 }
 
 $('#menuBtn').onclick = pause; setup(); if (!keep()) toast('This browser is blocking saved data, so progress will be lost when the page closes.', 8000);

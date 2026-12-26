@@ -4,6 +4,7 @@ import { young } from './young.js';
 import * as music from './music.js';
 import { keepWorn } from './ui.js';
 import { begin as watchScrolling } from './more.js';
+import { hold } from './backup.js';
 const KEY = 'mermaid-place';
 const PLACES = {
   typing: { html: TYPING, css: [], load: () => import('./main.js'), title: 'Mermaid Dance: typing' },
@@ -37,4 +38,4 @@ if (window.history.state === null) history.replaceState({ place: where() }, '');
 // A tap on the dark part around a menu closes it, the same as Escape.
 let began = null; addEventListener('pointerdown', (e) => (began = e.target), true);
 document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
-keepWorn(); watchScrolling(); music.begin(); open(where());
+keepWorn(); watchScrolling(); music.begin(); hold(); open(where());

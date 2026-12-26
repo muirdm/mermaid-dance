@@ -6,6 +6,7 @@ import { save } from './store.js';
 import { Merfolk, playerLook } from './rig.js';
 import { go } from './boot.js';
 import * as audio from './audio.js';
+import * as backup from './backup.js';
 // Where a whole party can be. home is on the same page as the adventure.
 const TOGETHER = ['play', 'escape'];
 const KEEP = 'mermaid-friends', stored = { get: () => { try { const r = JSON.parse(sessionStorage.getItem(KEEP)); return r && Date.now() - r.at < 3 * 3600e3 ? r : null; } catch { return null; } }, set: (r) => { try { r ? sessionStorage.setItem(KEEP, JSON.stringify({ ...r, at: Date.now() })) : sessionStorage.removeItem(KEEP); } catch { /* she can still play */ } } };
@@ -26,8 +27,12 @@ export function party(g) {
     if (on === 'in') { keep(); if (!quiet) audio.fanfare(); if (view === 'look' || view === 'door') close(); g.entered?.(); return; } if (on === 'door') return quiet && !view ? undefined : door(d); if (on === 'blocked') { blocked = true; return view === 'look' ? looking() : undefined; }
     if (on === 'no' || on === 'full' || on === 'old') { const quietly = quiet && !view; stop(false); return quietly ? undefined : sorry(on); } if (on === 'lost' || on === 'bye') { if (gone) return; if (on === 'bye') stop(false); else quiet = true; g.crew?.(); g.lost?.(on === 'bye'); return; }
     if (on !== 'msg') return; const { from, m } = d; if (m.t === 'at' && !link.host) { if (TOGETHER.includes(m.place) && m.place !== g.place) { gone = true; keep(); go(m.place === 'play' ? null : m.place); } return; }
-    if (m.t === 'door' && link.host) return g.door?.(String(m.place || 'plug'), link.crew.find((c) => c.seat === from)); g.msg?.(from, m);
+    if (m.t === 'env' || m.t === 'want') return safely(from, m); if (m.t === 'door' && link.host) return g.door?.(String(m.place || 'plug'), link.crew.find((c) => c.seat === from)); g.msg?.(from, m);
   }
+  // Copies of everybody's progress, scrambled (see backup.js). Everything goes past the host, who hands it on. Whoever has what somebody wants sends it back the same way.
+  const share = (m, but) => { if (!link) return; if (!link.host) return link.send(m); for (const c of others()) if (c.seat !== but) link.to(c.seat, m); };
+  function safely(from, m) { if (m.t === 'env') { if (backup.keep(m.e) && link.host) share(m, from); return; } if (typeof m.id !== 'string') return; for (const e of backup.kept(m.id).slice(0, 2)) { const x = { t: 'env', e: { id: e.id, at: e.at, z: e.z, d: e.d } }; link.host ? link.to(from, x) : link.send(x); } if (link.host) share(m, from); }
+  let copied = 0, went = ''; setInterval(async () => { const who = link ? others().map((c) => c.name).join() : ''; if (!who || document.hidden || performance.now() - copied < (who === went ? 90000 : 6000)) return; copied = performance.now(); went = who; const e = await backup.copy(others().map((c) => c.name)).catch(() => null); if (e) share({ t: 'env', e }); }, 2000);
   async function open(code, host, old = {}) { const n = ++turn; blocked = false; room = { code, host, token: old.token || newToken(), known: old.known || [] }; keep(); try { const l = await connect({ code, host, me: me(), token: room.token, known: room.known, on: (e, d) => { if (n === turn && link) heardFrom(e, d); } }); if (n !== turn) return l.close(); link = l; g.crew?.(); if (view === 'wait') show(); } catch (e) { console.warn(e); if (n === turn) { stop(false); g.toast('This browser could not open a connection.', 5000); if (view) show(); } } }
   function stop(bye = true) { turn++; g.stopped?.(); link?.close(bye); link = null; room = null; quiet = null; stored.set(null); knocks(); g.crew?.(); }
   /* ---------- what she sees ---------- */
@@ -59,6 +64,7 @@ export function party(g) {
     invite() { quiet = null; view = 'wait'; back = null; g.show([panel('small', h('h1', {}, 'Play together'), dots())], {}); open(newCode(), true).then(() => { if (link && view === 'wait') show(); }); }, words: (b) => { back = b; words(); },
     // Through a door, and everybody comes along. The connection is made again on the other side.
     async travel(place) { if (link?.host && link.crew.length > 1) { gone = true; keep(); await Promise.race([link.all({ t: 'at', place: place || 'play' }), new Promise((r) => setTimeout(r, 500))]); await new Promise((r) => setTimeout(r, 120)); } go(place); },
+    want: (id) => share({ t: 'want', id }),
     askDoor(place) { link?.send({ t: 'door', place }); },
     // Somebody opened an invitation, or loaded the page again in the middle of a game.
     begin(invite) { const old = stored.get(); if (invite && looksRight(invite)) return named(() => join(invite)); if (old?.code) { quiet = true; open(old.code, old.host, old); return old; } return null; },

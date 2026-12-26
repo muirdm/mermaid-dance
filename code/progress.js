@@ -16,5 +16,3 @@ export function replace() {
 }
 replace();
 export function wipe() { const f = fresh(); for (const k of Object.keys(prog)) delete prog[k]; Object.assign(prog, f); keep(); }
-export const exportCode = () => JSON.stringify(prog);
-export function importCode(t) { const x = JSON.parse(t); if (!x || x.v !== 1 || !x.solved) throw new Error('not a save'); Object.assign(prog, fresh(), x); prog.kelp = x.kelp; prog.quest = x.quest; freshen(); replace(); keep(); }

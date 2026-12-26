@@ -1,5 +1,5 @@
 // Title screen, menus, mermaid maker and the grown-ups page.
-import { save, persist, reset, exportSave, importSave, skill } from './store.js';
+import { save, persist, reset, skill } from './store.js';
 import { STORY } from './story.js';
 import { SCENES } from './scenes.js';
 import { stage } from './stage.js';
@@ -68,7 +68,7 @@ function chapters(back) {
 function grownups(back) {
   const again = () => grownups(back); const heat = h('div', { class: 'heat' }); const kb = new Keyboard(heat, () => {});
   kb.heat((c) => { const s = skill(c === '/' ? '?' : c); if (!s || s.n < 5) return null; return s.acc > 0.95 ? '#8fdcae' : s.acc > 0.85 ? '#ffe08a' : '#ffb0a0'; });
-  const days = Object.entries(save.days).sort().reverse().slice(0, 10), box = h('textarea', { 'aria-label': 'Save code', spellcheck: 'false' });
+  const days = Object.entries(save.days).sort().reverse().slice(0, 10);
   const wipe = h('div', { class: 'row' }, btn('Start over from the beginning', () => wipe.replaceChildren(h('b', {}, 'This erases all progress in this browser.'), btn('Yes, erase it', () => { reset(); applySettings(); title(); }), btn('Keep it', again, 'go soft')), 'linkish'));
   show(panel('', h('h1', {}, 'Settings'), settings(), h('h2', {}, 'For parents'),
     h('p', {}, 'Mermaid Dance teaches touch typing two keys at a time, starting from the home row. Every line she types uses only keys she has already learned, and practice words lean towards the keys she finds hardest. Accuracy comes first: a wrong key never moves on and never costs anything. Ten to fifteen minutes a day works better than one long session.'),
@@ -76,9 +76,7 @@ function grownups(back) {
     h('h2', {}, 'Recent days'), days.length ? h('table', {}, h('tr', {}, ...['Day', 'Keys typed', 'Right first time', 'Words a minute'].map((t) => h('th', {}, t))), ...days.map(([d, v]) => h('tr', {}, ...[d, v.hits, Math.round((100 * v.hits) / Math.max(1, v.hits + v.miss)) + '%', v.ms > 5000 ? Math.round(v.hits / 5 / (v.ms / 60000)) : ''].map((t) => h('td', {}, String(t)))))) : h('p', {}, 'Nothing yet. Numbers show up here after the first lesson.'),
     h('h2', {}, 'Lesson length'), radio([['full', 'Full'], ['short', 'Short']], () => save.pace, (v) => (save.pace = v)),
     h('h2', {}, 'Chapters'), h('div', { class: 'row' }, toggle('Unlock every chapter', () => save.unlockAll, (v) => (save.unlockAll = v))),
-    h('h2', {}, 'Move progress to another computer'), h('p', {}, 'Progress is saved only in this browser. Copy the save code here, then paste it into the same box on the other computer.'), box,
-    h('div', { class: 'row', style: 'margin:8px 0 18px' }, btn('Show save code', () => { box.value = exportSave(); box.select(); }, 'pill'), btn('Load save code', () => { try { importSave(box.value); applySettings(); toast('Progress loaded.'); again(); } catch { toast('That is not a save code. Copy the whole thing and try again.'); } }, 'pill')),
-    wipe, h('div', { class: 'row', style: 'margin-top:16px' }, btn('Done', back))), { esc: back });
+    h('h2', {}, 'Keep progress safe'), h('p', {}, 'Progress is saved in this browser. In the settings on the home screen, you can back up every game at once, or move everything to another device.'), wipe, h('div', { class: 'row', style: 'margin-top:16px' }, btn('Done', back))), { esc: back });
 }
 
 applySettings();
