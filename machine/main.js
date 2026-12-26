@@ -1,0 +1,178 @@
+// The Machine Below: put the old parts back, press go, and get the crabs out.
+import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
+import { ROOMS, NOTE } from './levels.js';
+import { U, part, icon, crab, STUFFS, cave, sandy, lift, steel } from './art.js';
+import { film, CARVED } from './story.js';
+import { $, h, btn, panel, first, sounds, maker, playBtn, corners, chaptersBtn } from '../js/ui.js';
+import { save } from '../js/store.js';
+import { THINGS } from '../js/wardrobe.js';
+import { home } from '../js/boot.js';
+import * as audio from '../js/audio.js';
+import { play } from '../action/sfx.js';
+
+const KEY = 'mermaid-machine/v1', fresh = () => ({ v: 1, best: {}, at: 0, films: [], tries: {}, unlockAll: false }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); }
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
+const NS = 'http://www.w3.org/2000/svg', el = (tag, at = {}, html = '') => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (html) e.innerHTML = html; return e; };
+const ov = $('#overlay'), board = $('#mk-board'), tray = $('#mk-tray'), top = $('#mk-top'), game = $('#game');
+const TRI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.2v15.6c0 1.2 1.300 2 2.400 1.300l12.300-7.800c1-.6 1-2 0-2.600L8.400 2.900C7.300 2.200 6 3 6 4.200Z" fill="currentColor"/></svg>', SQ = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>', FAST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5 L12 12 L3 19Z M12 5 L21 12 L12 19Z" fill="currentColor"/></svg>', BIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 1 1 2 6M5 5v6h6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', BULB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.700V18h8v-3.300A7 7 0 0 0 12 2ZM8.500 19.500h7V21a1.500 1.500 0 0 1-1.500 1.500h-4A1.500 1.500 0 0 1 8.500 21Z" fill="currentColor"/></svg>', TURN = 'M-9 -4 A10 10 0 1 1 -8 6 M-10 -11 V-3 H-2';
+const total = () => ROOMS.reduce((n, r) => n + (prog.best[r.id] || 0), 0), waiting = (r) => r.things.filter((o) => o[0] === 'hatch').reduce((n, o) => n + o[4].n, 0), ALL = ROOMS.reduce((n, r) => n + waiting(r), 0), open = (i) => prog.unlockAll || i === 0 || !!prog.best[ROOMS[i - 1].id] || !!prog.best[ROOMS[i].id];
+let room = null, at = 0, placed = [], m = null, running = false, fast = false, picked = null, drag = null, onEsc = null, left = 0, last = 0, view = null, won = null, idle = 0, falls = 0, hintAt = 0, taught = '';
+
+// What she has earned here goes into the same wardrobe as everything else. The adventure keeps the list.
+function count1(k, n) { let a; try { a = JSON.parse(localStorage.getItem('mermaid-action/v1')) || {}; } catch { a = {}; } a.own ||= []; (a.feats ||= {})[k] = Math.max(a.feats[k] || 0, n); for (const id in THINGS) { const f = THINGS[id].feat; if (f?.[0] !== k || n < f[1] || a.own.includes(id)) continue; a.own.push(id); setTimeout(() => { audio.fanfare(); toast(`${THINGS[id].name}! It is in your wardrobe.`, 5000); }, 900); } try { localStorage.setItem('mermaid-action/v1', JSON.stringify(a)); } catch { /* next time */ } }
+
+/* ---------- cards ---------- */
+function show(node, { cls = '', esc = null } = {}) { ov.className = cls; ov.replaceChildren(...[].concat(node).filter(Boolean)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true }); }
+function hide() { ov.hidden = true; ov.replaceChildren(); ov.className = ''; onEsc = null; }
+function toast(t, ms = 3600) { const x = $('#toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (x.hidden = true), ms); }
+const CR = () => `<svg viewBox="-26 -32 62 54" aria-hidden="true">${crab(0)}</svg>`, count = (n, of) => h('span', { class: 'mk-n', html: `${CR()}<b>${n}${of ? `<i>/${of}</i>` : ''}</b>` });
+function title() {
+  halt(); game.classList.add('fullstage'); room = null; view = null; board.replaceChildren(); board.append(scene()); const on = Object.keys(prog.best).length > 0;
+  show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'The Machine'), h('span', {}, 'Below')), h('p', { class: 'sub' }, on ? count(total(), ALL) : 'A whole town is trapped down here.'), h('div', { class: 'row starts' }, playBtn(() => (save.look && save.name ? begin() : make())), on || prog.unlockAll ? chaptersBtn(rooms) : null), ...corners(home, () => settings(title), on || (save.look && save.name) ? () => make(title) : null)], { cls: 'title light', esc: home });
+}
+const make = (back) => show(maker({ heading: back ? 'Change my mermaid' : 'Who is going down there?', needName: true, start: !back, done: back || begin, back: back || title }), { esc: back || title });
+const begin = () => reel('quake', () => enter(Math.max(0, ROOMS.findIndex((r, i) => open(i) && !prog.best[r.id]))));
+function reel(id, then) { if (!id || prog.films.includes(id)) return then(); halt(); onEsc = null; film(ov, [id], () => { prog.films.push(id); keep(); hide(); then(); }); }
+function rooms() {
+  halt(); show([panel('wide', h('h1', {}, 'Chapters'), h('div', { class: 'mk-rooms' }, ROOMS.map((r, i) => { const n = prog.best[r.id] || 0, of = waiting(r), b = h('button', { type: 'button', class: 'mk-room' + (n >= of ? ' full' : ''), onclick: () => { audio.wake(); enter(i); } }, h('i', {}, String(i + 1)), h('b', {}, open(i) ? r.title : ''), n ? count(n, of) : h('span', { class: 'mk-n' })); b.disabled = !open(i); return b; })), h('div', { class: 'row' }, btn('Back', room ? back : title, 'linkish'))), ...corners(home, () => settings(rooms))], { esc: room ? back : title });
+}
+const back = () => hide();
+function pause() { if (!ov.hidden) return; if (running) stop(); show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'row mid' }, playBtn(back), chaptersBtn(rooms))), ...corners(home, () => settings(() => { hide(); pause(); }), () => make(() => { hide(); pause(); }))], { esc: back }); }
+function settings(done) { const un = h('button', { class: 'pill', type: 'button', 'aria-pressed': String(prog.unlockAll), onclick: () => { prog.unlockAll = !prog.unlockAll; keep(); un.setAttribute('aria-pressed', String(prog.unlockAll)); } }, 'Open every room'), wipe = h('div', { class: 'row' }, btn('Start over from the beginning', () => wipe.replaceChildren(h('b', {}, 'This erases all progress in this game. The other games are not touched.'), btn('Yes, erase it', () => { prog = fresh(); keep(); title(); }), btn('Keep it', () => settings(done), 'go soft')), 'linkish'));
+  show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), h('p', {}, 'She plans a machine, runs it, sees what went wrong, and changes one thing. That is most of what engineers do. Every room has more than one answer, and trying costs nothing.'), h('h2', {}, 'Progress'), h('p', {}, `${total()} of ${ALL} crabs are out. ${Object.keys(prog.best).length} of ${ROOMS.length} rooms are done.`), h('div', { class: 'row' }, un), wipe, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done }); }
+
+/* ---------- the picture ---------- */
+function scene() { const s = el('svg', { viewBox: '0 0 960 576', preserveAspectRatio: 'xMidYMid slice', class: 'mk-far' }), rows = Array.from({ length: 12 }, (_, y) => (y < 9 ? '.'.repeat(20) : '#'.repeat(20))); s.innerHTML = cave(rows) + [[560, 0, 1], [640, 1, -1], [712, 2, -1], [800, 3, -1], [880, 4, -1]].map(([x, i, d]) => `<g transform="translate(${x} 414) scale(${1.3 * d} 1.3)">${crab(i)}</g>`).join(''); return s; }
+class View {
+  constructor() {
+    this.svg = el('svg', { viewBox: '0 0 960 576', class: 'mk-svg', role: 'img', 'aria-label': 'The room' }); board.replaceChildren(this.svg); this.svg.append(el('g', {}, cave(room.map))); for (const k of ['cables', 'lifts', 'things', 'sand', 'mine', 'stuff', 'fx', 'ghost']) this.svg.append((this[k] = el('g', { class: 'l-' + k }))); this.nodes = new Map(); this.hand = null;
+    const net = {}; room.things.forEach((o) => { const n = o[4]?.net; if (n !== undefined) (net[n] ||= []).push([(o[1] + PARTS[o[0]].size[0] / 2) * U, (o[2] + PARTS[o[0]].size[1] / 2) * U]); });
+    for (const n in net) { const P = net[n].sort((a, b) => a[0] - b[0]); let d = ''; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]]; d += `M${a[0]} ${a[1]} H${(a[0] + b[0]) / 2} V${b[1]} H${b[0]}`; } this.cables.append(el('path', { d, class: 'cab', 'data-net': n }), el('path', { d, class: 'cab in', 'data-net': n })); }
+    room.things.forEach((o) => { if (o[0] === 'lifts') { const m0 = o[4], X = [o[1], m0.x2].map((x) => (x + 1) * U), Y = (o[2] - 1.15) * U; this.cables.append(el('path', { d: `M${X[0]} ${Y} H${X[1]}`, stroke: '#c3cbdd', 'stroke-width': 4 }), el('circle', { cx: X[0], cy: Y, r: 15, fill: '#8a95b0', stroke: '#1b2036', 'stroke-width': 5 }), el('circle', { cx: X[1], cy: Y, r: 15, fill: '#8a95b0', stroke: '#1b2036', 'stroke-width': 5 })); } });
+  }
+  node(key, layer, make) { let n = this.nodes.get(key); if (!n) { n = make(); n._k = key; this[layer].append(n); this.nodes.set(key, n); } n._t = this.n; return n; }
+  // Everything as it is right now.
+  draw(t) {
+    this.n = (this.n || 0) + 1; for (const d of m.things) this.thing(d, t); let s = ''; for (const q of m.sand) s += q.x0 + ',' + q.y0 + ';'; if (s !== this.s) { this.s = s; this.sand.innerHTML = m.sand.map((q) => sandy(q.x0, q.y0)).join(''); }
+    for (const b of m.bodies) this.body(b, t); for (const [k, n] of this.nodes) if (n._t !== this.n) { n.remove(); this.nodes.delete(k); }
+    this.cables.querySelectorAll('.cab').forEach((c) => c.classList.toggle('on', m.on.has(+c.dataset.net) || m.live.has(+c.dataset.net)));
+    this.svg.classList.toggle('still', !running);
+  }
+  thing(d, t) {
+    const mine = !d.fixed, key = d.key || (d.key = `${mine ? 'p' : 'f'}${d.t}${d.x},${d.y},${d.turn}`), layer = SHELLS.includes(d.t) || d.t === 'step' ? 'mine' : mine ? 'mine' : 'things';
+    if (d.t === 'lifts') { d.shapes.forEach((q, i) => { const n = this.node(key + i, 'lifts', () => el('g', {}, `<path class="rope" stroke="#c3cbdd" stroke-width="4"/><g class="deck">${lift(steel)}</g>`)); n.lastChild.setAttribute('transform', `translate(${q.x0 * U} ${q.y0 * U})`); n.firstChild.setAttribute('d', `M${(q.x0 + 1) * U} ${(d.y - 1.15) * U} V${(q.y0 - 0.7) * U}`); }); return; }
+    const n = this.node(key, layer, () => { const g = el('g', { transform: `translate(${d.x * U} ${d.y * U})`, class: 'pt ' + d.t + (mine ? ' mine' : '') }, part(d.t, d.turn, mine)); g._q = {}; for (const c of ['spin', 'arm', 'squash', 'run', 'door', 'pad', 'mk-gl', 'lamp', 'lit', 'here', 'wind', 'pile', 'eyes']) g._q[c] = g.querySelector('.' + c); return g; }), q = n._q, on = m.power(d);
+    switch (d.t) {
+      case 'fan': d.r = (d.r || 0) + (on && running ? 13 : 0); q.spin.setAttribute('transform', `rotate(${d.r} 48 48)`); q.wind.style.opacity = on && running ? 0.35 + 0.35 * Math.sin(t * 9) : 0.4; break;
+      case 'lever': q.arm.setAttribute('transform', `translate(0 ${(1.2 - d.s * 0.8) * U}) rotate(${(Math.atan2(d.s * 1.6, 3.8) * 180) / Math.PI})`); break;
+      case 'spring': { const k = d.boing !== undefined ? d.age - d.boing : 9; q.squash.setAttribute('transform', `translate(0 47) scale(1 ${k < 0.45 ? 1 + Math.sin(k * 28) * 0.32 * (1 - k / 0.45) : 1}) translate(0 -47)`); break; }
+      case 'belt': if (on && running) d.r = (d.r || 0) + (d.turn ? 1.84 : -1.84); q.run.style.strokeDashoffset = d.r || 0; break;
+      case 'wheel': q.spin.setAttribute('transform', `rotate(${(d.spin || 0) * -150} 72 72)`); break;
+      case 'gate': q.door.setAttribute('transform', `translate(0 ${-(d.s || 0) * 134})`); q.lamp.setAttribute('fill', on ? '#7be04e' : '#e8483f'); break;
+      case 'socket': q['mk-gl'].style.opacity = d.full ? 0.32 + Math.sin(t * 4) * 0.07 : 0; q.here.style.opacity = d.full ? 0 : running ? 0.35 : 0.55 + Math.sin(t * 4) * 0.35; break;
+      case 'switch': q.pad.setAttribute('transform', `translate(0 ${d.hit ? 7 : 0})`); break;
+      case 'vent': q.lit.style.opacity = on ? 0.35 + Math.sin(t * 5) * 0.15 : 0; break;
+      case 'hatch': q.eyes.style.opacity = d.left > 0 ? 1 : 0; break;
+      case 'digger': case 'glider': case 'bridge': { const left = (d.pile || 1) - (d.took || 0); n.style.opacity = left > 0 ? 1 : 0.18; if (d.pile > 1 && q.pile.dataset.n !== String(left)) { q.pile.dataset.n = left; q.pile.innerHTML = left > 0 ? `<circle cx="42" cy="12" r="11" fill="#1b2036"/><text x="42" y="17" text-anchor="middle">${left}</text>` : ''; } break; }
+      default:
+    }
+  }
+  body(b, t) {
+    const n = this.node('b' + b.id, 'stuff', () => { const g = el('g', { class: 'bd ' + b.kind }, b.kind === 'crab' ? `<g class="cr">${crab(b.id)}</g>` : STUFFS[b.kind]()); g._a = g.querySelector('.a'); g._b = g.querySelector('.b'); g._r = g.querySelector('.roll'); return g; });
+    if (b.kind !== 'crab') { n.setAttribute('transform', `translate(${b.x * U} ${b.y * U})${b.rider ? ' scale(1.25)' : ''}`); if (n._r) n._r.setAttribute('transform', `rotate(${(b.rot * 57.3).toFixed(1)})`); return; }
+    const job = b.st === 'dig' ? 'digger' : b.st === 'build' ? 'bridge' : b.job === 'glider' ? 'glider' : null; if (n._j !== job) { n._j = job; n.firstChild.innerHTML = crab(b.id, job); n._a = n.querySelector('.a'); n._b = n.querySelector('.b'); }
+    const walking = b.st === 'run' || (b.ground > 0 && b.st === 'walk'), f = Math.floor(t * (b.st === 'run' ? 16 : 9) + b.id) % 2; n._a.style.display = walking && f ? 'none' : ''; n._b.style.display = walking && f ? '' : 'none';
+    const tilt = b.st === 'dig' ? Math.sin(t * 24) * 9 : b.st === 'build' ? Math.sin(t * 14) * 6 : b.ground > 0 && b.nx ? Math.asin(Math.max(-1, Math.min(1, b.nx))) * 57.3 : b.in || b.held ? Math.sin(t * 5 + b.id) * 9 : Math.max(-16, Math.min(16, b.vy * 2)) * b.dir; n.setAttribute('transform', `translate(${b.x * U} ${b.y * U - 2 - (walking ? Math.abs(Math.sin(t * 9 + b.id)) * 2 : 0)}) rotate(${tilt.toFixed(1)}) scale(${b.dir} 1)`);
+  }
+  puff(x, y, n, c, far = 40) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + x, r = far * (0.6 + 0.4 * Math.sin(i * 7.3) ** 2), q = el('circle', { cx: x * U, cy: y * U, r: 4 + (i % 3) * 2, fill: c[i % c.length] }); this.fx.append(q); q.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`, opacity: 0 }], { duration: 480 + (i % 4) * 90, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => q.remove(); } }
+  word(x, y, s, cls = '') { const q = el('text', { x: x * U, y: y * U, class: 'mk-word ' + cls, 'text-anchor': 'middle' }); q.textContent = s; this.fx.append(q); q.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.15 }, { transform: 'translateY(-34px)', opacity: 0 }], { duration: 1500, easing: 'ease-out' }).onfinish = () => q.remove(); }
+  cell(e) { const p = this.svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(this.svg.getScreenCTM().inverse()); return [q.x / U, q.y / U]; }
+}
+
+/* ---------- a room ---------- */
+function enter(i) {
+  halt(); hide(); game.classList.remove('fullstage'); at = i; room = ROOMS[i]; prog.at = i; keep(); placed = []; picked = null; won = null; falls = 0; hintAt = 0; fast = false; view = null; view = new View(); reset(); head(); trays(); teach();
+}
+const reset = () => { m = new Machine(room, placed); left = 0; won = null; idle = 0; for (const n of view.fx.children) n.remove(); view.nodes.forEach((n) => n.remove()); view.nodes.clear(); view.s = null; view.draw(0); };
+function head() {
+  const n = m.home, of = waiting(room); top.replaceChildren(h('div', { class: 'mk-t' }, h('b', {}, `${at + 1}. ${room.title}`), h('p', {}, room.goal)), h('div', { class: 'mk-c' + (n >= room.need ? ' ok' : ''), 'aria-label': `${n} of ${of} crabs are out. ${room.need} are enough.` }, count(n, of), h('i', { style: `--k:${n / of};--need:${room.need / of}` })));
+}
+const spare = (t) => (room.tray[t] || 0) - placed.filter((o) => o.t === t).length, tries = () => prog.tries[room.id] || 0;
+// The parts that are left, and the big button.
+function trays() {
+  const locked = room.live ? !running : running, can = room.live && running;
+  const slots = Object.keys(room.tray).map((t) => { const n = spare(t), b = h('button', { type: 'button', class: 'mk-slot' + (picked === t ? ' on' : '') + (room.new === t && !placed.length && !tries() ? ' fresh' : ''), 'aria-label': `${NOTE[t]} ${n} left.`, html: `${icon(t, PARTS[t].size)}<b>${n}</b>` }); b.dataset.t = t; b.disabled = n < 1 || locked; b.onpointerdown = (e) => { if (!b.disabled) lift1(e, t); }; b.onclick = (e) => { if (e.detail === 0 && !b.disabled) pick(t); }; return b; });
+  const go = h('button', { type: 'button', class: 'mk-go' + (running ? ' stop' : room.live && !tries() ? ' fresh' : ''), 'aria-label': running ? 'Stop, and put everything back' : 'Go', html: running ? SQ : TRI, onclick: () => { audio.wake(); running ? stop() : run(); } });
+  const small = (html, label, fn, cls = '') => h('button', { type: 'button', class: 'mk-s ' + cls, 'aria-label': label, title: label, html, onclick: () => { audio.wake(); fn(); } });
+  const f = small(FAST, 'Faster', () => { fast = !fast; f.setAttribute('aria-pressed', String(fast)); }, 'ff'); f.setAttribute('aria-pressed', String(fast)); f.disabled = !running; const r = small(BIN, 'Take all my parts out', () => { placed = []; picked = null; reset(); trays(); }); r.disabled = running || !placed.length; const q = small(BULB, 'Hint', hint, 'bulb'); q.style.visibility = falls >= 2 || tries() >= 4 ? '' : 'hidden';
+  tray.replaceChildren(h('div', { class: 'mk-slots' + (locked && !can ? ' off' : '') }, slots), h('div', { class: 'mk-btns' }, h('div', { class: 'mk-row' }, r, q, f), go));
+}
+function hint() { const t = room.hints[Math.min(hintAt, room.hints.length - 1)]; hintAt++; say(t, true); }
+// One line at the bottom of the picture: what a part is, or a hint.
+function say(t, idea) { let x = board.querySelector('.mk-say'); if (!t) return x?.remove(); if (!x) board.append((x = h('p', { class: 'mk-say', 'aria-live': 'polite', onclick: () => x.remove() }))); x.className = 'mk-say' + (idea ? ' idea' : ''); x.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => x.remove(), idea ? 12000 : 5000); }
+// In the first room, a hand shows how it goes: carry a part in, tap it, press the button. In the others a new part says its name once.
+function teach() {
+  game.querySelector('.mk-hand')?.remove(); if (Object.keys(prog.best).length || at || running) { if (room.new && !running && taught !== room.id) { taught = room.id; say(NOTE[room.new]); } return; }
+  const step = !placed.length ? 'carry' : !placed.some((o) => o.turn) && !taught ? 'tap' : tries() ? null : 'go'; if (!step) return; const G = game.getBoundingClientRect(), mid = (r) => [r.left + r.width / 2 - G.left, r.top + r.height / 2 - G.top], S = view.svg.getBoundingClientRect(), slot = tray.querySelector('.mk-slot'), goB = tray.querySelector('.mk-go'), hd = h('div', { class: 'mk-hand', 'aria-hidden': 'true', html: '<svg viewBox="0 0 60 70"><path d="M22 34 V9 a6 6 0 0 1 12 0 V28 l14 4 q7 2 6 10 l-3 14 q-2 9 -11 9 H28 q-7 0 -11 -6 L5 42 q-3 -6 3 -8 q4 -1 8 4Z" fill="#fff" stroke="#1b2036" stroke-width="4" stroke-linejoin="round"/></svg>' });
+  const from = step === 'carry' ? mid(slot.getBoundingClientRect()) : step === 'go' ? mid(goB.getBoundingClientRect()) : [S.left - G.left + ((placed[0].x + PARTS[placed[0].t].size[0] / 2) / W) * S.width, S.top - G.top + ((placed[0].y + 0.5) / H) * S.height], to = step === 'carry' ? [S.left - G.left + S.width * 0.24, S.top - G.top + S.height * 0.42] : from; game.append(hd);
+  const p = ([x, y], k = 1) => `translate(${x - 18}px, ${y - 4}px) scale(${k})`; hd.animate(step === 'carry' ? [{ transform: p(from), opacity: 0 }, { transform: p(from, 0.86), opacity: 1, offset: 0.18 }, { transform: p(to, 0.86), opacity: 1, offset: 0.75 }, { transform: p(to), opacity: 0 }] : [{ transform: p(from), opacity: 1 }, { transform: p(from, 0.8), opacity: 1, offset: 0.5 }, { transform: p(from), opacity: 1 }], { duration: step === 'carry' ? 2400 : 900, iterations: Infinity, easing: 'ease-in-out' });
+}
+
+/* ---------- moving parts about ---------- */
+const given = (t) => room.with?.[t] || {};
+function ghost(t, turn, x, y, ok) { view.ghost.innerHTML = t ? `<g transform="translate(${x * U} ${y * U})" class="gh ${ok ? '' : 'no'}">${part(t, turn, true)}${(() => { const [a, b] = PARTS[t].size; return `<rect x="-3" y="-3" width="${a * U + 6}" height="${b * U + 6}" rx="9" class="gb"/>`; })()}</g>` : ''; view.svg.classList.toggle('grid', !!t); }
+const snap = (t, [x, y]) => { const [a, b] = PARTS[t].size; return [Math.max(0, Math.min(W - a, Math.round(x - a / 2))), Math.max(0, Math.min(H - b, Math.round(y - b / 2)))]; };
+const inside = ([x, y]) => x > -0.4 && y > -0.4 && x < W + 0.4 && y < H + 0.4;
+function lift1(e, t, o = null) {
+  if (drag) return; e.preventDefault(); audio.wake(); drag = { t, o, turn: o ? o.turn : 0, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, touch: e.pointerType !== 'mouse', dx: 0, dy: 0 }; if (o) { const c = view.cell(e), [a, b] = PARTS[t].size; drag.dx = o.x + a / 2 - c[0]; drag.dy = o.y + b / 2 - c[1]; }
+  addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', cancel);
+}
+// On a touch screen the part floats a little above the finger, so that she can see it.
+const where = (e) => { const c = view.cell(e); return [c[0] + drag.dx, c[1] + drag.dy - (drag.touch && !drag.o ? 1.3 : 0)]; };
+function move(e) {
+  if (!drag || e.pointerId !== drag.id) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7) return; if (!drag.moved) { drag.moved = true; picked = null; say(''); game.querySelector('.mk-hand')?.remove(); game.classList.add('carrying'); if (drag.o) { const n = [...view.nodes.values()].find((q) => q._k === `p${drag.o.t}${drag.o.x},${drag.o.y},${drag.o.turn}`); if (n) n.style.opacity = 0.25; } }
+  const c = where(e); if (!inside(c)) { drag.at = null; ghost(null); return; } const [x, y] = snap(drag.t, c); drag.at = [x, y]; ghost(drag.t, drag.turn, x, y, fits(room, others(drag.o), drag.t, x, y));
+}
+const others = (o) => placed.filter((q) => q !== o);
+function done1() { removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', cancel); game.classList.remove('carrying'); ghost(null); drag = null; }
+function cancel() { if (drag) { done1(); redraw(); } }
+function drop(e) {
+  if (!drag || e.pointerId !== drag.id) return; const d = drag; done1(); if (!d.moved) { if (d.o) turn(d.o); else pick(d.t); return; }
+  if (!d.at) { if (d.o && !running) { placed = others(d.o); play({ e: 'gulp' }); } } else if (fits(room, others(d.o), d.t, ...d.at)) put(d.t, d.at[0], d.at[1], d.turn, d.o); else play({ e: 'empty' }); redraw();
+}
+function put(t, x, y, turn0, o) { const q = { ...given(t), t, x, y, turn: turn0 }; if (running && room.live) { placed.push(q); m.things.push(m.make(q, false)); } else { if (o) placed = others(o); placed.push(q); } play({ e: 'knock' }); }
+function redraw() { if (!running) reset(); trays(); teach(); }
+function turn(o) { if (running) return; const n = PARTS[o.t].turns; if (n > 1) { o.turn = (o.turn + 1) % n; play({ e: 'lever' }); if (!at) taught = 'tap'; } else play({ e: 'clink' }); say(NOTE[o.t]); redraw(); }
+function pick(t) { picked = picked === t ? null : t; say(picked ? NOTE[t] : ''); view.svg.classList.toggle('grid', !!picked); trays(); }
+board.addEventListener('pointerdown', (e) => {
+  if (!room || !view || e.target.closest('.mk-say')) return; const c = view.cell(e), [x, y] = c; if (!running) { const near = (o) => { const [a, b] = PARTS[o.t].size; return x > o.x - 0.15 && x < o.x + a + 0.15 && y > o.y - 0.25 && y < o.y + b + (o.t === 'girder' && o.turn ? 0.35 : 0.2); }, o = placed.findLast(near); if (o) return lift1(e, o.t, o); }
+  if (picked && (!running || room.live) && spare(picked) > 0) { const [a, b] = snap(picked, c), t = picked; if (fits(room, placed, t, a, b)) { picked = null; put(t, a, b, 0); view.svg.classList.remove('grid'); redraw(); } else play({ e: 'empty' }); }
+});
+
+/* ---------- running ---------- */
+function run() { if (running) return; picked = null; say(''); view.svg.classList.remove('grid'); if (room.live) placed = []; reset(); running = true; prog.tries[room.id] = tries() + 1; keep(); play({ e: 'lever', high: true }); game.classList.add('running'); trays(); teach(); }
+function halt() { running = false; game.classList.remove('running'); game.querySelector('.mk-hand')?.remove(); }
+function stop() { const was = won; halt(); if (!was) falls++; if (room.live) placed = []; reset(); head(); trays(); if (was) finish(was); }
+const SND = { hello: () => play({ e: 'pop' }), boing: () => play({ e: 'sponge' }), knock: (e) => play({ e: e.v > 5 ? 'thud' : 'land' }), clack: () => play({ e: 'clink' }), fling: () => play({ e: 'dash' }), power: () => play({ e: 'hum' }), press: () => play({ e: 'lever' }), snap: () => play({ e: 'shut' }), ptoo: () => play({ e: 'puff' }), squeak: () => play({ e: 'creak' }), shell: () => play({ e: 'got', t: 'pearl' }), dig: () => play({ e: 'smash' }), tap: () => play({ e: 'knock' }), blub: () => play({ e: 'blow' }), pop: () => play({ e: 'pop' }), hop: () => play({ e: 'float' }), plop: () => play({ e: 'land' }), lost: () => play({ e: 'ouch' }), home: () => play({ e: 'got', t: 'heart' }), kick: () => play({ e: 'land' }) };
+function hear(e) {
+  SND[e.e]?.(e); switch (e.e) {
+    case 'home': view.puff(e.x, e.y, 9, ['#ffe28a', '#fff', '#7be04e']); head(); idle = 0; break; case 'lost': view.puff(e.x, Math.min(e.y, 11.5), 10, ['#ff7a5c', '#fff3dc']); view.word(e.x, Math.min(e.y, 11) - 0.8, e.why === 'far' ? 'Too high!' : 'Ouch!'); head(); break;
+    case 'power': view.puff(e.x + 1, e.y + 1, 14, ['#7ff3e4', '#fff'], 70); break; case 'dig': view.puff(e.x, e.y, 9, ['#d9ac62', '#f0cf8e', '#b98a44']); break; case 'pop': view.puff(e.x, e.y, 8, ['#fff', '#dff6fb'], 30); break; case 'boing': case 'snap': case 'ptoo': view.puff(e.x, e.y + 0.3, 5, ['#fff3dc'], 26); break; case 'knock': if (e.v > 5) view.puff(e.x, e.y + 0.4, 5, ['#cbb9cc'], 24); break;
+    case 'won': won = m.home; play({ e: 'won' }); view.puff(10, 5, 26, ['#ffe28a', '#7ff3e4', '#ff9a6b', '#fff'], 260); game.classList.add('enough'); break; default:
+  }
+}
+function frame(now) {
+  requestAnimationFrame(frame); const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; if (!room || !view || !ov.hidden) return;
+  if (running) { left += dt * (fast ? 3 : 1); let n = 0; while (left >= DT && n++ < 60) { left -= DT; m.step(); } if (n >= 60) left = 0; for (const e of m.events.splice(0)) hear(e); idle += dt * (fast ? 3 : 1); if (won) { won = m.home; if (m.over() || idle > 9) { won = m.home; game.classList.remove('enough'); return stop(); } } else { const hopeless = m.due - m.lost < room.need || (m.still() && m.t > 3); game.classList.toggle('stuck', hopeless || m.t > 45); } }
+  view.draw(now / 1000);
+}
+function finish(n) {
+  const of = waiting(room), was = prog.best[room.id] || 0; prog.best[room.id] = Math.max(was, n); keep(); count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length); if (room.live && n >= of) count1('notime', 1); game.classList.remove('stuck', 'enough'); const next = at + 1 < ROOMS.length, go = () => reel(CARVED[at + 1], () => (next ? enter(at + 1) : ending()));
+  show(panel('small mk-done', h('h1', {}, n >= of ? 'Everybody is out!' : `${n} are out!`), h('div', { class: 'mk-gang', html: Array.from({ length: of }, (_, i) => `<svg viewBox="-26 -32 62 54" class="${i < n ? '' : 'no'}">${crab(i)}</svg>`).join('') }), h('div', { class: 'mk-sum' }, count(total(), ALL)), h('div', { class: 'row mid' }, first(btn('Next', go)), btn(n >= of ? 'Again' : 'Try for all of them', () => { hide(); redraw(); }, 'go soft'))), { esc: go });
+}
+function ending() { audio.fanfare(); show([panel('small', h('h1', {}, 'The first wheel turns'), h('p', {}, `${total()} crabs are out so far. The rest of the machine is further down, and it is waiting.`), h('div', { class: 'row mid' }, first(btn('Home', home)), btn('Chapters', rooms, 'go soft')))], { esc: title }); }
+
+addEventListener('keydown', (e) => { if (ov.classList.contains('film') && !ov.hidden) return; if (e.code === 'Escape') { if (!ov.hidden) onEsc?.(); else pause(); return; } if (!ov.hidden || !room || e.repeat) return; if (e.code === 'Space' && !e.target.closest?.('.mk-slot, .mk-s')) { e.preventDefault(); running ? stop() : run(); } if (e.code === 'KeyF') fast = !fast; });
+$('#menuBtn').onclick = pause; addEventListener('resize', () => room && !running && teach());
+export const peek = { get m() { return m; }, get placed() { return placed; }, set(list) { placed = list.map(([t, x, y, turn1 = 0]) => ({ ...given(t), t, x, y, turn: turn1 })); redraw(); }, enter, run, stop, get running() { return running; }, prog };
+title(); requestAnimationFrame(frame);

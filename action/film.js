@@ -66,6 +66,8 @@ class Frame {
     if (this.t < from || this.t > to) return; const o = this.items[id]; if (!o) return; let q = this.says[text]; if (!q) { const p = h('p', {}, text), i = h('i'); q = this.says[text] = { el: h('div', { class: 'fsay', 'aria-live': 'polite' }, p, i), i }; this.box.append(q.el); } q.used = true; q.el.hidden = false;
     const W = this.box.clientWidth, [x, y] = this.spot(o.x, o.y - o.tall - 12 - up), w = q.el.offsetWidth, hh = q.el.offsetHeight, l = clamp(x - w / 2, 10, Math.max(10, W - w - 10)), top = Math.max(W < 700 ? 8 : 14, y - hh - 20); q.el.style.transform = `translate(${l.toFixed(1)}px, ${top.toFixed(1)}px)`; q.i.style.left = `${clamp(x - l, 26, w - 26)}px`;
   }
+  // A line of its own under the picture.
+  cap(from, to, text) { if (this.t < from || this.t > to) return; let q = this.says['cap' + text]; if (!q) { q = this.says['cap' + text] = { el: h('p', { class: 'fsay fcap', 'aria-live': 'polite' }, text) }; this.box.append(q.el); } q.used = true; q.el.hidden = false; }
   big(from, to, text, x, y, r = -6) { if (this.t < from || this.t > to) return; let q = this.says[text + from]; if (!q) { q = this.says[text + from] = { el: h('b', { class: 'fbig' }, text) }; this.box.append(q.el); } q.used = true; q.el.hidden = false; const [a, b] = this.spot(x, y), k = 1 + 0.25 * Math.max(0, 1 - (this.t - from) * 6); q.el.style.transform = `translate(${a}px, ${b}px) translate(-50%, -50%) rotate(${r}deg) scale(${k})`; }
 }
 
@@ -132,7 +134,7 @@ const FILMS = {
     { len: 8.4, bg: 'beach', draw(f, t) { const top = go(t, 0.3, 3, 900, 150), U = (k, up, x, tall, kind = k) => f.at(k, x, afloat(top, up, x, t), tall, { kind, r: top + up < FLOOR ? sin(t * 1.7 + x) * 5 : 0 }); U('otto', 470, 1030, 300); U('kevin', 330, 1210, 150); U('norman', 250, 470, 170); if (t > 3) { f.at('her', 740, 1150 - go(t, 3, 1, 0, 500) + bob(t), 340); f.girl.setMood('happy'); f.at('biscuit', 540 + go(t, 3.3, 2, -500, 60), 640 + bob(t, 3), 130); } f.pool(top); f.once(0.3, 'splash'); f.once(1.2, 'splash'); f.once(3, 'won'); f.say(1.9, 3.6, 'norman', 'Up?'); f.say(4.2, 8.4, 'otto', 'HIGH TIDE! It is the best time of the day!'); } },
   ],
 };
-export const films = Object.keys(FILMS), scenes = FILMS;
+export const films = Object.keys(FILMS), scenes = FILMS, backdrops = BG, props = PROP;
 
 // Shows some of them, one after another, and says when it is over.
 export function film(ov, ids, over) {

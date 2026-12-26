@@ -1,5 +1,5 @@
 // One address for everything. The main page is a cove she can walk about in, with a passage to each game. Going through one loads that game right here.
-import { TYPING, CODE, ADVENTURE, ACTION, STORY } from './shells.js';
+import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE } from './shells.js';
 import * as music from './music.js';
 import { keepWorn } from './ui.js';
 const KEY = 'mermaid-place';
@@ -10,6 +10,7 @@ const PLACES = {
   mystery: { html: ADVENTURE, css: ['css/adventure.css', 'mystery/mystery.css'], quest: true, load: () => import('../mystery/main.js'), title: 'The Crusty Detective Agency: mysteries' },
   escape: { html: ADVENTURE, css: ['css/adventure.css', 'submarine/submarine.css'], quest: true, load: () => import('../submarine/main.js'), title: 'The Leaky Submarine: a game for two' },
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css'], quest: true, load: () => import('../story/main.js'), title: 'The Silly Story Theater: Mandarin' },
+  machine: { html: MACHINE, css: ['css/adventure.css', 'machine/machine.css'], quest: true, load: () => import('../machine/main.js'), title: 'The Machine Below' },
   play: { html: ACTION, css: ['css/adventure.css', 'action/action.css'], quest: true, load: () => import('../action/main.js'), title: 'Mermaid Dance' },
 };
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };

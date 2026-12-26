@@ -11,3 +11,4 @@ export const ADVENTURE = `<main id="game"><section id="stage" aria-label="Story"
   <section id="desk" aria-label="Puzzle">${SHORE}<div id="deskhead"></div><div id="deskbody"></div><div id="deskfoot"></div></section>${TAIL}</main>`;
 export const ACTION = `<main id="game" class="act"><section id="stage" aria-label="The game"><canvas id="world"></canvas><div id="stats" hidden></div><div id="foe" hidden></div>${MENU}</section>${TAIL}</main>`;
 export const STORY = `<main id="game" class="st-game"><section id="st-top" aria-label="The theater"></section><section id="st-desk" aria-label="The story"></section>${MENU}${TAIL}</main>`;
+export const MACHINE = `<main id="game" class="act mk"><header id="mk-top"></header><section id="mk-board" aria-label="The room"></section><section id="mk-tray" aria-label="Parts"></section>${MENU}${TAIL}</main>`;

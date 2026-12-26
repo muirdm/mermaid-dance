@@ -1,6 +1,6 @@
 # mermaid.dance
 
-Five games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
+Eight games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
 
 | Game | Teaches | Link straight to it |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ Five games that share one mermaid. They all live at [mermaid.dance](https://merm
 | The Detective Agency | Logic, evidence, and fair tests | [mermaid.dance/mystery](https://mermaid.dance/mystery/) |
 | Opaline's Potion Shop | Fourth grade math | [mermaid.dance/math](https://mermaid.dance/math/) |
 | The Silly Story Theater | Reading Mandarin (see [story/README.md](story/README.md)) | [mermaid.dance/story](https://mermaid.dance/story/) |
+| The Machine Below | Planning, cause and effect, trying again | [mermaid.dance/machine](https://mermaid.dance/machine/) |
 | The Leaky Submarine | Explaining and listening, for two players | [mermaid.dance/escape](https://mermaid.dance/escape/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
@@ -96,6 +97,21 @@ Up to four players, each on their own screen, who can come and go in the middle 
 | `action/friends.js` | The invitation, the knock, and coming and going |
 | `action/sim.js` | The rules, including the extra and tougher enemies (`crowd`, `extras`) |
 | `test/share.test.mjs` | Plays every level and boss with up to four pretend players over a slow connection |
+
+## The Machine Below
+
+An earthquake has dropped a town of hermit crabs into an old machine. Every room is a puzzle: put parts back, press go, and get the crabs to the door.
+
+| File | What it holds |
+| --- | --- |
+| `machine/sim.js` | The rules: every part, every crab, and how things fall. Fixed steps and no chance, so the same machine always does the same thing |
+| `machine/levels.js` | The rooms. `best` is one way through, for the tests |
+| `machine/art.js` | Drawings of the parts, the crabs and the cave |
+| `machine/story.js` | The earthquake and the carvings, as little films (played by `action/film.js`) |
+| `machine/main.js` | The workbench: carrying, turning, running |
+| `test/machine.test.mjs` | Solves every room, checks that no part of the answer is spare, and that everybody can be saved |
+
+A room is a picture of 20 by 12 squares, a list of `things` that are already there, and a `tray` of parts. No two rooms may be about the same trick.
 
 ## The Leaky Submarine
 
