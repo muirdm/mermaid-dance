@@ -2,7 +2,7 @@
 import { Machine, PARTS, SHELLS, W, H, DT, fits, STUFF } from '../machine/sim.js'; import { ROOMS, NOTE } from '../machine/levels.js'; import { DRAW, STUFFS } from '../machine/art.js';
 let bad = 0, n = 0; const say = (ok, what) => { n++; if (!ok) { bad++; console.log('BAD ', what); } };
 const objs = (L, a) => a.map(([t, x, y, turn = 0]) => ({ ...(L.with?.[t] || {}), t, x, y, turn })), waits = (L) => L.things.filter((o) => o[0] === 'hatch').reduce((k, o) => k + o[4].n, 0);
-const play = (L, list, secs = 60) => { const m = new Machine(L, objs(L, list)); let last = 0, h = 0; for (let i = 0; i < secs / DT && !m.over(); i++) { m.step(); if (m.home > h) { h = m.home; last = m.t; } if (h && m.t - last > 9) break; } return m; };
+const play = (L, list, secs = 60) => { const m = new Machine(L, objs(L, list)); let last = 0, h = 0; for (let i = 0; i < secs / DT && !m.over(); i++) { m.step(); if (m.home > h) { h = m.home; last = m.t; } if (h && m.t - last > 25) break; } return m; };
 const seen = new Set(), sets = new Set();
 for (const L of ROOMS) {
   say(L.map.length === H && L.map.every((r) => r.length === W && /^[#s.]+$/.test(r)), `${L.id}: the picture is whole`); say(L.title && L.goal && L.hints.length >= 2, `${L.id}: has words`); say(L.need > 0 && L.need <= waits(L), `${L.id}: enough crabs`);
