@@ -32,7 +32,7 @@ export const pipes = {
   fair: (d) => d.idx > 0 && new Set(d.p.map((x) => x.c)).size > 1 && new Set(d.rules.map((x) => x.at(d.p))).size > 1,
   target: (d) => d.rules[d.idx].at(d.p), init: () => ({}), plan: (d) => ['a', { i: pipes.target(d) }], tap: (d, a) => [['click', `.pp[data-i="${a.i}"]`]],
   act: (d, st, a) => (a.i === pipes.target(d) ? { st, won: true } : bad(st, 'That was a perfectly good pipe. Now it is crying.', 'Go through the rules again, from the top.')),
-  view: { a: (host, d, ctx) => { host.append(h('div', { class: 'pipes' }, d.p.map((x, i) => h('button', { class: 'pp', type: 'button', 'data-i': i, 'aria-label': `Pipe ${i + 1}: ${x.c}, ${x.f}${x.h ? ', in a hat' : ''}`, onclick: () => ctx.do({ i }), html: pipe(x) }))), null); }, b: (host, d) => { host.append(page('If a pipe starts to whistle', h('ol', { class: 'steps1' }, d.rules.map((x) => h('li', {}, `${x.t}, `, h('b', {}, `${x.go}.`)))), h('p', { class: 'lab' }, 'The FIRST true one, mind. Not the second. Remember Barry.'))); } },
+  view: { a: (host, d, ctx) => { host.append(h('div', { class: 'pipes' }, d.p.map((x, i) => h('button', { class: 'pp', type: 'button', 'data-i': i, 'aria-label': `Pipe ${i + 1}: ${x.c}, ${x.f}${x.h ? ', in a hat' : ''}`, onclick: () => ctx.do({ i }), html: pipe(x) })))); }, b: (host, d) => { host.append(page('If a pipe starts to whistle', h('ol', { class: 'steps1' }, d.rules.map((x) => h('li', {}, `${x.t}, `, h('b', {}, `${x.go}.`)))), h('p', { class: 'lab' }, 'The FIRST true one, mind. Not the second. Remember Barry.'))); } },
 };
 const page = (title, ...k) => h('div', { class: 'page' }, h('h3', {}, title), ...k);
 

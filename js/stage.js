@@ -18,8 +18,10 @@ class Stage {
     this.folk = {}; this.cast = []; this.pan = 0; this.sceneName = null;
     this.player = new Merfolk(playerLook(save.look, false)); this.addActor('player', this.player.svg);
     this.addActor('biscuit', creature('biscuit'));
-    this.t0 = performance.now(); this.onTick = null;
+    this.t0 = performance.now(); this.onTick = null; this.speaker = null; let looked = 0;
+    this.bubble.insertAdjacentHTML('beforeend', '<svg class="tail" aria-hidden="true"><path/></svg>'); this.tail = this.bubble.lastElementChild;
     const loop = (now) => {
+      if (!this.bubble.hidden && now - looked > 90) { looked = now; this.point(); }
       const t = (now - this.t0) / 1000; this.player.update(t);
       for (const k in this.folk) this.folk[k].update(t);
       this.onTick && this.onTick(now); requestAnimationFrame(loop);
@@ -63,17 +65,35 @@ class Stage {
       const el = this.addActor('guest-' + g, creature(g), 'guest'); el.style.setProperty('--h', (i % 2 ? 25 : 29) + 'cqh'); el.style.left = 2 + i * 8.9 + 'cqw'; el.style.bottom = (i % 2 ? 50 : 36) + 'cqh'; el.querySelector('.creature').style.animationDelay = -(i % 3) * 0.16 + 's';
     });
   }
+  // Somebody is behind bars: the cell goes around them, and the bars slide up when they get out.
+  cell(state, wide) {
+    let c = this.actors.querySelector('#cell'); if (!state) { c?.remove(); this.actors.querySelector('#bars')?.remove(); return; }
+    if (!c) { this.addActor('cell'); this.addActor('bars').innerHTML = `<i>${(wide ? [3, 26, 49, 63, 87, 97] : [4, 25, 75, 96]).map((x) => `<i style="left:${x}%"></i>`).join('')}<i></i></i>`; } this.actors.querySelector('#bars').classList.toggle('up', state === 'open'); if (!wide) this.folk.friend?.setMood(state === 'open' ? 'happy' : 'sad');
+  }
   uncrowd() { this.el.classList.remove('crowd'); this.actors.querySelectorAll('.guest').forEach((g) => g.remove()); }
 
+  // The tail of the bubble always points at whoever is really talking, wherever they are standing.
+  point() {
+    const b = this.bubble, id = this.speaker === 'me' ? 'player' : this.speaker, el = id && id !== 'n' && (document.getElementById(id) || document.getElementById('guest-' + id)), svg = this.tail; let d = '';
+    if (el && b.offsetWidth && getComputedStyle(el).opacity > 0.05) {
+      const B = b.getBoundingClientRect(), E = el.getBoundingClientRect(), S = this.el.getBoundingClientRect(), k = B.width / b.offsetWidth || 1, w = b.offsetWidth, h = b.offsetHeight, x = E.left + E.width / 2;
+      if (E.width > 4 && x > S.left - 10 && x < S.right + 10) {
+        const tx = (x - B.left) / k, top = (E.top + E.height * (el.querySelector('.merfolk') ? 0.12 : 0.22) - B.top) / k, side = (tx < -8 || tx > w + 8) && top < h - 12;
+        if (side) { const l = tx < 0, y = Math.max(30, Math.min(h - 30, top)), far = Math.min(40, Math.max(16, (l ? -tx : tx - w) - 14)), e = l ? 3 : w - 3; d = `M${e} ${y - 13} L${l ? -far : w + far} ${Math.max(y - 10, Math.min(y + 22, top))} L${e} ${y + 15}Z`; }
+        else { const c = Math.max(48, Math.min(w - 48, tx)), dx = tx - c, dy = Math.max(26, top - h), n = Math.hypot(dx, dy), far = Math.max(22, Math.min(46, n * 0.8)); d = `M${c - 16} ${h - 3} L${c + (dx / n) * far} ${h + (dy / n) * far} L${c + 16} ${h - 3}Z`; }
+      }
+    }
+    d = d.replace(/-?\d+\.\d+/g, (v) => Math.round(v)); if (d !== this._d) { this._d = d; svg.firstChild.setAttribute('d', d || 'M0 0'); }
+  }
   say(who, text) {
-    const b = this.bubble, left = who === 'me' || who === 'biscuit' || who === 'friend'; b.hidden = false; b.className = who === 'n' ? 'fromN' : left ? 'fromL' : 'fromR'; void b.offsetWidth; b.classList.add('pop');
+    const b = this.bubble; this.speaker = who; b.hidden = false; b.className = who === 'n' ? 'fromN' : ''; void b.offsetWidth; b.classList.add('pop');
     b.querySelector('.who').textContent = who === 'me' && save.princess ? `Princess ${save.name}` : WHO[who] || ''; b.querySelector('p').textContent = text;
     this.talk(who); const happy = /!/.test(text);
     this.player.setMood(who === 'me' && happy ? 'happy' : 'smile'); const f = this.folk[who]; if (f) f.setMood(happy ? 'happy' : who === 'witch' ? 'smirk' : 'smile');
   }
   talk(who) {
     this.actors.querySelectorAll('.talking').forEach((n) => n.classList.remove('talking')); this.player.talking = who === 'me'; for (const k in this.folk) this.folk[k].talking = k === who;
-    const el = document.getElementById(who); if (el && who !== 'n') el.classList.add('talking'); clearTimeout(this._tk);
+    const el = document.getElementById(who) || document.getElementById('guest-' + who); if (el && who !== 'n') el.classList.add('talking'); clearTimeout(this._tk);
     this._tk = setTimeout(() => { this.actors.querySelectorAll('.talking').forEach((n) => n.classList.remove('talking')); this.player.talking = false; for (const k in this.folk) this.folk[k].talking = false; }, 1700);
   }
   hush() { this.bubble.hidden = true; }

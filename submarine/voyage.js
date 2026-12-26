@@ -3,7 +3,8 @@
 // No kind may come up twice, anywhere on the voyage: once two people know how to talk about something, doing it again is only work. The tests check.
 import { s, n, pick, scene, cast, fx, gift, L } from '../js/kit.js';
 export const NAMES = { gladys: 'Gladys', sheldon: 'The giant squid', toasty: 'The toaster', grace: 'Admiral Grace', haggle: 'Haggle', bertha: 'Big Bertha', boing: 'Boing', kevin: 'Kevin', lettuce: 'Lettuce', goldie: 'Goldie', queen: 'Queen Wobble', clank: 'Captain Clank', pudding: 'Captain Pudding', polly: 'Polly' };
-const dance = (line, a, b, answer, clue) => ({ t: 'dance', line, a, b, answer, clue }), R = (kind, lv, more = {}) => ({ kind, lv, ...more });
+const dance = (line, a, b, answer, clue) => ({ t: 'dance', line, a, b, answer, clue }), // Who is on the stage from this line on. The number of lines stays the same, so two devices can never disagree about where they are.
+  on = (cast, beat, more = {}) => ({ ...beat, cast, ...more }), R = (kind, lv, more = {}) => ({ kind, lv, ...more });
 
 export const VOYAGE = [
 /* 1 */ { id: 'aboard', title: 'All aboard', bg: 'sub', icon: 'shell', idea: 'Two seats, and one very old submarine', beats: [
@@ -52,13 +53,13 @@ export const VOYAGE = [
   s('polly', 'WHO GOES THERE? I HEARD A THING. I HEAR ALL THE THINGS.'),
   s('biscuit', 'That is Polly. She is the lookout. If she screams, every pirate on the ship will come running.'),
   L('galley', 'The lookout', 'galley', { npc: 'polly', ask: 'I HAVE BEEN AWAKE FOR NINE DAYS. I AM FINE. EVERYTHING IS FINE.', win: 'Past Polly there is a ladder. One of you climbs up to the steering room. The other one hides in the cabin underneath, because it has nicer cushions.' }),
-  s('two', 'There are pirates everywhere. How do we get rid of them ALL?'),
+  on([], s('two', 'There are pirates everywhere. How do we get rid of them ALL?')),
   s('biscuit', 'Well. We know a very good JAIL.'),
   L('cabin', "Boss: Captain Pudding", 'cabin', { npc: 'pudding', foeName: 'The Dread Pirate Pudding', ask: 'CREW! WHERE IS MY CREW? Honestly, the only thing they ever listen to is DINNER.', win: 'CLAAANG! The jail door slams shut, on every last one of them. "This is a very well made jail," says a small voice. "I am quite proud of it, actually."' }),
-  s('one', 'We have got our submarine back!'),
+  on(['pudding', 'polly'], s('one', 'We have got our submarine back!'), { jail: true }),
   s('pudding', 'Can I at least have my cocoa?'),
   s('polly', 'zzzz... MY cocoa... zzzz...'),
-  s('gladys', 'I have put them out at the next island. It has a very nice pudding shop. He cried a little bit.'),
+  on(['gladys'], s('gladys', 'I have put them out at the next island. It has a very nice pudding shop. He cried a little bit.')),
   dance('We escaped from JAIL! Dance! Dance like nobody is GUARDING you!', 'PRIS', 'ONER', 'prisoner', 'What neither of you is any more.'),
 ] },
 /* 3 */ { id: 'outside', title: 'Something is out there', bg: 'sub', icon: 'bubble', idea: 'Strange songs in the deep', beats: [
@@ -94,7 +95,7 @@ export const VOYAGE = [
   s('haggle', 'Good afternoon! I am only here to... measure things. For curtains. How much would you say she weighs? In metal?'),
   s('gladys', 'I beg your pardon?'),
   L('box', 'Boss: Not Haggle', 'tiles', { npc: 'haggle', foeName: 'Not Haggle', ask: 'You will not find anything in my boxes! Especially not in the second one! Forget that I said that!', win: 'The last box springs open. It is full of labels. Every single one says SOLD. "Those are for something else," says Haggle, and he jumps out of the garbage hatch.', rounds: [R('lock', 1, { win: 'Click! Box number one is full of wrenches.' }), R('tiles', 1)] }),
-  s('one', 'What would he want with that many wrenches?'),
+  on(['gladys'], s('one', 'What would he want with that many wrenches?')),
   dance('He is GONE! Dance! Has anybody checked UNDER the bread?', 'CUR', 'TAINS', 'curtains', 'What Haggle said he was measuring for.'),
 ] },
 /* 5 */ { id: 'arms', title: 'Ten arms', bg: 'sub', icon: 'star', idea: 'It has got hold of the ship', beats: [
