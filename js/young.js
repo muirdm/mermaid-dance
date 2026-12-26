@@ -1,5 +1,5 @@
 // Young mode: for somebody who is about five and does not read yet. One switch for the whole site, kept with the other settings.
-// Everything is said out loud. A tap on a choice says what it is, and a second tap takes it. Nothing has a clock, and nothing can be lost.
+// Everything is said out loud. A tap on something says what it is. Nothing has a clock, and nothing can be lost.
 import { save, persist } from './store.js';
 export const young = () => !!save.settings.young;
 export const setYoung = (on) => { save.settings.young = !!on; persist(); };

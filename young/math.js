@@ -24,7 +24,7 @@ export const KINDS = {
   // Hop along the numbers.
   hop: { host: 'me', async play(c) {
     const N = c.lv > 1 ? 10 : 6, back = c.lv > 1 && Math.random() < 0.45, k = int(1, c.lv > 1 ? 4 : 2), s = back ? int(k + 1, N) : int(1, N - k), goal = back ? s - k : s + k, me = img('me', 'yg-me'), S = Array.from({ length: N }, (_, i) => h('button', { type: 'button', class: 'yg-stone', 'aria-label': String(i + 1) }, h('b', {}, String(i + 1)))); c.mat.replaceChildren(h('div', { class: 'yg-stones' }, S)); S[s - 1].append(me); const say = `You are on ${s}. Hop ${k} ${back ? 'back' : 'more'}. Where do you land?`; c.ask(say);
-    await new Promise((res) => S.forEach((b, i) => (b.onclick = async () => { audio.wake(); if (!b.classList.contains('up')) { S.forEach((q) => q.classList.toggle('up', q === b)); return tell(String(i + 1)); } b.classList.remove('up'); if (i + 1 !== goal) { c.oops(); b.classList.add('gone'); return void c.talk(`${i + 1}? Hop ${k} ${back ? 'back' : 'more'} from ${s}.`); } S.forEach((q) => (q.onclick = null)); for (let j = 1; j <= k; j++) { S[s - 1 + (back ? -j : j)].append(me); me.classList.remove('jump'); void me.offsetWidth; me.classList.add('jump'); audio.pop(); await tell(String(j)); } res(); }))); c.yes(); await c.talk(`You are on ${goal}!`);
+    await new Promise((res) => S.forEach((b, i) => (b.onclick = async () => { audio.wake(); if (b.classList.contains('gone')) return; if (i + 1 !== goal) { c.oops(); b.classList.add('gone'); return void c.talk(`${i + 1}? Hop ${k} ${back ? 'back' : 'more'} from ${s}.`); } S.forEach((q) => (q.onclick = null)); for (let j = 1; j <= k; j++) { S[s - 1 + (back ? -j : j)].append(me); me.classList.remove('jump'); void me.offsetWidth; me.classList.add('jump'); audio.pop(); await tell(String(j)); } res(); }))); c.yes(); await c.talk(`You are on ${goal}!`);
   } },
   // Two friends, and it has to be fair.
   share: { host: ['otto', 'grandma', 'crane'], async play(c) {
@@ -48,7 +48,7 @@ export const KINDS = {
   } },
   // Which number is it?
   hear: { host: ['norman', 'clarence', 'gladys'], async play(c) {
-    const n = int(1, [6, 10, 12][c.lv - 1]), say = `Find the number ${n}.`; c.ask(`Find the number ${NUM[n]}.`, say); const others = mix(Array.from({ length: [6, 10, 12][c.lv - 1] }, (_, i) => i + 1).filter((q) => q !== n)).slice(0, c.lv > 1 ? 4 : 2); await c.cards(mix([n, ...others]).map((q) => ({ say: String(q), n: q, ok: q === n, cls: 'num', node: h('span', { class: 'yg-num' }, h('b', {}, String(q)), c.lv > 1 ? null : dots(q)) })), { wrong: (q) => `That is ${q.n}. We want ${n}.` }); await c.talk(`${n}!`);
+    const n = int(1, [6, 10, 12][c.lv - 1]), say = `Find the number ${n}.`; c.ask(`Find the number ${NUM[n]}.`, say); const others = mix(Array.from({ length: [6, 10, 12][c.lv - 1] }, (_, i) => i + 1).filter((q) => q !== n)).slice(0, c.lv > 1 ? 4 : 2); await c.cards(mix([n, ...others]).map((q) => ({ say: String(q), n: q, ok: q === n, cls: 'num', node: h('span', { class: 'yg-num' }, h('b', {}, String(q)), c.lv > 1 ? null : dots(q)) })), { wrong: (q) => `That is ${q.n}. We want ${n}.` }); await c.talk(some(['That is it!', 'You found it!', 'Yes!']));
   } },
 };
 export const start = () => youngGame({ key: 'math', title: ['Counting'], line: "Let's count!", face: ['otto', 'pig', 'queen', 'dino', 'racer', 'bertha'], kinds: KINDS, order: (lv) => (lv === 1 ? ['give', 'plus', 'minus', 'hop', 'share', 'scale', 'more', 'hear'] : ['give', 'plus', 'minus', 'hop', 'share', 'scale', 'hide', 'more']),
