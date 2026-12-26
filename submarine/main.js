@@ -84,7 +84,7 @@ function draw(force) {
   if (!S) return; if (mode !== 'play') { mode = 'play'; stage.setLook(false); stage.clearModes(); hide(); draw.key = null; } if (!document.getElementById('friend')) stage.buddy(friend.look, 'sailor'); crew();
   const line = lineAt(S), b = beatAt(S), id = S.key, same = draw.key === id && !force; draw.key = id; if (S.fx[0] !== lastFx) { lastFx = S.fx[0]; if (draw.live) S.fx[1].forEach((n, i) => setTimeout(() => FX[n]?.(), i * 500)); } draw.live = true;
   if (same) { waiting(); if (S.lvl) return level(b, true); if (b?.t === 'dance' && S.oops && S.oops[0] !== lastOops) { lastOops = S.oops[0]; audio.oops(); toast('Still dancing! That is not the word.'); } return; }
-  hide(); clear(); stage.clearModes(); const sc = scenery(), locked = !S.lvl && sc.caged; if (!S.lvl && !locked) stage.cell(null); stage.el.classList.toggle('caged', locked); if (locked) stage.cell('shut', true); stage.setScene(sc.bg); if (!!sc.crowd !== stage.el.classList.contains('crowd')) { stage.uncrowd(); if (sc.crowd) stage.crowd(sc.crowd); } if (!sc.dark || S.lvl) stage.el.classList.remove('lightsout'); if (sc.dark && !S.lvl) stage.el.classList.add('lightsout'); game.className = S.lvl ? `work wide duo${b.rounds ? ' bossy' : ''}` : 'duo';
+  hide(); clear(); stage.clearModes(); const sc = scenery(), locked = !S.lvl && sc.caged; if (!S.lvl && !locked) stage.cell(null); stage.el.classList.toggle('caged', locked); if (locked) stage.cell('shut', true); stage.setScene(sc.bg); if (!!sc.crowd !== stage.el.classList.contains('crowd')) { stage.uncrowd(); if (sc.crowd) stage.crowd(sc.crowd); } if (!sc.dark || S.lvl) stage.el.classList.remove('lightsout'); if (sc.dark && !S.lvl) stage.el.classList.add('lightsout'); game.className = S.lvl ? `work wide duo${b.rounds ? ' bossy' : ''}${phone() ? ' slim' : ''}` : 'duo';
   if (S.card) return card(); if (S.lvl) { return level(b, false); }
   let cs = sc.cs; if (line) { const w = line.who; if (!sc.crowd && !['n', 'one', 'two', 'biscuit', 'me', 'friend'].includes(w) && !cs.includes(w)) cs = [...cs.slice(-1), w]; } stage.setCast(cs);
   if (line) { const who = line.who === 'one' ? (seat ? 'friend' : 'me') : line.who === 'two' ? (seat ? 'me' : 'friend') : line.who, t = fill(line.text); WHO.me = me().name; stage.say(who, t); audio.speak(t, who); return waitGo(); }
@@ -99,6 +99,15 @@ function dancing(b) { const all = [stage.player, ...Object.values(stage.folk)]; 
 function card() { audio.fanfare(); stage.confetti(); const c = VOYAGE[S.ch], nx = VOYAGE[S.ch + 1]; document.body.dataset.want = 'card'; if (S.done) { show(panel('small', h('h1', {}, 'The end'), h('p', {}, fill('And that is how {one} and {two} saved a submarine, by telling each other things. The café is open every day. Sheldon does the washing up.')), h('div', { class: 'row mid' }, first(btn('Back to the start', title)), btn('All games', () => { leave(); home(); }, 'go soft')))); return; } show(panel('small', h('h1', {}, 'End of the chapter'), h('p', {}, `You finished "${c.title}". Next up: ${nx.title}. This is a good place to stop for today. Your place is saved on both computers.`), h('div', { class: 'row mid' }, first(btn('Next chapter', () => act({ t: 'next' }))), btn('Stop for today', title, 'go soft')))); }
 
 /* ---------- the puzzle desk ---------- */
+// On a phone the puzzle takes over the screen, and everything in it grows until it just fits.
+const phone = () => Math.min(innerWidth, innerHeight) < 560, wide1 = () => { const d = $('#deskbody'), r = d.getBoundingClientRect(); return d.scrollWidth <= d.clientWidth + 1 && [...d.children].every((e) => { const q = e.getBoundingClientRect(); return q.right <= r.right + 2 && q.left >= r.left - 2; }); };
+function fit() {
+  const desk = $('#desk'), body = $('#deskbody'); if (!game.classList.contains('work')) return; game.classList.toggle('slim', phone()); if (!phone()) return desk.style.removeProperty('--vh');
+  const at = (v) => { desk.style.setProperty('--vh', `${v.toFixed(2)}px`); return body.scrollHeight <= body.clientHeight + 1 && wide1(); }; let lo = innerHeight * 0.0045, hi = innerHeight * 0.024; if (!at(lo)) return; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (at(m)) lo = m; else hi = m; } at(lo);
+}
+let refit = 0; const later1 = (ms) => { clearTimeout(refit); refit = setTimeout(fit, ms); }; addEventListener('resize', () => later1(120));
+// Something grew after all, a drawing or an answer: make room for it.
+const grew = new ResizeObserver(() => { const b = $('#deskbody'); if (phone() && game.classList.contains('work') && b.scrollHeight > b.clientHeight + 3 && !(grew.n > 8)) { grew.n = (grew.n || 0) + 1; later1(60); } });
 function level(b, same) {
   const { d, K } = puzzle(S, solo), src = roundOf(S), me1 = role(), L = S.lvl, foot = $('#deskfoot'), body = $('#deskbody'), rs = b.rounds;
   if (!same) {
@@ -107,7 +116,7 @@ function level(b, same) {
     body.className = `k-${src.kind || b.kind} r-${me1}`; body.replaceChildren(); const t0 = S.key, ctx = { do: (a) => { if (S.key === t0 && !S.lvl.won) act({ t: 'move', a }); }, keys: (f) => (keyer = f) }; view = K.view[me1](body, d, ctx) || (() => {}); lastBad = L.bad[0]; lastNice = L.nice[0]; window.__duo = { kind: src.kind || b.kind }; foot.replaceChildren(); tools(K, me1); if (/^Fwoomp/.test(L.bad[1])) { note('oops', L.bad[1], L.bad[2]); tools(K, me1); }
   }
   if (L.asked >= 6 && !L.won && !foot.querySelector('.tools')?.textContent.includes('Skip')) tools(K, me1);
-  stage.cell(b.kind === 'cells' ? (L.won || (me1 === 'a' && L.st.out) ? 'open' : 'shut') : null); if (b.kind === 'galley' && L.st.asleep && stage.cast.length) { stage.setCast([]); stage.hush(); } hud(b); if (pressing && !K.live) later = () => { if (S?.key === draw.key && S.lvl) view(S.lvl.st); }; else view(L.st);
+  stage.cell(b.kind === 'cells' ? (L.won || (me1 === 'a' && L.st.out) ? 'open' : 'shut') : null); if (b.kind === 'galley' && L.st.asleep && stage.cast.length) { stage.setCast([]); stage.hush(); } hud(b); if (pressing && !K.live) later = () => { if (S?.key === draw.key && S.lvl) view(S.lvl.st); }; else view(L.st); if (!same) { fit(); grew.disconnect(); grew.n = 0; [body, foot, ...body.children].forEach((e) => grew.observe(e)); } else if (phone() && body.scrollHeight > body.clientHeight + 3) fit();
   if (L.bad[0] !== lastBad) { lastBad = L.bad[0]; audio.oops(); stage.shake(); note('oops', L.bad[1], L.bad[2]); tools(K, me1); } if (L.nice[0] !== lastNice) { lastNice = L.nice[0]; audio.done(); note('hint', L.nice[1]); }
   if (L.won && !foot.querySelector('.good')) { body.classList.add('over'); keyer = null; audio.fanfare(); stage.confetti(); foot.querySelector('.tools')?.remove(); note('good', L.won, '', btn('Next', () => act({ t: 'next' }))); }
 }
