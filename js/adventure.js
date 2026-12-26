@@ -42,7 +42,7 @@ export function adventure(cfg) {
       clearInterval(party); audio.stopDance(); audio.fanfare(); stage.confetti(); stage.hush(); all().forEach((f) => f.setMode('bow')); await sleep(1400); all().forEach((f) => f.setMode('float')); stage.player.setMood('smile'); stage.mode('dancing', false); await sleep(400);
     },
     async end() { prog.done = true; keep(); },
-    async level(b, ctx) { const ls = LEVELS.filter((l) => l.ch === ctx.ch); await level(b, ctx.ch, `${ls.filter((l) => l.at <= ctx.i).length} of ${ls.length}`); stage.setCast(casting); stage.hush(); },
+    async level(b, ctx) { const ls = LEVELS.filter((l) => l.ch === ctx.ch); await level(b, ctx.ch, `${ls.filter((l) => l.at <= ctx.i).length} of ${ls.length}`); casting = leave(chapters[ctx.ch].beats, ctx.i, casting); stage.setCast(casting); stage.hush(); },
     ...(cfg.beats ? cfg.beats({ prog, keep, stage, waitGo: (l) => waitGo(l), show1, fill, sleep: (ms) => sleep(ms), badges }) : {}),
   };
 
@@ -77,7 +77,9 @@ export function adventure(cfg) {
   }
 
   /* ---------- playing chapters ---------- */
-  function restore(beats, i) { stage.uncrowd(); stage.clearModes(); stage.el.classList.remove('lightsout'); let sc = null, cs = [], crowd = null; beats.slice(0, i).forEach((b) => { if (b.t === 'scene') { sc = b.bg; cs = b.cast; crowd = null; } if (b.t === 'cast') cs = b.cast; if (b.t === 'crowd') crowd = b; }); if (sc) stage.setScene(sc); casting = cs; stage.setCast(cs); stage.setLook(false); if (crowd) play.crowd(crowd); }
+  // Somebody who has got what they came for goes home, unless they still have something to say or do before the scene changes.
+  function leave(beats, i, cs) { const b = beats[i], who = (b.npc || '').replace('!', ''), rest = beats.slice(i + 1), end = rest.findIndex((x) => x.t === 'scene' || x.t === 'cast'), near = end < 0 ? rest : rest.slice(0, end); return !who || ['star', 'dance'].includes(near[0]?.t) || near.some((x) => x.who === who || (x.npc || '').replace('!', '') === who) ? cs : cs.filter((c) => c.replace('!', '') !== who); }
+  function restore(beats, i) { stage.uncrowd(); stage.clearModes(); stage.el.classList.remove('lightsout'); let sc = null, cs = [], crowd = null; beats.slice(0, i).forEach((b, k) => { if (b.t === 'scene') { sc = b.bg; cs = b.cast; crowd = null; } if (b.t === 'cast') cs = b.cast; if (b.t === 'level') cs = leave(beats, k, cs); if (b.t === 'crowd') crowd = b; }); if (sc) stage.setScene(sc); casting = cs; stage.setCast(cs); stage.setLook(false); if (crowd) play.crowd(crowd); }
   const after = (a, b) => a.ch > b.ch || (a.ch === b.ch && a.i > b.i);
   function halt() { run++; closeDesk(); clearGo(); audio.stopDance(); audio.hush(); stage.clearModes(); stage.uncrowd(); stage.el.classList.remove('lightsout'); delete document.body.dataset.want; delete document.body.dataset.level; }
   function enter() { hide(); game.classList.remove('fullstage'); mode = 'play'; WHO.me = name(); save.princess = false; badges(); }
