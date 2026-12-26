@@ -242,6 +242,10 @@ html:has(#game:is(.work, .puzzle)), html:has(#console):not(:has(.fullstage)) { -
 /* iPhones: see js/full.js */
 html.longpage, html.longpage body { height: auto; overflow: visible; } html.longpage { overflow-y: auto; } html.longpage body { min-height: calc(100lvh + 90px); } html.longpage #game:not(.work, .puzzle) { position: fixed; inset: 0 0 auto; height: 100dvh; }
 @media (orientation: landscape) { html.longpage #game { position: fixed; inset: 0 0 auto; height: 100dvh; } }
+/* The front screen of an iPhone Duo: see js/full.js. The body is as wide as the screen, and things that are fixed are fixed to the body. */
+:where(html.duo, html.duo *) { touch-action: pan-y; }
+html.duo:not(:has(#game:is(.work, .puzzle))) { --sr: var(--rim); overflow: visible; } html.duo:not(:has(#game:is(.work, .puzzle))) body { position: relative; width: calc(100% + var(--rim)); height: 100dvh; overflow: visible; transform: translateZ(0); }
+html.duo:not(:has(#game:is(.work, .puzzle))) #overlay.title { padding-right: calc(16px + var(--rim)); } html.duo:not(:has(#game:is(.work, .puzzle))) .panelwrap { padding-right: calc(16px + var(--rim)) !important; } html.duo:not(:has(#game:is(.work, .puzzle))) #toast { left: calc(50% - var(--rim) / 2); }
 .panel.wide { width: min(1040px, 100%); }
 .namebox { font: 600 26px/1.2 var(--display); color: var(--plum); width: 100%; max-width: 330px; border: 3px solid #d9b6c4; border-radius: 12px; padding: 7px 12px; background: #fff; }
 /* her portrait */

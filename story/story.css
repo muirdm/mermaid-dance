@@ -53,3 +53,4 @@
 .st-bar { height: 22px; border-radius: 12px; background: #f3dbe2; overflow: hidden; width: min(460px, 90%); margin: 0 auto; } .st-bar[hidden] { display: none; } .st-bar i { display: block; height: 100%; width: 0; background: var(--plum); border-radius: 12px; transition: width .25s; } .st-wait svg { animation: st-think .7s ease-in-out infinite alternate; } @keyframes st-think { to { transform: scale(.6); opacity: .5; } }
 @media (max-width: 900px) { .st-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); } .st-knob { width: 44px; } .st-find { font-size: 18px; padding: 8px 10px; flex-basis: 200px; } }
 @media (max-width: 460px) { .st-bench { flex-wrap: wrap; } .st-find { flex: 1 1 100%; } .st-pick { font-size: 24px; } }
+html.duo #game.st-front { padding-right: 0; }

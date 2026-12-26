@@ -41,3 +41,7 @@ html:has(.act) { --edge: #ffe6bf; }
 /* the very end */
 .panel.finale { text-align: center; } .finale .folk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 10px; } .finale figure { margin: 0; display: grid; grid-template-rows: 130px auto; justify-items: center; gap: 8px; } .finale figure svg { height: 130px; width: 100%; } .finale .over svg { scale: 1 -1; } .finale figcaption { font-size: 18px; line-height: 1.3; } .finale .tally1 { font-size: 17px; }
 @media (max-width: 640px) { .finale .folk { grid-template-columns: 1fr 1fr; gap: 10px; } .finale figure { grid-template-rows: 88px auto; } .finale figure svg { height: 88px; } .finale figcaption { font-size: 16px; } } @media (max-height: 480px) { .finale figure { grid-template-rows: 70px auto; } .finale figure svg { height: 70px; } .finale .folk { margin: 6px 0; } }
+
+/* the front screen of an iPhone Duo */
+html.duo .act #stage { overflow: visible; } html.duo #world { height: calc(100% + var(--drop)); touch-action: none; } html.duo #pad { right: var(--rim); } html.duo #foe { left: calc(50% - var(--rim) / 2); }
+html.duo .act ~ #overlay:not(.title), html.duo .act #overlay:not(.title) { bottom: calc(-1 * var(--drop)); } html.duo .act ~ #overlay .panelwrap, html.duo .act .panelwrap { padding-bottom: calc(88px + var(--drop)) !important; }
