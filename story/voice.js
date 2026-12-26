@@ -4,7 +4,7 @@ export const state = { part: 0, ready: false, failed: false };
 export function load(lang, onPart) {
   live = lang.live; if (onPart) heard.add(onPart); if (up) return up; state.failed = false;
   up = new Promise((ok, no) => { const fail = (e) => { up = null; state.failed = true; worker?.terminate(); worker = null; heard.clear(); waits.forEach((w) => w.no(e)); waits.clear(); done.clear(); flying = null; first.length = later.length = 0; no(e); };
-    try { worker = new Worker(new URL('./voice-worker.js', import.meta.url), { type: 'module' }); } catch (e) { return fail(e); } worker.onerror = (e) => fail(new Error(e.message || 'worker'));
+    try { worker = new Worker(live.model.worker || new URL('./voice-worker.js', import.meta.url), { type: 'module' }); } catch (e) { return fail(e); } worker.onerror = (e) => fail(new Error(e.message || 'worker'));
     worker.onmessage = ({ data: d }) => { if (d.part !== undefined) { state.part = d.part; heard.forEach((f) => f(d.part)); return; } if (d.ready) { state.ready = true; heard.clear(); ok(); next(); return; } if (d.bad && d.id === undefined) return fail(new Error(d.bad)); const w = waits.get(d.id); waits.delete(d.id); flying = null; if (d.bad) w?.no(new Error(d.bad)); else { state.ms = d.ms; w?.ok({ x: d.x, rate: w.rate }); } next(); }; worker.postMessage({ load: live.model }); });
   up.catch(() => {}); return up;
 }

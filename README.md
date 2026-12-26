@@ -8,7 +8,7 @@ Eight games that share one mermaid. They all live at [mermaid.dance](https://mer
 | The Rainbow Pearl | Programming, in a small language called [Kelp](docs/KELP.md) | [mermaid.dance/code](https://mermaid.dance/code/) |
 | The Detective Agency | Logic, evidence, and fair tests | [mermaid.dance/mystery](https://mermaid.dance/mystery/) |
 | Opaline's Potion Shop | Fourth grade math | [mermaid.dance/math](https://mermaid.dance/math/) |
-| The Silly Story Theater | Reading Mandarin (see [story/README.md](story/README.md)) | [mermaid.dance/story](https://mermaid.dance/story/) |
+| The Silly Story Theater | Reading Mandarin or Korean (see [story/README.md](story/README.md)) | [mermaid.dance/story](https://mermaid.dance/story/) |
 | The Machine Below | Planning, cause and effect, trying again | [mermaid.dance/machine](https://mermaid.dance/machine/) |
 | The Leaky Submarine | Explaining and listening, for two to four players | [mermaid.dance/escape](https://mermaid.dance/escape/) |
 
