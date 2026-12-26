@@ -22,6 +22,7 @@ import { go as travel } from '../js/boot.js';
 import * as audio from '../js/audio.js';
 import { fill } from '../js/full.js';
 import * as music from '../js/music.js';
+import { film, films } from './film.js';
 
 const KEY = 'mermaid-action/v1', fresh = () => ({ v: 1, shells: 0, pearls: {}, chests: [], own: [], won: {}, best: {} }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
@@ -63,6 +64,7 @@ const here = (id) => LEVELS[id].things.filter((o) => o.t === 'chest' && prog.che
 let trip = {}, fight = {}, still = 0, shown = '', pals = null;
 
 function start(from = null, echo = false) {
+  reel?.(); reel = null; // whatever film was still on, the world has moved on
   trip = { whole: !from, hurt: false, beat: 0, row: 0, heads: 0, boings: 0 }; fight = {}; still = 0;
   const got = { pearls: prog.pearls[level.id] || [], chests: prog.chests }, was = shown; shown = level.id; w = echo ? new Echo(level, { player: player(), seat: pals.seat, got }) : new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got }); if (!echo) pals?.started(level.id, inCove() && was === 'cove'); if (echo) pals.need(level.id, { pearls: got.pearls, magnet: me().magnet, hearts: me().max, reach: me().reach }); if (inCove() && pals) stand(); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.full = !!prog.won['6-1']; stage.size(); stage.follow(w, p, 0, true); music.at(+level.id[0] > 1 ? `play${level.id[0]}` : 'play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
 }
@@ -81,7 +83,10 @@ const BOSS = {
 };
 const theBoss = () => BOSS[level.boss?.kind || 'claude'], nextTrip = () => TRIPS.find((t) => t.open() && !prog.won[t.id]) || null;
 // Go somewhere: a level, or a spot in this one. With a quick fade, so that nobody gets dizzy.
-function enter(id, from = null, echo = false) { fade(() => { level = LEVELS[id]; start(from, echo); hide(); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); pals.button.hidden = !inCove(); if (stage.worn !== JSON.stringify(save.look)) changed(); document.activeElement?.blur(); if (id !== 'cove' && !from) stage.word(me().x + 120, me().y - 190, level.name, '#ffe9a8'); }); }
+let reel = null;
+// What happened, in pictures. Everybody sees each of them once, and the first one before anything else. Starting a chapter again shows its own again.
+function watch(list, then = () => { hide(); mode = 'play'; last = 0; stats.hidden = false; stage.word(me().x + 120, me().y - 190, level.name, '#ffe9a8'); }) { mode = 'film'; keysUp(); stats.hidden = true; onEsc = null; reel = film(ov, list, () => { reel = null; prog.films = [...new Set([...(prog.films || []), ...list])]; keep(); then(); }); }
+function enter(id, from = null, echo = false, again = false) { fade(() => { level = LEVELS[id]; start(from, echo); hide(); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); pals.button.hidden = !inCove(); if (stage.worn !== JSON.stringify(save.look)) changed(); document.activeElement?.blur(); if (id !== 'cove') { const l = ['1-1', id].filter((q, i, a) => a.indexOf(q) === i && films.includes(q) && (!prog.films?.includes(q) || (again && q === id))); if (l.length) return watch(l); } if (id !== 'cove' && !from) stage.word(me().x + 120, me().y - 190, level.name, '#ffe9a8'); }); }
 function fade(then) { host.classList.add('dim'); setTimeout(() => { then(); setTimeout(() => host.classList.remove('dim'), 60); }, 260); }
 const doorTo = (id) => { const o = LEVELS.cove.things.find((x) => x.t === 'way' && x.to === id); return o ? { x: o.x, y: o.y } : null; };
 function pass(to) { if (to === 'plug' && pals.guest) { pals.askDoor(); w.over = false; w.door = null; w.shut = false; w.inside = me().inside = 0; return toast(`${pals.hostName} opens this door for everybody.`, 2600); } if (to === 'plug') { const id = (nextTrip() || TRIPS[0]).id; return enter(id, spot(id)); } host.classList.add('dim'); setTimeout(() => travel(to), 240); }
@@ -113,7 +118,7 @@ function mug(face, size) {
 }
 function chapters(back) {
   mode = 'pause'; const go = (label, pic, fn, off) => h('button', { class: 'go soft spot1', type: 'button', disabled: off, 'aria-label': label, title: off ? 'Not yet' : label, onclick: () => { audio.wake(); fn(); } }, MUGS[pic] ? mug(pic, 42) : icon(pic, 42), h('span', {}, label));
-  show([panel('wide', h('h1', {}, 'Chapters'), h('ul', { class: 'trips' }, TRIPS.map((t) => h('li', {}, h('b', {}, t.name), go('Start', t.pic, () => enter(t.id), !t.open()), spot(t.id) ? go('Keep going', 'clam2', () => enter(t.id, spot(t.id))) : go(t.boss, t.face, () => enter(t.id, lastClam(t.id)), !prog.won[t.id]), h('span', { class: 'seen' }, icon('pearl', 26), `${(prog.pearls[t.id] || []).length} / ${LEVELS[t.id].pearls}`, prog.best[t.id] ? h('em', {}, `${Math.floor(prog.best[t.id] / 60)}:${String(prog.best[t.id] % 60).padStart(2, '0')}`) : null)))), h('div', { class: 'row' }, btn('Back', back, 'linkish'))), ...corners(toCove, () => settings(() => chapters(back)))], { esc: back });
+  show([panel('wide', h('h1', {}, 'Chapters'), h('ul', { class: 'trips' }, TRIPS.map((t) => h('li', {}, h('b', {}, t.name), go('Start', t.pic, () => enter(t.id, null, false, true), !t.open()), spot(t.id) ? go('Keep going', 'clam2', () => enter(t.id, spot(t.id))) : go(t.boss, t.face, () => enter(t.id, lastClam(t.id)), !prog.won[t.id]), h('span', { class: 'seen' }, icon('pearl', 26), `${(prog.pearls[t.id] || []).length} / ${LEVELS[t.id].pearls}`, prog.best[t.id] ? h('em', {}, `${Math.floor(prog.best[t.id] / 60)}:${String(prog.best[t.id] % 60).padStart(2, '0')}`) : null)))), h('div', { class: 'row' }, btn('Back', back, 'linkish'))), ...corners(toCove, () => settings(() => chapters(back)))], { esc: back });
 }
 // Sound for everybody, and a few things for parents. One code carries the progress in every game.
 const PRE = 'mermaid-', packed = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(PRE)).map((k) => [k, localStorage.getItem(k)])))))), unpack = (t) => { const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)))), all = Object.entries(d); if (!all.length || all.some(([k, v]) => !k.startsWith(PRE) || typeof v !== 'string' || typeof JSON.parse(v) !== 'object')) throw 0; return all; };
@@ -130,7 +135,7 @@ function finale(p, n) {
   show(panel('finale', h('h1', {}, 'The tide is coming in!'), h('p', {}, 'Nobody pulled the plug. The door was stuck, and the Low Queen only wanted somebody to open it. Now the two seas take turns again.'), h('div', { class: 'folk' }, who('queen', 'Your turn! I am going to have a nap.', 'over'), who('kevin', 'So it was NOT me? It was not me!'), who('norman', 'Up.', 'up1'), who('otto', 'I may stop waving now.')), h('p', { class: 'tally1' }, `Pearls: ${n} of ${level.pearls}. Time: ${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`), after1('6-1')), { esc: pals.guest ? null : toCove });
 }
 function finish() {
-  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (prog.clam) delete prog.clam[id]; if (trip.whole && id === '1-1') { if (clock < 240) count('fast'); if (!trip.hurt) count('unhurt'); if (!trip.beat) count('gentle'); if (p.shells >= 150) count('rich'); if (p.shells < 20) count('poor'); } if (trip.whole && !pals.live && (!prog.best[id] || clock < prog.best[id])) prog.best[id] = Math.round(clock); keep(); mode = 'end'; stats.hidden = true; if (id === '6-1') return finale(p, n);
+  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (prog.clam) delete prog.clam[id]; if (trip.whole && id === '1-1') { if (clock < 240) count('fast'); if (!trip.hurt) count('unhurt'); if (!trip.beat) count('gentle'); if (p.shells >= 150) count('rich'); if (p.shells < 20) count('poor'); } if (trip.whole && !pals.live && (!prog.best[id] || clock < prog.best[id])) prog.best[id] = Math.round(clock); keep(); mode = 'end'; stats.hidden = true; if (id === '6-1') return watch(['end'], () => { mode = 'end'; finale(p, n); });
   show(panel('small', h('h1', {}, `You got past ${level.name.replace('The', 'the')}!`), h('p', {}, theBoss().after), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, `Time: ${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`)),
     after1(id)), { esc: pals.guest ? null : toCove });
 }
