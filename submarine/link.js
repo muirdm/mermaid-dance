@@ -18,7 +18,7 @@ export async function connect({ code, host, me, token, friend = null, on }) {
   const [{ joinRoom }, [roomId, password]] = await Promise.all([import('../vendor/trystero.js'), secrets(code)]);
   let peer = null, knocking = null, closed = false, mic = null, muted = false, theirs = false, known = friend; const early = new Map(), audio = new Audio(); audio.autoplay = true; audio.setAttribute('playsinline', '');
   const room = joinRoom({ appId: 'mermaid.dance/submarine', password, identity: 'none', ...(globalThis.__relays ? { relayConfig: { urls: globalThis.__relays } } : {}) }, roomId), wire = room.makeAction('m'), tell = (to, m) => wire.send(m, { target: to }).catch(() => {});
-  const hi = (to) => tell(to, { t: 'hi', host, name: me.name, look: me.look, token, back: known });
+  const hi = (to) => tell(to, { t: 'hi', v: 2, host, name: me.name, look: me.look, token, back: known });
   const meters = {}; let ac = null;
   function meter(k, stream) { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); meters[k]?.src.disconnect(); if (!stream) { delete meters[k]; return; } const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 256; src.connect(an); meters[k] = { src, an, buf: new Uint8Array(an.fftSize) }; } catch { /* the glow is only a nicety */ } }
   const level = (k) => { const m = meters[k]; if (!m) return 0; m.an.getByteTimeDomainData(m.buf); let s = 0; for (const v of m.buf) s += (v - 128) ** 2; return Math.sqrt(s / m.buf.length) / 128; };
@@ -32,7 +32,7 @@ export async function connect({ code, host, me, token, friend = null, on }) {
   wire.onMessage((m, { peerId: id }) => {
     if (closed || !m || typeof m !== 'object') return;
     if (m.t === 'hi') {
-      const d = { name: String(m.name || 'A friend').replace(/[^a-zA-Z '\-]/g, '').slice(0, 14) || 'A friend', look: cleanLook(m.look), token: String(m.token || '').slice(0, 40) }; if (m.host === host) return;
+      const d = { name: String(m.name || 'A friend').replace(/[^a-zA-Z '\-]/g, '').slice(0, 14) || 'A friend', look: cleanLook(m.look), token: String(m.token || '').slice(0, 40) }; if (m.host === host) return; if (m.v !== 2) return on('old');
       if (known && d.token === known) return host ? let_in(id, d) : (knocking = { id, d }, on('waiting', { name: d.name })); if (peer || (host && known) || knocking) return host ? tell(id, { t: 'full' }) : undefined; knocking = { id, d }; on(host ? 'knock' : 'waiting', { name: d.name }); return;
     }
     if (!host && knocking?.id === id) { if (m.t === 'welcome') return let_in(id, knocking.d); if (m.t === 'no') { knocking = null; return on('no'); } }

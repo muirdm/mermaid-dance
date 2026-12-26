@@ -9,11 +9,11 @@ import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/
 import { home } from '../js/boot.js';
 import * as audio from '../js/audio.js';
 import { VOYAGE, NAMES } from './voyage.js';
-import { play, begin, beatAt, lineAt, puzzle, roleOf, roundOf, AIR } from './rules.js';
+import { BOOK, play, begin, beatAt, lineAt, puzzle, roleOf, roundOf, AIR } from './rules.js';
 import { connect, newCode, cleanCode, looksRight, newToken } from './link.js';
 
 Object.assign(WHO, NAMES); stage.hat = 'sailor'; const game = $('#game'), ov = $('#overlay'), goon = $('#goon'), KEY = 'mermaid-submarine/v1', ROOM = 'mermaid-submarine-room';
-const fresh = () => ({ v: 1, pos: { ch: 0, i: 0 }, best: 0, started: false, done: false, trips: 0, unlockAll: false }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); } const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); return true; } catch { return false; } };
+const fresh = () => ({ v: 1, pos: { ch: 0, i: 0 }, best: 0, started: false, done: false, trips: 0, unlockAll: false }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); } if (prog.book !== BOOK) { prog.book = BOOK; if (prog.pos.ch !== 1) prog.pos = { ch: prog.pos.ch, i: 0 }; } const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); return true; } catch { return false; } };
 const me = () => ({ name: save.name || 'Pearl', look: save.look }), room = { get: () => { try { return JSON.parse(sessionStorage.getItem(ROOM)); } catch { return null; } }, set: (r) => { try { if (r) sessionStorage.setItem(ROOM, JSON.stringify(r)); else sessionStorage.removeItem(ROOM); } catch { /* it only helps after a refresh */ } } };
 // seat 0 opened the room, and seat 1 joined it. solo: both seats are on this computer.
 let S = null, link = null, seat = 0, solo = false, friend = null, mode = 'title', onEsc = null, view = null, voice = { mine: 'off', theirs: false }, lastBad = 0, lastNice = 0, lastFx = 0, lastOops = 0, hinted = { at: '', n: 0 }, keyer = null, trouble = false;
@@ -31,13 +31,14 @@ const needMe = (go, back = title) => (save.look && save.name ? go() : show(maker
 function act(a) { a = { key: S?.key, ...a }; if (solo || seat === 0) return host(a, seat); if (!link?.here) return toast(`Waiting for ${friend?.name || 'your friend'} to come back.`); link.send({ t: 'act', a }); }
 function host(a, who) { const X = play(S || { v: 0, key: 0, fx: [0, []] }, a, who, Date.now(), solo); if (!X) return; S = X; link?.send({ t: 's', S }); stash(); draw(); }
 function stash() { const r = room.get(); if (r) room.set({ ...r, S }); const p = { ch: S.ch, i: S.i }; if (S.done) { prog.done = true; prog.pos = { ch: 0, i: 0 }; } else if (S.card) prog.pos = { ch: S.ch + 1, i: 0 }; else prog.pos = p; prog.best = Math.max(prog.best, prog.pos.ch); prog.started = true; keep(); }
-const sane = (x) => x && typeof x === 'object' && Number.isInteger(x.v) && Number.isInteger(x.key) && VOYAGE[x.ch] && Array.isArray(x.q) && Array.isArray(x.fx);
+const sane = (x) => x && typeof x === 'object' && x.book === BOOK && Number.isInteger(x.v) && Number.isInteger(x.key) && VOYAGE[x.ch] && Array.isArray(x.q) && Array.isArray(x.fx);
 function heard(e, d) {
   if (e === 'joined') { friend = { name: d.name === me().name ? `${d.name} Two` : d.name, look: d.look }; trouble = false; const r = room.get(); if (r) room.set({ ...r, friend: d.token, fname: friend.name, flook: friend.look }); WHO.friend = friend.name; if (S) link.send({ t: 'have', S }); audio.fanfare(); if (S) { hide(); draw(true); crew(); toast(`${friend.name} is back!`); } else aboard(); return; }
   if (e === 'msg') { if (d.t === 'act' && seat === 0 && d.a && typeof d.a === 'object') host(d.a, 1); if (d.t === 's' && seat === 1 && sane(d.S)) { S = d.S; stash(); draw(); } if (d.t === 'have' && seat === 0 && sane(d.S)) { if (!S || d.S.v > S.v) S = d.S; link.send({ t: 's', S }); stash(); draw(true); } if (d.t === 'have' && seat === 1 && sane(d.S) && (!S || d.S.v >= S.v)) { S = d.S; stash(); draw(true); } if (d.t === 'sig' && SIGNALS[d.k]) signal(d.k, false); return; }
   if (e === 'voice') { voice = d; crew(); return; } if (e === 'tap') return toast('Click anywhere to hear your friend.');
   if (e === 'lost') { audio.oops(); crew(); if (mode === 'play') lostCard(); else lobby('looking'); return; }
   if (e === 'gone') { leave(false); return show(panel('small', h('h1', {}, 'They swam home'), h('p', {}, `${friend?.name || 'Your friend'} has left the submarine. Your place is saved, so you can carry on together another day.`), h('div', { class: 'row mid' }, first(btn('Back to the start', title)))), { esc: title }); }
+  if (e === 'old') { leave(false); return show(panel('small', h('h1', {}, 'One of you has an older submarine'), h('p', {}, 'The puzzles have changed. Both of you: load the page again, and then try once more.'), h('div', { class: 'row mid' }, first(btn('Back', title)))), { esc: title }); }
   if (e === 'blocked') { trouble = true; if (mode === 'lobby') lobby(lobby.state, lobby.d); return; }
   if (['looking', 'knock', 'waiting', 'full', 'no'].includes(e) && mode === 'lobby') lobby(e, d);
 }
@@ -106,7 +107,7 @@ function level(b, same) {
     body.className = `k-${src.kind || b.kind} r-${me1}`; body.replaceChildren(); const t0 = S.key, ctx = { do: (a) => { if (S.key === t0 && !S.lvl.won) act({ t: 'move', a }); }, keys: (f) => (keyer = f) }; view = K.view[me1](body, d, ctx) || (() => {}); lastBad = L.bad[0]; lastNice = L.nice[0]; window.__duo = { kind: src.kind || b.kind }; foot.replaceChildren(); tools(K, me1); if (/^Fwoomp/.test(L.bad[1])) { note('oops', L.bad[1], L.bad[2]); tools(K, me1); }
   }
   if (L.asked >= 6 && !L.won && !foot.querySelector('.tools')?.textContent.includes('Skip')) tools(K, me1);
-  hud(b); if (pressing && (src.kind || b.kind) !== 'heave') later = () => { if (S?.key === draw.key && S.lvl) view(S.lvl.st); }; else view(L.st);
+  hud(b); if (pressing && !K.live) later = () => { if (S?.key === draw.key && S.lvl) view(S.lvl.st); }; else view(L.st);
   if (L.bad[0] !== lastBad) { lastBad = L.bad[0]; audio.oops(); stage.shake(); note('oops', L.bad[1], L.bad[2]); tools(K, me1); } if (L.nice[0] !== lastNice) { lastNice = L.nice[0]; audio.done(); note('hint', L.nice[1]); }
   if (L.won && !foot.querySelector('.good')) { body.classList.add('over'); keyer = null; audio.fanfare(); stage.confetti(); foot.querySelector('.tools')?.remove(); note('good', L.won, '', btn('Next', () => act({ t: 'next' }))); }
 }
@@ -116,7 +117,7 @@ function note(cls, msg, extra, next) { const foot = $('#deskfoot'); foot.querySe
 // Hints start vague, and get plainer each time she asks. In a jail break they are about whatever the two of them are stuck on right now.
 function tools(K, r) {
   const foot = $('#deskfoot'), L = S.lvl; foot.querySelector('.tools')?.remove(); const ask = () => { const list = K.hint ? K.hint(puzzle(S, solo).d, L0().st, r) : ['same', ...K.hints[r]], at = list[0], t = list.slice(1); if (hinted.at !== at) hinted = { at, n: 0 }; const words = t[Math.min(hinted.n, t.length - 1)], strip = $('#deskbody .says1'); if (strip) strip.replaceChildren(h('span', {}, h('b', {}, 'Biscuit whispers: '), words)); else note('hint', words); hinted.n++; act({ t: 'asked' }); b.textContent = hinted.n < t.length ? 'Give me a bigger hint' : 'Say that again'; }, L0 = () => S.lvl, b = btn(hinted.n ? 'Another hint' : 'Give me a hint', ask, 'linkish');
-  foot.append(h('div', { class: 'row tools' }, b, ['dress', 'keypad', 'song', 'maze', 'lights', 'bunks', 'lock'].includes(window.__duo.kind) ? btn('Start again', () => act({ t: 'again' }), 'linkish') : null, L.miss >= 4 || L.asked >= 6 ? btn('This one is too hard. Skip it', () => act({ t: 'skip' }), 'linkish') : null));
+  foot.append(h('div', { class: 'row tools' }, b, ['dress', 'keypad', 'song', 'maze', 'lights', 'bunks', 'lock', 'cross'].includes(window.__duo.kind) ? btn('Start again', () => act({ t: 'again' }), 'linkish') : null, L.miss >= 4 || L.asked >= 6 ? btn('This one is too hard. Skip it', () => act({ t: 'skip' }), 'linkish') : null));
 }
 function hud(b) { const x = $('#hud'), L = S.lvl, rs = b.rounds; x.hidden = !rs && !!puzzle(S, solo).K.free; const drops = puzzle(S, solo).K.free ? '' : h('div', { class: 'water', role: 'img', 'aria-label': `Water: ${L.air} of ${AIR}` }, h('b', {}, 'Water'), Array.from({ length: AIR }, (_, i) => h('i', { class: i < L.air ? '' : 'dry' }))); const left = rs ? rs.length - L.round - (L.won ? 1 : 0) : 0; x.replaceChildren(rs ? h('div', { class: 'theirs' }, h('b', {}, b.foeName || WHO[b.npc] || b.title), h('span', { class: 'bar' }, h('i', { style: `width:${(100 * left) / rs.length}%` })), h('em', {}, left ? `${left} to go` : 'Beaten!')) : '', drops); }
 function swap() { const other = 1 - seat; show(panel('small', h('h1', {}, 'Swap seats'), h('p', {}, `Pass the computer over. Next up is ${roomOf(roleOf(S, other))}. No peeking!`), h('div', { class: 'row mid' }, first(btn('I am ready', () => { hide(); seat = other; WHO.me = me().name; draw(true); })))), { cls: 'solid' }); }

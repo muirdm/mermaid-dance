@@ -105,6 +105,8 @@ Two players each see half of every puzzle. There is still no server: the two bro
 | --- | --- |
 | `submarine/voyage.js` | The story and all the puzzles, in order |
 | `submarine/kinds.js` | The kinds of two-player puzzle. `a` is the engine room and `b` is the map room |
+| `submarine/more.js` | More kinds, each with its own way of telling each other things: noises, drawings, nods, no numbers. No kind may come up twice on the voyage, and the tests check that |
+| `submarine/escape.js` | The three rooms of the jail break |
 | `submarine/rules.js` | What happens next. No screen and no network, so the tests can play the whole voyage |
 | `submarine/link.js` | Secret words, letting a friend in, reconnecting, and the microphone |
 | `submarine/main.js` | Everything on the screen |

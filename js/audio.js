@@ -61,3 +61,17 @@ export function speak(text, who) {
 export const hush = () => window.speechSynthesis && speechSynthesis.cancel();
 // One note, for puzzles with tunes in them.
 export const note = (m, at = 0, len = 0.4) => { busy.tune = Math.max(busy.tune, performance.now() + (at + len + 2.5) * 1000); tone(m, { at, len, vol: 0.22, type: 'triangle' }); };
+// Ten silly noises, for two people to do for each other out loud.
+const SILLY = [
+  () => { tone(45, { len: 0.2, vol: 0.34, type: 'triangle', slide: 19 }); [0.18, 0.34, 0.48, 0.6].forEach((at, i) => tone(62 - i, { at, len: 0.13, vol: 0.24 - i * 0.05, type: 'triangle', slide: i % 2 ? 5 : -7 })); },
+  () => [0, 0.4].forEach((at) => { tone(50, { at, len: 0.3, vol: 0.16, type: 'square' }); tone(54, { at, len: 0.3, vol: 0.13, type: 'square' }); }),
+  () => [0, 0.42, 0.84].forEach((at) => tone(58, { at, len: 0.4, vol: 0.2, type: 'sine', slide: 24 })),
+  () => Array.from({ length: 13 }, (_, i) => tone(46 + (i % 3) * 3, { at: i * 0.085, len: 0.09, vol: 0.26, type: 'sawtooth', slide: i % 2 ? 9 : -4 })),
+  () => { tone(79, { len: 0.28, vol: 0.24 }); tone(75, { at: 0.34, len: 0.45, vol: 0.24 }); },
+  () => Array.from({ length: 20 }, (_, i) => tone(36 - i * 0.35, { at: i * 0.045, len: 0.055, vol: 0.3 - i * 0.008, type: 'square', slide: -3 })),
+  () => { tone(64, { len: 0.9, vol: 0.1, type: 'sawtooth', slide: 17 }); tone(64.4, { len: 0.9, vol: 0.09, type: 'square', slide: 16 }); },
+  () => [0, 0.2, 0.4].forEach((at) => tone(80, { at, len: 0.08, vol: 0.3, slide: 14 })),
+  () => { tone(98, { len: 1.1, vol: 0.18, slide: -36 }); tone(34, { at: 1.12, len: 0.4, vol: 0.5, type: 'triangle', slide: -8 }); },
+  () => Array.from({ length: 6 }, (_, i) => tone(i % 2 ? 84 : 91, { at: i * 0.24, len: 0.05, vol: 0.26, type: 'square' })),
+];
+export const silly = (k) => { busy.tune = Math.max(busy.tune, performance.now() + 2600); SILLY[k]?.(); };

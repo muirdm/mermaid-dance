@@ -3,7 +3,7 @@
 import { draw } from '../js/kit.js';
 import { KINDS } from './kinds.js';
 import { VOYAGE } from './voyage.js';
-export const AIR = 3;
+export const AIR = 3, BOOK = 2; // BOOK goes up whenever the voyage changes, so that nobody carries on from a place that has moved
 const QUIET = ['scene', 'cast', 'fx', 'crowd'];
 export const beatAt = (S) => VOYAGE[S.ch]?.beats[S.i];
 export const roundOf = (S) => { const b = beatAt(S); return b.rounds ? b.rounds[S.lvl.round] : b; };
@@ -11,7 +11,7 @@ export const roundOf = (S) => { const b = beatAt(S); return b.rounds ? b.rounds[
 export const roleOf = (S, seat) => ((VOYAGE[S.ch].beats.slice(0, S.i).filter((b) => b.t === 'level').length + S.lvl.round + seat) % 2 ? 'b' : 'a');
 const cache = {};
 export function puzzle(S, solo) { const src = roundOf(S), K = KINDS[src.kind || beatAt(S).kind], id = `${S.ch}|${S.i}|${S.lvl.round}|${S.lvl.seed}|${!!solo}`; if (cache.id !== id) { cache.id = id; cache.d = { ...draw({ make: (r) => K.make(r, src.lv || 1, src) }, S.lvl.seed, K), solo: !!solo }; cache.K = K; } return cache; }
-export const begin = (ch = 0, i = 0) => land({ v: 1, key: 1, ch, i, q: [], fx: [0, []], lvl: null, done: false, card: false });
+export const begin = (ch = 0, i = 0) => land({ book: BOOK, v: 1, key: 1, ch, i, q: [], fx: [0, []], lvl: null, done: false, card: false });
 function setup(S, round = 0, air = AIR) { S.lvl = { round, seed: Math.floor(Math.random() * 1e6), st: null, air, miss: 0, asked: 0, bad: [0, '', ''], nice: [0, ''], won: null }; S.lvl.st = puzzle(S).K.init(puzzle(S).d); }
 // Skip along to the next thing that somebody has to look at.
 function land(S) { S.key++; S.ready = null; const names = []; S.lvl = null; if (S.q.length) return S; let b; while ((b = beatAt(S)) && QUIET.includes(b.t)) { if (b.t === 'fx') names.push(b.name); S.i++; } if (names.length) S.fx = [S.fx[0] + 1, names]; if (!b) { S.card = true; return S; } if (b.t === 'end') { S.done = true; S.card = true; return S; } if (b.t === 'level') setup(S); return S; }
