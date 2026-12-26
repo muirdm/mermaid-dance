@@ -5,6 +5,7 @@ import { build2 } from './jelly.js';
 import { build3 } from './rush.js';
 import { build4 } from './unlit.js';
 import { build5 } from './pipes.js';
+import { build6 } from './othersea.js';
 import { cove } from './cove.js';
 import { pad, on as thumb, thumbs, touching, lift } from './touch.js';
 import { Stage } from './draw.js';
@@ -12,6 +13,7 @@ import { pictures, mermaid } from './art.js';
 import { THINGS, SLOTS } from '../js/wardrobe.js';
 import { HAIRSTYLES, PATTERNS, FINS } from '../js/rig.js';
 import { play } from './sfx.js';
+import { creature } from '../js/creatures.js';
 import { save, persist } from '../js/store.js';
 import { $, h, btn, panel, first, sounds, maker, playBtn, corners, portrait, chaptersBtn } from '../js/ui.js';
 import { go as travel } from '../js/boot.js';
@@ -23,7 +25,7 @@ const KEY = 'mermaid-action/v1', fresh = () => ({ v: 1, shells: 0, pearls: {}, c
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
 prog.own = [...new Set([...prog.own, ...(prog.hats || [])])]; delete prog.hats; delete prog.wear;
 const PERK = { bucket: { magnet: 150 }, crabhat: { hearts: FEEL.hearts + 1 }, cat: { clip: FEEL.bubbles + 1 }, bunny: { bouncy: 1.17 }, fox: { reach: FEEL.spinR + 22 } };
-const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), host = $('#stage'), upright = () => innerHeight > innerWidth, LEVELS = { cove: cove(upright()), '1-1': build(), '2-1': build2(), '3-1': build3(), '4-1': build4(), '5-1': build5() };
+const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), host = $('#stage'), upright = () => innerHeight > innerWidth, LEVELS = { cove: cove(upright()), '1-1': build(), '2-1': build2(), '3-1': build3(), '4-1': build4(), '5-1': build5(), '6-1': build6() };
 let level = LEVELS.cove;
 let w = null, mode = 'load', onEsc = null, clock = 0, left = 0, last = 0, clinks = 0, drawn = '';
 
@@ -52,10 +54,10 @@ let trip = {}, fight = {}, still = 0;
 
 function start(from = null) {
   trip = { whole: !from, hurt: false, beat: 0, row: 0, heads: 0, boings: 0 }; fight = {}; still = 0;
-  w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.size(); stage.follow(w, p, 0, true); music.at(+level.id[0] > 1 ? `play${level.id[0]}` : 'play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
+  w = new World(level, { seed: 1 + Math.floor(Math.random() * 1e9), players: [player()], from, got: { pearls: prog.pearls[level.id] || [], chests: prog.chests } }); stage.chunks.clear(); stage.bits = []; stage.words = []; stage.says = []; stage.shake = 0; clock = 0; clinks = 0; drawn = ''; const p = me(); stage.pal = { x: p.x - 60, y: p.y - 100, face: 1 }; stage.cam.ly = p.y; stage.home = level.home || null; stage.full = !!prog.won['6-1']; stage.size(); stage.follow(w, p, 0, true); music.at(+level.id[0] > 1 ? `play${level.id[0]}` : 'play'); host.dataset.level = level.id; host.classList.toggle('home', inCove()); redress();
 }
 const inCove = () => level.id === 'cove', lastClam = (id) => { const c = LEVELS[id].clams.at(-1); return { x: c.x, y: c.y }; };
-const TRIPS = [{ id: '1-1', name: 'Low Tide', pic: 'boat0', boss: 'Claude', face: 'claudehappy', open: () => true }, { id: '2-1', name: 'The Jellyworks', pic: 'jars', boss: 'Gary', face: 'garyhappy', open: () => !!prog.won['1-1'] }, { id: '3-1', name: 'Rush Hour', pic: 'cab', boss: 'The 8:15', face: 'eelhappy', open: () => !!prog.won['2-1'] }, { id: '4-1', name: 'The Unlit Bit', pic: 'lamp1', boss: 'Bernard', face: 'bernhappy', open: () => !!prog.won['3-1'] }, { id: '5-1', name: 'The Pipes', pic: 'gauge', boss: 'Hairold', face: 'hairhappy', open: () => !!prog.won['4-1'] }];
+const TRIPS = [{ id: '1-1', name: 'Low Tide', pic: 'boat0', boss: 'Claude', face: 'claudehappy', open: () => true }, { id: '2-1', name: 'The Jellyworks', pic: 'jars', boss: 'Gary', face: 'garyhappy', open: () => !!prog.won['1-1'] }, { id: '3-1', name: 'Rush Hour', pic: 'cab', boss: 'The 8:15', face: 'eelhappy', open: () => !!prog.won['2-1'] }, { id: '4-1', name: 'The Unlit Bit', pic: 'lamp1', boss: 'Bernard', face: 'bernhappy', open: () => !!prog.won['3-1'] }, { id: '5-1', name: 'The Pipes', pic: 'gauge', boss: 'Hairold', face: 'hairhappy', open: () => !!prog.won['4-1'] }, { id: '6-1', name: 'The Other Sea', pic: 'bell', boss: 'The Undertow', face: 'underhappy', open: () => !!prog.won['5-1'] }];
 // What the one at the end says: when she walks in, how it is beaten, and what he remembers afterward.
 const BOSS = {
   claude: { hello: 'WHO is standing on my lawn?', stuck: 'He is stuck! Spin, or jump on his head!', hard: 'His boat is too hard! Wait until he gets stuck.', cracks: ['My window!', 'My ROOF!'], name: 'Claude, who lives here', bye: ['A teacup! It has a HANDLE.', 'Your sea? I heard the plug go. Somebody was knocking on it first. From underneath.'], after: 'Claude waves with both claws until you are out of sight.' },
@@ -63,6 +65,7 @@ const BOSS = {
   eel: { hello: 'I am LATE. Off the tracks!', stuck: 'He is out of breath! Now!', hard: 'You cannot stop a train like that! Wait until he stops by himself.', cracks: ['My TIMETABLE!', 'Now I am late for being late!'], name: 'The 8:15', bye: ['I stopped. I have never stopped before. It is lovely.', 'Something is knocking under the last station. There is nothing under the last station.'], after: 'The 8:15 now leaves whenever everybody is ready.' },
   angler: { hello: 'It is DARK. I need ALL the lights.', stuck: 'He has the hiccups! Now!', hard: 'He is too scared to notice. He only wants light.', cracks: ['That was my favorite one!', 'I am not scared. YOU are scared.'], name: 'Bernard, who is afraid of the dark', bye: ['Oh. It is not so dark when everybody sits close together.', 'The knocking? I thought that was my tummy. It comes from the Pipes.'], after: 'Bernard has a night light now. It is very small, and it is enough.' },
   hair: { hello: 'I am not a monster. I am mostly hair.', stuck: 'He is out! Quick, untangle him!', hard: 'You cannot untangle him in there!', cracks: ['My good side!', 'Not the CONDITIONER!'], name: 'Hairold, who blocks the drain', bye: ['Nobody has ever brushed me before. It is lovely.', 'I was only holding the door shut. Something under there knocks and knocks. I suppose it is open now. Sorry.'], after: 'Hairold has been brushed. He looks twenty years younger, which is still very old.' },
+  under: { hello: 'OUT! Everything goes OUT!', stuck: 'It swallowed the plug! Now!', hard: 'It is only water. It needs something to choke on.', cracks: ['I only know OUT!', 'Who will turn me AROUND?'], name: 'The Undertow', bye: ['Out... and in. Out, and IN. Oh! So that is how it goes.', 'Thank you. I had forgotten the other half.'], after: '' },
 };
 const theBoss = () => BOSS[level.boss?.kind || 'claude'], nextTrip = () => TRIPS.find((t) => t.open() && !prog.won[t.id]) || null;
 // Go somewhere: a level, or a spot in this one. With a quick fade, so that nobody gets dizzy.
@@ -85,9 +88,16 @@ function pause() {
   show([panel('', h('h1', {}, 'Paused'), h('div', { class: 'row', style: 'margin-bottom:18px' }, playBtn(resume), btn('Back to the last clam', () => { resume(); w.back(me()); }, 'go soft'), chaptersBtn(() => chapters(pause))), controls()), ...corners(toCove, () => settings(pause))], { esc: resume });
 }
 // Every level, and whoever lives at the end of it. She can go back to anywhere she has already finished.
+// A little portrait of whoever is at the end: a body, a face, and where the face goes (as parts of the body).
+const MUGS = { garyhappy: ['gary', 0.5, 0.45, 0.62], eelhappy: ['eelhead', 0.6, 0.5, 0.5], bernhappy: ['bern', 0.4, 0.46, 0.62], hairhappy: ['hairold', 0.5, 0.48, 0.66], underhappy: [null, 0.5, 0.52, 0.72] };
+function mug(face, size) {
+  const m = MUGS[face], P = stage.pics; if (!m) return icon(face, size); const c = h('canvas', { width: size * 2, height: size * 2, style: `width:${size}px;height:${size}px`, 'aria-hidden': 'true' }), g = c.getContext('2d'), S = size * 2, [body, fx, fy, fw] = m, f = P[face], b = body && P[body]; let x = 0, y = 0, w1 = S, h1 = S;
+  if (b) { const k = Math.min(S / b.w, S / b.h); w1 = b.w * k; h1 = b.h * k; x = (S - w1) / 2; y = (S - h1) / 2; g.drawImage(b.c, x, y, w1, h1); } else { g.fillStyle = '#fff'; g.beginPath(); g.arc(S / 2, S / 2, S * 0.48, 0, 7); g.fill(); g.fillStyle = '#4a9fdc'; g.beginPath(); g.arc(S / 2, S / 2, S * 0.44, 0, 7); g.fill(); g.strokeStyle = '#bfeaf8'; g.lineWidth = S * 0.045; g.lineCap = 'round'; g.beginPath(); for (let q = 0; q < 40; q++) { const r = S * (0.4 - q * 0.004), a = q * 0.14; g.lineTo(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r); } g.stroke(); }
+  const fw1 = w1 * fw, fh = (fw1 * f.h) / f.w; g.drawImage(f.c, x + w1 * fx - fw1 / 2, y + h1 * fy - fh / 2, fw1, fh); return c;
+}
 function chapters(back) {
-  mode = 'pause'; const go = (label, pic, fn, off) => h('button', { class: 'go soft spot1', type: 'button', disabled: off, 'aria-label': label, title: off ? 'Not yet' : label, onclick: () => { audio.wake(); fn(); } }, icon(pic, 46), h('span', {}, label));
-  show([panel('wide', h('h1', {}, 'Chapters'), h('ul', { class: 'trips' }, TRIPS.map((t) => h('li', {}, h('b', {}, t.name), go('From the start', t.pic, () => enter(t.id), !t.open()), go(t.boss, t.face, () => enter(t.id, lastClam(t.id)), !prog.won[t.id]), h('span', { class: 'seen' }, icon('pearl', 26), `${(prog.pearls[t.id] || []).length} of ${LEVELS[t.id].pearls}`, prog.best[t.id] ? h('em', {}, `Best time: ${Math.floor(prog.best[t.id] / 60)}:${String(prog.best[t.id] % 60).padStart(2, '0')}`) : null)))), h('div', { class: 'row' }, btn('Back', back, 'linkish'))), ...corners(toCove, () => settings(() => chapters(back)))], { esc: back });
+  mode = 'pause'; const go = (label, pic, fn, off) => h('button', { class: 'go soft spot1', type: 'button', disabled: off, 'aria-label': label, title: off ? 'Not yet' : label, onclick: () => { audio.wake(); fn(); } }, MUGS[pic] ? mug(pic, 42) : icon(pic, 42), h('span', {}, label));
+  show([panel('wide', h('h1', {}, 'Chapters'), h('ul', { class: 'trips' }, TRIPS.map((t) => h('li', {}, h('b', {}, t.name), go('Start', t.pic, () => enter(t.id), !t.open()), go(t.boss, t.face, () => enter(t.id, lastClam(t.id)), !prog.won[t.id]), h('span', { class: 'seen' }, icon('pearl', 26), `${(prog.pearls[t.id] || []).length} / ${LEVELS[t.id].pearls}`, prog.best[t.id] ? h('em', {}, `${Math.floor(prog.best[t.id] / 60)}:${String(prog.best[t.id] % 60).padStart(2, '0')}`) : null)))), h('div', { class: 'row' }, btn('Back', back, 'linkish'))), ...corners(toCove, () => settings(() => chapters(back)))], { esc: back });
 }
 // Sound for everybody, and a few things for parents. One code carries the progress in every game.
 const PRE = 'mermaid-', packed = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(PRE)).map((k) => [k, localStorage.getItem(k)])))))), unpack = (t) => { const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)))), all = Object.entries(d); if (!all.length || all.some(([k, v]) => !k.startsWith(PRE) || typeof v !== 'string' || typeof JSON.parse(v) !== 'object')) throw 0; return all; };
@@ -96,8 +106,13 @@ function settings(done) {
   const usual = () => row.replaceChildren(btn('Show save code', () => { box.value = packed(); box.select(); }, 'pill'), btn('Load save code', () => { let all; try { all = unpack(box.value); } catch { return toast('That is not a save code. Copy the whole thing and try again.'); } row.replaceChildren(h('b', {}, 'This replaces the progress in every game here.'), btn('Yes, replace it', () => { all.forEach(([k, v]) => localStorage.setItem(k, v)); location.reload(); }), btn('Keep mine', usual, 'go soft')); }, 'pill')); usual();
   show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), p('There are no accounts, no ads, and no chat. Progress is saved only in this browser. The game for two is the only one that connects to anybody, and only to a friend you invite.'), p('Each game has its own page like this one, with what it teaches and how she is doing.'), h('h2', {}, 'Move all progress to another device'), p('Copy the save code here, then paste it into the same box on the other device.'), box, row, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done });
 }
+// Who pulled the plug?
+function finale(p, n) {
+  audio.fanfare(); const who = (k, text, cls = '') => h('figure', { class: cls }, creature(k), h('figcaption', {}, text));
+  show(panel('finale', h('h1', {}, 'The tide is coming in!'), h('p', {}, 'Nobody pulled the plug. The door was stuck, and the Low Queen only wanted somebody to open it. Now the two seas take turns again.'), h('div', { class: 'folk' }, who('queen', 'Your turn! I am going to have a nap.', 'over'), who('kevin', 'So it was NOT me? It was not me!'), who('norman', 'Up.', 'up1'), who('otto', 'I may stop waving now.')), h('p', { class: 'tally1' }, `Pearls: ${n} of ${level.pearls}. Time: ${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`), h('div', { class: 'row mid' }, first(btn('Home', toCove)), btn('Play again', () => enter('6-1'), 'go soft'))), { esc: toCove });
+}
 function finish() {
-  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (trip.whole && id === '1-1') { if (clock < 240) count('fast'); if (!trip.hurt) count('unhurt'); if (!trip.beat) count('gentle'); if (p.shells >= 150) count('rich'); if (p.shells < 20) count('poor'); } if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); keep(); mode = 'end'; stats.hidden = true;
+  const p = me(), id = level.id, n = (prog.pearls[id] || []).length; prog.shells += p.shells; prog.won[id] = true; if (trip.whole && id === '1-1') { if (clock < 240) count('fast'); if (!trip.hurt) count('unhurt'); if (!trip.beat) count('gentle'); if (p.shells >= 150) count('rich'); if (p.shells < 20) count('poor'); } if (!prog.best[id] || clock < prog.best[id]) prog.best[id] = Math.round(clock); keep(); mode = 'end'; stats.hidden = true; if (id === '6-1') return finale(p, n);
   show(panel('small', h('h1', {}, `You got past ${level.name.replace('The', 'the')}!`), h('p', {}, theBoss().after), h('ul', { class: 'tally' }, h('li', {}, `Pearls: ${n} of ${level.pearls}`), h('li', {}, `Shells: ${p.shells}`), h('li', {}, `Time: ${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`)),
     h('div', { class: 'row mid' }, nextTrip() ? first(btn(nextTrip().name, () => enter(nextTrip().id))) : null, nextTrip() ? btn('Home', toCove, 'go soft') : first(btn('Home', toCove)), btn('Play again', () => enter(id), 'go soft'))), { esc: toCove });
 }
@@ -175,6 +190,8 @@ function react(e) {
     case 'lamp': if (e.on) s.burst(e.x, e.y, 9, { c: ['#ffe27a', '#fff6d0'], s: 200, z: 6 }); break; case 'spark': s.burst(e.x, e.y, 16, { c: ['#ffe27a', '#fff'], s: 300, z: 7 }); break; case 'mirror': s.burst(e.x, e.y, 6, { c: '#bfeef5', s: 160, z: 5 }); break;
     case 'bloom': s.burst(e.x, e.y, 30, { c: ['#ff9fd0', '#ffd45e', '#fff'], s: 420, z: 8 }); s.word(e.x, e.y - 60, 'Good morning!', '#ffe9a8'); break;
     case 'flop': s.shake = 9; s.burst(e.x, e.y, 14, { c: ['#9fd8d2', '#6276d6'], s: 320, a: -1.57, w: 2.8, z: 8 }); break; case 'gasp': s.word(e.x, e.y - 90, '!', '#ffe9a8'); break; case 'chomp': s.shake = 7; s.burst(e.x, e.y, 16, { c: ['#ffe27a', '#fff6d0'], s: 380, z: 7 }); s.word(e.x, e.y - 80, e.full < e.need ? 'One more...' : 'GULP!', '#ffe9a8'); break; case 'hic': s.word(e.x, e.y - 40, 'hic!', '#ffe9a8'); stuck(); break;
+    case 'flip': s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 14, { c: ['#ffe27a', '#ff9fd0', '#a9e6ff'], s: 300, g: 0, z: 7 }); break; case 'ding': s.burst(e.x, e.y, 8, { c: GOLD, s: 200, z: 6 }); break; case 'tock': s.word(e.x, e.y - 50, 'tock', '#cfd6e4'); break;
+    case 'plugged': s.shake = 14; s.burst(e.x, e.y, 26, { c: ['#4a9fdc', '#d6f1fb'], s: 480, z: 9 }); s.word(e.x, e.y - 130, 'GLUG!', '#ffe9a8'); stuck(); break;
     case 'slurp': s.burst(e.x, e.y - 60, 8, { c: '#fff', s: 160, z: 6 }); break; case 'spat': s.shake = Math.max(s.shake, 7); s.burst(e.x, e.y, 18, { c: ['#fff', '#cdeee6'], s: 420, z: 9 }); break;
     case 'duck': stage.quack = { x: e.x, y: e.y, up: e.up, t: 0 }; s.word(e.x, e.y + (e.up ? 170 : -150), 'Quack!', '#ffe9a8'); break; case 'stuckin': s.word(e.x, e.y + (w.boss?.up ? 240 : -230), 'Stuck!', '#ffe9a8'); stuck(); break;
     case 'plunk': s.shake = 5; s.burst(e.x, e.y, 14, { c: ['#ff7ab0', '#ffd6e6'], s: 300, a: -1.57, w: 2, z: 8 }); s.word(e.x, e.y - 60, e.n < e.want ? `${e.want - e.n} more?` : e.n === e.want ? 'Heavy!' : 'HEAVIER!', '#ffe9a8'); break;
@@ -207,7 +224,7 @@ function frame(now) {
     for (const e of w.events.splice(0)) react(e); if (mode !== 'play') return;
   }
   const k = mode === 'play' ? left / DT : 1, all = movers(), real = all.map((o) => [o.x, o.y]); for (const o of all) if (o.px !== undefined && Math.hypot(o.x - o.px, o.y - o.py) < 60) { o.x = o.px + (o.x - o.px) * k; o.y = o.py + (o.y - o.py) * k; }
-  const p = me(), b = stage.pal; const still = mode === 'pause' || mode === 'things'; if (!still) { const big = level.big || 1, tx = p.x - p.face * 66 * big, ty = p.y - (p.wet ? 74 : 104) * big + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
+  const p = me(), b = stage.pal; const still = mode === 'pause' || mode === 'things'; if (!still) { const big = level.big || 1, tx = p.x - p.face * 66 * big, ty = (w.upside ? w.H * 48 - p.y + 208 * big : p.y) - (p.wet ? 74 : 104) * big + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
   stage.draw(w, p, still ? 0 : dt); all.forEach((o, i) => { [o.x, o.y] = real[i]; }); if (mode === 'play') numbers(); rest(p, mode === 'play' ? dt : 0);
 }
 // When she has been standing still for half a minute, her tail starts to dance. Somebody may be watching.
