@@ -185,7 +185,7 @@ const DANCE = [1, (t) => { const o = Merfolk.prototype.pose.call({ mode: 'dance'
 const MOOD = { dance: 'happy', hurt: 'oh', float: 'oh', cheer: 'happy', spin: 'happy', up: 'happy' };
 export const HER = 0.335; // how big she is drawn: pixels in the world for each unit of the puppet
 export async function mermaid(look, k) {
-  const out = {}, rig = new Merfolk(playerLook(look)), jobs = []; rig.phase = 1.2; rig.svg.setAttribute('viewBox', '-200 -420 400 540'); const W = 400 * HER * k, H = 540 * HER * k; rig.svg.setAttribute('width', W); rig.svg.setAttribute('height', H); rig.p.shadow.remove(); rig.p.shadow = { setAttribute() {} };
+  const out = {}, rig = new Merfolk(playerLook(look)), jobs = []; rig.phase = 1.2; rig.awake = true; rig.svg.setAttribute('viewBox', '-200 -420 400 540'); const W = 400 * HER * k, H = 540 * HER * k; rig.svg.setAttribute('width', W); rig.svg.setAttribute('height', H); rig.p.shadow.remove(); rig.p.shadow = { setAttribute() {} };
   // Her head is bigger here, and so is her hair. Wings and tails go in front of it, and grow along, or nobody would ever see them.
   rig.p.back.before(rig.p.hb);
   // look the way she is going

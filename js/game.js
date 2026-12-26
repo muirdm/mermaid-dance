@@ -17,6 +17,8 @@ export function learnedAt(ch, i) {
 const after = (a, b) => a.ch > b.ch || (a.ch === b.ch && a.i > b.i);
 function setLearned(L) { state.learned = L; kb.setLearned(L); stage.lightPearls(L); }
 
+// The letters she met last get the most practice, everywhere in the story.
+const newest = () => [...state.learned].filter((k) => /^[a-z]$/.test(k)).slice(-4);
 const play = {
   async scene(b) { stage.uncrowd(); stage.setScene(b.bg); stage.setCast(b.cast); },
   async cast(b) { stage.setCast(b.cast); },
@@ -28,7 +30,7 @@ const play = {
     const o = b.opts[k]; await play.say({ who: 'me', text: o.line }); for (const [who, text] of o.re) await play.say({ who, text });
   },
   async lesson(b) {
-    const L = LESSON[b.id], before = new Set(state.learned), missed = {}; let total = 0;
+    const L = LESSON[b.id], before = new Set(state.learned), missed = {}, seen = {};
     kb.setLearned(new Set([...before, ...L.keys])); if (L.shift) state.learned = new Set([...before, 'Shift']);
     const steps = buildLesson(L, before, { short: save.pace === 'short', weak: weakness });
     stage.hush(); stage.mode('working'); let bonus = 0; // clear the bubble, or it flashes back when the typing ends
@@ -37,16 +39,16 @@ const play = {
       if (!isB) stage.tokens('job', b.icon, s.words.length);
       const title = s.find ? `Find ${s.find.toUpperCase()}` : isB ? 'Pop the bubbles' : 'Now type these';
       const r = await typeLine(text, { mode: isB ? 'bubbles' : 'line', title, note: s.find ? '' : s.tip, onChar: isB ? (n, c) => popBubble(c) : wordTick(s.words) });
-      total += text.length; for (const k in r.missed) missed[k] = (missed[k] || 0) + r.missed[k];
+      for (const c of text) seen[c] = (seen[c] || 0) + 1; for (const k in r.missed) missed[k] = (missed[k] || 0) + r.missed[k];
       audio.done(); await sleep(isB ? 380 : 750); stage.tokens('', '', 0);
-      // Too many slips on the new keys? Quietly add a gentle extra row.
-      if (i === steps.length - 1 && !L.shift && !L.punct && bonus < 2) { const slips = L.keys.reduce((a, k) => a + (missed[k] || 0), 0); if (slips > 5) { L.keys.forEach((k) => (missed[k] = 0)); steps.push(bonusRow(L.keys)); bonus++; } }
+      // The lesson is over when her fingers know the new letters: often enough, and nearly always right. Until then there is a little more of the hardest one.
+      if (i === steps.length - 1 && !L.shift && !L.punct && bonus < (save.pace === 'short' ? 2 : 5)) { const often = save.pace === 'short' ? 7 : 14, slip = (k) => (missed[k] || 0) / Math.max(1, seen[k] || 0), hard = L.keys.filter((k) => (seen[k] || 0) < often || slip(k) > 0.15).sort((a, c) => slip(c) - slip(a))[0]; if (hard) { missed[hard] = (missed[hard] || 0) * 0.5; steps.push(bonusRow(hard, new Set([...before, ...L.keys]), bonus)); bonus++; } }
     }
     stage.mode('working', false); setLearned(new Set([...before, ...L.keys]));
     L.keys.forEach((k, i) => setTimeout(() => { stage.wakePearl(k); audio.shimmer(); }, i * 350)); await sleep(500 + L.keys.length * 350);
   },
   async drill(b) {
-    const words = b.words || pickWords(state.learned, save.pace === 'short' ? Math.max(4, b.count - 2) : b.count, { weak: weakness });
+    const words = b.words || pickWords(state.learned, save.pace === 'short' ? Math.max(4, b.count - 2) : b.count + 2, { weak: weakness, focus: newest() });
     stage.hush(); stage.mode('working'); const swim = b.skin === 'swim';
     if (swim) { stage.mode('swimming'); stage.player.setMode('swim'); stage.panTo(0); }
     stage.tokens(swim ? 'pips' : b.skin, b.icon, words.length); const tick = wordTick(words, (i) => { if (swim) stage.panTo((i + 1) / words.length); if (b.skin === 'rocks') audio.boom(); });

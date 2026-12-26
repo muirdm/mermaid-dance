@@ -9,6 +9,7 @@ import { build4 } from './unlit.js';
 import { build5 } from './pipes.js';
 import { build6 } from './othersea.js';
 import { cove } from './cove.js';
+import { young, setYoung, GAMES, has, tell } from '../js/young.js';
 import { pad, on as thumb, thumbs, touching, lift } from './touch.js';
 import { Stage } from './draw.js';
 import { pictures, mermaid } from './art.js';
@@ -28,7 +29,8 @@ const KEY = 'mermaid-action/v1', fresh = () => ({ v: 1, shells: 0, pearls: {}, c
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
 prog.own = [...new Set([...prog.own, ...(prog.hats || [])])]; delete prog.hats; delete prog.wear;
 const PERK = { bucket: { magnet: 150 }, crabhat: { hearts: FEEL.hearts + 1 }, cat: { clip: FEEL.bubbles + 1 }, bunny: { bouncy: 1.17 }, fox: { reach: FEEL.spinR + 22 } };
-const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), host = $('#stage'), upright = () => innerHeight > innerWidth, LEVELS = { cove: cove(upright()), '1-1': build(), '2-1': build2(), '3-1': build3(), '4-1': build4(), '5-1': build5(), '6-1': build6() };
+const doors = young() ? has : null; let asked = null;
+const ov = $('#overlay'), stats = $('#stats'), foe = $('#foe'), stage = new Stage($('#world')), host = $('#stage'), upright = () => innerHeight > innerWidth, LEVELS = { cove: cove(upright(), doors), '1-1': build(), '2-1': build2(), '3-1': build3(), '4-1': build4(), '5-1': build5(), '6-1': build6() };
 let level = LEVELS.cove;
 let w = null, mode = 'load', onEsc = null, clock = 0, left = 0, last = 0, clinks = 0, drawn = '';
 
@@ -125,7 +127,7 @@ const PRE = 'mermaid-', packed = () => btoa(String.fromCharCode(...new TextEncod
 function settings(done) {
   mode = 'pause'; const box = h('textarea', { 'aria-label': 'Save code', spellcheck: 'false' }), p = (t) => h('p', {}, t), row = h('div', { class: 'row', style: 'margin:8px 0 6px' });
   const usual = () => row.replaceChildren(btn('Show save code', () => { box.value = packed(); box.select(); }, 'pill'), btn('Load save code', () => { let all; try { all = unpack(box.value); } catch { return toast('That is not a save code. Copy the whole thing and try again.'); } row.replaceChildren(h('b', {}, 'This replaces the progress in every game here.'), btn('Yes, replace it', () => { all.forEach(([k, v]) => localStorage.setItem(k, v)); location.reload(); }), btn('Keep mine', usual, 'go soft')); }, 'pill')); usual();
-  show(panel('', h('h1', {}, 'Settings'), sounds(), h('h2', {}, 'For parents'), p('There are no accounts, no ads, and no chat. Progress is saved only in this browser. Only the adventure and the game for two can connect to anybody, and only to a friend you invite and let in.'), p('Each game has its own page like this one, with what it teaches and how she is doing.'), h('h2', {}, 'Move all progress to another device'), p('Copy the save code here, then paste it into the same box on the other device.'), box, row, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done });
+  show(panel('', h('h1', {}, 'Settings'), h('h2', {}, 'Who is playing?'), h('div', { class: 'row' }, ...[['Big kid', false], ['Little kid', true]].map(([t, v]) => h('button', { class: 'pill', type: 'button', 'aria-pressed': String(young() === v), onclick: () => { if (young() !== v) { setYoung(v); location.reload(); } } }, t))), p('Little kid is for about five years old. Everything is read aloud, and nothing has to be read. Only this device changes.'), sounds(), h('h2', {}, 'For parents'), p('There are no accounts, no ads, and no chat. Progress is saved only in this browser. Only the adventure and the game for two can connect to anybody, and only to a friend you invite and let in.'), p('Each game has its own page like this one, with what it teaches and how she is doing.'), h('h2', {}, 'Move all progress to another device'), p('Copy the save code here, then paste it into the same box on the other device.'), box, row, h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done)))), { esc: done });
 }
 // What now? The host decides for everybody.
 const after1 = (id) => pals.guest ? h('div', {}, h('p', { class: 'ctr' }, `${pals.hostName} is choosing where to go next.`), h('div', { class: 'dots1' }, h('i'), h('i'), h('i')), h('div', { class: 'row mid' }, btn('Leave', toCove, 'linkish'))) : h('div', { class: 'row mid' }, id !== '6-1' && nextTrip() ? first(btn(nextTrip().name, () => enter(nextTrip().id))) : null, id !== '6-1' && nextTrip() ? btn('Home', toCove, 'go soft') : first(btn('Home', toCove)), btn('Play again', () => enter(id), 'go soft'));
@@ -155,7 +157,7 @@ let padWas = {};
 // A finger anywhere brings the thumb controls. Touching a door goes in, and so does clicking one.
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { fill(); thumbs(true); stage.pad = false; } }, true);
 // Is there a passage under this spot? Close by she swims in, and from further off she is simply there.
-function knock(cx, cy) { if (mode !== 'play' || w.over || !inCove()) return; const [x, y] = stage.under(cx, cy), hit = (q) => q.t === 'way' && Math.abs(q.x - x) < (q.gate ? 120 : 92) && y < q.y + 14 && y > q.y - (q.gate ? 292 : 182), o = w.things.find((q) => !q.gate && hit(q)) || w.things.find(hit); if (!o) return; audio.wake(); const p = me(); if (p.ground && Math.abs(p.y - o.y) < 8 && Math.abs(p.x - o.x) < 260) w.goIn(o); else pass(o.to); }
+function knock(cx, cy) { if (mode !== 'play' || w.over || !inCove()) return; const [x, y] = stage.under(cx, cy), hit = (q) => q.t === 'way' && Math.abs(q.x - x) < (q.gate ? 120 : 92) && y < q.y + 14 && y > q.y - (q.gate ? 292 : 182), o = w.things.find((q) => !q.gate && hit(q)) || w.things.find(hit); if (!o) return; audio.wake(); if (young() && asked !== o) { asked = o; w.asked = o; audio.pluck(); tell(GAMES[o.to] || 'The big adventure'); return; } const p = me(); if (p.ground && Math.abs(p.y - o.y) < 8 && Math.abs(p.x - o.x) < 260) w.goIn(o); else pass(o.to); }
 $('#world').addEventListener('click', (e) => knock(e.clientX, e.clientY));
 pad(host, (k) => { audio.wake(); if (mode === 'play') { tapped.add(k); } }, knock);
 function pads() {
@@ -256,7 +258,7 @@ let touched = 0; for (const e of ['pointerdown', 'pointermove', 'keydown', 'whee
 const pictures1 = (now) => { if (pals.live) return mode === 'film' ? 20 : 60; if (mode === 'film') return 2; if (mode === 'pause' || mode === 'things') return 4; if (stage.pad || held.size) touched = now; return inCove() && now - touched > 8000 ? 30 : 60; };
 function frame(now) {
   requestAnimationFrame(frame); if (!w || !stage.pics || now - last < 1000 / pictures1(now) - 4) return; let dt = last ? (now - last) / 1000 : 0; last = now; if (dt > 0.1) dt = 0.1; if (dt <= 0) return; const joy = pads();
-  stage.thumbs = touching(); stage.wide = !!w.locked; if (inCove() && mode === 'play' && level.tall !== upright()) { level = LEVELS.cove = cove(upright()); start(); } if (stage.size()) redress(); if (mode === 'play' && pictures1(now) === 60) pace(dt);
+  stage.thumbs = touching(); stage.wide = !!w.locked; if (inCove() && mode === 'play' && level.tall !== upright()) { level = LEVELS.cove = cove(upright(), doors); start(); } if (stage.size()) redress(); if (mode === 'play' && pictures1(now) === 60) pace(dt);
   if (running()) { const m = mode; advance(dt, joy); if (m === 'play' && mode !== 'play' && !pals.live) return; }
   const k = running() ? left / DT : 1, all = movers(), real = all.map((o) => [o.x, o.y]); for (const o of all) if (o.px !== undefined && Math.hypot(o.x - o.px, o.y - o.py) < 60) { o.x = o.px + (o.x - o.px) * k; o.y = o.py + (o.y - o.py) * k; }
   const p = me(), b = stage.pal; const still = (mode === 'pause' || mode === 'things') && !running(); stage.voices = pals.on && (stage.t * 60 | 0) % 6 === 0 ? pals.talking : stage.voices; if (!still) { const big = level.big || 1, tx = p.x - p.face * 66 * big, ty = (w.upside ? w.H * 48 - p.y + 208 * big : p.y) - (p.wet ? 74 : 104) * big + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }

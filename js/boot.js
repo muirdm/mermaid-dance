@@ -1,5 +1,6 @@
 // One address for everything. The main page is a cove she can walk about in, with a passage to each game. Going through one loads that game right here.
-import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE } from './shells.js';
+import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE, YOUNG } from './shells.js';
+import { young } from './young.js';
 import * as music from './music.js';
 import { keepWorn } from './ui.js';
 const KEY = 'mermaid-place';
@@ -13,12 +14,18 @@ const PLACES = {
   machine: { html: MACHINE, css: ['css/adventure.css', 'machine/machine.css'], quest: true, load: () => import('../machine/main.js'), title: 'The Machine Below' },
   play: { html: ACTION, css: ['css/adventure.css', 'action/action.css'], quest: true, load: () => import('../action/main.js'), title: 'Mermaid Dance' },
 };
+// The same doors, for somebody who does not read yet. A game that is not in here is not there for her at all.
+const FOR_YOUNG = {
+  math: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/math.js'), title: 'Mermaid Dance: counting' },
+  story: { html: STORY, css: ['css/adventure.css', 'story/story.css', 'young/young.css'], quest: true, load: () => import('../young/story.js'), title: 'Mermaid Dance: silly stories' },
+  play: PLACES.play,
+};
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
 const where = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
 const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = res; document.head.append(l); });
 
 async function open(place) {
-  if (!Object.hasOwn(PLACES, place)) place = 'play'; const p = PLACES[place]; document.title = p.title; if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.at(place); await p.load();
+  const all = young() ? FOR_YOUNG : PLACES; if (!Object.hasOwn(all, place)) place = 'play'; const p = all[place]; document.title = p.title; if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.at(place); await p.load();
 }
 // Each game keeps its own clocks and drawings running, so every trip starts with a clean page. Same address, though.
 export function go(place) { remember(place); history.pushState({ place }, ''); location.reload(); }

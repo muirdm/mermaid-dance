@@ -1,6 +1,6 @@
 // Run with: node test/story.test.mjs
 import { STORY, WHO, fill } from '../js/story.js';
-import { LESSON, LESSONS, allowed, WORDS, buildLesson, pickWords } from '../js/lessons.js';
+import { LESSON, LESSONS, allowed, WORDS, buildLesson, bonusRow, pickWords, LINES } from '../js/lessons.js';
 import { CREATURES, itemNames } from '../js/creatures.js';
 import { FOLK } from '../js/rig.js';
 import { SCENES } from '../js/scenes.js';
@@ -29,6 +29,8 @@ for (const ch of STORY) for (const [i, b] of ch.beats.entries()) {
   if (b.t === 'scene' && !SCENES[b.bg]) err(`${at} scene ${b.bg}`);
   if (b.cast) b.cast.forEach((w) => { if (!people.has(w) && !itemNames.includes(w)) err(`${at} cast ${w}`); });
 }
+// Every new letter comes up often enough in its own lesson.
+{ const had = new Set(); for (const l of LESSONS.slice(0, 13)) { for (let r = 0; r < 20; r++) { const n = {}; for (const st of buildLesson(l, had, {})) for (const t of st.words || [st.text]) for (const c of t) n[c] = (n[c] || 0) + 1; for (const k of l.keys) if (n[k] < 11) err(`${l.id}: only ${n[k]} times ${k}`); } l.keys.forEach((k) => had.add(k)); for (let i = 0; i < 6; i++) for (const k of l.keys) { const b = bonusRow(k, had, i); for (const c of (b.words || [b.text]).join('')) if (!had.has(c)) err(`extra ${k} needs ${c}`); } for (const t of LINES[l.id] || []) for (const c of t.replace(/ /g, '')) if (!had.has(c)) err(`${l.id}: "${t}" needs ${c}`); } }
 if (learned.size !== 31) err('not every key taught: ' + learned.size);
 const L2 = new Set(); for (const l of LESSONS.slice(0, 13)) { l.keys.forEach((k) => L2.add(k)); console.log(l.id.padEnd(4), WORDS.filter((w) => [...w].every((x) => L2.has(x))).length, 'words'); }
 const pan = 'six jazzy dolphins whiz over my big quick turtle friend'; if (new Set(pan.replace(/ /g, '')).size !== 26) err('pangram');

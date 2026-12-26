@@ -63,7 +63,22 @@ const mixRow = (keys, len) => { const o = []; while (o.length < len) { const c =
 const FRIENDS = ['Biscuit', 'Duncan', 'Otto', 'Norman', 'Evie', 'Puck', 'Zaza', 'Glimmer', 'Granny Moss', 'Mr Pinch'];
 const NOTES = ['Hello, sea.', 'Who is there?', "It's me.", "Don't worry.", 'Swim, swim, swim.', 'Where are we?', "We're lost, sort of."];
 
-// One lesson = find the key, mix the pair, blend with old keys, then real words.
+// Something silly to type as soon as the letters for it are there. Each one uses the new letters a lot.
+export const LINES = {
+  a: ['ask a sad lad', 'all dads fall', 'a salad falls', 'dad adds salsa', 'a lass asks a lad'],
+  ei: ['a seal likes a leaf', 'all seals like kale', 'i said feed a seal', 'jake sells eels', 'life is a slide', 'a silk eel is ideal'],
+  gh: ['he had half a fish', 'fish legs jiggle', 'she has a high shelf', 'he hides all his eggs', 'she is glad his flag fell'],
+  ru: ['her red rug is huge', 'sharks hug her here', 'he uses real sugar', 'a rude shark shares fries', 'her fur is full'],
+  ty: ['the turtle ate that hat', 'yes the fat fish is thirsty', 'they hurry at eight', 'let the shy turtle eat jelly', 'try that tasty tart'],
+  ow: ['who would throw a shoe', 'our owl lost two toes', 'show us the yellow toilet', 'we owe you two eggs', 'how slow would you go'],
+  nm: ['my mom met nine tiny men', 'norman snores all night long', 'the moon wants more lemon', 'no ninja minds my melon'],
+  cp: ['pick up the purple cup', 'a polite carp can clap', 'please pet the cupcake', 'pirates nap in the palace', 'a couple of cats copy a crop'],
+  vb: ['bring back my bubble bath', 'seven brave crabs live above', 'never bribe a very big bear', 'a beaver has a big vest'],
+  xzq: ['a fuzzy fox is dizzy', 'the queen fixed a quiet squeak', 'six lazy zebras quiz a fox', 'quick squids mix pizza'],
+};
+// Little pieces of words, the new letters next to ones she knows: "fa jas lak".
+export const pieces = (keys, old, n) => { const vow = [...old, ...keys].filter((c) => 'aeiou'.includes(c)), any = [...new Set([...old, ...keys])], one = (l) => l[Math.floor(Math.random() * l.length)]; return Array.from({ length: n }, (_, i) => { const k = keys[i % keys.length], v = vow.length ? one(vow) : one(any), o = one(any); return 'aeiou'.includes(k) ? one([o + k, k + o, o + k + one(any)]) : one([k + v, v + k, k + v + o, o + v + k]); }); };
+// One lesson = find the key, mix the pair, blend with old keys, then little pieces, real words, a silly line, and more words.
 export function buildLesson(lesson, learnedBefore, { short = false, weak } = {}) {
   const k = lesson.keys;
   if (lesson.shift) return [
@@ -77,12 +92,19 @@ export function buildLesson(lesson, learnedBefore, { short = false, weak } = {})
   const learned = new Set([...learnedBefore, ...k]);
   const old = [...learnedBefore].filter((c) => c.length === 1);
   const steps = [];
-  k.forEach((c) => steps.push({ kind: 'bubbles', find: c, text: c.repeat(short ? 2 : 4) }));
-  if (k.length > 1) steps.push({ kind: 'bubbles', text: mixRow(k, short ? 5 : 8), tip: 'Now mix them up.' });
-  if (old.length) steps.push({ kind: 'bubbles', text: mixRow([...k, ...k, ...shuffle(old).slice(0, 3)], short ? 6 : 9), tip: 'And some old friends too.' });
+  k.forEach((c) => steps.push({ kind: 'bubbles', find: c, text: c.repeat(short ? 3 : 5) }));
+  if (k.length > 1) steps.push({ kind: 'bubbles', text: mixRow(k, short ? 6 : 10), tip: 'Now mix them up.' });
+  if (old.length) steps.push({ kind: 'bubbles', text: mixRow([...k, ...k, ...shuffle(old).slice(0, 3)], short ? 8 : 12), tip: 'And some old friends too.' });
   const words = WORDS.filter((w) => w.length < 8 && [...w].every((c) => learned.has(c)) && k.some((c) => w.includes(c)));
-  if (words.length >= 4) steps.push({ kind: 'words', words: pickWords(new Set(learned), short ? 4 : 6, { focus: k, weak, maxLen: 7 }), tip: 'Real words now!' });
+  if (old.length) steps.push({ kind: 'words', words: pieces(k, old, short ? 4 : 7), tip: 'Little pieces of words.' });
+  if (words.length >= 4) { steps.push({ kind: 'words', words: pickWords(new Set(learned), short ? 4 : 7, { focus: k, weak, maxLen: 7 }), tip: 'Real words now!' }); const L = LINES[lesson.id]; if (L) { const two = shuffle(L); steps.push({ kind: 'words', words: two[0].split(' '), tip: 'A silly one!' }); if (!short) { steps.push({ kind: 'words', words: pickWords(new Set(learned), 6, { focus: k, weak }), tip: 'More words.' }); steps.push({ kind: 'words', words: two[1].split(' '), tip: 'And one more silly one.' }); } } }
   else steps.push({ kind: 'words', words: PATTERNS([...learned].filter((c) => c.length === 1)).slice(0, short ? 3 : 4), tip: 'Little songs for your fingers.' });
   return steps;
 }
-export const bonusRow = (keys) => ({ kind: 'bubbles', text: mixRow(keys, 6), tip: 'A few more, nice and slow.' });
+// Not quite there with a letter yet? A little more of just that one, and never the same way twice in a row.
+export function bonusRow(key, learned, i) {
+  const words = WORDS.filter((w) => w.length < 7 && w.includes(key) && [...w].every((c) => learned.has(c))), old = [...learned].filter((c) => c.length === 1 && c !== key), way = i % 3;
+  if (way === 1 && words.length >= 4) return { kind: 'words', words: shuffle(words).slice(0, 4), tip: `Words with ${key.toUpperCase()}.` };
+  if (way === 2 && old.length) return { kind: 'words', words: pieces([key], old, 5), tip: 'Little pieces, nice and slow.' };
+  return { kind: 'bubbles', text: mixRow([key, key, ...shuffle(old).slice(0, 2)], 8), tip: `A bit more ${key.toUpperCase()}, nice and slow.` };
+}

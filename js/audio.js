@@ -52,7 +52,7 @@ export function startDance() {
 export function stopDance() { clearInterval(timer); timer = null; busy.dance = false; }
 
 export function speak(text, who) {
-  if (!save.settings.speak || !window.speechSynthesis) return;
+  if (!(save.settings.speak || save.settings.young) || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const v = { biscuit: [1.05, 1.5], triton: [0.9, 0.6], dragon: [0.85, 0.4], duncan: [0.95, 0.7], moss: [0.8, 0.9], me: [1, 1.4], norman: [0.75, 0.8], evie: [1.2, 1.6], glimmer: [1, 1.8], pinch: [1, 0.7] }[who] || [0.95, 1.1];

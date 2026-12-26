@@ -249,8 +249,9 @@ export class Merfolk {
 
   update(t) {
     const o = this.pose(t), P = this.p, w = this.look.wide || 1;
+    // awake: her eyes stay open, for pictures that stand still. A new puppet starts with open eyes, too.
     const blinkT = (t + this.phase) % 3.7;
-    const eyeS = this.mode === 'bow' ? 0.12 : blinkT < 0.13 ? 0.12 : 1;
+    const eyeS = this.mode === 'bow' ? 0.12 : blinkT < 0.13 && t > 0 && !this.awake ? 0.12 : 1;
     if (eyeS !== this._eye) { this._eye = eyeS; this.eyes.forEach((e) => e.setAttribute('transform', `scale(1 ${eyeS})`)); }
 
     // Tail: a bezier spine with a width profile.

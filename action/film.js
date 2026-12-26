@@ -4,6 +4,7 @@ import { creature, CREATURES } from '../js/creatures.js';
 import { Merfolk, playerLook } from '../js/rig.js';
 import { save } from '../js/store.js';
 import { play } from './sfx.js';
+import { speak } from '../js/audio.js';
 
 const h = (tag, at = {}, ...kids) => { const e = document.createElement(tag); for (const k in at) if (k === 'html') e.innerHTML = at[k]; else if (k === 'class') e.className = at[k]; else if (k === 'onclick') e.onclick = at[k]; else e.setAttribute(k, at[k]); e.append(...kids); return e; };
 const NS = 'http://www.w3.org/2000/svg', FLOOR = 780, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sin = Math.sin;
@@ -40,9 +41,9 @@ class Frame {
     this.box = box; this.svg = document.createElementNS(NS, 'svg'); this.svg.setAttribute('viewBox', '0 0 1600 900'); this.svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); this.svg.setAttribute('aria-hidden', 'true'); this.all = this.g(); this.svg.append(this.all); this.back = this.g(); this.mid = this.g(); this.front = this.g(); this.all.append(this.back, this.mid, this.front); box.append(this.svg); this.clear();
   }
   g(html = '') { const g = document.createElementNS(NS, 'g'); g.innerHTML = html; return g; }
-  clear() { this.items = {}; this.mid.replaceChildren(); this.front.replaceChildren(); this.done = new Set(); this.box.querySelectorAll('.fsay, .fbig').forEach((n) => n.remove()); this.says = {}; this.all.removeAttribute('transform'); this.girl = null; }
+  clear() { this.items = {}; this.mid.replaceChildren(); this.front.replaceChildren(); this.done = new Set(); this.read = new Set(); this.heard = new Set(); this.box.querySelectorAll('.fsay, .fbig').forEach((n) => n.remove()); this.says = {}; this.all.removeAttribute('transform'); this.girl = null; }
   start(bg) { this.clear(); this.back.innerHTML = BG[bg]; }
-  begin(t) { this.t = t; for (const k in this.items) this.items[k].used = false; for (const k in this.says) this.says[k].used = false; }
+  begin(t) { this.t = t; this.now = null; for (const k in this.items) this.items[k].used = false; for (const k in this.says) this.says[k].used = false; }
   end() { for (const k in this.items) { const o = this.items[k]; if (o.used !== !o.off) { o.off = !o.used; o.g.style.display = o.used ? '' : 'none'; } } for (const k in this.says) { const o = this.says[k]; o.el.hidden = !o.used; } }
   make(kind) {
     let node, w, hh; if (kind === 'her') { this.girl = new Merfolk(playerLook(save.look, false)); node = this.girl.svg; [, , w, hh] = node.getAttribute('viewBox').split(/[ ,]+/).map(Number); }
@@ -60,14 +61,16 @@ class Frame {
   draw(id, html, front) { let o = this.items[id]; if (!o) { o = this.items[id] = { g: this.g() }; (front ? this.front : this.mid).append(o.g); } o.used = true; if (o.html !== html) { o.html = html; o.g.innerHTML = html; } }
   once(at, f) { if (this.t >= at && !this.done.has(at)) { this.done.add(at); typeof f === 'string' ? play({ e: f, big: true, n: 1 }) : f(); } }
   shake(at, len = 0.5, k = 14) { const q = 1 - (this.t - at) / len; this.svg.style.transform = q > 0 && q <= 1 ? `translate(${sin(this.t * 70) * k * q}px, ${sin(this.t * 91) * k * q}px)` : ''; }
+  // Somebody is talking, or there is something to read. It stays until she has read it.
+  line(from, to, text, id) { if (this.t < from || this.t > to || this.read.has(text)) return; if (!this.now || to < this.now.to) this.now = { from, to, text }; if (!this.heard.has(text)) { this.heard.add(text); speak(text, id); } }
   // Where a point in the picture is on the screen.
   spot(x, y) { const W = this.box.clientWidth, H = this.box.clientHeight, s = Math.max(W / 1600, H / 900); return [(W - 1600 * s) / 2 + x * s, (H - 900 * s) / 2 + y * s]; }
   say(from, to, id, text, { up = 0 } = {}) {
-    if (this.t < from || this.t > to) return; const o = this.items[id]; if (!o) return; let q = this.says[text]; if (!q) { const p = h('p', {}, text), i = h('i'); q = this.says[text] = { el: h('div', { class: 'fsay', 'aria-live': 'polite' }, p, i), i }; this.box.append(q.el); } q.used = true; q.el.hidden = false;
+    if (this.t < from || this.t > to) return; const o = this.items[id]; if (!o) return; this.line(from, to, text, id); let q = this.says[text]; if (!q) { const p = h('p', {}, text), i = h('i'); q = this.says[text] = { el: h('div', { class: 'fsay', 'aria-live': 'polite' }, p, i), i }; this.box.append(q.el); } q.used = true; q.el.hidden = false;
     const W = this.box.clientWidth, [x, y] = this.spot(o.x, o.y - o.tall - 12 - up), w = q.el.offsetWidth, hh = q.el.offsetHeight, l = clamp(x - w / 2, 10, Math.max(10, W - w - 10)), top = Math.max(W < 700 ? 8 : 14, y - hh - 20); q.el.style.transform = `translate(${l.toFixed(1)}px, ${top.toFixed(1)}px)`; q.i.style.left = `${clamp(x - l, 26, w - 26)}px`;
   }
   // A line of its own under the picture.
-  cap(from, to, text) { if (this.t < from || this.t > to) return; let q = this.says['cap' + text]; if (!q) { q = this.says['cap' + text] = { el: h('p', { class: 'fsay fcap', 'aria-live': 'polite' }, text) }; this.box.append(q.el); } q.used = true; q.el.hidden = false; }
+  cap(from, to, text) { if (this.t < from || this.t > to) return; this.line(from, to, text, 'n'); let q = this.says['cap' + text]; if (!q) { q = this.says['cap' + text] = { el: h('p', { class: 'fsay fcap', 'aria-live': 'polite' }, text) }; this.box.append(q.el); } q.used = true; q.el.hidden = false; }
   big(from, to, text, x, y, r = -6) { if (this.t < from || this.t > to) return; let q = this.says[text + from]; if (!q) { q = this.says[text + from] = { el: h('b', { class: 'fbig' }, text) }; this.box.append(q.el); } q.used = true; q.el.hidden = false; const [a, b] = this.spot(x, y), k = 1 + 0.25 * Math.max(0, 1 - (this.t - from) * 6); q.el.style.transform = `translate(${a}px, ${b}px) translate(-50%, -50%) rotate(${r}deg) scale(${k})`; }
 }
 
@@ -138,11 +141,13 @@ export const films = Object.keys(FILMS), scenes = FILMS, backdrops = BG, props =
 
 // Shows some of them, one after another, and says when it is over.
 export function film(ov, ids, over) {
-  const shots = ids.flatMap((id) => FILMS[id] || []); let i = -1, t = 0, last = 0, f = null, live = true; if (!shots.length) return over();
-  const box = h('div', { class: 'reel' }), next = () => { if (!live) return; if (++i >= shots.length) return stop(); t = 0; f.start(shots[i].bg); }, stop = () => { if (!live) return; live = false; removeEventListener('keydown', keys, true); over(); };
+  const shots = ids.flatMap((id) => FILMS[id] || []); let i = -1, t = 0, last = 0, f = null, live = true, held = 0, rush = false; if (!shots.length) return over();
+  const box = h('div', { class: 'reel' }), next = () => { if (!live) return; if (++i >= shots.length) return stop(); t = held = 0; rush = false; f.start(shots[i].bg); }, stop = () => { if (!live) return; live = false; removeEventListener('keydown', keys, true); over(); };
   const skip = h('button', { type: 'button', class: 'fskip', 'aria-label': 'Skip', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4 L12 12 L3 20Z M12 4 L21 12 L12 20Z" fill="currentColor"/></svg>', onclick: (e) => { e.stopPropagation(); stop(); } });
-  const keys = (e) => { if (!['Space', 'Enter', 'Escape', 'ArrowRight'].includes(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; if (e.code === 'Escape' || document.activeElement === skip) stop(); else next(); };
-  ov.className = 'film'; ov.replaceChildren(box, skip); ov.hidden = false; box.onclick = next; addEventListener('keydown', keys, true); f = new Frame(box); next();
-  const tick = (now) => { if (!live) return; requestAnimationFrame(tick); if (now - last < 12) return; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; t += dt * (film.speed || 1); if (t >= shots[i].len) { next(); if (!live) return; } f.svg.style.transform = ''; f.begin(t); shots[i].draw(f, t); f.girl?.update(now / 1000); f.end(); }; requestAnimationFrame(tick);
-  film.jump = (n, at) => { i = n - 1; next(); t = at; }; return () => { live = false; removeEventListener('keydown', keys, true); };
+  // Nothing goes on by itself while there is something to read. A tap is for the next line, and it hurries along what comes in between.
+  const more = h('i', { class: 'fmore', 'aria-hidden': 'true' }), tap = () => { if (!live) return; const n = f.now; if (n && t - n.from > 0.25) { f.read.add(n.text); f.now = null; t = Math.max(t, Math.min(n.to, shots[i].len)); held = 0; } else rush = true; };
+  const keys = (e) => { if (!['Space', 'Enter', 'Escape', 'ArrowRight'].includes(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; if (e.code === 'Escape' || document.activeElement === skip) stop(); else tap(); };
+  ov.className = 'film'; ov.replaceChildren(box, more, skip); ov.hidden = false; more.hidden = true; box.onclick = tap; addEventListener('keydown', keys, true); f = new Frame(box); next();
+  const tick = (now) => { if (!live) return; requestAnimationFrame(tick); if (now - last < 12) return; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; const n = f.now, stop1 = n && Math.min(n.to, shots[i].len) - 0.05; if (n) rush = false; if (n && t + dt >= stop1 && !film.speed) { t = stop1; held += dt; } else { held = 0; t += dt * (film.speed || (rush ? 5 : 1)); } if (more.hidden !== !held) more.hidden = !held; if (t >= shots[i].len) { next(); if (!live) return; } const u = held ? Math.max(n.from + 0.3, t - 0.3 * (1 - Math.cos(held * 2))) : t; f.svg.style.transform = ''; f.begin(u); shots[i].draw(f, u); f.girl?.update(now / 1000); f.end(); }; requestAnimationFrame(tick);
+  film.jump = (n, at) => { i = n - 1; next(); t = at; f.now = null; }; return () => { live = false; removeEventListener('keydown', keys, true); };
 }
