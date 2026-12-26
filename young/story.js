@@ -5,41 +5,18 @@ import { home } from '../js/boot.js';
 import { setYoung } from '../js/young.js';
 import * as audio from '../js/audio.js';
 import { Theater } from '../story/theater.js';
-import { noise, song, speak, hush } from '../story/sound.js';
+import { noise, speak, hush } from '../story/sound.js';
+import { act, place, tallOf, SPOT } from './act.js';
 import * as voice from '../story/voice.js';
 import { puppet } from '../story/puppets.js';
-import { pic, doing, sign } from './signs.js';
+import { pic, doing, sign, taleSign } from './signs.js';
+import { makeGames, letters, zi } from './read.js';
+import { TALES, choices, fill } from './tales.js';
 import { PLAYS, STEPS, ORDER } from '../story/plays.js';
 import * as lang from '../story/lang/zh/index.js';
-import { phrase, SETS, ASK, sentence, needs, quiz } from './words.js';
+import { phrase, WHO, WHERE, THING, SETS, ASK, sentence, needs, quiz, about } from './words.js';
 
 const line = (t, who = 'f') => { const words = Array.isArray(t) ? t : phrase(t); return words.length === 1 && words[0].w ? lang.wordClip(words[0].w) : { words, who }; };
-
-/* ---------- how a page looks on the stage ---------- */
-const HIGH = { baby: 168, pig: 158, dino: 238, octopus: 196, elephant: 208, robot: 226, mermaid: 268, chicken: 150, turtle: 180 }, tallOf = (n) => HIGH[n] || 230;
-// where: the background, what stands there, how tall, how far across, and how high up somebody on it is
-const SPOT = { moon: ['space', 'moon', 290, 500, 176], toilet: ['night', 'toilet', 230, 500, 92], school: ['street', 'school', 230, 500, 196], sea: ['beach', 'sea', 150, 500, 18], tree: ['street', 'tree', 260, 500, 180], bed: ['night', 'bed', 200, 480, 96], train: ['street', 'train', 190, 500, 142], hill: ['street', 'hill', 200, 500, 174], gramhead: ['party', 'grandma', 210, 500, 184], car: ['street', 'car', 170, 500, 108], bath: ['party', 'bath', 170, 500, 60], volcano: ['beach', 'volcano', 210, 500, 182] }, FRONT = ['toilet', 'sea', 'bath', 'bed'];
-const place = (T, where) => { const s = SPOT[where]; T.clear(s ? s[0] : 'party'); return s ? { x: s[3], y: s[4], el: T.put(s[1], { x: s[3], h: s[2], z: FRONT.includes(where) ? 7 : 3 }) } : { x: 500, y: 0 }; };
-export async function act(T, p, talking = Promise.resolve()) {
-  const at = place(T, p.where), k = at.y > 120 ? 0.74 : 0.92, a = T.put(p.who, { x: -120, y: 0, h: tallOf(p.who) * k, z: 5, flip: 1 }), give = (o = {}) => T.put(p.thing, { h: 110, z: 9, ...o });
-  await a.walk(at.x - 190, 620); if (at.y) { noise('boing'); await a.to({ x: at.x, y: at.y, flip: 1 }, 520, 'linear', 90); if (p.where === 'sea' || p.where === 'bath') { noise('splash'); T.puff(at.x, at.y + 60, 'water', 4, { dir: 90, far: 120, h: 38 }); } at.el?.shake(300, 4); } else await a.to({ x: at.x }, 260);
-  const d = p.does;
-  if (d === 'eat') { await T.eat(a, p.thing, 4, 100); noise('burp'); await a.shake(300, 5); }
-  else if (d === 'fart') { await a.shake(500, 5); await T.fart(a, 2); T.puff(a.x - 60, a.y + 60, 'fart', 5, { dir: 180, far: 260, h: 96 }); at.el?.shake(700, 7); await T.wait(500); }
-  else if (d === 'dance') { song(); await T.dance(a, 3); }
-  else if (d === 'sing') { song(); await T.all(T.notes(a, 8), a.hop(4, 20, 270)); }
-  else if (d === 'cry') { noise('sad'); const drops = async (q) => { for (let i = 0; i < 7; i++) { const t = T.put('tear', { x: a.x + q * 24, y: a.y + a.h * 0.6, h: 34, z: 9 }); t.to({ x: a.x + q * (110 + (i % 3) * 30), y: Math.max(0, a.y - 60) }, 520, 'linear', 70).then(() => t.gone()); await T.wait(140); } }; await T.all(a.shake(1300, 4), drops(1), drops(-1)); }
-  else if (d === 'fly') { noise('whoosh'); const top = Math.min(250, a.y + 170); await a.to({ y: top, r: -12, x: at.x + 230 }, 620); await a.to({ x: at.x - 260, flip: -1, r: 12 }, 760); noise('whoosh'); await a.to({ x: at.x + 200, flip: 1, r: -12 }, 700); await a.to({ x: at.x, y: at.y, r: 0 }, 480); noise('step'); }
-  else if (d === 'sleep') { await a.to({ r: 84, y: a.y + 6 }, 480); for (let i = 0; i < 3; i++) { noise('slurp'); T.puff(a.x + 70, a.y + 90, 'bubbles', 2, { dir: 60, far: 120, h: 50 }); await a.to({ sy: 1.08 }, 380); await a.to({ sy: 1 }, 380); } await a.to({ r: 0, y: at.y }, 260); }
-  else if (d === 'poop') { await a.shake(900, 9); noise('plop'); const [x] = a.seat, q = T.put('poop', { x: x - 34, y: a.y + 24, h: 96, z: 9 }); a.hop(1, 70); await q.to({ y: 0, x: x - 90 }, 420, 'linear', 40); await q.hop(2, 26); }
-  else if (d === 'laugh') { noise('toot'); await a.hop(6, 18, 150); await a.to({ r: 80 }, 200); await a.shake(500, 8); await a.to({ r: 0 }, 200); }
-  else if (d === 'head') { const t = give({ x: 930, y: 40 }); noise('whoosh'); await t.to({ x: a.x, y: Math.min(a.top - 14, 420), r: 360 }, 620, 'linear', 120); noise('boing'); t.set({ r: 0 }); await T.all(a.to({ sy: 0.86 }, 100), t.to({ y: t.y - a.h * 0.13 }, 100)); await T.all(a.to({ sy: 1 }, 140), t.to({ y: Math.min(a.y + a.h - 14, 420) }, 140)); await T.all(a.shake(700, 5), t.shake(700, 9)); }
-  else if (d === 'turn') { await a.shake(600, 12); await T.poof(a.x, a.y + 60); const [x, y] = [a.x, a.y], big = Math.min(230, a.h); a.gone(); const t = give({ x, y, h: big, stick: false }); await T.wait(300); await t.hop(2, 40); }
-  else if (d === 'kiss') { const t = give({ x: Math.min(940, a.x + 330), y: a.y }); await t.to({ x: a.x + a.w * 0.5 + 40, y: a.y + a.h * 0.32 }, 500, 'linear', 40); await a.to({ r: 12, x: a.x + 14 }, 240); noise('pop'); T.hearts(a.x + a.w * 0.4, a.y + a.h * 0.6, 7); await t.shake(500, 6); await a.to({ r: 0 }, 200); }
-  else if (d === 'throw') { const t = give({ x: a.x + a.w * 0.4, y: a.y + a.h * 0.4 }); await a.to({ r: -16 }, 260); noise('whoosh'); a.to({ r: 14 }, 140).then(() => a.to({ r: 0 }, 300)); await t.to({ x: 930, y: 250, r: 540 }, 620, 'linear', 110); noise('plop'); await t.to({ y: 0, r: 600 }, 420, 'ease-in'); await t.shake(300, 6); }
-  else if (d === 'wear') { const t = give({ x: a.x, y: 430, h: 100 }); noise('fall'); await t.to({ y: a.y + a.h * 0.16, sx: 1.25, sy: 1.15 }, 520, 'ease-in'); noise('boing'); await T.all(a.hop(2, 40), t.hop(2, 40)); await T.all(a.to({ flip: -1 }, 60), a.shake(600, 5), t.shake(600, 5)); }
-  await talking; return a;
-}
 
 /* ---------- pictures for the cards ---------- */
 const svg = (d) => `<svg viewBox="0 0 40 40" aria-hidden="true">${d}</svg>`, ICON = {
@@ -71,39 +48,63 @@ function start() {
   }
   /* ---------- the shelf ---------- */
   async function shelf() {
-    halt(); T.open(true); const mine = prog.books.slice(-3).reverse(); T.put('turtle', { x: 260, h: 190 }); T.put('crane', { x: 740, h: 260, flip: -1 }); await voiced(); T.clear('party'); T.put('turtle', { x: 260, h: 190 }); const c = T.put('crane', { x: 740, h: 260, flip: -1 }); c.hop(2, 26);
-    const list = ['new', ...ORDER, ...mine.map((_, i) => `b${i}`)], face = { new: 'book', cake: 'cake', loo: 'toilet', lava: 'butt', hunt: 'chest' }, words = (id) => (id === 'new' ? '我 的 故事' : id[0] === 'b' && !PLAYS[id] ? sentence(mine[+id.slice(1)][0], 0) : lang.title(id)); speak(line('你 想 听/tīng 什么/shénme 故事 ？'));
-    const got = await cards(list, { one: 'big', draw: (id) => { if (face[id]) return h('span', { class: `yg-pic${id === 'new' ? ' yg-new' : ''}` }, puppet(face[id]), id === 'new' ? h('span', { class: 'yg-star' }, puppet('mermaid')) : null); const p = mine[+id.slice(1)][0]; return h('span', { class: 'yg-cover' }, pic(p.who), sign('', '', p.thing || p.where)); }, say: (id) => tell(words(id)) });
-    if (got === 'new') return book([]); if (PLAYS[got]) return story(got); return watch(mine[+got.slice(1)], true);
+    halt(); T.open(true); await voiced(); T.clear('party'); T.put('turtle', { x: 260, h: 190 }); T.put('crane', { x: 740, h: 260, flip: -1 }).hop(2, 26);
+    const mine = prog.books.slice(-3).reverse(), all = [...ORDER, ...TALES.map((t) => t.id)], face = { cake: 'cake', loo: 'toilet', lava: 'butt', hunt: 'chest' }, tale = (id) => TALES.find((t) => t.id === id);
+    const words = (id) => (id === 'new' ? '我 的 故事' : id === 'read' ? '我们/wǒmen 来 认字/rènzì ！' : id === 'ear' ? '听/tīng 一 听/tīng ， 猜/cāi 一 猜/cāi ！' : id[0] === 'b' && mine[+id.slice(1)] ? sentence(mine[+id.slice(1)][0], 0) : tale(id)?.title || lang.title(id)); letters(); speak(line('你 想 玩/wán 什么/shénme ？'));
+    const got = await cards(['new', 'read', 'ear', ...all, ...mine.map((_, i) => `b${i}`)], { one: 'shelf', draw: (id) => { if (id === 'read') return h('span', { class: 'yg-pic yg-new' }, zi('字')); if (id === 'ear') return pic('ear'); if (id === 'new') return h('span', { class: 'yg-pic yg-new' }, puppet('book'), h('span', { class: 'yg-star' }, puppet('mermaid'))); if (face[id]) return pic(face[id]); if (tale(id)) return tale(id).cover(); const p = mine[+id.slice(1)][0]; return h('span', { class: 'yg-cover' }, pic(p.who), sign('', '', p.thing || p.where)); }, say: (id) => tell(words(id)) });
+    if (got === 'new') return book([]); if (got === 'read') return games.read(); if (got === 'ear') return games.ear(); if (PLAYS[got]) return story(got); if (tale(got)) return telling(tale(got)); return watch(mine[+got.slice(1)], true);
   }
   /* ---------- a book of her own ---------- */
-  const strip = (p, at) => h('div', { class: 'yg-strip', 'aria-hidden': 'true' }, ['who', 'where', 'does', 'thing'].filter((s) => s !== 'thing' || !p.does || needs(p.does)).map((s) => h('span', { class: `yg-slot${s === at ? ' now' : ''}` }, p[s] ? (s === 'does' ? doing(p[s], p.who, p.thing) : sign('', s, p[s])) : null)));
+  const strip = (p, at) => h('div', { class: 'yg-strip', 'aria-hidden': 'true' }, ['who', 'friend', 'where', 'does', 'thing'].filter((s) => (s === 'thing' ? !p.does || needs(p.does) : s !== 'friend' || p.friend || at === 'friend')).map((s) => h('span', { class: `yg-slot${s === at ? ' now' : ''}` }, p[s] ? (s === 'does' ? doing(p[s], p.who, p.thing) : sign('', s, p[s])) : null)));
   // Tries it on, right there on the stage.
-  function preview(p) { const at = place(T, p.where); if (p.who) { const a = T.put(p.who, { x: at.x, y: at.y, h: tallOf(p.who) * (at.y > 120 ? 0.74 : 0.92), z: 5 }); a.hop(1, 30, 260); if (p.thing) T.put(p.thing, { x: Math.min(900, at.x + 250), h: 120, z: 6 }).hop(1, 40, 260); } }
+  function preview(p) { const at = place(T, p.where); if (p.who) { const a = T.put(p.who, { x: at.x, y: at.y, h: tallOf(p.who) * (at.y > 120 ? 0.74 : 0.92), z: 5 }); a.hop(1, 30, 260); if (p.friend && p.friend !== 'none') T.put(p.friend, { x: Math.min(900, at.x + 250), h: tallOf(p.friend) * 0.8, z: 5, flip: -1 }).hop(1, 30, 260); if (p.thing) T.put(p.thing, { x: Math.min(900, at.x + 250), h: 120, z: 6 }).hop(1, 40, 260); } }
   async function book(pages) {
     halt(); await voiced(); T.open(true); const p = {}, i = pages.length, deals = {};
-    for (const slot of ['who', 'where', 'does', 'thing']) {
-      if (slot === 'thing' && !needs(p.does)) continue; const all = Object.keys(SETS[slot]), n = innerWidth < 600 ? 7 : innerHeight < 500 ? 7 : 9; tell(ASK[slot]);
-      while (true) { const rest = (deals[slot] ||= mix(all)); let some = rest.splice(0, n); if (some.length < 5) { deals[slot] = mix(all); some = deals[slot].splice(0, n); } if (slot === 'who' && i && !some.includes(pages.at(-1).who)) some[0] = pages.at(-1).who;
-        const got = await cards(some, { side: strip(p, slot), more: true, draw: (id) => (slot === 'does' ? doing(id, p.who) : sign('', slot, id)), say: (id) => tell(SETS[slot][id]), look: (id) => { if (slot !== 'does') preview({ ...p, [slot]: id }); else preview(p); } }); if (typeof got === 'string') { p[slot] = got; break; } }
+    for (const slot of i % 2 ? ['who', 'friend', 'where', 'does', 'thing'] : ['who', 'where', 'does', 'thing']) { // On every second page somebody can come along.
+      if (slot === 'thing' && !needs(p.does)) continue; const all = Object.keys(SETS[slot]).filter((id) => slot !== 'friend' || (id !== p.who && id !== 'none')), n = innerWidth < 600 ? 7 : innerHeight < 500 ? 7 : 9; tell(ASK[slot]);
+      while (true) { const rest = (deals[slot] ||= mix(all)); let some = rest.splice(0, n); if (some.length < 5) { deals[slot] = mix(all); some = deals[slot].splice(0, n); } if (slot === 'who' && i && !some.includes(pages.at(-1).who)) some[0] = pages.at(-1).who; if (slot === 'friend') some[some.length - 1] = 'none';
+        const got = await cards(some, { side: strip(p, slot), more: true, draw: (id) => (slot === 'does' ? doing(id, p.who) : id === 'none' ? pic(p.who) : sign('', slot, id)), say: (id) => tell(SETS[slot][id]), look: (id) => { if (slot !== 'does') preview({ ...p, [slot]: id }); else preview(p); } }); if (typeof got === 'string') { if (got !== 'none') p[slot] = got; break; } }
     }
     pages.push(p); const at = prog.books.indexOf(pages); if (at < 0) prog.books.push(pages); while (prog.books.length > 12) prog.books.shift(); keep(); await page(p, i, pages); await after(pages, p, i);
   }
-  async function page(p, i, pages) { const words = sentence(p, i), clip = { words, who: i % 2 ? 'm' : 'f' }; voice.make(clip, true).catch(() => {}); desk.replaceChildren(strip(p), dotsOf(pages, i)); T.open(false); noise('whoosh'); await live(T.wait(420)); T.clear(SPOT[p.where]?.[0]); T.open(true); window.__yg = { at: 'page', words }; await live(act(T, p, speak(clip))); await live(T.wait(450)); }
+  async function page(p, i, pages) { const words = sentence(p, i), clip = { words, who: i % 2 ? 'm' : 'f' }; voice.make(clip, true).catch(() => {}); const read = along(words, [WHO[p.who], WHO[p.friend], WHERE[p.where], THING[p.thing]].filter(Boolean)); desk.replaceChildren(read.box, dotsOf(pages, i)); T.open(false); noise('whoosh'); await live(T.wait(420)); T.clear(SPOT[p.where]?.[0]); T.open(true); window.__yg = { at: 'page', words }; await live(act(T, p, speak(clip, read.go))); await live(T.wait(450)); }
+  // The words of the page, in big letters. They light up as they are said, and whatever she picked herself has its own color.
+  function along(words, mine = []) { const flat = words.map((w) => (w.mark ? { t: w.mark, n: 1.2 } : { t: w.hans || lang.word(w.w).hans, n: 0 })), her = new Set(mine.flatMap((t) => phrase(t)).map((w) => w.hans || w.w)), spans = []; const box = h('p', { class: 'yg-along', lang: 'zh-Hans', 'aria-hidden': 'true' }, flat.map((w) => { if (/[“”]/.test(w.t)) return null; const s = h('span', { class: her.has(w.t) ? 'hers' : '' }, w.t); spans.push([s, w.n || [...w.t].length]); return s; })); letters();
+    return { box, go: (sec) => { const all = spans.reduce((a, x) => a + x[1], 0); let at = 0; for (const [s, n] of spans) { setTimeout(() => { box.querySelector('.now')?.classList.remove('now'); s.classList.add('was', 'now'); }, (at / all) * sec * 1000); at += n; } } }; }
   const dotsOf = (pages, i) => h('div', { class: 'yg-leaves', 'aria-hidden': 'true' }, pages.map((_, k) => h('i', { class: k === i ? 'on' : '' })));
   // Once more, one more page, or the whole book from the beginning.
   async function after(pages, p, i) { await live(new Promise((res) => { desk.replaceChildren(strip(p), h('div', { class: 'yg-row' }, round('again', async () => { await page(p, i, pages); after(pages, p, i); res(); }, 'Watch it again', 'soft'), pages.length < 6 ? round('more', () => { res(); book(pages); }, 'One more page', 'big') : null, round('book', () => { res(); watch(pages); }, 'The whole book', pages.length < 6 ? 'soft' : 'big'))); window.__yg = { at: 'after', pages }; })); }
-  async function watch(pages, old) { halt(); await voiced(); for (let i = 0; i < pages.length; i++) await page(pages[i], i, pages); T.open(false); await live(T.wait(300)); T.clear('party'); T.open(true); const cast = [...new Set(pages.map((p) => p.who))].slice(0, 5); audio.fanfare(); cast.forEach((n, i) => { const a = T.put(n, { x: 500 + (i - (cast.length - 1) / 2) * 180, h: tallOf(n) }); a.hop(5, 40, 330); }); speak(lang.sayClip('end')); done(() => watch(pages, old), old && pages.length < 6 ? () => book(pages) : null); }
+  async function watch(pages, old) { halt(); await voiced(); for (let i = 0; i < pages.length; i++) await page(pages[i], i, pages); T.open(false); await live(T.wait(300)); if (!old && pages.length > 1) await recall(asks(pages), 'party'); bow([...new Set(pages.flatMap((p) => [p.who, p.friend]).filter(Boolean))].slice(0, 5)); speak(lang.sayClip('end')); done(() => watch(pages, old), old && pages.length < 6 ? () => book(pages) : null); }
+  // Who did that? Only things that one page alone has can be asked.
+  function asks(pages) { return mix(pages.filter((p, i) => pages.every((q, k) => k === i || q.does !== p.does) && !p.friend)).slice(0, 2).map((p) => ({ ask: about(p), right: p.who, list: few([...new Set([...pages.map((q) => q.who), ...mix(Object.keys(SETS.who)).slice(0, 3)])], p.who, 3), draw: (id) => pic(id), say: () => tell(SETS.who[p.who]) })); }
   const done = (again, more) => { desk.replaceChildren(h('div', { class: 'yg-row' }, round('again', again, 'Watch it again', 'soft'), more ? round('more', more, 'One more page', 'soft') : null, round('tick', shelf, 'Choose a story', 'big'))); window.__yg = { at: 'done' }; };
+  /* ---------- what happened again? ---------- */
+  // Two or three questions about the story that she just heard. A wrong one only steps aside. right: the answer. show: what happens on the stage when she has it.
+  async function recall(qs, bg) { for (const q of qs) { T.clear(bg); T.open(true); const c = T.put('crane', { x: 500, h: 250 }); c.hop(1, 24); await live(T.wait(200)); const asked = speak({ words: q.ask, who: 'f' }); await answer(q.list, { ...q, before: asked, host: c }); await q.show?.(); await live(T.wait(350)); } }
+  function answer(list, { right, draw, say, one, side, host, wrong }) { return live(new Promise((res) => { let miss = 0, over = false; const r = run; const bs = list.map((id) => h('button', { type: 'button', class: 'yg-card', 'data-id': id, 'aria-label': String(id), onclick: async () => { const b = bs[list.indexOf(id)]; if (over || b.classList.contains('off')) return; audio.wake(); if (id !== right) { miss++; b.classList.add('off'); noise('sad'); host?.shake(400, 6); wrong?.(id); return; }
+    over = true; b.classList.add('up', 'soon'); bs.forEach((x) => x !== b && x.classList.add('off')); audio.chime?.(); noise('pop'); host?.hop(2, 40, 240); const t = say(id); await Promise.race([t, new Promise((q) => setTimeout(q, 2600))]); if (r === run) setTimeout(() => res(miss), 350); } }, draw(id), h('span', { class: 'yg-ok', html: ICON.tick, 'aria-hidden': 'true' }))); desk.replaceChildren(...[side, h('div', { class: `yg-row yg-many ${one || 'big few'}` }, bs)].filter(Boolean)); desk.scrollTop = 0; window.__yg = { at: 'answer', list, right }; })); }
+  const few = (l, right, n) => mix([right, ...mix(l.filter((x) => x !== right)).slice(0, n - 1)]);
+  /* ---------- the ready-made tales ---------- */
+  async function telling(tale) {
+    halt(); await voiced(); T.open(true); T.clear('street'); const p = {}, G = tale.pages; voice.make(lang.sayClip('end'), true).catch(() => {}); voice.make({ words: fill(G[0].ask, tale, p), who: 'f' }, true).catch(() => {}); await live(Promise.race([tell(tale.title), T.wait(3500)]));
+    for (const g of G) { const set = choices(g, p), ids = mix(Object.keys(set)).slice(0, 8); speak({ words: fill(g.ask, tale, p), who: 'f' });
+      p[g.slot] = await cards(ids, { draw: (id) => taleSign(g, id, p), say: (id) => tell(set[id]), ready: (id) => { voice.make({ words: fill(g.say, tale, { ...p, [g.slot]: id }), who: 'f' }).catch(() => {}); }, look: (id) => { if (g === G[0]) { T.clear('street'); const a = g.act({ ...p, [g.slot]: id }); T.put(a.who, { x: 500, h: tallOf(a.who) }).hop(1, 40); } }, side: leaves(G, G.indexOf(g)) }); await turn(tale, g, p); }
+    await recall(mix(G.filter((g) => Object.keys(choices(g, p)).length > 3)).slice(0, 2).sort((a, b) => G.indexOf(a) - G.indexOf(b)).map((g) => { const set = choices(g, p); return { ask: fill(g.ask, tale, p), right: p[g.slot], list: few(Object.keys(set), p[g.slot], 3), draw: (id) => taleSign(g, id, p), say: () => tell(set[p[g.slot]]) }; }), 'party');
+    const all = async () => { halt(); T.open(true); for (const g of G) await turn(tale, g, p); audio.fanfare(); done(all); }; bow([...new Set(G.map((g) => g.act(p)).flatMap((a) => [a.who, a.friend]).filter(Boolean))].slice(0, 5)); done(all); speak(lang.sayClip('end'));
+  }
+  async function turn(tale, g, p) { const a = g.act(p), clip = { words: fill(g.say, tale, p), who: 'f' }; voice.make(clip, true).catch(() => {}); const read = along(clip.words, tale.pages.filter((q) => p[q.slot]).map((q) => choices(q, p)[p[q.slot]])); desk.replaceChildren(read.box); T.open(false); noise('whoosh'); await live(T.wait(420)); T.clear(SPOT[a.where]?.[0] || (tale.pages.indexOf(g) % 2 ? 'party' : 'street')); T.open(true); window.__yg = { at: 'scene', words: clip.words }; await live(act(T, a, speak(clip, read.go))); await live(T.wait(450)); }
+  const bow = (cast) => { T.clear('party'); T.open(true); audio.fanfare(); cast.forEach((n, i) => { const a = T.put(n, { x: 500 + (i - (cast.length - 1) / 2) * 180, h: tallOf(n) }); a.hop(5, 40, 330); }); };
   /* ---------- the four stories ---------- */
   async function story(play) {
     halt(); await voiced(); T.open(true); T.clear(PLAYS[play].bg); const pick = {}, S = STEPS[play]; voice.make(line(lang.title(play))).catch(() => {}); voice.make(lang.sayClip('end'), true).catch(() => {}); voice.make({ words: quiz(play, S[0].slot, pick), who: 'f' }, true).catch(() => {}); await live(Promise.race([tell(lang.title(play)), T.wait(3500)]));
     for (const s of S) { const ids = mix(lang.options(play, s.slot)); speak({ words: quiz(play, s.slot, pick), who: 'f' }); pick[s.slot] = await cards(ids, { draw: (id) => sign(play, s.slot, id, pick), say: (id) => tell(lang.option(play, s.slot, id)), ready: (id) => { const e = PLAYS[play].events[s.i]; if (S[S.indexOf(s) + 1]?.i !== s.i) voice.make(lang.lineClip(play, e.slot, { ...pick, [s.slot]: id })).catch(() => {}); }, look: (id) => { if (s.slot === 'who') { T.clear(PLAYS[play].bg); T.put(id, { x: 500, h: tallOf(id) }).hop(1, 40); } }, side: leaves(S, S.indexOf(s)) }); if (S[S.indexOf(s) + 1]?.i === s.i) continue; await scene(play, s.i, pick); }
-    const all = async () => { halt(); T.open(true); for (let i = 0; i < PLAYS[play].events.length; i++) await scene(play, i, pick); audio.fanfare(); done(all); }; audio.fanfare(); done(all); speak(lang.sayClip('end'));
+    const all = async () => { halt(); T.open(true); for (let i = 0; i < PLAYS[play].events.length; i++) await scene(play, i, pick); audio.fanfare(); done(all); }; 
+    await recall(mix(S.filter((s) => !/adj|best|who|keep/.test(s.slot))).slice(0, 2).map((s) => ({ ask: quiz(play, s.slot, pick), right: pick[s.slot], list: few(lang.options(play, s.slot), pick[s.slot], 3), draw: (id) => sign(play, s.slot, id, pick), say: (id) => tell(lang.option(play, s.slot, id)) })), PLAYS[play].bg); bow([pick.who]); done(all); speak(lang.sayClip('end'));
   }
   const leaves = (S, i) => h('div', { class: 'yg-leaves', 'aria-hidden': 'true' }, S.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'was' : '' })));
-  async function scene(play, i, pick) { const ev = PLAYS[play].events[i], clip = lang.lineClip(play, ev.slot, pick); voice.make(clip, true).catch(() => {}); desk.replaceChildren(); T.open(false); noise('whoosh'); await live(T.wait(420)); T.clear(PLAYS[play].bg); T.open(true); window.__yg = { at: 'scene' }; await live(Promise.all([ev.show(T, pick), speak(clip)])); await live(T.wait(500)); }
+  async function scene(play, i, pick) { const ev = PLAYS[play].events[i], clip = lang.lineClip(play, ev.slot, pick); voice.make(clip, true).catch(() => {}); const read = along(clip.words); desk.replaceChildren(read.box); T.open(false); noise('whoosh'); await live(T.wait(420)); T.clear(PLAYS[play].bg); T.open(true); window.__yg = { at: 'scene' }; await live(Promise.all([ev.show(T, pick), speak(clip, read.go)])); await live(T.wait(500)); }
 
-  T.fit(); title(); voice.load(lang).then(() => { [...Object.values(ASK)].forEach(soon); }).catch(() => {}); window.__young = { T, book, watch, story, shelf, title, get prog() { return prog; }, sentence };
+  const games = makeGames({ T, live, cards, answer, few, mix, desk, speak, leaves, halt, voiced, shelf, done, round, bow, prog, keep });
+  T.fit(); title(); voice.load(lang).then(() => { [...Object.values(ASK)].forEach(soon); }).catch(() => {}); window.__young = { T, games, book, watch, story, shelf, title, get prog() { return prog; }, sentence };
 }
 start();

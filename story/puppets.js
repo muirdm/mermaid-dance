@@ -91,12 +91,15 @@ const ART = {
   crane: [180, 260, `${ln('M80 196 V252 M100 196 V252 M80 252 H66 M100 252 H114', 6, '#3b3152')}<path d="M20 140 C30 96 90 92 120 116 C140 134 140 176 112 196 C80 214 30 200 20 140Z" fill="#fff"/><path d="M14 138 C4 160 20 196 52 194 C40 178 40 160 46 146Z" fill="${INK}"/>${ln('M112 130 C150 110 104 76 130 50', 19, '#fff')}${ln('M118 118 C146 104 106 84 122 62', 11, INK)}<circle cx="136" cy="42" r="25" fill="#fff"/><path d="M116 28 C122 10 152 10 158 28 C146 22 128 22 116 28Z" fill="#e8302f"/>${eye(144, 42, 7)}<path d="M158 40 L200 48 L158 54Z" fill="#c98a2e"/>${[0, 1, 2, 3, 4].map((i) => `<circle cx="${104 + i * 9}" cy="${128 + Math.abs(i - 2) * -4}" r="6" fill="#ffe6f0" stroke="#e8a9c0" stroke-width="2"/>`).join('')}${ln('M130 30 Q142 26 154 32', 3)}`],
 };
 ART.goldloo = [ART.toilet[0], ART.toilet[1], ART.toilet[2].replaceAll('#fff"', '#ffc23d"').replaceAll('#eaf4f8', '#ffb300').replaceAll('#cfe3ec', '#ffe08a').replaceAll('#dcebf1', '#fff1b8')];
-export const names = () => [...Object.keys(ART), 'mermaid'];
-export const size = (n) => (n === 'mermaid' ? [170, 260] : ART[n].slice(0, 2));
+// Somebody from another part of the sea can be lent to the stage, or drawn for it. make: gives a new picture every time.
+const LENT = new Map(); export const lend = (n, make, w, h) => { if (typeof make === 'function') LENT.set(n, [w, h, make]); else ART[n] = [w, h, make]; };
+export const names = () => [...Object.keys(ART), ...LENT.keys(), 'mermaid'];
+export const size = (n) => (n === 'mermaid' ? [170, 260] : (LENT.get(n) || ART[n]).slice(0, 2));
 const fat = (s) => s.replace(/stroke="(?!none)[^"]*"/g, 'stroke="#fffaf4"').replace(/stroke-width="([\d.]+)"/g, (_, n) => `stroke-width="${+n + 9}"`).replace(/ (fill-)?opacity="[^"]*"/g, '').replace(/fill="(?!none)[^"]*"/g, 'fill="#fffaf4"');
 let made = 0;
 // Cut out of paper: a white edge all the way around.
 export function puppet(n) {
   if (n === 'mermaid') { const m = new Merfolk(playerLook(save.look), { mood: 'happy' }); m.update(0); const s = m.svg; s.setAttribute('viewBox', '-130 -390 260 398'); s.classList.add('cutout'); return s; }
+  if (LENT.has(n)) return LENT.get(n)[2]();
   const [w, h, art] = ART[n], id = `cut${++made}`, s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `-8 -8 ${w + 16} ${h + 16}`); s.setAttribute('class', 'cutout'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<g id="${id}" stroke="#fffaf4" stroke-width="9" stroke-linejoin="round">${fat(art)}</g>${art}`; return s;
 }
