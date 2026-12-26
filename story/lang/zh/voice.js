@@ -12,6 +12,8 @@ export function syllables(say, n) {
 // Tones lean on each other: two low ones in a row, and the words for "not" and "one".
 function lean(flat, last) {
   flat.forEach((a, k) => { const b = flat[k + 1]; if (!b) return; if (a.c === '不' && b.s.endsWith('4')) a.s = 'bu2'; if (a.c === '一' && !['七', '第', '十'].includes(flat[k - 1]?.c) && a.s === 'yi1') a.s = b.s.endsWith('4') || b.c === '个' ? 'yi2' : 'yi4'; });
+  // A light syllable after a low one should be short and fall. This voice lets it climb instead, so that 晚上 and 奶奶 end like a first tone. A fourth tone is what it should sound like.
+  flat.forEach((a, k) => { if (k && a.s.endsWith('5') && flat[k - 1].s.endsWith('3') && !'了的着得吗呢吧'.includes(a.c)) a.s = a.s.slice(0, -1) + '4'; });
   for (let k = flat.length - 2; k >= 0; k--) { const a = flat[k], b = flat[k + 1]; if (a.s.endsWith('3') && b.s.endsWith('3') && (a.w === b.w || a.one)) a.s = a.s.slice(0, -1) + '2'; } void last; return flat;
 }
 // list: words ({ hans, say }) and marks, in order.
