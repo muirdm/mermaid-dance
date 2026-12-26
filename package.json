@@ -2,7 +2,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node test/story.test.mjs && node test/kelp.test.mjs && node test/quest.test.mjs && node test/math.test.mjs && node test/mystery.test.mjs && node test/submarine.test.mjs && node test/music.test.mjs && node test/action.test.mjs && node test/theater.test.mjs && node test/names.test.mjs",
+    "test": "node test/story.test.mjs && node test/kelp.test.mjs && node test/quest.test.mjs && node test/math.test.mjs && node test/mystery.test.mjs && node test/submarine.test.mjs && node test/music.test.mjs && node test/action.test.mjs && node test/share.test.mjs && node test/theater.test.mjs && node test/names.test.mjs",
     "start": "python3 -m http.server 8000"
   }
 }

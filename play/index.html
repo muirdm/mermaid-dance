@@ -8,7 +8,7 @@
 <title>Mermaid Dance</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <!-- A shortcut: remembers which game to open, then goes to the main page. -->
-<script>try { sessionStorage.setItem('mermaid-place', 'play'); } catch (e) {} location.replace(new URL('/', location.href));</script>
+<script>try { sessionStorage.setItem('mermaid-place', 'play'); var c = location.hash.slice(1); if (c) sessionStorage.setItem('mermaid-play-join', c); } catch (e) {} location.replace(new URL('/', location.href));</script>
 </head>
 <body><p><a href="/">Open Mermaid Dance</a></p></body>
 </html>

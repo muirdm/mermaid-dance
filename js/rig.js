@@ -18,6 +18,8 @@ export const FINS = ['classic', 'pointy', 'round', 'flame', 'butterfly', 'veil',
 export const EYES = ['#2a1838', '#3f7fd6', '#3f9e5a', '#9a5a26', '#8a5bd6', '#d1497f'];
 export const DEFAULT_LOOK = { skin: 2, hair: 0, tail: 0, style: 0 };
 
+// A look that came from another computer: only what this game knows, and nothing else.
+export const cleanLook = (l) => { const o = {}; for (const [k, a] of [['skin', SKINS], ['hair', HAIRS], ['tail', TAILS], ['style', HAIRSTYLES], ['pattern', PATTERNS], ['fin', FINS], ['eyes', EYES]]) if (Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < a.length) o[k] = l[k]; for (const k of ['lashes', 'freckles', 'glasses']) if (l?.[k] === true) o[k] = true; for (const k of ['hat', 'ears', 'back', 'waist', 'hands']) if (typeof l?.[k] === 'string' && slotOf(l[k])) o[k] = l[k]; return { ...DEFAULT_LOOK, ...o }; };
 export function playerLook(look, princess) {
   const l = { ...DEFAULT_LOOK, ...look };
   return {
