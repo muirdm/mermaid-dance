@@ -19,7 +19,7 @@ import { play } from './sfx.js';
 import { creature } from '../js/creatures.js';
 import { save, persist } from '../js/store.js';
 import { $, h, btn, panel, first, sounds, maker, playBtn, corners, portrait, chaptersBtn } from '../js/ui.js';
-import { go as travel } from '../js/boot.js';
+import { fits } from '../js/places.js';
 import * as audio from '../js/audio.js';
 import { fill } from '../js/full.js';
 import * as music from '../js/music.js';
@@ -91,13 +91,14 @@ function watch(list, then = () => { hide(); mode = 'play'; last = 0; stats.hidde
 function enter(id, from = null, echo = false, again = false) { fade(() => { level = LEVELS[id]; start(from, echo); hide(); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); pals.button.hidden = !inCove(); if (stage.worn !== JSON.stringify(save.look)) changed(); document.activeElement?.blur(); if (id !== 'cove') { const l = ['1-1', id].filter((q, i, a) => a.indexOf(q) === i && films.includes(q) && (!prog.films?.includes(q) || (again && q === id))); if (l.length) return watch(l); } if (id !== 'cove' && !from) stage.word(me().x + 120, me().y - 190, level.name, '#ffe9a8'); }); }
 function fade(then) { host.classList.add('dim'); setTimeout(() => { then(); setTimeout(() => host.classList.remove('dim'), 60); }, 260); }
 const doorTo = (id) => { const o = LEVELS.cove.things.find((x) => x.t === 'way' && x.to === id); return o ? { x: o.x, y: o.y } : null; };
-function pass(to) { if (to === 'plug' && pals.guest) { pals.askDoor(); w.over = false; w.door = null; w.shut = false; w.inside = me().inside = 0; return toast(`${pals.hostName} opens this door for everybody.`, 2600); } if (to === 'plug') { const id = (nextTrip() || TRIPS[0]).id; return enter(id, spot(id)); } host.classList.add('dim'); setTimeout(() => travel(to), 240); }
+// With friends along, everybody goes through together. The one who invited them opens the doors, and a game for one mermaid stays shut.
+function pass(to) { const stay = (t) => { w.over = false; w.door = null; w.shut = false; w.inside = me().inside = 0; toast(t, 3200); }; if (pals.size > 1 && !fits(to, pals.size)) { audio.pluck(); return stay('That one is for one mermaid at a time.'); } if (pals.guest) { pals.askDoor(to); return stay(`${pals.hostName} opens the doors for everybody.`); } if (to === 'plug') { const id = (nextTrip() || TRIPS[0]).id; return enter(id, spot(id)); } host.classList.add('dim'); setTimeout(() => pals.travel(to), 240); }
 const toCove = () => { if (pals.guest) pals.stop(true); enter('cove', doorTo('plug')); };
 
 /* ---------- home ---------- */
 // Her portrait is always there, and at home so are the settings.
 const mine = portrait(() => mode === 'play' && things()); host.append(mine, ...corners(null, () => settings(resume)));
-pals = friends({ world: () => w, level: () => level.id, playing: () => mode === 'play', open: () => pass('plug'), react, show: (n, o) => { mode = 'pause'; keysUp(); show(n, o); }, resume: () => resume(), toast, crew, dressed: () => changed(), home: () => enter('cove', doorTo('plug')),
+pals = friends({ world: () => w, level: () => level.id, playing: () => mode === 'play', open: (to, who) => { if (!w.over && fits(to, pals.size)) { toast(`${who?.name || 'Your friend'} found the way!`); pass(to); } }, react, show: (n, o) => { mode = 'pause'; keysUp(); show(n, o); }, resume: () => resume(), toast, crew, dressed: () => changed(), home: () => enter('cove', doorTo('plug')),
   follow: (id) => { if (!LEVELS[id]) return; if (id === 'cove') { if (!inCove()) enter('cove', doorTo('plug')); } else enter(id, null, true); }, landed: () => { stage.chunks.clear(); stage.cam.ly = me().y; stage.follow(w, me(), 0, true); }, alone: () => { const at = w.full && !w.at?.fl ? { x: w.at.x, y: w.at.y } : null; fade(() => { start(at); hide(); mode = 'play'; last = 0; foe.hidden = true; }); }, waiting: (yes) => host.classList.toggle('waiting', yes), beat: () => { const now = performance.now(), dt = Math.min(0.2, (now - last) / 1000); last = now; if (dt > 0 && w && pals.live) advance(dt, {}); } });
 host.append(pals.button, pals.slip, h('div', { class: 'dots1 wait1' }, h('i'), h('i'), h('i')));
 // Her page is the same one as in every other game.
@@ -261,7 +262,7 @@ function frame(now) {
   stage.thumbs = touching(); stage.wide = !!w.locked; if (inCove() && mode === 'play' && level.tall !== upright()) { level = LEVELS.cove = cove(upright(), doors); start(); } if (stage.size()) redress(); if (mode === 'play' && pictures1(now) === 60) pace(dt);
   if (running()) { const m = mode; advance(dt, joy); if (m === 'play' && mode !== 'play' && !pals.live) return; }
   const k = running() ? left / DT : 1, all = movers(), real = all.map((o) => [o.x, o.y]); for (const o of all) if (o.px !== undefined && Math.hypot(o.x - o.px, o.y - o.py) < 60) { o.x = o.px + (o.x - o.px) * k; o.y = o.py + (o.y - o.py) * k; }
-  const p = me(), b = stage.pal; const still = (mode === 'pause' || mode === 'things') && !running(); stage.voices = pals.on && (stage.t * 60 | 0) % 6 === 0 ? pals.talking : stage.voices; if (!still) { const big = level.big || 1, tx = p.x - p.face * 66 * big, ty = (w.upside ? w.H * 48 - p.y + 208 * big : p.y) - (p.wet ? 74 : 104) * big + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
+  const p = me(), b = stage.pal; const still = (mode === 'pause' || mode === 'things') && !running(); stage.party = pals.size; stage.voices = pals.on && (stage.t * 60 | 0) % 6 === 0 ? pals.talking : stage.voices; if (!still) { const big = level.big || 1, tx = p.x - p.face * 66 * big, ty = (w.upside ? w.H * 48 - p.y + 208 * big : p.y) - (p.wet ? 74 : 104) * big + Math.sin(stage.t * 2.4) * 8; b.x += (tx - b.x) * (1 - Math.exp(-dt * 5)); b.y += (ty - b.y) * (1 - Math.exp(-dt * 5)); if (Math.abs(p.x - b.x) > 20) b.face = p.x > b.x ? 1 : -1; stage.follow(w, p, dt); }
   stage.draw(w, p, still ? 0 : dt); all.forEach((o, i) => { [o.x, o.y] = real[i]; }); if (running() && mode !== 'end') numbers(); rest(p, mode === 'play' ? dt : 0);
 }
 // When she has been standing still for half a minute, her tail starts to dance. Somebody may be watching.
@@ -279,3 +280,4 @@ const came = (() => { try { const f = sessionStorage.getItem('mermaid-from'); se
 await Promise.all([document.fonts.load('700 19px Andika'), document.fonts.load("800 27px 'Sansita Swashed'")]).catch(() => {}); [stage.pics] = await Promise.all([pictures(stage.k * 1.05), dress()]); requestAnimationFrame(frame); requestAnimationFrame(() => host.classList.remove('dim'));
 export const peek = { get w() { return w; }, get pals() { return pals; }, stage, get mode() { return mode; }, enter };
 { let code = null; try { code = sessionStorage.getItem('mermaid-play-join'); sessionStorage.removeItem('mermaid-play-join'); } catch { /* she can type the words */ } pals.begin(code); setTimeout(cats, 1600); }
+globalThis.__pass = pass;

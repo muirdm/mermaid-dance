@@ -32,7 +32,8 @@ class Stage {
     if (!document.body.dataset.quest) this.buildNecklace();
   }
   // Somebody else's mermaid, for games with two players.
-  buddy(look, hat) { document.getElementById('friend')?.remove(); delete this.folk.friend; if (!look) return; const f = new Merfolk({ ...playerLook(look, false), crown: hat || null }); this.folk.friend = f; this.addActor('friend', f.svg); }
+  // Up to three friends next to her. They are called friend, friend2 and friend3.
+  buddies(looks, hat) { ['friend', 'friend2', 'friend3'].forEach((id, i) => { const l = looks[i], key = l && JSON.stringify(l), was = document.getElementById(id); if (was && was.dataset.look === key) return; was?.remove(); delete this.folk[id]; if (!l) return; const f = new Merfolk({ ...playerLook(l, false), crown: hat || null }); this.folk[id] = f; this.addActor(id, f.svg); document.getElementById(id).dataset.look = key; }); this.el.dataset.pals = String(looks.length); }
   addActor(id, svg, cls = '') { const d = document.createElement('div'); d.id = id; d.className = 'actor ' + cls; if (svg) d.append(svg); this.actors.append(d); return d; }
   resetClock() { this.t0 = performance.now(); }
 

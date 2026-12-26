@@ -60,10 +60,11 @@ export const keypad = {
 const LV = Object.keys(LEVER), GAP = 2000;
 export const heave = {
   live: true,
-  tell: { a: 'Get the anchor up. It is a job for two.', b: 'Get the anchor up. It is a job for two.' },
+  tell: { a: 'Get the anchor up. Everybody has to pull at the same time.', b: 'Get the anchor up. Everybody has to pull at the same time.' },
   hints: { a: ['You have to pull TOGETHER. But the note that says which lever you pull is in the other room. Tell them theirs, find out yours, count to three, and pull!', 'One of you says "three, two, one, PULL!" Pull on the word PULL.'], b: ['You have to pull TOGETHER. But the note that says which lever you pull is in the other room. Tell them theirs, find out yours, count to three, and pull!', 'One of you says "three, two, one, PULL!" Pull on the word PULL.'] }, both: true,
   make: (r, lv) => ({ seq: range(1 + lv).map(() => ({ a: r.pick(LV), b: r.pick(LV) })) }), init: () => ({ n: 0 }),
-  act(d, st, a, role, now) { const want = d.seq[st.n]; if (a.c !== want[role]) return bad({ n: st.n }, `CLUNK. The ${a.c} lever was the wrong one.`, 'Each of you has to tell the other which one to pull.'); const oth = role === 'a' ? 'b' : 'a', o = st[oth]; if (!o) return { st: { n: st.n, [role]: now } }; if (!d.solo && now - o > GAP) return { st: { n: st.n, [role]: now }, nice: 'Nearly! That was not quite together. Count down out loud, and try again.' }; return st.n + 1 === d.seq.length ? { st: { n: st.n + 1 }, won: true } : { st: { n: st.n + 1 }, nice: 'HEAVE! That one is done. Here comes the next one.' }; },
+  act(d, st, a, role, now, w = { at: 0, all: 2 }) { const want = d.seq[st.n]; if (a.c !== want[role]) return bad({ n: st.n }, `CLUNK. The ${a.c} lever was the wrong one.`, 'Each of you has to tell the other which one to pull.'); // Everybody pulls, and all of them at once. With two in a room, both of them have to.
+    const mine = role + (w.at || ''), pulls = Object.entries(st).filter(([k]) => /^[ab]\d?$/.test(k) && k !== mine), first = Math.min(...pulls.map(([, t]) => t)); if (pulls.length && !d.solo && now - first > GAP) return { st: { n: st.n, [mine]: now }, nice: 'Nearly! That was not quite together. Count down out loud, and try again.' }; if (pulls.length + 1 < w.all) return { st: { ...st, [mine]: now } }; return st.n + 1 === d.seq.length ? { st: { n: st.n + 1 }, won: true } : { st: { n: st.n + 1 }, nice: 'HEAVE! That one is done. Here comes the next one.' }; },
   plan: (d, st) => (!st.a ? ['a', { c: d.seq[st.n].a }] : ['b', { c: d.seq[st.n].b }]), tap: (d, a) => [['click', `.lv1[data-c="${a.c}"]`]],
   view: { a: (host, d, ctx) => heaveView(host, d, ctx, 'a'), b: (host, d, ctx) => heaveView(host, d, ctx, 'b') },
 };

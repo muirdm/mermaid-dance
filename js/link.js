@@ -1,8 +1,17 @@
-// Connects up to four browsers for the adventure. There is no server of ours, and nobody can be found without the secret words.
+// Connects up to four browsers, for every game that can be played together. There is no server of ours, and nobody can be found without the secret words.
 // One player is the host: her browser runs the world, and lets people in one by one. Everybody else talks to her browser directly, encrypted.
-// (See submarine/link.js for the game for two, which works the same way.)
-import { cleanLook } from '../js/rig.js';
-export const SEATS = 4, RULES = 2; // RULES goes up whenever two versions of the game could no longer play together
+import { cleanLook } from './rig.js';
+export const SEATS = 4, RULES = 3; // RULES goes up whenever two versions of the game could no longer play together
+// The secret words.
+const ADJ = 'purple sleepy wobbly golden tiny fancy salty bouncy grumpy fluffy striped silly brave dizzy frozen giant happy jolly magic noisy orange polite quick royal shiny spotty stripy sunny velvet windy wiggly zippy cozy crunchy curly dancing floating humming itchy jazzy'.split(' ');
+const WHO = 'otter pirate walrus penguin turtle lobster puffin dolphin squid crab whale seahorse pelican shrimp narwhal starfish octopus clam gull eel manatee seal urchin limpet mussel oyster stingray sardine salmon herring mermaid captain sailor wizard dragon kitten hamster rabbit badger beaver'.split(' ');
+const EAT = 'pancake waffle pickle noodle muffin cupcake biscuit pretzel burrito taco sandwich popcorn pudding cookie dumpling omelet pizza melon mango lemon cherry banana peanut walnut coconut pumpkin turnip carrot radish potato toast bagel cracker jelly honey butter cheese custard sundae lollipop'.split(' ');
+const roll = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }, one = (l) => l[roll(l.length)];
+export const newCode = () => `${one(ADJ)}-${one(WHO)}-${one(EAT)}-${10 + roll(90)}`;
+// Forgiving about spaces, capital letters and dashes.
+export const cleanCode = (t) => String(t).toLowerCase().replace(/^.*#/, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const looksRight = (c) => /^[a-z]+-[a-z]+-[a-z]+-\d\d$/.test(c);
+export const newToken = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const secrets = async (code) => { const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(code), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('mermaid.dance/adventure/1'), iterations: 250000 }, k, 512)), hex = (x) => [...x].map((v) => v.toString(16).padStart(2, '0')).join(''); return [hex(b.slice(0, 32)), hex(b.slice(32))]; };
 export const cleanName = (n) => String(n || '').replace(/[^\p{L}\p{M} '\-]/gu, '').trim().slice(0, 14) || 'A friend';
 
@@ -16,7 +25,7 @@ export async function connect({ code, host, me, token, known = [], on }) {
   const hi = (to) => tell(to, { t: 'hi', v: RULES, name: me.name, look: me.look, token });
   // The host keeps the list of who is where. Everybody gets the whole of it whenever it changes.
   const roll = () => { crew = [{ seat: 0, name: me.name, look: me.look, id: 'host' }, ...[...seats].map(([s, p]) => ({ seat: s, name: p.name, look: p.look, id: p.id }))]; const names = {}; for (const c of crew) { names[c.name] = (names[c.name] || 0) + 1; if (names[c.name] > 1) c.name = `${c.name} ${names[c.name]}`; } turn++; for (const [, p] of seats) tell(p.id, { t: 'crew', n: turn, crew }); on('crew', crew); talkTo(); };
-  const let_in = (id, d) => { waiting.delete(id); friends.add(d.token); for (const [s, p] of seats) if (p.token === d.token) { seats.delete(s); on('left', { seat: s, again: true }); } let s = 1; while (seats.has(s)) s++; if (s >= SEATS) return tell(id, { t: 'full' }); seats.set(s, { id, ...d }); tell(id, { t: 'in', seat: s }); on('came', { seat: s, token: d.token }); roll(); };
+  const let_in = (id, d) => { waiting.delete(id); const again = friends.has(d.token); friends.add(d.token); for (const [s, p] of seats) if (p.token === d.token) { seats.delete(s); on('left', { seat: s, again: true }); } let s = 1; while (seats.has(s)) s++; if (s >= SEATS) return tell(id, { t: 'full' }); seats.set(s, { id, ...d }); tell(id, { t: 'in', seat: s }); on('came', { seat: s, token: d.token, again }); roll(); };
   /* ---------- voices ---------- */
   // Everybody hears everybody, straight from one browser to the next. Nothing is recorded, and nobody who was not let in gets any of it.
   const meter = (stream) => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 256; src.connect(an); return { src, an, buf: new Uint8Array(256) }; } catch { return null; } }, loud = (m) => { if (!m) return false; m.an.getByteTimeDomainData(m.buf); let s = 0; for (const v of m.buf) s += (v - 128) ** 2; return Math.sqrt(s / 256) / 128 > 0.035; };
@@ -48,6 +57,7 @@ export async function connect({ code, host, me, token, known = [], on }) {
     get mic() { return mic ? (muted ? 'muted' : 'on') : 'off'; }, get talking() { mine ||= mic && meter(mic); const o = {}; if (mic && !muted && loud(mine)) o[seat] = true; for (const [id, s] of sounds) if (s.on && loud(s.m)) { const c = crew.find((q) => (q.id === 'host' ? boss : q.id) === id); if (c) o[c.seat] = true; } return o; },
     async talk() { if (!mic) { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); if (closed) return mic.getTracks().forEach((t) => t.stop()); talkTo(); } muted = false; mic.getAudioTracks().forEach((t) => (t.enabled = true)); on('voice'); },
     mute() { muted = true; mic?.getAudioTracks().forEach((t) => (t.enabled = false)); on('voice'); },
+    unblock() { for (const [, s] of sounds) if (s.on && s.el.paused) s.el.play?.().catch(() => {}); },
     async close(bye) { if (bye) await (host ? this.all({ t: 'bye' }) : tell(boss, { t: 'bye' })); closed = true; mic?.getTracks().forEach((t) => t.stop()); for (const [, s] of sounds) s.el.srcObject = null; ac?.close?.(); await new Promise((r) => setTimeout(r, bye ? 150 : 0)); room.leave(); },
   };
 }

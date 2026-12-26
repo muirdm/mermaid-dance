@@ -10,10 +10,10 @@ const PLACES = {
   code: { html: CODE, css: ['code/code.css'], quest: true, load: () => import('../code/main.js'), title: 'The Rainbow Pearl: coding' },
   math: { html: ADVENTURE, css: ['css/adventure.css', 'math/math.css'], quest: true, load: () => import('../math/main.js'), title: "Opaline's Potion Shop: math" },
   mystery: { html: ADVENTURE, css: ['css/adventure.css', 'mystery/mystery.css'], quest: true, load: () => import('../mystery/main.js'), title: 'The Crusty Detective Agency: mysteries' },
-  escape: { html: ADVENTURE, css: ['css/adventure.css', 'submarine/submarine.css'], quest: true, load: () => import('../submarine/main.js'), title: 'The Leaky Submarine: a game for two' },
+  escape: { html: ADVENTURE, css: ['css/adventure.css', 'css/party.css', 'submarine/submarine.css'], quest: true, load: () => import('../submarine/main.js'), title: 'The Leaky Submarine: a game for two to four' },
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css'], quest: true, load: () => import('../story/main.js'), title: 'The Silly Story Theater: Mandarin' },
   machine: { html: MACHINE, css: ['css/adventure.css', 'machine/machine.css'], quest: true, load: () => import('../machine/main.js'), title: 'The Machine Below' },
-  play: { html: ACTION, css: ['css/adventure.css', 'action/action.css'], quest: true, load: () => import('../action/main.js'), title: 'Mermaid Dance' },
+  play: { html: ACTION, css: ['css/adventure.css', 'css/party.css', 'action/action.css'], quest: true, load: () => import('../action/main.js'), title: 'Mermaid Dance' },
 };
 // The same doors, for somebody who does not read yet. A game that is not in here is not there for her at all.
 const FOR_YOUNG = {

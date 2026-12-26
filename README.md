@@ -10,7 +10,7 @@ Eight games that share one mermaid. They all live at [mermaid.dance](https://mer
 | Opaline's Potion Shop | Fourth grade math | [mermaid.dance/math](https://mermaid.dance/math/) |
 | The Silly Story Theater | Reading Mandarin (see [story/README.md](story/README.md)) | [mermaid.dance/story](https://mermaid.dance/story/) |
 | The Machine Below | Planning, cause and effect, trying again | [mermaid.dance/machine](https://mermaid.dance/machine/) |
-| The Leaky Submarine | Explaining and listening, for two players | [mermaid.dance/escape](https://mermaid.dance/escape/) |
+| The Leaky Submarine | Explaining and listening, for two to four players | [mermaid.dance/escape](https://mermaid.dance/escape/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
@@ -18,7 +18,7 @@ The links are small pages that remember which game was asked for and then go to 
 
 A typing adventure under the sea. You wake up as a mermaid with no name, make friends with a dolphin called Biscuit, and learn to touch type along the way.
 
-It is a plain static site: no build step, no server, no tracking, and one bundled library (for connecting two players). GitHub Pages serves the `main` branch as it is.
+It is a plain static site: no build step, no server, no tracking, and one bundled library (for connecting friends). GitHub Pages serves the `main` branch as it is.
 
 ## Run it
 
@@ -86,15 +86,23 @@ Both run on the same story engine.
 
 Every kind of puzzle has a `solve` that works out the answer from what the player can see. `npm test` uses it to check that each mystery has exactly one answer, and tries each math puzzle with hundreds of different numbers. A level with a `make(r)` gets new numbers each time it is opened.
 
+## The party
+
+Up to four players find each other at home and stay together from game to game. The one who invited the others opens the doors for everybody, and doors that this many cannot go through turn gray (`most` in `js/places.js`). Changing games loads the page again, so everybody reconnects on the other side. They already know each other there, so nobody has to knock.
+
+| File | What it does |
+| --- | --- |
+| `js/party.js` | The invitation, the knock, coming and going, and traveling together. Every game gets its news through it |
+| `js/link.js` | Secret words, connecting the browsers, the list of who is in, and voices |
+
 ## The adventure, together
 
 Up to four players, each on their own screen, who can come and go in the middle of a level. One player's browser runs the world. The others show it about a tenth of a second late, and each moves its own mermaid at once. There is no server: the browsers find each other through public meeting points and then talk directly, encrypted, and the host lets each friend in.
 
 | File | What it does |
 | --- | --- |
-| `action/link.js` | Connects the browsers, keeps the list of who is in, and carries voices |
 | `action/share.js` | The shared world: what the host tells the others, and what they do with it |
-| `action/friends.js` | The invitation, the knock, and coming and going |
+| `action/friends.js` | The adventure's side of the party |
 | `action/sim.js` | The rules, including the extra and tougher enemies (`crowd`, `extras`) |
 | `test/share.test.mjs` | Plays every level and boss with up to four pretend players over a slow connection |
 
@@ -115,7 +123,7 @@ A room is a picture of 20 by 12 squares, a list of `things` that are already the
 
 ## The Leaky Submarine
 
-Two players each see half of every puzzle. There is still no server: the two browsers connect directly with WebRTC, for the game and for voice. [Trystero](https://github.com/dmotz/trystero) introduces them, using public Nostr relays run by volunteers. If the relays or the players' networks do not cooperate, "Share one computer" works without any connection.
+Two to four players each see a part of every puzzle. There is still no server: the browsers connect directly with WebRTC, for the game and for voice. [Trystero](https://github.com/dmotz/trystero) introduces them, using public Nostr relays run by volunteers. If the relays or the players' networks do not cooperate, "Share one computer" works without any connection.
 
 | File | What it holds |
 | --- | --- |
@@ -124,7 +132,7 @@ Two players each see half of every puzzle. There is still no server: the two bro
 | `submarine/more.js` | More kinds, each with its own way of telling each other things: noises, drawings, nods, no numbers. No kind may come up twice on the voyage, and the tests check that |
 | `submarine/escape.js` | The three rooms of the jail break |
 | `submarine/rules.js` | What happens next. No screen and no network, so the tests can play the whole voyage |
-| `submarine/link.js` | Secret words, letting a friend in, reconnecting, and the microphone |
+| `submarine/share.js` | With three or four players, some share a room. This says what each of them gets of it |
 | `submarine/main.js` | Everything on the screen |
 | `submarine/art.js` | Doodles, portraits, pipes and levers |
 | `vendor/trystero.js` | Trystero 0.27.0, bundled with esbuild from `export { joinRoom, getRelaySockets, defaultRelayUrls } from "trystero"` |

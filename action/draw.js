@@ -1,6 +1,6 @@
 // Puts the world on the screen. The rules live in sim.js; nothing here can change what happens.
 import { rim } from '../js/full.js';
-import { PLACES } from '../js/places.js';
+import { PLACES, fits } from '../js/places.js';
 import { SHY, NIGHT, T, ROCK, LEDGE, CORAL, SAND, CRACK, DOOR, CLAUDE, GARY, FEEL } from './sim.js';
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 const rand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -158,7 +158,7 @@ export class Stage {
       case 'puffer': { const s = o.big || 0; s > 0.45 ? this.put('puffer2', o.x, o.y - 25, { mid: true, sx: 0.5 + s * 0.5, sy: 0.5 + s * 0.5, flip: o.face > 0 }) : this.put('puffer1', o.x, o.y - 25, { mid: true, sx: 1 + s * 0.3, sy: 1 + s * 0.3 }); break; }
       case 'clam': this.put(o.open ? 'clam2' : 'clam1', o.x, o.y + 4, { sy: o.open ? 1 : 1 + Math.sin(t * 2) * 0.03 }); break;
       case 'statue': { const on = w.solved.has('statues') ? !w.solved.has('night') && !w.night.includes(o.k) : w.woke.includes(o.k), n = Math.sin(t * 5 + o.k) * (on ? 0.03 : 0.006); if (on) { g.fillStyle = 'rgba(255,233,168,.4)'; g.beginPath(); g.arc(o.x, o.y - 56, 62 + Math.sin(t * 3) * 4, 0, 7); g.fill(); } this.put((on ? 'awake' : 'statue') + o.k, o.x, o.y + 4, { sy: 1 + n }); if (!on) { g.font = "800 20px 'Sansita Swashed', Andika, sans-serif"; g.textAlign = 'center'; g.fillStyle = `rgba(255,255,255,${0.5 + Math.sin(t * 2 + o.k) * 0.4})`; g.fillText('z', o.x + 34, o.y - 96 - ((t * 9 + o.k * 7) % 14)); } break; }
-      case 'way': { const z = o.gate ? 1 : w.L.tall ? 0.45 : 0.54, u = o.to === 'escape' ? 0.86 : 1; if (o.gate) { const q = w.L.tall ? 0.8 : 1; g.save(); g.translate(o.x, o.y + 4); g.scale(q, q); g.translate(-o.x, -o.y - 4); this.put('gate', o.x, o.y + 4); this.leaves(o); g.restore(); } else { this.put('way_' + o.to, o.x, o.y + 3, { sx: z * u, sy: z * u }); g.fillStyle = `rgba(255,250,225,${(o.ajar || 0) * (0.2 + Math.sin(t * 3) * 0.06)})`; g.beginPath(); g.ellipse(o.x, o.y - 56 * z, 40 * z, 62 * z, 0, 0, 7); g.fill(); } break; }
+      case 'way': { const z = o.gate ? 1 : w.L.tall ? 0.45 : 0.54, u = o.to === 'escape' ? 0.86 : 1; if (o.gate) { const q = w.L.tall ? 0.8 : 1; g.save(); g.translate(o.x, o.y + 4); g.scale(q, q); g.translate(-o.x, -o.y - 4); this.put('gate', o.x, o.y + 4); this.leaves(o); g.restore(); } else { const off = this.party > 1 && !fits(o.to, this.party); if (off) g.globalAlpha = 0.34; this.put('way_' + o.to, o.x, o.y + 3, { sx: z * u, sy: z * u }); g.globalAlpha = 1; if (off) break; g.fillStyle = `rgba(255,250,225,${(o.ajar || 0) * (0.2 + Math.sin(t * 3) * 0.06)})`; g.beginPath(); g.ellipse(o.x, o.y - 56 * z, 40 * z, 62 * z, 0, 0, 7); g.fill(); } break; }
       case 'lever': this.put(w.tide.high ? 'lever1' : 'lever0', o.x, o.y + 4); break;
       case 'mail': this.put('mailbox', o.x + (o.shake ? Math.sin(t * 60) * 5 : 0), o.y + 4); break;
       case 'chest': if (o.when && !w.solved.has(o.when)) break; if (o.wet) { const home = w.isWet(o.x, o.y - 20); this.put(o.open ? 'bigclam2' : home ? 'bigclam1' : 'bigclam0', o.x, o.y + 4, { sy: 1 + Math.sin(t * 2.4) * (home ? 0.03 : 0.008) }); break; } this.put(o.open ? 'chest2' : 'chest1', o.x, o.y + 4, { flip: true }); break;
@@ -211,9 +211,9 @@ export class Stage {
   }
   // What it says over a passage.
   board(w, o) {
-    const g = this.g, P = PLACES.find((q) => q.id === o.to), close = !w.over && Math.abs(w.players[0].x - o.x) < (w.L.tall ? 50 : 66) && Math.abs(w.players[0].y - o.y) < 40;
-        const top = o.y - (o.gate ? (w.L.tall ? 262 : 322) : w.L.tall ? 124 : 145), big = o.gate ? (w.L.tall ? 25 : 31) : w.L.tall ? 18 : 20; g.textAlign = 'center'; g.font = `800 ${big}px 'Sansita Swashed', Andika, sans-serif`; const tri = o.gate ? 26 : 0, tw = g.measureText(P.kind).width, wd = tw + tri + big * 1.5, tall = big * 1.55, on = close || o.gate; g.fillStyle = on ? '#6b2d73' : '#fff6f0'; g.beginPath(); g.roundRect(o.x - wd / 2, top - tall / 2, wd, tall, tall * 0.4); g.fill(); g.fillStyle = on ? '#fff' : '#6b2d73'; g.fillText(P.kind, o.x + tri / 2, top + big * 0.3); if (tri) { const x = o.x - (tw + tri) / 2; g.beginPath(); g.moveTo(x, top - 10); g.lineTo(x + 17, top); g.lineTo(x, top + 10); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); g.fill(); }
-        if (close && !this.thumbs) this.arrow(o.x, top - tall / 2 + 2, true);
+    const g = this.g, P = PLACES.find((q) => q.id === o.to), off = this.party > 1 && !fits(o.to, this.party), close = !off && !w.over && Math.abs(w.players[0].x - o.x) < (w.L.tall ? 50 : 66) && Math.abs(w.players[0].y - o.y) < 40;
+        const top = o.y - (o.gate ? (w.L.tall ? 262 : 322) : w.L.tall ? 124 : 145), big = o.gate ? (w.L.tall ? 25 : 31) : w.L.tall ? 18 : 20; g.textAlign = 'center'; g.font = `800 ${big}px 'Sansita Swashed', Andika, sans-serif`; const tri = o.gate ? 26 : 0, tw = g.measureText(P.kind).width, wd = tw + tri + big * 1.5, tall = big * 1.55, on = close || o.gate; if (off) g.globalAlpha = 0.5; g.fillStyle = on ? '#6b2d73' : off ? '#d5d3dc' : '#fff6f0'; g.beginPath(); g.roundRect(o.x - wd / 2, top - tall / 2, wd, tall, tall * 0.4); g.fill(); g.fillStyle = on ? '#fff' : off ? '#77707f' : '#6b2d73'; g.fillText(P.kind, o.x + tri / 2, top + big * 0.3); if (tri) { const x = o.x - (tw + tri) / 2; g.beginPath(); g.moveTo(x, top - 10); g.lineTo(x + 17, top); g.lineTo(x, top + 10); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); g.fill(); }
+        g.globalAlpha = 1; if (close && !this.thumbs) this.arrow(o.x, top - tall / 2 + 2, true);
   }
   arrow(x, y, up) { this.put('arrow', x, y - 20 - Math.abs(Math.sin(this.t * 4)) * 14, { mid: true, ...(up ? { sx: 0.8, sy: -0.8 } : {}) }); }
   // The name of the whole thing, painted on the sky at home, with the sun behind her.
