@@ -39,7 +39,7 @@ const K = (...k) => h('dt', {}, k.map((x) => h('kbd', {}, x)));
 const either = (a, b) => h('dt', {}, a.map((x) => h('kbd', {}, x)), h('i', {}, 'or'), b.map((x) => h('kbd', {}, x)));
 const controls = () => h('dl', { class: 'keys' }, ...(touching() ? [K('Stick'), h('dd', {}, 'Move and swim. Pull it down when you are up high, to drop like a stone'), K('Jump'), h('dd', {}, 'Tap it again in the air to jump twice'), K('Spin'), h('dd', {}, 'It hits everything around you'), K('Bubble'), h('dd', {}, 'Catches anybody it touches')] : stage.pad ? [K('Stick'), h('dd', {}, 'Move and swim'), K('A'), h('dd', {}, 'Jump. Press it again in the air to jump twice'), K('X'), h('dd', {}, 'Spin. It hits everything around you'), K('Y'), h('dd', {}, 'Blow a bubble'), K('Down'), h('dd', {}, 'Up high: drop like a stone'), K('Back'), h('dd', {}, 'Your mermaid: hats, hair, shells and pearls')]
   : [either(['\u2190', '\u2192'], ['A', 'D']), h('dd', {}, 'Move. Use all four to swim'), either(['Space'], ['Z']), h('dd', {}, 'Jump. Press it again in the air to jump twice'), either(['X'], ['J']), h('dd', {}, 'Spin. It hits everything around you'), either(['C'], ['K']), h('dd', {}, 'Blow a bubble'), either(['\u2193'], ['S']), h('dd', {}, 'Up high: drop like a stone'), K('E'), h('dd', {}, 'Your mermaid: hats, hair, shells and pearls')]));
-const dress = async () => { const k = stage.k * 1.05 * (level.big || 1); stage.her[0] = await mermaid(save.look, k); stage.dressed = k; mine.redraw(); stage.her[0].smooth(); crew(); };
+const dress = async () => { stage.worn = JSON.stringify(save.look); const k = stage.k * 1.05 * (level.big || 1); stage.her[0] = await mermaid(save.look, k); stage.dressed = k; mine.redraw(); stage.her[0].smooth(); crew(); };
 // Her friends, drawn the way they look today.
 async function crew() { const list = pals?.others() || [], k = stage.k * 1.05 * (level.big || 1), was = stage.pals || {}; stage.pals = Object.fromEntries(list.map((c) => { const q = was[c.seat], key = `${JSON.stringify(c.look)}@${Math.round(k * 20)}`; if (q && q.key === key) return [c.seat, Object.assign(q, { name: c.name })]; const n = { key, name: c.name, girl: q?.girl }; mermaid(c.look, k).then((girl) => { n.girl = girl; if (!thumbsOnly) girl.smooth(); }); return [c.seat, n]; })); if (w && inCove()) stand(); }
 const thumbsOnly = matchMedia('(pointer: coarse)').matches;
@@ -53,8 +53,11 @@ function find(id, x, y) {
   if (prog.own.includes(id)) return false; prog.own.push(id); keep(); const t = THINGS[id]; stage.word(x, y - 60, `${t.name}!`, '#ffe9a8'); audio.fanfare(); if (!{ style: HAIRSTYLES, pattern: PATTERNS, fin: FINS }[t.slot] && !save.look?.[t.slot]) { save.look = { ...save.look, [t.slot]: id }; persist(); changed(); } toast(`${{ hat: 'New hat', ears: 'New ears', back: 'For your back', waist: 'For your waist', hands: 'New gloves', style: 'New hair', pattern: 'New pattern', fin: 'New tail fin' }[t.slot]}: ${t.name}`, 3600); return true;
 }
 const me = () => w.players[0];
+// All the pearls in a level make her a little more of a cat, or bring her a frog. If something else was going on just then, she gets it a moment later.
+const CATS = { '1-1': 'cat', '2-1': 'cattail', '3-1': 'catpaws', '4-1': 'frogpack' };
+function cats() { for (const [id, k] of Object.entries(CATS)) if (!prog.own.includes(k) && (prog.pearls[id] || []).length >= LEVELS[id].pearls) { if (running()) find(k, me().x, me().y - 110); return void setTimeout(cats, running() ? 4200 : 2500); } }
 // Things that are earned. Every one counts something she does, for as long as it takes.
-function count(k, n = 1, top = false) { if (pals.live && k !== 'chests') return; const f = (prog.feats ||= {}); f[k] = top ? Math.max(f[k] || 0, n) : (f[k] || 0) + n; const got = Object.keys(THINGS).filter((id) => THINGS[id].feat?.[0] === k && f[k] >= THINGS[id].feat[1] && !prog.own.includes(id)); keep(); got.forEach((id, i) => setTimeout(() => find(id, me().x, me().y - 60), 900 + i * 3800)); }
+function count(k, n = 1, top = false) { if (pals.live && !['chests', 'leapfrog', 'row5', 'jelly10'].includes(k)) return; const f = (prog.feats ||= {}); f[k] = top ? Math.max(f[k] || 0, n) : (f[k] || 0) + n; const got = Object.keys(THINGS).filter((id) => THINGS[id].feat?.[0] === k && f[k] >= THINGS[id].feat[1] && !prog.own.includes(id)); keep(); got.forEach((id, i) => setTimeout(() => find(id, me().x, me().y - 60), 900 + i * 3800)); }
 const here = (id) => LEVELS[id].things.filter((o) => o.t === 'chest' && prog.chests.includes(o.gives)).length, recount = () => count('chests', here('1-1'), true);
 // What has happened on this trip, and in this fight. The dares look at these.
 let trip = {}, fight = {}, still = 0, shown = '', pals = null;
@@ -76,7 +79,7 @@ const BOSS = {
 };
 const theBoss = () => BOSS[level.boss?.kind || 'claude'], nextTrip = () => TRIPS.find((t) => t.open() && !prog.won[t.id]) || null;
 // Go somewhere: a level, or a spot in this one. With a quick fade, so that nobody gets dizzy.
-function enter(id, from = null, echo = false) { fade(() => { level = LEVELS[id]; start(from, echo); hide(); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); pals.button.hidden = !inCove(); document.activeElement?.blur(); if (id !== 'cove' && !from) stage.word(me().x + 120, me().y - 190, level.name, '#ffe9a8'); }); }
+function enter(id, from = null, echo = false) { fade(() => { level = LEVELS[id]; start(from, echo); hide(); mode = 'play'; last = 0; foe.hidden = true; stats.hidden = inCove(); pals.button.hidden = !inCove(); if (stage.worn !== JSON.stringify(save.look)) changed(); document.activeElement?.blur(); if (id !== 'cove' && !from) stage.word(me().x + 120, me().y - 190, level.name, '#ffe9a8'); }); }
 function fade(then) { host.classList.add('dim'); setTimeout(() => { then(); setTimeout(() => host.classList.remove('dim'), 60); }, 260); }
 const doorTo = (id) => { const o = LEVELS.cove.things.find((x) => x.t === 'way' && x.to === id); return o ? { x: o.x, y: o.y } : null; };
 function pass(to) { if (to === 'plug' && pals.guest) { pals.askDoor(); w.over = false; w.door = null; w.shut = false; w.inside = me().inside = 0; return toast(`${pals.hostName} opens this door for everybody.`, 2600); } if (to === 'plug') return enter((nextTrip() || TRIPS[0]).id); host.classList.add('dim'); setTimeout(() => travel(to), 240); }
@@ -89,7 +92,7 @@ pals = friends({ world: () => w, level: () => level.id, playing: () => mode === 
   follow: (id) => { if (!LEVELS[id]) return; if (id === 'cove') { if (!inCove()) enter('cove', doorTo('plug')); } else enter(id, null, true); }, landed: () => { stage.chunks.clear(); stage.cam.ly = me().y; stage.follow(w, me(), 0, true); }, alone: () => { const at = w.full && !w.at?.fl ? { x: w.at.x, y: w.at.y } : null; fade(() => { start(at); hide(); mode = 'play'; last = 0; foe.hidden = true; }); }, waiting: (yes) => host.classList.toggle('waiting', yes), beat: () => { const now = performance.now(), dt = Math.min(0.2, (now - last) / 1000); last = now; if (dt > 0 && w && pals.live) advance(dt, {}); } });
 host.append(pals.button, pals.slip, h('div', { class: 'dots1 wait1' }, h('i'), h('i'), h('i')));
 // Her page is the same one as in every other game.
-const resume = () => { hide(); mode = 'play'; last = 0; document.activeElement?.blur(); };
+const resume = () => { if (stage.worn !== JSON.stringify(save.look)) changed(); hide(); mode = 'play'; last = 0; document.activeElement?.blur(); };
 function things() {
   if (mode !== 'play' && mode !== 'things') return; mode = 'things'; keysUp(); $('#toast').hidden = true; const shut = () => changed().then(resume); show(maker({ heading: 'My mermaid', needName: true, done: shut, back: shut }), { esc: shut });
 }
@@ -162,20 +165,20 @@ const WET = ['#e9fdff', '#8fe0e6', '#bff0f5'], GOLD = ['#ffd45e', '#fff6f0', '#f
 const line = (who, text, at, wait = 0) => { stage.says.push({ who, text, at, t: -wait, len: 1.8 + text.length * 0.055 }); };
 const stuck = () => { if (!w.told) { w.told = true; line('biscuit', theBoss().stuck); } };
 // With friends about, a lot goes on at once. What is out of sight is out of hearing too, except for what matters to everybody.
-const LOUD = new Set(['boss', 'won', 'open', 'opened', 'again', 'calm', 'crack', 'flip', 'shut', 'finish', 'say', 'grumble', 'wake']);
+const LOUD = new Set(['chest', 'boss', 'won', 'open', 'opened', 'again', 'calm', 'crack', 'flip', 'shut', 'finish', 'say', 'grumble', 'wake']);
 function others(e) {
   const s = stage, p = me(); if (e.e === 'smash') s.smashed(e.x); if (e.e === 'got') { if (e.t === 'pearl') { if (w.far) w.got.pearls.add(e.n); return true; } if (e.seat !== p.seat) return s.burst(e.x, e.y - 12, 3, { c: '#ff8fb8', s: 110, z: 4, len: 0.25 }), false; if (w.far) { if (e.t === 'heart') p.hearts = Math.min(p.max, p.hearts + 1); else p.shells++; } return true; }
-  if (e.e === 'chest' && e.far) return false; if (!LOUD.has(e.e) && e.x !== undefined && (e.x < s.cam.x - 80 || e.x > s.cam.x + s.vw + 80 || e.y < s.cam.y - 200 || e.y > s.cam.y + s.vh + 200)) return false; if (e.far && (e.e === 'ouch' || e.e === 'sunk')) { play(e); s.burst(e.x, e.y, 10, { c: ['#ff5d7e', '#fff'], s: 280, z: 7 }); return false; } return true;
+  if (!LOUD.has(e.e) && e.x !== undefined && (e.x < s.cam.x - 80 || e.x > s.cam.x + s.vw + 80 || e.y < s.cam.y - 200 || e.y > s.cam.y + s.vh + 200)) return false; if (e.far && (e.e === 'ouch' || e.e === 'sunk')) { play(e); s.burst(e.x, e.y, 10, { c: ['#ff5d7e', '#fff'], s: 280, z: 7 }); return false; } return true;
 }
 function react(e) {
   if (pals.live && !others(e)) return; const p = me(), s = stage; play(e);
   switch (e.e) {
-    case 'boing': if (++trip.row === 3) count('row3'); if (e.t === 'urchin') count('urchin'); if (e.t === 'gull' && e.st === 'swoop') count('gull'); break; case 'sponge': trip.boings = trip.sponge === e.x ? trip.boings + 1 : 1; trip.sponge = e.x; if (trip.boings === 6) count('sponge6'); break; case 'dive': trip.from = e.y; break; case 'stomp': if (++trip.heads === 3 && fight.claude) count('head3'); break; case 'spin': fight.spun = true; break; case 'flat': if (e.n > 1) count('flat2'); break;
+    case 'boing': if (e.far) break; if (e.t === 'friend') { trip.frog = (trip.frog || 0) + 1; if (trip.frog === 3) count('leapfrog'); break; } if (++trip.row === 3) count('row3'); if (trip.row === 5) count('row5'); if (e.t === 'urchin') count('urchin'); if (e.t === 'gull' && e.st === 'swoop') count('gull'); break; case 'sponge': trip.boings = trip.sponge === e.x ? trip.boings + 1 : 1; trip.sponge = e.x; if (trip.boings === 6) count('sponge6'); break; case 'dive': trip.from = e.y; break; case 'stomp': if (++trip.heads === 3 && fight.claude) count('head3'); break; case 'spin': fight.spun = true; break; case 'flat': if (e.n > 1) count('flat2'); break;
     case 'clang': s.clang(e.x, e.y, e.dir || 1); s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 6, { c: ['#fff', '#cfd6e4'], s: 260, z: 5, len: 0.3 }); break; case 'shield': case 'unshield': s.burst(e.x, e.y, 12, { c: ['#ffd6ea', '#e9fdff'], s: 220, g: -60, z: 6, ring: true }); break; case 'sunk': s.flash = 0.5; s.word(e.x, e.y - 70, 'Help!', '#ffd6ea'); break; case 'freed': s.burst(e.x, e.y, 18, { c: ['#e9fdff', '#ffd6ea'], s: 320, g: 0, z: 7, ring: true }); s.word(e.x, e.y - 50, 'Pop!', '#ffe9a8'); break;
     case 'jump': s.burst(e.x, e.y, 6, { c: WET, s: 150, a: -1.57, w: 2.6, z: 5, len: 0.35 }); break;
     case 'double': s.burst(e.x, e.y, 14, { c: WET, s: 260, a: 1.57, w: 2.4, z: 7, len: 0.45 }); s.burst(e.x, e.y, 1, { c: '#e9fdff', s: 0, g: 0, z: 30, len: 0.25, ring: true }); break;
-    case 'land': trip.row = trip.heads = trip.boings = 0; if (e.v > 420) s.burst(e.x, e.y, 6, { c: WET, s: 160, a: -1.57, w: 2.8, z: 5, len: 0.3 }); break;
-    case 'thud': trip.row = trip.heads = trip.boings = 0; if (e.y - trip.from >= 460) count('deep'); s.shake = 9; s.burst(e.x, e.y, 18, { c: WET, s: 330, a: -1.57, w: 3, z: 8 }); break;
+    case 'land': trip.frog = trip.hops = trip.row = trip.heads = trip.boings = 0; if (e.v > 420) s.burst(e.x, e.y, 6, { c: WET, s: 160, a: -1.57, w: 2.8, z: 5, len: 0.3 }); break;
+    case 'thud': trip.frog = trip.hops = trip.row = trip.heads = trip.boings = 0; if (e.y - trip.from >= 460) count('deep'); s.shake = 9; s.burst(e.x, e.y, 18, { c: WET, s: 330, a: -1.57, w: 3, z: 8 }); break;
     case 'splash': trip.row = 0; s.burst(e.x, e.y, e.big ? 20 : 9, { c: WET, s: e.big ? 380 : 220, a: -1.57, w: 1.7, z: 8, len: 0.6 }); break;
     case 'kick': s.burst(e.x, e.y - 10, 5, { c: '#e9fdff', s: 80, g: -200, z: 6, len: 0.6, ring: true }); break;
     case 'smash': s.smashed(e.x); s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 9, { c: SANDY, s: 280, z: 10, len: 0.7, r: 30 }); break;
@@ -183,9 +186,9 @@ function react(e) {
     case 'caught': if (e.n > 2) count('catch3'); if (fight.claude && w.things.filter((o) => o.called && o.bub).length > 1) count('helpers'); if (e.t === 'gull' && e.st === 'swoop') count('swoop'); s.burst(e.x, e.y, 6, { c: '#e9fdff', s: 120, g: -60, z: 6, ring: true }); break; case 'pop': s.burst(e.x, e.y, 5, { c: '#e9fdff', s: 130, g: 0, z: 4, len: 0.25 }); break;
     case 'knock': s.shake = Math.max(s.shake, 5); s.burst(e.x, e.y, 10, { c: GOLD, s: 300, z: 6, len: 0.35 }); s.word(e.x, e.y - 30, 'Return to sender!', '#ffe9a8'); break;
     case 'ouch': trip.hurt = fight.hurt = true; s.shake = 10; s.flash = 0.7; s.burst(e.x, e.y, 10, { c: ['#ff5d7e', '#fff'], s: 280, z: 7 }); break;
-    case 'got': if (e.t === 'pearl') { prog.pearls[level.id] = [...w.got.pearls]; keep(); s.word(e.x, e.y - 40, `Pearl ${w.got.pearls.size} of ${level.pearls}`, '#cfe4ff'); if (level.id === '1-1' && w.got.pearls.size === level.pearls) setTimeout(() => mode === 'play' && find('cat', me().x, me().y - 110), 900); s.burst(e.x, e.y - 20, 16, { c: ['#cfe4ff', '#ffc6e4', '#fff'], s: 260, z: 7, len: 0.6 }); } else s.burst(e.x, e.y - 12, 4, { c: e.t === 'heart' ? '#ff5d7e' : '#ff8fb8', s: 130, z: 4, len: 0.25 }); break;
+    case 'got': if (e.t === 'pearl') { prog.pearls[level.id] = [...w.got.pearls]; keep(); s.word(e.x, e.y - 40, `Pearl ${w.got.pearls.size} of ${level.pearls}`, '#cfe4ff'); if (w.got.pearls.size === level.pearls) setTimeout(cats, 900); s.burst(e.x, e.y - 20, 16, { c: ['#cfe4ff', '#ffc6e4', '#fff'], s: 260, z: 7, len: 0.6 }); } else s.burst(e.x, e.y - 12, 4, { c: e.t === 'heart' ? '#ff5d7e' : '#ff8fb8', s: 130, z: 4, len: 0.25 }); break;
     case 'saved': s.word(e.x, e.y - 60, 'Safe here', '#ffd6ea'); s.burst(e.x, e.y, 14, { c: ['#ffd6ea', '#fff', '#b48ad6'], s: 240, z: 7, len: 0.6 }); break;
-    case 'chest': s.burst(e.x, e.y, 26, { c: GOLD, s: 380, z: 8, len: 0.9 }); prog.chests = [...w.got.chests]; keep(); find(e.gives, e.x, e.y); recount(); break;
+    case 'chest': s.burst(e.x, e.y, 26, { c: GOLD, s: 380, z: 8, len: 0.9 }); { const o = w.things.find((q) => q.t === 'chest' && q.gives === e.gives); if (!o) break; o.open = true; w.got.chests.add(e.gives); prog.chests = [...new Set([...prog.chests, e.gives])]; keep(); const p1 = me(), near = Math.hypot(p1.x - e.x, p1.y - e.y) < 700; find(e.gives, near ? e.x : p1.x, near ? e.y : p1.y - 60); recount(); } break;
     case 'squawk': s.word(e.x, e.y - 50, 'SQUAWK!', '#fff'); break;
     case 'say': line(e.who, e.text, e.at); if (e.who === 'knock') play({ e: 'door' }); else audio.speak(e.text, e.who); break;
     case 'tell': if (e.st === 'throw') fight.thrown = 0; break;
@@ -199,7 +202,7 @@ function react(e) {
     case 'open': { const g = w.guest, at = [g.x / T - 0.5, g.y / T - 3.8]; const k = level.boss.kind || 'claude'; line(k, theBoss().bye[0], at); line(k, theBoss().bye[1], at, 3.6); break; }
     case 'wake': if (e.n === 4 && !w.miss) count('wise'); s.burst(e.x, e.y, 14, { c: GOLD, s: 280, z: 7 }); s.word(e.x, e.y - 40, ['', 'Awake!', 'And another!', 'One more!', 'Everybody up!'][e.n], '#ffe9a8'); break;
     case 'grumble': s.shake = 5; s.word(e.x, e.y - 40, 'Zzzz...', '#e9fdff'); if (!w.hint1 && e.miss >= 2) { w.hint1 = true; line('biscuit', 'They all nodded off again! Maybe they have to wake up in the right ORDER.'); } else if (!w.hint2 && e.miss >= 4) { w.hint2 = true; line('biscuit', 'There is something up there. I cannot quite see it from down here.'); } else if (!w.hint3 && e.miss >= 7) { w.hint3 = true; line('biscuit', 'In the painting, who got to the sea first?'); } break;
-    case 'wobble': stage.wob = { x: e.x, y: e.y, t: 0, k: e.big ? 26 : 12 }; trip.row = trip.heads = 0; s.burst(e.x, e.y, e.big ? 18 : 7, { c: ['#ff7ab0', '#ffd6e6'], s: e.big ? 360 : 200, a: -1.57, w: 2.6, z: 7 }); if (e.big) s.shake = 6; break;
+    case 'wobble': stage.wob = { x: e.x, y: e.y, t: 0, k: e.big ? 26 : 12 }; trip.row = trip.heads = 0; if (!e.far && (trip.hops = (trip.hops || 0) + 1) === 10) count('jelly10'); s.burst(e.x, e.y, e.big ? 18 : 7, { c: ['#ff7ab0', '#ffd6e6'], s: e.big ? 360 : 200, a: -1.57, w: 2.6, z: 7 }); if (e.big) s.shake = 6; break;
     case 'stamp': if (Math.abs(e.x - p.x) < 560) s.shake = Math.max(s.shake, 4); s.burst(e.x, e.y, 8, { c: ['#fff', '#ffd6e6'], s: 240, a: -1.57, w: 3, z: 6 }); break;
     case 'valve': s.shake = 4; s.burst(e.x, e.y, 10, { c: '#fff', s: 220, z: 7 }); break;
     case 'light': s.burst(e.x, e.y, 9, { c: e.stop ? '#ff6b6b' : '#7dea92', s: 190, z: 6 }); break;
@@ -263,4 +266,4 @@ if (matchMedia('(pointer: coarse)').matches) thumbs(true); stage.thumbs = touchi
 const came = (() => { try { const f = sessionStorage.getItem('mermaid-from'); sessionStorage.removeItem('mermaid-from'); return f; } catch { return null; } })(); start(came ? doorTo(came) : null); mode = 'play'; stats.hidden = true; recount(); host.classList.add('dim');
 await Promise.all([document.fonts.load('700 19px Andika'), document.fonts.load("800 27px 'Sansita Swashed'")]).catch(() => {}); [stage.pics] = await Promise.all([pictures(stage.k * 1.05), dress()]); requestAnimationFrame(frame); requestAnimationFrame(() => host.classList.remove('dim'));
 export const peek = { get w() { return w; }, get pals() { return pals; }, stage, get mode() { return mode; }, enter };
-{ let code = null; try { code = sessionStorage.getItem('mermaid-play-join'); sessionStorage.removeItem('mermaid-play-join'); } catch { /* she can type the words */ } pals.begin(code); }
+{ let code = null; try { code = sessionStorage.getItem('mermaid-play-join'); sessionStorage.removeItem('mermaid-play-join'); } catch { /* she can type the words */ } pals.begin(code); setTimeout(cats, 1600); }

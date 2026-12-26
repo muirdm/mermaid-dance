@@ -13,7 +13,7 @@ const face = (look) => { const m = new Merfolk(playerLook(look), { mood: 'happy'
 
 // g: the game. world(), level(), playing(), enter(id), echo(id), alone(), react(e), show, resume, toast, mine() and crew().
 export function friends(g) {
-  let link = null, side = null, room = null, view = null, back = null, turn = 0, sent = 0, heard = 0, quiet = null, ticker = null, blocked = false, asked = 0; const ready = new Set(), last = new Map(), slip = h('div', { id: 'knock', hidden: true });
+  let link = null, side = null, room = null, view = null, back = null, turn = 0, sent = 0, heard = 0, quiet = null, ticker = null, blocked = false, asked = 0, lastCrew = ''; const ready = new Set(), last = new Map(), slip = h('div', { id: 'knock', hidden: true });
   const me = () => ({ name: save.name || 'Pearl', look: save.look }), others = () => (link ? link.crew.filter((c) => c.seat !== link.seat) : []), keep = () => stored.set(room && { ...room, known: link?.friends || room.known });
   // Everybody follows the host from place to place.
   const go = (seat) => link.to(seat, { t: 'go', id: g.level() });
@@ -21,7 +21,7 @@ export function friends(g) {
   function heardFrom(on, d) {
     if (on === 'knock' || on === 'unknock') { if (on === 'knock') audio.done(); return knocks(); }
     if (on === 'came') { keep(); audio.fanfare(); go(d.seat); return; } if (on === 'left') { const c = link.crew.find((q) => q.seat === d.seat); drop(d.seat); if (c && !d.again) g.toast(`${c.name} went home.`, 2600); return; }
-    if (on === 'crew') { g.crew(); return view === 'room' ? show() : undefined; } if (on === 'voice') return view === 'room' ? show() : undefined;
+    if (on === 'crew') { const now = JSON.stringify(d); if (now === lastCrew && view !== 'room') return g.crew(); if (now === lastCrew) return; lastCrew = now; g.crew(); return view === 'room' ? show() : undefined; } if (on === 'voice') return view === 'room' ? show() : undefined;
     if (on === 'in') { keep(); audio.fanfare(); heard = performance.now(); if (view === 'look' || view === 'door') close(); return; } if (on === 'door') return quiet && !view ? undefined : door(d); if (on === 'blocked') { blocked = true; return view === 'look' ? looking() : undefined; }
     if (on === 'no' || on === 'full' || on === 'old') { const quietly = quiet && !view; stop(false); return quietly ? undefined : sorry(on); } if (on === 'lost' || on === 'bye') { const w = g.world(); g.crew(); if (on === 'bye') { stop(false); g.toast('Your friend stopped playing. You can carry on by yourself.', 5000); } else { quiet = true; g.toast('You lost each other. You can carry on by yourself.', 5000); } if (w.far) g.alone(); return; }
     if (on !== 'msg') return; const { from, m } = d; if (link.host) {
@@ -51,6 +51,8 @@ export function friends(g) {
   function menu(b) { back = b; named(show); }
   // A hidden page hardly gets any time. But if she is the host, her friends are still playing.
   document.addEventListener('visibilitychange', () => { ticker?.terminate(); ticker = null; if (document.hidden && link?.host && ready.size) { try { ticker = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'], { type: 'text/javascript' }))); ticker.onmessage = () => { if (document.hidden) g.beat(); }; } catch { /* they will have to wait */ } } });
+  // However an outfit got changed, everybody hears about it within a second. And now and then the host simply says it all again.
+  let told = '', said = 0; setInterval(() => { if (!link) { told = ''; return; } const now = JSON.stringify(me()); if (now !== told) { told = now; link.look(me()); } else if (link.host && ++said % 5 === 0) link.tellAll(); }, 1000);
   addEventListener('pagehide', () => { if (link) keep(); });
   return {
     slip, button, menu, stop, others, PALS, get on() { return !!link; }, get host() { return !link || link.host; }, get seat() { return link && link.seat > 0 ? link.seat : 0; }, get guest() { return !!link && !link.host && link.seat > 0; }, get hostName() { return link?.crew.find((c) => c.seat === 0)?.name || 'your friend'; }, get talking() { return link ? link.talking : {}; },

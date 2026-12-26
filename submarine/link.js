@@ -1,6 +1,7 @@
 // Connects two browsers straight to each other, for the game and for talking. There is no server of ours.
 // Public meeting points (see vendor/trystero.js) introduce the two browsers, and everything after that goes directly between them, encrypted.
 // Nobody gets in without the room's secret words, and then only if the player who opened the room says yes.
+import { cleanLook } from '../js/rig.js';
 const ADJ = 'purple sleepy wobbly golden tiny fancy salty bouncy grumpy fluffy striped silly brave dizzy frozen giant happy jolly magic noisy orange polite quick royal shiny spotty stripy sunny velvet windy wiggly zippy cozy crunchy curly dancing floating humming itchy jazzy'.split(' ');
 const WHO = 'otter pirate walrus penguin turtle lobster puffin dolphin squid crab whale seahorse pelican shrimp narwhal starfish octopus clam gull eel manatee seal urchin limpet mussel oyster stingray sardine salmon herring mermaid captain sailor wizard dragon kitten hamster rabbit badger beaver'.split(' ');
 const EAT = 'pancake waffle pickle noodle muffin cupcake biscuit pretzel burrito taco sandwich popcorn pudding cookie dumpling omelet pizza melon mango lemon cherry banana peanut walnut coconut pumpkin turnip carrot radish potato toast bagel cracker jelly honey butter cheese custard sundae lollipop'.split(' ');
@@ -31,7 +32,7 @@ export async function connect({ code, host, me, token, friend = null, on }) {
   wire.onMessage((m, { peerId: id }) => {
     if (closed || !m || typeof m !== 'object') return;
     if (m.t === 'hi') {
-      const d = { name: String(m.name || 'A friend').replace(/[^a-zA-Z '\-]/g, '').slice(0, 14) || 'A friend', look: safeLook(m.look), token: String(m.token || '').slice(0, 40) }; if (m.host === host) return;
+      const d = { name: String(m.name || 'A friend').replace(/[^a-zA-Z '\-]/g, '').slice(0, 14) || 'A friend', look: cleanLook(m.look), token: String(m.token || '').slice(0, 40) }; if (m.host === host) return;
       if (known && d.token === known) return host ? let_in(id, d) : (knocking = { id, d }, on('waiting', { name: d.name })); if (peer || (host && known) || knocking) return host ? tell(id, { t: 'full' }) : undefined; knocking = { id, d }; on(host ? 'knock' : 'waiting', { name: d.name }); return;
     }
     if (!host && knocking?.id === id) { if (m.t === 'welcome') return let_in(id, knocking.d); if (m.t === 'no') { knocking = null; return on('no'); } }
@@ -49,4 +50,3 @@ export async function connect({ code, host, me, token, friend = null, on }) {
     async close(bye) { closed = true; if (bye && peer) await tell(peer, { t: 'bye' }); mic?.getTracks().forEach((t) => t.stop()); mic = null; audio.srcObject = null; ac?.close?.(); room.leave(); },
   };
 }
-const safeLook = (l) => Object.fromEntries([['skin', 5], ['hair', 6], ['tail', 6], ['style', 3]].map(([k, n]) => [k, Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < n ? l[k] : 0]));

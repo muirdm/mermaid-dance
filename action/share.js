@@ -56,7 +56,7 @@ export class Host {
       case 'beat': if (o?.foe) w.hitFoe(o, sign(num(q)), !!z); break; case 'bub': if (o?.foe && !o.bub && !o.heavy) { w.catch1(o); w.say('caught', { x: o.x, y: o.y - o.h / 2, n: w.things.filter((s) => s.bub && !s.dead).length, t: o.t, st: o.st }); } break;
       case 'boss': w.hitTheBoss(1, num(q), num(z), !!any); break; case 'tap': if (o) w.tap(o); break; case 'smash': if (!!z === !!w.upside) w.smash(num(id), num(q)); break; case 'flip': if (!!id === !!w.upside) w.flip(); break;
       case 'clam': if (o?.t === 'clam' && !o.open) { for (const c of w.things) if (c.t === 'clam') c.open = false; o.open = true; w.at = w.upside ? { x: o.x, y: num(z), fl: true } : { x: o.x, y: o.y }; w.say('saved', { x: o.x, y: o.y - 40 }); w.free(o); } break;
-      case 'spark': if (o?.t === 'spark' && !o.gone) o.gone = 0.01; break; case 'gate': if (o?.t === 'gate' && !w.over && !w.boss) { w.over = true; w.door = o; w.say('finish'); w.gatherAt(o); } break; case 'wake': if (!w.boss && w.L.boss && !w.beaten) w.wakeUp(num(id), num(q)); break;
+      case 'chest': if (o?.t === 'chest') w.say('chest', { x: o.x, y: o.y - 40, gives: o.gives }); break; case 'spark': if (o?.t === 'spark' && !o.gone) o.gone = 0.01; break; case 'gate': if (o?.t === 'gate' && !w.over && !w.boss) { w.over = true; w.door = o; w.say('finish'); w.gatherAt(o); } break; case 'wake': if (!w.boss && w.L.boss && !w.beaten) w.wakeUp(num(id), num(q)); break;
       case 'bat': { const s = w.shots.find((v) => v.nid === id && !v.ours); if (s) w.sendBack(s, num(q), p); break; } case 'spent': { const s = w.shots.find((v) => v.nid === id); if (s) s.dead = true; break; } case 'guard': { const f = this.player(id); if (f) w.guard(f); break; }
     } } w.by = undefined; w.froze = froze;
     const out = []; for (const e of Array.isArray(m.e) ? m.e.slice(0, 40) : []) { if (!e || !HERS.has(e.e)) continue; const o = { by: seat }; for (const k in e) if (typeof e[k] === 'string' ? e[k].length < 20 : Number.isFinite(e[k]) || typeof e[k] === 'boolean') o[k] = e[k]; o.by = seat; if (o.e === 'blow') bubble(w, o, p); out.push(o); } this.note(out); return out;
@@ -69,7 +69,7 @@ const turned = (a, W, H) => { const b = new Uint8Array(a.length); for (let y = 0
 
 /* ---------- everybody else's side ---------- */
 // The things that a screen has already shown by itself, so they are not shown a second time when the host says so too.
-const SHOWN = new Set(['beat', 'clang', 'smash', 'bosshit', 'clink', 'caught', 'saved', 'spark', 'knock', 'finish', 'shield', 'pop']);
+const SHOWN = new Set(['chest', 'beat', 'clang', 'smash', 'bosshit', 'clink', 'caught', 'saved', 'spark', 'knock', 'finish', 'shield', 'pop']);
 export class Echo extends World {
   constructor(level, { player = {}, seat, got }) {
     super(level, { players: [player], got }); this.far = this.team = true; this.seat = seat; this.players[0].seat = seat; this.things = []; this.lamps = []; this.beam = []; this.asked = []; this.line = []; this.pt = null; this.late = 0.1; this.full = false; this.heard = []; this.dry = 0; this.early = new Map(); this.next1 = 0;
