@@ -1,7 +1,7 @@
 // Who Pulled the Plug? The rules of the world: moving, fighting, and everything that moves back.
 // No drawing in here. It runs in fixed steps, so it plays the same on every computer, and the tests can play it too.
 export const T = 48, DT = 1 / 120;
-export const AIR = 0, ROCK = 1, LEDGE = 2, CORAL = 3, SAND = 4, CRACK = 5, DOOR = 6, JELLY = 7, BELTL = 8, BELTR = 9;
+export const AIR = 0, ROCK = 1, LEDGE = 2, CORAL = 3, SAND = 4, CRACK = 5, DOOR = 6, JELLY = 7, BELTL = 8, BELTR = 9, SHY = 10, NIGHT = 11;
 // Everything about how she feels to steer lives here.
 export const FEEL = {
   w: 34, h: 82, run: 335, accel: 3900, stop: 4600, turn: 6400, airAccel: 3000, airStop: 1500,
@@ -11,7 +11,7 @@ export const FEEL = {
   bubbles: 3, bubbleWait: 0.09, bubbleBack: 0.9,
   swim: 385, swimAccel: 2700, swimDrag: 1500, kick: 520, leap: 930,
   hearts: 5, safe: 1.3,
-  wobble: 0.86, throwUp: 1270, belt: 165, steam: 455,
+  glow: 250, glowFor: 8.5, wobble: 0.86, throwUp: 1270, belt: 165, steam: 455,
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sign = Math.sign, to = (v, t, d) => (v < t ? Math.min(t, v + d) : Math.max(t, v - d));
 const hit = (a, b) => a.x - a.w / 2 < b.x + b.w / 2 && a.x + a.w / 2 > b.x - b.w / 2 && a.y - a.h < b.y && a.y > b.y - b.h;
@@ -19,14 +19,25 @@ export const BLANK = { l: 0, r: 0, u: 0, d: 0, jump: 0, spin: 0, shot: 0 };
 
 export class World {
   constructor(level, { players = [{}], from = null, got = {}, seed = 11 } = {}) {
-    this.L = level; this.W = level.W; this.H = level.H; this.g = Uint8Array.from(level.g); this.wet = level.wet; this.t = 0; this.events = []; this.things = []; this.shots = []; this.bits = []; this.froze = 0; this.boss = null; this.locked = null; this.rolls = (seed % 2147483646) + 1; for (let i = 0; i < 5; i++) this.rnd(); this.solved = new Set(); this.woke = []; this.night = []; this.miss = 0; this.order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; } const z = level.tide; this.tide = z ? { ...z, high: false, y: z.low * T } : null; this.got = { pearls: new Set(got.pearls || []), chests: new Set(got.chests || []) }; this.over = false; this.said = new Set(); this.jets = (level.jets || []).map((j) => ({ ...j, start: j.on })); this.halt = new Set(level.halt || []);
+    this.L = level; this.W = level.W; this.H = level.H; this.g = Uint8Array.from(level.g); this.wet = level.wet; this.t = 0; this.events = []; this.things = []; this.shots = []; this.bits = []; this.froze = 0; this.boss = null; this.locked = null; this.rolls = (seed % 2147483646) + 1; for (let i = 0; i < 5; i++) this.rnd(); this.solved = new Set(); this.woke = []; this.night = []; this.miss = 0; this.order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; } const z = level.tide; this.tide = z ? { ...z, high: false, y: z.low * T } : null; this.got = { pearls: new Set(got.pearls || []), chests: new Set(got.chests || []) }; this.over = false; this.said = new Set(); this.jets = (level.jets || []).map((j) => ({ ...j, start: j.on })); this.halt = new Set(level.halt || []); this.lamps = []; this.beam = [];
     this.spawnAll(); this.at = from ?? level.start; this.players = players.map((p, i) => new Player(this, p, this.at.x + i * 30, this.at.y));
   }
   rnd() { this.rolls = (this.rolls * 48271) % 2147483647; return this.rolls / 2147483647; }
   say(e, o = {}) { this.events.push({ e, ...o }); }
-  spawnAll() { this.things = this.L.things.map((o, i) => make(this, { ...o, id: i })).filter((o) => !(o.t === 'pearl' && this.got.pearls.has(o.n)) && !(o.kind === 'heart' && o.gone)); this.boss = null; this.locked = null; }
+  spawnAll() { this.things = this.L.things.map((o, i) => make(this, { ...o, id: i })).filter((o) => !(o.t === 'pearl' && this.got.pearls.has(o.n)) && !(o.kind === 'heart' && o.gone)); this.boss = null; this.locked = null; this.lamps = this.things.filter((o) => o.t === 'lamp'); this.shine(); }
   tile(cx, cy) { if (cx < 0 || cx >= this.W) return ROCK; if (cy < 0) cy = 0; if (cy >= this.H) return AIR; const v = this.g[cy * this.W + cx]; if (this.locked && (cx < this.locked[0] || cx > this.locked[1])) return cy < this.H ? ROCK : v; return v; }
-  solid(cx, cy) { const v = this.tile(cx, cy); return v === ROCK || v === SAND || v === CRACK || v === DOOR || v >= JELLY || (!!this.tide && this.floats(cx, cy)); }
+  solid(cx, cy) { const v = this.tile(cx, cy); return v === ROCK || v === SAND || v === CRACK || v === DOOR || (v >= SHY ? this.there(cx, cy, v) : v >= JELLY) || (!!this.tide && this.floats(cx, cy)); }
+  // Light. Shy stones are only there while light falls on them, and night stones only while it doesn't. A stone never turns up where somebody is.
+  there(cx, cy, v) { if (this.lit(cx * T + 24, cy * T + 24) !== (v === SHY)) return false; for (const p of this.players) if (!p.out && p.x + 14 > cx * T && p.x - 14 < (cx + 1) * T && p.y > cy * T + 3 && p.y - 76 < (cy + 1) * T) return false; return true; }
+  shines(o) { return o.beat ? (this.t + (o.at || 0)) % (o.beat[0] + o.beat[1]) < o.beat[0] : o.on; }
+  lit(x, y) {
+    for (const o of this.lamps) if (Math.abs(o.x - x) < o.r && Math.hypot(o.x - x, o.y - 60 - y) < o.r && this.shines(o)) return true; for (const p of this.players) if (p.glow > 0 && Math.hypot(p.x - x, p.y - 40 - y) < FEEL.glow) return true;
+    for (const [x0, y0, x1, y1] of this.beam) if (Math.hypot(x - clamp(x, Math.min(x0, x1), Math.max(x0, x1)), y - clamp(y, Math.min(y0, y1), Math.max(y0, y1))) < 106) return true; return false;
+  }
+  // A beam goes straight on until it meets a wall. A mirror turns it around a corner.
+  shine() {
+    this.beam = []; const B = this.L.beam; if (!B) return; let [x, y] = B.from, [dx, dy] = B.dir, sx = x, sy = y; const M = this.things.filter((o) => o.t === 'mirror'), at = (q) => (q + 0.5) * T; for (let i = 0; i < 400; i++) { const nx = x + dx, ny = y + dy, v = ny < 0 || ny >= this.H ? ROCK : this.tile(nx, ny); if (v === ROCK || v === DOOR || nx < B.min) { this.beam.push([at(sx), at(sy), at(x) + dx * 24, at(y) + dy * 24]); break; } x = nx; y = ny; const m = M.find((o) => o.cx === x && o.cy === y); if (m) { this.beam.push([at(sx), at(sy), at(x), at(y)]); sx = x; sy = y; [dx, dy] = m.s ? [dy, dx] : [-dy, -dx]; } const b = this.things.find((o) => o.t === 'bud' && o.cx === x && o.cy === y); if (b) { this.beam.push([at(sx), at(sy), at(x), at(y)]); if (!b.open) { b.open = true; this.say('bloom', { x: b.x, y: b.y - 24 }); this.solved.add('bud'); this.unlock(); } break; } }
+  }
   // Steam. Some pipes are turned by valves, and some come and go by themselves.
   blows(j) { return j.on && (!j.beat || (this.t + (j.at || 0)) % (j.beat[0] + j.beat[1]) < j.beat[0]); }
   jetAt(x, y) { for (const j of this.jets) if (x > j.x0 * T - 6 && x < (j.x1 + 1) * T + 6 && y > (j.top - 1) * T && y < (j.bottom + 1) * T && this.blows(j)) return j; return null; }
@@ -37,6 +48,7 @@ export class World {
   goIn(o) { this.over = true; this.door = o; this.say('enter', { to: o.to }); }
   // Four stone animals, asleep. Tap them in the right order and they wake up. Tap a wrong one and they all nod off again.
   tap(o) {
+    if (o.t === 'lamp') { if (o.beat || o.cool > 0) return; o.on = o.for ? true : !o.on; o.left = o.for || 0; o.pull = 0.3; this.say('lamp', { x: o.x, y: o.y - 62, on: o.on }); return; } if (o.t === 'mirror') { o.s = o.s ? 0 : 1; o.pull = 0.3; this.say('mirror', { x: o.x, y: o.y - 24 }); this.shine(); return; }
     if (o.t === 'light') { if (o.left) return; for (const k of o.flips) this.halt.has(k) ? this.halt.delete(k) : this.halt.add(k); o.pull = 0.3; if (o.for) o.left = o.for; this.say('light', { x: o.x, y: o.y - 90, stop: this.halt.has(o.flips[0]) }); return; }
     if (o.t === 'valve') { for (const k of o.flips) for (const j of this.jets) if (j.k === k) j.on = !j.on; o.pull = 0.35; o.turned = !o.turned; this.say('valve', { x: o.x, y: o.y - 40 }); return; }
     if (o.t === 'lever') { const z = this.tide; z.high = !z.high; o.pull = 0.3; this.say('lever', { x: o.x, y: o.y - 40, high: z.high }); return; } if (o.t === 'mail') { if (this.solved.has('mail')) return; o.knocks = (o.knocks || 0) + 1; o.shake = 0.35; this.say('rap', { x: o.x, y: o.y - 60, n: o.knocks }); if (o.knocks > 2) { this.solved.add('mail'); this.say('appear', { x: o.x + 3 * T, y: o.y }); } return; }
@@ -72,11 +84,11 @@ export class World {
     } this.shots = this.shots.filter((s) => !s.dead);
   }
   // Nobody has lives to run out of. She floats back in a bubble, good as new.
-  back(p) { const was = this.boss; for (const j of this.jets) j.on = j.start; this.spawnAll(); this.shots = []; this.g = Uint8Array.from(this.L.g); if (this.solved.has('statues')) this.unlock(true); else this.woke = []; if (this.tide) { this.tide.high = false; this.tide.y = this.tide.low * T; } p.send(this.at.x, this.at.y, true); this.say('again'); if (was) { this.tries = (this.tries || 0) + 1; this.say('calm'); } }
+  back(p) { const was = this.boss; for (const j of this.jets) j.on = j.start; this.spawnAll(); this.shots = []; this.g = Uint8Array.from(this.L.g); if (this.solved.has('statues')) this.unlock(true); else this.woke = []; if (this.L.beam) { if (this.solved.has('bud')) this.unlock(true); this.shine(); } if (this.tide) { this.tide.high = false; this.tide.y = this.tide.low * T; } p.send(this.at.x, this.at.y, true); this.say('again'); if (was) { this.tries = (this.tries || 0) + 1; this.say('calm'); } }
 }
 
 export class Player {
-  constructor(w, { hearts = FEEL.hearts, magnet = 46, clip = FEEL.bubbles, bouncy = 1, reach = FEEL.spinR } = {}, x, y) { Object.assign(this, { clip, bouncy, reach, w, x, y, vx: 0, vy: 0, face: 1, max: hearts, hearts, magnet, ground: false, on: null, coy: 0, buf: 0, dbl: true, held: false, was: { ...BLANK }, spin: 0, spinWait: 0, spinBuf: 0, shotBuf: 0, spins: 0, floated: false, dive: false, poise: 0, downBuf: 0, ammo: clip, back: 0, shotWait: 0, safe: 0, wet: false, shells: 0, home: { x, y }, out: null, state: 'idle', air: 0, drop: 0, stun: 0, run: 0, land: 0, look: 0 }); }
+  constructor(w, { hearts = FEEL.hearts, magnet = 46, clip = FEEL.bubbles, bouncy = 1, reach = FEEL.spinR } = {}, x, y) { Object.assign(this, { clip, bouncy, reach, w, x, y, vx: 0, vy: 0, face: 1, max: hearts, hearts, magnet, ground: false, on: null, coy: 0, buf: 0, dbl: true, held: false, was: { ...BLANK }, spin: 0, spinWait: 0, spinBuf: 0, shotBuf: 0, spins: 0, floated: false, dive: false, poise: 0, downBuf: 0, ammo: clip, back: 0, shotWait: 0, safe: 0, glow: 0, wet: false, shells: 0, home: { x, y }, out: null, state: 'idle', air: 0, drop: 0, stun: 0, run: 0, land: 0, look: 0 }); }
   box() { return { x: this.x, y: this.y, w: FEEL.w - 6, h: FEEL.h - 10 }; }
   listen(i) { if (i.jump && !this.was.jump) this.buf = FEEL.buffer; if (i.spin && !this.was.spin) this.spinBuf = 0.12; this.was = { ...i }; }
   send(x, y, whole) { this.out = { x, y, t: 0, fx: this.x, fy: this.y, len: clamp(Math.hypot(x - this.x, y - this.y) / 1100, 0.55, 1.5), whole }; this.vx = this.vy = 0; this.spin = 0; this.dive = false; this.w.say('float', { x: this.x, y: this.y }); }
@@ -88,7 +100,7 @@ export class Player {
     const w = this.w, F = FEEL; if (w.over && w.door) { i = this.enter(w.door); if (!i) return; } const press = { jump: i.jump && !this.was.jump, spin: i.spin && !this.was.spin, shot: i.shot && !this.was.shot, d: i.d && !this.was.d, u: i.u && !this.was.u }; this.was = { ...i };
     if (press.jump) this.buf = F.buffer; if (press.spin) this.spinBuf = 0.12; if (press.shot) this.shotBuf = 0.12;
     if (this.out) { const o = this.out; o.t += DT / o.len; const k = o.t * o.t * (3 - 2 * o.t); this.x = o.fx + (o.x - o.fx) * k; this.y = o.fy + (o.y - o.fy) * k - Math.sin(Math.PI * Math.min(1, o.t)) * 60; this.state = 'float'; if (o.t >= 1) { this.x = o.x; this.y = o.y; this.out = null; this.safe = F.safe; if (o.whole) this.hearts = this.max; w.say('pop', { x: this.x, y: this.y - 40, kind: 'big' }); } return; }
-    for (const k of ['buf', 'spinBuf', 'shotBuf', 'spinWait', 'shotWait', 'safe', 'drop', 'stun', 'land']) this[k] = Math.max(0, this[k] - DT); if (this.ammo < this.clip && (this.back += DT) > F.bubbleBack) { this.back = 0; this.ammo++; }
+    for (const k of ['buf', 'spinBuf', 'shotBuf', 'spinWait', 'shotWait', 'safe', 'drop', 'stun', 'land', 'glow']) this[k] = Math.max(0, this[k] - DT); if (this.ammo < this.clip && (this.back += DT) > F.bubbleBack) { this.back = 0; this.ammo++; }
     let dir = this.stun ? 0 : (i.r ? 1 : 0) - (i.l ? 1 : 0), up = (i.d ? 1 : 0) - (i.u ? 1 : 0); if (dir && !this.spin) this.face = dir;
     const wasWet = this.wet; this.wet = w.isWet(this.x, this.y - 40); if (this.wet !== wasWet) { w.say('splash', { x: this.x, y: this.y - 30, big: Math.abs(this.vy) > 300 }); if (this.wet) { this.vy *= 0.45; this.dive = false; this.dbl = true; } else if (this.vy < 0 && (i.jump || i.u)) { this.vy = -F.leap; this.dbl = true; } }
     const flow = this.flow(), jet = this.wet || this.dive ? null : w.jetAt(this.x, this.y - 30); if (this.wet) this.swim(dir, up, flow); else this.walk(dir, i, flow); if (jet) { if (this.y > (jet.top + 0.4) * T) { if (this.vy > -F.steam) this.vy = Math.max(-F.steam, this.vy - 6400 * DT); } else if (this.vy > 40) this.vy = 40; this.coy = F.coyote; this.dbl = true; this.floated = false; this.ground = false; this.on = null; }
@@ -145,7 +157,7 @@ export class Player {
   quake(y) { let n = 0; for (const o of this.w.things) if (o.foe && !o.dead && Math.abs(o.x - this.x) < 105 && Math.abs(o.y - y) < 60) { beat(this.w, o, sign(o.x - this.x) || 1); n++; } if (n) this.w.say('flat', { n }); }
   whirl() {
     const w = this.w, F = FEEL, X = this.x, Y = this.y - F.spinUp, near = (o, r = this.reach) => { const cx = clamp(X, o.x - o.w / 2, o.x + o.w / 2), cy = clamp(Y, o.y - o.h, o.y); return Math.hypot(cx - X, (cy - Y) / F.spinTall) < r; };
-    for (const o of w.things) if (o.foe && !o.dead && o.spun !== this.spins && near(o)) { o.spun = this.spins; beat(w, o, sign(o.x - X) || this.face); } for (const o of w.things) if ((o.t === 'statue' || o.t === 'lever' || o.t === 'mail' || o.t === 'valve' || o.t === 'light') && o.spun !== this.spins && near(o)) { o.spun = this.spins; w.tap(o); } for (const s of w.shots) if (!s.ours && near(s)) { s.ours = true; const b = w.boss, d = b && !b.done ? sign(b.x - X) || this.face : s.from && !s.from.dead ? sign(s.from.x - X) || this.face : sign(s.x - X) || this.face; s.vx = d * 760; s.home = !!b; s.vy = b ? 0 : s.from && !s.from.dead ? (s.from.y - 20 - s.y) / Math.max(0.1, Math.abs(s.from.x - s.x) / 760) : 0; s.g = 0; s.age = 0; w.froze = 0.04; w.say('knock', { x: s.x, y: s.y }); }
+    for (const o of w.things) if (o.foe && !o.dead && o.spun !== this.spins && near(o)) { o.spun = this.spins; beat(w, o, sign(o.x - X) || this.face); } for (const o of w.things) if ((o.t === 'statue' || o.t === 'lever' || o.t === 'mail' || o.t === 'valve' || o.t === 'light' || o.t === 'lamp' || o.t === 'mirror') && o.spun !== this.spins && near(o)) { o.spun = this.spins; w.tap(o); } for (const s of w.shots) if (!s.ours && near(s)) { s.ours = true; const b = w.boss, d = b && !b.done ? sign(b.x - X) || this.face : s.from && !s.from.dead ? sign(s.from.x - X) || this.face : sign(s.x - X) || this.face; s.vx = d * 760; s.home = !!b; s.vy = b ? 0 : s.from && !s.from.dead ? (s.from.y - 20 - s.y) / Math.max(0.1, Math.abs(s.from.x - s.x) / 760) : 0; s.g = 0; s.age = 0; w.froze = 0.04; w.say('knock', { x: s.x, y: s.y }); }
     const cy = Math.floor(Y / T); for (let c = Math.floor((X - this.reach + 12) / T); c <= Math.floor((X + this.reach - 12) / T); c++) for (const r of [cy - 1, cy, cy + 1]) if (w.tile(c, r) === SAND) w.smash(c, r);
     if (w.boss && this.bossSpin !== this.spins && near(bossBody(w.boss))) { this.bossSpin = this.spins; if (!hurtBoss(w, 1, X + sign(w.boss.x - X) * 60, Y) && !w.boss.done && !w.boss.soft) { this.vx = -sign(w.boss.x - X) * 300; } }
   }
@@ -154,20 +166,20 @@ export class Player {
     const w = this.w, b = this.box(); if (!this.wet || true) { const a = Math.floor((this.x - 11) / T), c = Math.floor((this.x + 11) / T); for (let q = a; q <= c; q++) for (const r of [Math.floor((this.y - 6) / T), Math.floor((this.y - 60) / T)]) if (w.tile(q, r) === CORAL && this.y > r * T + 16) { if (this.safe <= 0) this.hurt(-this.face); break; } }
     for (const o of w.things) {
       if (o.dead || !hit(b, o)) { if (!o.dead && o.grab && !this.out && Math.hypot(o.x - this.x, o.y - 20 - (this.y - 40)) < this.magnet) o.pull = this; continue; }
-      if (o.grab) { o.pull ||= this; continue; }
+      if (o.grab) { o.pull ||= this; continue; } if (o.t === 'spark') { if (!o.gone) { o.gone = 0.01; this.glow = FEEL.glowFor; w.say('spark', { x: o.x, y: o.y - 20 }); } continue; } if (o.t === 'shade' && o.small > 0.4) continue;
       if (o.foe) { const above = this.vy > 40 && this.y - this.vy * DT * 3 < o.y - o.h * 0.45; if (o.bub) { if (above) { this.up(930); beat(w, o, 0); w.say('boing', { x: this.x, y: this.y, t: o.t, bub: true }); } continue; } if (above && !o.spiky) { this.up((this.was.jump ? FEEL.bounce + 60 : FEEL.bounce - 170) * this.bouncy); beat(w, o, 0); w.say('boing', { x: this.x, y: this.y, t: o.t, st: o.st }); } else if (!this.spin && this.hurt(sign(this.x - o.x) || -this.face)) return; continue; }
       if (o.t === 'sponge' && this.vy > 0 && this.y - this.vy * DT * 3 < o.y - o.h + 14) { this.up(o.up || 1120); o.squish = 0.3; w.say('sponge', { x: o.x, y: o.y }); }
       if (o.t === 'clam' && !o.open) { for (const c of w.things) if (c.t === 'clam') c.open = false; o.open = true; w.at = { x: o.x, y: o.y }; this.hearts = this.max; w.say('saved', { x: o.x, y: o.y - 40 }); }
       if (o.t === 'chest' && !o.open && (!o.when || w.solved.has(o.when)) && (!o.wet || w.isWet(o.x, o.y - 20))) { o.open = true; w.got.chests.add(o.gives); w.say('chest', { x: o.x, y: o.y - 40, gives: o.gives }); } if (o.t === 'gate' && !w.over && !w.boss) { w.over = true; w.door = o; w.say('finish'); }
     }
-    const k = w.boss; if (k && !k.done) { const q = bossBody(k); if (hit(b, q)) { const above = this.vy > 40 && this.y - this.vy * DT * 3 < q.y - q.h * 0.5; if (above) { this.up(k.t === 'gary' && !k.soft ? 900 : this.was.jump ? 820 : 640); this.vx = sign(this.x - k.x || 1) * 240; w.say('stomp', { x: this.x, y: this.y }); hurtBoss(w, 1, this.x, this.y); } else if (!k.soft && !this.spin && k.st !== 'puddle' && this.hurt(sign(this.x - k.x) || 1)) return; else if (k.soft) this.x += sign(this.x - k.x || 1) * 1.5; } }
+    const k = w.boss; if (k && !k.done) { const q = bossBody(k); if (hit(b, q)) { const above = this.vy > 40 && this.y - this.vy * DT * 3 < q.y - q.h * 0.5; if (above) { this.up(k.t === 'gary' && !k.soft ? 900 : this.was.jump ? 820 : 640); this.vx = sign(this.x - k.x || 1) * 240; w.say('stomp', { x: this.x, y: this.y }); hurtBoss(w, 1, this.x, this.y); } else if (!k.soft && !this.spin && k.st !== 'puddle' && !k.calm && this.hurt(sign(this.x - k.x) || 1)) return; else if (k.soft) this.x += sign(this.x - k.x || 1) * 1.5; } }
     if (!w.boss && w.L.boss && !w.beaten && this.x > w.L.boss.wake && !this.out) { w.boss = bossMake(w); w.locked = w.L.boss.wall; w.say('boss', { name: w.boss.name }); }
   }
 }
 
 /* ---------- everybody else ---------- */
-const SIZE = { crab: [52, 40], urchin: [50, 46], gull: [66, 40], barnacle: [48, 52], puffer: [54, 50], shell: [26, 26], pearl: [38, 38], heart: [34, 34], clam: [64, 40], chest: [60, 46], sponge: [84, 44], lift: [120, 20], gate: [70, 170], npc: [70, 90], statue: [70, 84], lever: [44, 62], mail: [56, 90], way: [130, 170], valve: [54, 70], stamp: [138, 60], pan: [150, 20], bucket: [180, 96], spout: [80, 60], blob: [54, 46], cab: [128, 34], bus: [134, 70], light: [48, 110], dart: [84, 34], sign: [60, 60] };
-const FOES = { crab: {}, urchin: { spiky: true }, gull: {}, barnacle: { still: true }, puffer: { spiky: true }, blob: {}, dart: {} };
+const SIZE = { crab: [52, 40], urchin: [50, 46], gull: [66, 40], barnacle: [48, 52], puffer: [54, 50], shell: [26, 26], pearl: [38, 38], heart: [34, 34], clam: [64, 40], chest: [60, 46], sponge: [84, 44], lift: [120, 20], gate: [70, 170], npc: [70, 90], statue: [70, 84], lever: [44, 62], mail: [56, 90], way: [130, 170], valve: [54, 70], stamp: [138, 60], pan: [150, 20], bucket: [180, 96], spout: [80, 60], blob: [54, 46], cab: [128, 34], bus: [134, 70], light: [48, 110], dart: [84, 34], lamp: [52, 96], mirror: [54, 54], bud: [54, 54], spark: [40, 40], shade: [58, 54], sign: [60, 60] };
+const FOES = { crab: {}, urchin: { spiky: true }, gull: {}, barnacle: { still: true }, puffer: { spiky: true }, blob: {}, dart: {}, shade: {} };
 function make(w, o) { const [ww, hh] = SIZE[o.t] || [40, 40]; return { vx: 0, vy: 0, age: (o.id * 0.37) % 3, face: -1, w: o.w || ww, h: hh, hp: 1, x0: o.x, y0: o.y, dy: 0, ...(FOES[o.t] ? { foe: true, ...FOES[o.t] } : {}), grab: o.t === 'shell' || o.t === 'pearl' || o.t === 'heart', ...o, open: o.t === 'chest' && w.got.chests.has(o.gives) }; }
 export function beat(w, o, dir) { if (o.dead) return; o.dead = true; w.froze = Math.max(w.froze, 0.045); w.say('beat', { x: o.x, y: o.y - o.h / 2, t: o.t, dir }); const n = o.t === 'crab' || o.t === 'urchin' ? 2 : 3; for (let i = 0; i < n; i++) w.things.push(make(w, { t: 'shell', id: 900 + i, x: o.x, y: o.y - 10, vx: (i - (n - 1) / 2) * 130 + dir * 90, vy: -360 - w.rnd() * 130, loose: 0.35 })); }
 function lift(w, o) { o.age += DT; const k = o.age * (o.speed || 1), px = o.x, py = o.y; o.x = o.x0 + Math.sin(k) * (o.dx || 0); o.y = o.y0 + Math.sin(k) * (o.up || 0); o.vx = (o.x - px) / DT; o.dy = o.y - py; }
@@ -198,8 +210,8 @@ const ACT = {
 
 /* ---------- Claude: a very large hermit crab who lives in a rowboat ---------- */
 export const CLAUDE = { hp: 12, w: 190, h: 150 };
-export const bossBody = (b) => (b.t === 'gary' ? garyBody(b) : b.t === 'eel' ? { x: b.x, y: b.y, w: 440, h: 60 } : { x: b.x, y: b.y - (b.hop || 0), w: b.st === 'roll' ? 128 : b.st === 'tuck' ? 160 : CLAUDE.w, h: b.st === 'roll' ? 92 : b.st === 'tuck' ? 118 : CLAUDE.h });
-function bossMake(w) { const B = w.L.boss; if (B.kind === 'eel') return { name: 'The 8:15', t: 'eel', x: (B.wall[1] + 1) * T + 260, y: B.y, face: -1, hp: CLAUDE.hp, st: 'intro', tm: 0, part: 0, soft: false, taken: 0, n: 0, row: 0, flash: 0, hop: 0, vx: 0, left: 0 }; if (B.kind === 'gary') return { name: 'Gary', t: 'gary', x: B.x, y: B.y, face: -1, hp: CLAUDE.hp, st: 'intro', tm: 0, part: 0, soft: false, taken: 0, n: 0, wait: 0.9, flash: 0, hop: 0, vx: 0 }; return { name: 'Claude', t: 'claude', x: B.x, y: B.y, face: -1, hp: CLAUDE.hp, st: 'intro', tm: 0, part: 0, soft: false, taken: 0, n: 0, wait: 1, flash: 0, turn: 0, vx: 0 }; }
+export const bossBody = (b) => (b.t === 'gary' ? garyBody(b) : b.t === 'eel' ? { x: b.x, y: b.y, w: 440, h: 60 } : b.t === 'angler' ? { x: b.x, y: b.y - (b.hop || 0), w: 170, h: 130 } : { x: b.x, y: b.y - (b.hop || 0), w: b.st === 'roll' ? 128 : b.st === 'tuck' ? 160 : CLAUDE.w, h: b.st === 'roll' ? 92 : b.st === 'tuck' ? 118 : CLAUDE.h });
+function bossMake(w) { const B = w.L.boss; if (B.kind === 'angler') return { name: 'Bernard', t: 'angler', x: B.x, y: B.y - 190, face: -1, hp: CLAUDE.hp, st: 'intro', tm: 0, part: 0, soft: false, taken: 0, n: 0, flash: 0, hop: 0, vx: 0, full: 0, wait: 1.2 }; if (B.kind === 'eel') return { name: 'The 8:15', t: 'eel', x: (B.wall[1] + 1) * T + 260, y: B.y, face: -1, hp: CLAUDE.hp, st: 'intro', tm: 0, part: 0, soft: false, taken: 0, n: 0, row: 0, flash: 0, hop: 0, vx: 0, left: 0 }; if (B.kind === 'gary') return { name: 'Gary', t: 'gary', x: B.x, y: B.y, face: -1, hp: CLAUDE.hp, st: 'intro', tm: 0, part: 0, soft: false, taken: 0, n: 0, wait: 0.9, flash: 0, hop: 0, vx: 0 }; return { name: 'Claude', t: 'claude', x: B.x, y: B.y, face: -1, hp: CLAUDE.hp, st: 'intro', tm: 0, part: 0, soft: false, taken: 0, n: 0, wait: 1, flash: 0, turn: 0, vx: 0 }; }
 const set = (b, st) => { b.st = st; b.tm = 0; b.done1 = false; };
 export function hurtBoss(w, n, x, y, any = false) {
   const b = w.boss; if (!b || b.done || b.st === 'intro' || b.st === 'ouch') return false; if (!b.soft && !any) { w.say('clink', { x, y }); return false; }
@@ -208,7 +220,7 @@ export function hurtBoss(w, n, x, y, any = false) {
 }
 const bossHit = (w, s) => { if (!hit(s, bossBody(w.boss))) return false; w.say('clink', { x: s.x, y: s.y }); return true; };
 function bossStep(w, b) {
-  if (b.t === 'gary') return garyStep(w, b); if (b.t === 'eel') return eelStep(w, b);
+  if (b.t === 'gary') return garyStep(w, b); if (b.t === 'eel') return eelStep(w, b); if (b.t === 'angler') return anglerStep(w, b);
   const B = w.L.boss, lo = (B.wall[0]) * T + 100, hi = (B.wall[1] + 1) * T - 100; b.tm += DT; b.flash = Math.max(0, b.flash - DT); const [p] = w.nearest(b.x, b.y), ease = Math.min(3, w.tries || 0), quick = (b.part === 2 ? 0.78 : b.part === 1 ? 0.9 : 1) * (1 + ease * 0.12); // a little gentler after each time he wins
   switch (b.st) {
     case 'intro': if (b.tm > 1.7) { set(b, 'walk'); b.wait = 0.5; } break;
@@ -300,3 +312,32 @@ function eelStep(w, b) {
   }
 }
 const mix = (a, b, k) => a + (b - a) * k;
+
+/* ---------- the Unlit Bit ---------- */
+ACT.lamp = (w, o) => { o.pull = Math.max(0, (o.pull || 0) - DT); o.cool = Math.max(0, (o.cool || 0) - DT); if (o.beat) { const on = w.shines(o); if (o.was !== undefined && on !== o.was) w.say('blink', { x: o.x, y: o.y - 62, on }); o.was = on; } if (o.left) { const was = Math.ceil(o.left); o.left = Math.max(0, o.left - DT); if (!o.left) { o.on = false; w.say('lamp', { x: o.x, y: o.y - 62, on: false }); } else if (Math.ceil(o.left) !== was) w.say('tick', { x: o.x, y: o.y }); } };
+ACT.mirror = (w, o) => { o.pull = Math.max(0, (o.pull || 0) - DT); o.turn = to(o.turn ?? o.s, o.s, 7 * DT); }; ACT.bud = (w, o) => { o.age += DT; o.wide = to(o.wide || 0, o.open ? 1 : 0, 2 * DT); };
+// A bit of light that comes along with whoever picks it up. After a while there is a new one.
+ACT.spark = (w, o) => { o.age += DT; if (o.gone) { o.gone += DT; if (o.gone > FEEL.glowFor + 0.6) o.gone = 0; } };
+// Something in the dark. It creeps up on her. In the light it turns out to be a ball of fluff.
+ACT.shade = (w, o) => { o.age += DT; if (drift(w, o)) return; const [p, d] = w.nearest(o.x, o.y - 24), lit = w.lit(o.x, o.y - 24); o.small = to(o.small || 0, lit ? 1 : 0, (lit ? 6 : 1.6) * DT); if (o.small > 0.4) { o.y = to(o.y, o.y0, 60 * DT); return; } o.face = sign(p.x - o.x) || -1; if (d < 480 && !p.out && Math.abs(o.x - o.x0) < 420) { o.x += ((p.x - o.x) / (d || 1)) * 92 * DT; o.y += ((p.y - 14 - o.y) / (d || 1)) * 92 * DT; if (!o.seen) { o.seen = true; w.say('boo', { x: o.x, y: o.y }); } } else { o.seen = false; o.x = to(o.x, o.x0, 70 * DT); o.y = to(o.y, o.y0, 70 * DT); } };
+
+/* ---------- Bernard, who is afraid of the dark ---------- */
+// He goes for any lamp that is on, and swallows the light. When he has had enough of it, he gets the hiccups.
+function anglerStep(w, b) {
+  const B = w.L.boss, lo = B.wall[0] * T + 100, hi = (B.wall[1] + 1) * T - 100, [p] = w.nearest(b.x, b.y), ease = Math.min(3, w.tries || 0), quick = [1, 0.88, 0.76, 1][b.part] * (1 + ease * 0.12), need = [1, 2, 2][b.part] || 1, L = w.lamps.filter((o) => o.x > lo - 100 && o.x < hi + 100); b.tm += DT; b.flash = Math.max(0, b.flash - DT); const go = (st) => { b.st = st; b.tm = 0; b.done1 = false; }, high = B.y - 175;
+  const fly = (x, y, v) => { const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy) || 1, s = Math.min(v * DT, d); b.x += (dx / d) * s; b.y += (dy / d) * s; return d - s; };
+  b.calm = !(b.st === 'gulp' || (b.st === 'peek' && b.tm > 0.75 * quick && !b.done1)); // he only hurts when he is coming through
+  switch (b.st) {
+    case 'intro': if (b.tm > 2) { go('drift'); b.wait = 0.6; } break;
+    case 'drift': { b.face = sign(p.x - b.x) || b.face; fly(clamp(p.x + (p.x > b.x ? -320 : 320), lo, hi), high + Math.sin(b.tm * 2.2) * 26, 120 + b.part * 25); const l = L.filter((o) => o.on).sort((m, n) => Math.abs(m.x - b.x) - Math.abs(n.x - b.x))[0]; if (l && b.tm > 0.35) { b.goal = l; b.face = sign(l.x - b.x) || 1; go('spot'); w.say('gasp', { x: b.x, y: b.y - 80 }); } else if (b.tm > b.wait * quick) { b.n++; go(b.n % 3 && b.part ? (b.n % 3 === 1 ? 'cough' : 'peek') : 'peek'); b.left = 3; w.say('tell', { st: 'throw', x: b.x, y: b.y }); } break; }
+    case 'spot': if (b.tm > 0.85 * quick) { b.from = [b.x, b.y]; go('gulp'); w.say('dash', { x: b.x, y: b.y }); } break;
+    case 'gulp': { const l = b.goal, d = fly(l.x - b.face * 40, B.y, 600 + b.part * 60); if (d < 6) { b.y = B.y; if (l.on) { l.on = false; l.left = 0; l.cool = 2.2; b.full++; w.say('chomp', { x: l.x, y: l.y - 60, full: b.full, need }); } if (b.full >= need) { b.full = 0; b.soft = true; b.taken = 0; b.len = 2.5 + ease * 0.3; go('dizzy'); } else { go('drift'); b.wait = 1.6; } } break; }
+    // Without a lamp he goes looking for her instead. Everything about her shines a little.
+    case 'peek': if (b.tm < 0.75 * quick) { b.face = sign(p.x - b.x) || b.face; b.to = [clamp(p.x, lo, hi), B.y]; b.y -= 30 * DT; } else if (!b.done1) { if (fly(b.to[0], b.to[1], 560 + b.part * 60) < 6) { b.done1 = true; b.tm = 10; w.say('flop', { x: b.x, y: b.y }); } } else if (b.tm > 10.7) { go('drift'); b.wait = 1.5; } break;
+    case 'cough': b.face = sign(p.x - b.x) || b.face; if (b.tm > 0.5 && b.left > 0) { b.left--; b.tm = 0; w.shots.push({ kind: 'rock', dark: true, x: b.x + b.face * 70, y: b.y - 60, w: 38, h: 38, vx: clamp((p.x - b.x) / 0.9, -560, 560), vy: -420, g: 1250, age: 0 }); w.say('throw', { x: b.x, y: b.y }); } else if (!b.left && b.tm > 0.6) { go('drift'); b.wait = 1.4; } break;
+    case 'dizzy': b.hop = Math.max(0, Math.sin(b.tm * 7)) ** 6 * 26; if (Math.floor(b.tm * 1.114) !== b.hics) { b.hics = Math.floor(b.tm * 1.114); w.say('hic', { x: b.x, y: b.y - 130 }); } if (b.tm > b.len) { b.soft = false; b.hop = 0; go('drift'); b.wait = 1; } break;
+    case 'shake': b.hop = 0; if (b.tm > 0.45) { go('drift'); b.wait = 1.2; for (const q of w.players) if (Math.abs(q.x - b.x) < 160 && !q.out) { q.vx = (sign(q.x - b.x) || 1) * 420; q.vy = -300; q.stun = 0.12; q.ground = false; } w.say('shove', { x: b.x, y: b.y }); } break;
+    case 'ouch': b.hop = 0; if (!b.done1) { b.done1 = true; { const l = L.slice().sort((m, n) => Math.abs(n.x - b.x) - Math.abs(m.x - b.x))[0]; if (l) { l.on = true; l.cool = 0; } } if (b.part === 2) w.things.push(make(w, { t: 'shade', id: 970, called: true, x: clamp(b.x + 380, lo, hi), y: B.y - 160 })); w.say('flicker'); } if (b.tm > 1.3) { go('drift'); b.wait = 1; } break;
+    case 'end': b.hop = 0; b.y = to(b.y, B.y, 200 * DT); for (const l of L) l.on = true; if (b.tm > 3) { w.guest = { x: b.x, y: b.y, who: 'angler' }; w.boss = null; w.locked = null; w.say('open'); } break;
+  } b.x = clamp(b.x, lo, hi);
+}
