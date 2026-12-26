@@ -7,8 +7,9 @@ import * as audio from '../js/audio.js';
 import { Theater } from '../story/theater.js';
 import { noise, song, speak, hush } from '../story/sound.js';
 import * as voice from '../story/voice.js';
-import { puppet, names } from '../story/puppets.js';
-import { PLAYS, STEPS, ORDER, picOf } from '../story/plays.js';
+import { puppet } from '../story/puppets.js';
+import { pic, doing, sign } from './signs.js';
+import { PLAYS, STEPS, ORDER } from '../story/plays.js';
 import * as lang from '../story/lang/zh/index.js';
 import { phrase, SETS, ASK, sentence, needs, quiz } from './words.js';
 
@@ -45,10 +46,6 @@ const svg = (d) => `<svg viewBox="0 0 40 40" aria-hidden="true">${d}</svg>`, ICO
   tick: svg('<path d="M8 21L17 30L33 11" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'), again: svg('<path d="M32 20A12 12 0 1 1 27 10.300" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M20 4L31 9L23 18Z" fill="currentColor"/>'),
   more: svg('<path d="M9 4H25L32 11V36H9Z" fill="#fff" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round"/><path d="M20.500 15V29M13.500 22H27.500" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/>'), book: svg('<path d="M20 10C15 6.500 9 6 4.500 7V31.500C9 30.500 15 31 20 34.500C25 31 31 30.500 35.500 31.500V7C31 6 25 6.500 20 10Z" fill="currentColor"/><path d="M20 11V33" stroke="#fff6f0" stroke-width="2.500"/>'),
   dice: svg('<rect x="6" y="6" width="28" height="28" rx="7" fill="currentColor"/><g fill="#fff"><circle cx="14" cy="14" r="3"/><circle cx="26" cy="14" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="14" cy="26" r="3"/><circle cx="26" cy="26" r="3"/></g>'), back: svg('<path d="M24 8L12 20L24 32" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>') };
-const drawn = new Set(names()), pic = (n) => { const s = h('span', { class: 'yg-pic' }), k = picOf(n); s.append(puppet(drawn.has(k) ? k : 'heart')); return s; };
-// What somebody does is shown by whoever she picked, doing it.
-const EXTRA = { eat: ['noodles', 'mouth'], fart: ['fart', 'seat'], dance: ['note', 'up'], head: ['melon', 'head'], sing: ['mic', 'side'], turn: ['bubbles', 'all'], cry: ['tear', 'eyes'], kiss: ['lips', 'side'], fly: ['bubbles', 'under'], throw: ['fish', 'far'], sleep: ['moon', 'up'], poop: ['poop', 'seat'], laugh: ['dentures', 'side'], wear: ['undies', 'low'] };
-const doing = (k, who) => { const s = h('span', { class: `yg-pic yg-do yg-do-${k}` }, h('span', { class: 'yg-doer' }), h('span', { class: `yg-extra yg-x-${EXTRA[k][1]}` })); s.firstChild.append(puppet(who)); s.lastChild.append(puppet(EXTRA[k][0])); return s; };
 const round = (kind, fn, label, cls = '') => h('button', { type: 'button', class: `yg-round ${cls}`, 'aria-label': label, html: ICON[kind], onclick: () => { audio.wake(); fn(); } });
 
 /* ---------- the page ---------- */
@@ -76,11 +73,11 @@ function start() {
   async function shelf() {
     halt(); T.open(true); const mine = prog.books.slice(-3).reverse(); T.put('turtle', { x: 260, h: 190 }); T.put('crane', { x: 740, h: 260, flip: -1 }); await voiced(); T.clear('party'); T.put('turtle', { x: 260, h: 190 }); const c = T.put('crane', { x: 740, h: 260, flip: -1 }); c.hop(2, 26);
     const list = ['new', ...ORDER, ...mine.map((_, i) => `b${i}`)], face = { new: 'book', cake: 'cake', loo: 'toilet', lava: 'butt', hunt: 'chest' }, words = (id) => (id === 'new' ? '我 的 故事' : id[0] === 'b' && !PLAYS[id] ? sentence(mine[+id.slice(1)][0], 0) : lang.title(id)); speak(line('你 想 听/tīng 什么/shénme 故事 ？'));
-    const got = await cards(list, { one: 'big', draw: (id) => { if (face[id]) return h('span', { class: `yg-pic${id === 'new' ? ' yg-new' : ''}` }, puppet(face[id]), id === 'new' ? h('span', { class: 'yg-star' }, puppet('mermaid')) : null); const p = mine[+id.slice(1)][0]; return h('span', { class: 'yg-cover' }, pic(p.who), pic(p.thing || p.where)); }, say: (id) => tell(words(id)) });
+    const got = await cards(list, { one: 'big', draw: (id) => { if (face[id]) return h('span', { class: `yg-pic${id === 'new' ? ' yg-new' : ''}` }, puppet(face[id]), id === 'new' ? h('span', { class: 'yg-star' }, puppet('mermaid')) : null); const p = mine[+id.slice(1)][0]; return h('span', { class: 'yg-cover' }, pic(p.who), sign('', '', p.thing || p.where)); }, say: (id) => tell(words(id)) });
     if (got === 'new') return book([]); if (PLAYS[got]) return story(got); return watch(mine[+got.slice(1)], true);
   }
   /* ---------- a book of her own ---------- */
-  const strip = (p, at) => h('div', { class: 'yg-strip', 'aria-hidden': 'true' }, ['who', 'where', 'does', 'thing'].filter((s) => s !== 'thing' || !p.does || needs(p.does)).map((s) => h('span', { class: `yg-slot${s === at ? ' now' : ''}` }, p[s] ? (s === 'does' ? doing(p[s], p.who) : pic(p[s])) : null)));
+  const strip = (p, at) => h('div', { class: 'yg-strip', 'aria-hidden': 'true' }, ['who', 'where', 'does', 'thing'].filter((s) => s !== 'thing' || !p.does || needs(p.does)).map((s) => h('span', { class: `yg-slot${s === at ? ' now' : ''}` }, p[s] ? (s === 'does' ? doing(p[s], p.who, p.thing) : sign('', s, p[s])) : null)));
   // Tries it on, right there on the stage.
   function preview(p) { const at = place(T, p.where); if (p.who) { const a = T.put(p.who, { x: at.x, y: at.y, h: tallOf(p.who) * (at.y > 120 ? 0.74 : 0.92), z: 5 }); a.hop(1, 30, 260); if (p.thing) T.put(p.thing, { x: Math.min(900, at.x + 250), h: 120, z: 6 }).hop(1, 40, 260); } }
   async function book(pages) {
@@ -88,7 +85,7 @@ function start() {
     for (const slot of ['who', 'where', 'does', 'thing']) {
       if (slot === 'thing' && !needs(p.does)) continue; const all = Object.keys(SETS[slot]), n = innerWidth < 600 ? 7 : innerHeight < 500 ? 7 : 9; tell(ASK[slot]);
       while (true) { const rest = (deals[slot] ||= mix(all)); let some = rest.splice(0, n); if (some.length < 5) { deals[slot] = mix(all); some = deals[slot].splice(0, n); } if (slot === 'who' && i && !some.includes(pages.at(-1).who)) some[0] = pages.at(-1).who;
-        const got = await cards(some, { side: strip(p, slot), more: true, draw: (id) => (slot === 'does' ? doing(id, p.who) : pic(id)), say: (id) => tell(SETS[slot][id]), look: (id) => { if (slot !== 'does') preview({ ...p, [slot]: id }); else preview(p); } }); if (typeof got === 'string') { p[slot] = got; break; } }
+        const got = await cards(some, { side: strip(p, slot), more: true, draw: (id) => (slot === 'does' ? doing(id, p.who) : sign('', slot, id)), say: (id) => tell(SETS[slot][id]), look: (id) => { if (slot !== 'does') preview({ ...p, [slot]: id }); else preview(p); } }); if (typeof got === 'string') { p[slot] = got; break; } }
     }
     pages.push(p); const at = prog.books.indexOf(pages); if (at < 0) prog.books.push(pages); while (prog.books.length > 12) prog.books.shift(); keep(); await page(p, i, pages); await after(pages, p, i);
   }
@@ -101,7 +98,7 @@ function start() {
   /* ---------- the four stories ---------- */
   async function story(play) {
     halt(); await voiced(); T.open(true); T.clear(PLAYS[play].bg); await live(tell(lang.title(play))); const pick = {}, S = STEPS[play];
-    for (const s of S) { const ids = mix(lang.options(play, s.slot)); speak({ words: quiz(play, s.slot, pick), who: 'f' }); pick[s.slot] = await cards(ids, { draw: pic, say: (id) => tell(lang.option(play, s.slot, id)), look: (id) => { if (s.slot === 'who') { T.clear(PLAYS[play].bg); T.put(id, { x: 500, h: tallOf(id) }).hop(1, 40); } }, side: leaves(S, S.indexOf(s)) }); if (S[S.indexOf(s) + 1]?.i === s.i) continue; await scene(play, s.i, pick); }
+    for (const s of S) { const ids = mix(lang.options(play, s.slot)); speak({ words: quiz(play, s.slot, pick), who: 'f' }); pick[s.slot] = await cards(ids, { draw: (id) => sign(play, s.slot, id, pick), say: (id) => tell(lang.option(play, s.slot, id)), look: (id) => { if (s.slot === 'who') { T.clear(PLAYS[play].bg); T.put(id, { x: 500, h: tallOf(id) }).hop(1, 40); } }, side: leaves(S, S.indexOf(s)) }); if (S[S.indexOf(s) + 1]?.i === s.i) continue; await scene(play, s.i, pick); }
     const all = async () => { for (let i = 0; i < PLAYS[play].events.length; i++) await scene(play, i, pick); audio.fanfare(); done(all); }; await live(speak(lang.sayClip('end'))); audio.fanfare(); done(async () => { run++; await all(); });
   }
   const leaves = (S, i) => h('div', { class: 'yg-leaves', 'aria-hidden': 'true' }, S.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'was' : '' })));
