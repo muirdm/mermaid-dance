@@ -13,8 +13,8 @@ async function load(M) {
   for (const k of ['duration_predictor', 'text_encoder', 'vector_estimator', 'vocoder']) S[k] = await ort.InferenceSession.create(new Uint8Array(await get(M.files[k], tell(k))), { executionProviders: ['wasm'] });
   U = new Int32Array(await get(M.files.letters, tell('letters'))); P = new Float32Array(await get(M.files.people, tell('people')));
 }
-async function say({ text, who, steps }) {
-  const ids = BigInt64Array.from([...`<ko>${text.normalize('NFKD')}</ko>`].map((c) => U[c.codePointAt(0)]).filter((i) => i >= 0), BigInt), n = ids.length, I = T(ids, [1, n], 'int64'), M = T(new Float32Array(n).fill(1), [1, 1, n]), at = who * 12928, style = T(P.slice(at, at + 12800), [1, 50, 256]);
+async function say({ text, who, steps, lang = 'ko' }) {
+  const ids = BigInt64Array.from([...`<${lang}>${text.normalize('NFKD')}</${lang}>`].map((c) => U[c.codePointAt(0)]).filter((i) => i >= 0), BigInt), n = ids.length, I = T(ids, [1, n], 'int64'), M = T(new Float32Array(n).fill(1), [1, 1, n]), at = who * 12928, style = T(P.slice(at, at + 12800), [1, 50, 256]);
   const dur = (await S.duration_predictor.run({ text_ids: I, style_dp: T(P.slice(at + 12800, at + 12928), [1, 8, 16]), text_mask: M })).duration.data[0], emb = (await S.text_encoder.run({ text_ids: I, style_ttl: style, text_mask: M })).text_emb, L = Math.ceil((dur * 44100) / 3072), lm = T(new Float32Array(L).fill(1), [1, 1, L]);
   let x = new Float32Array(144 * L); for (let i = 0; i < x.length; i++) x[i] = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
   for (let s = 0; s < steps; s++) x = (await S.vector_estimator.run({ noisy_latent: T(x, [1, 144, L]), text_emb: emb, style_ttl: style, latent_mask: lm, text_mask: M, current_step: T(Float32Array.of(s), [1]), total_step: T(Float32Array.of(steps), [1]) })).denoised_latent.data;

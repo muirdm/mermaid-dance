@@ -1,4 +1,5 @@
 import { save } from './store.js';
+import * as voices from './voices.js';
 // All sound is made in the browser; there are no audio files.
 let ac, master, musicBus, timer;
 export function wake() {
@@ -52,13 +53,17 @@ export function startDance() {
 export function stopDance() { clearInterval(timer); timer = null; busy.dance = false; }
 
 export function speak(text, who) {
-  if (!(save.settings.speak || save.settings.young) || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (!(save.settings.speak || save.settings.young)) return; const my = ++asked;
+  if (voices.on()) return void voices.say(text).then((r) => r === null && my === asked && device(text, who)); device(text, who);
+}
+let asked = 0;
+function device(text, who) {
+  if (!window.speechSynthesis) return; speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const v = { biscuit: [1.05, 1.5], triton: [0.9, 0.6], dragon: [0.85, 0.4], duncan: [0.95, 0.7], moss: [0.8, 0.9], me: [1, 1.4], norman: [0.75, 0.8], evie: [1.2, 1.6], glimmer: [1, 1.8], pinch: [1, 0.7] }[who] || [0.95, 1.1];
   [u.rate, u.pitch] = v; speechSynthesis.speak(u);
 }
-export const hush = () => window.speechSynthesis && speechSynthesis.cancel();
+export const hush = () => { asked++; voices.stop(); window.speechSynthesis?.cancel(); };
 // One note, for puzzles with tunes in them.
 export const note = (m, at = 0, len = 0.4) => { busy.tune = Math.max(busy.tune, performance.now() + (at + len + 2.5) * 1000); tone(m, { at, len, vol: 0.22, type: 'triangle' }); };
 // Ten silly noises, for two people to do for each other out loud.
