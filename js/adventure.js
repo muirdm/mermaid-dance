@@ -85,7 +85,7 @@ export function adventure(cfg) {
   function enter() { hide(); game.classList.remove('fullstage'); mode = 'play'; WHO.me = name(); save.princess = false; badges(); }
   async function chapter(ch, from = 0, replay = false) {
     halt(); enter(); const r = run, beats = chapters[ch].beats; restore(beats, from); prog.started = true;
-    for (let i = from; i < beats.length; i++) { if (!replay) { prog.pos = { ch, i }; if (after(prog.pos, prog.best)) prog.best = { ch, i }; keep(); } await play[beats[i].t](beats[i], { ch, i, replay }); if (r !== run) return; }
+    for (let i = from; i < beats.length; i++) { if (!replay) { prog.pos = { ch, i }; if (after(prog.pos, prog.best)) prog.best = { ch, i }; keep(); } audio.ahead(beats.slice(i + 1, i + 4).filter((b) => b.t === 'say').map((b) => fill(b.text))); await play[beats[i].t](beats[i], { ch, i, replay }); if (r !== run) return; }
     if (!replay && ch + 1 < chapters.length) { prog.pos = { ch: ch + 1, i: 0 }; if (after(prog.pos, prog.best)) prog.best = { ...prog.pos }; keep(); } clearGo();
     if (ch === chapters.length - 1) return card('The end', fill(cfg.ending), cfg.endButton || ['Back to the start', title], cfg.endButton ? ['Back to the start', title] : ['Chapters', map]); if (replay) return map(); card(`End of the ${cfg.word.toLowerCase()}`, `Next up: ${chapters[ch + 1].title}. This is a good place to stop for today. Your place is saved.`, [`Next ${cfg.word.toLowerCase()}`, () => chapter(ch + 1)], ['Stop for today', title]);
   }

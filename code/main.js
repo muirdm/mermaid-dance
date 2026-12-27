@@ -67,7 +67,7 @@ function halt() { run++; close(); clearGo(); audio.stopDance(); audio.hush(); st
 function enter() { hide(); game.classList.remove('fullstage'); mode = 'play'; save.princess = true; drawBow(); }
 async function chapter(ch, from = 0, replay = false) {
   halt(); enter(); const r = run, beats = QUEST[ch].beats; restore(beats, from); prog.started = true;
-  for (let i = from; i < beats.length; i++) { if (!replay) { prog.pos = { ch, i }; if (after(prog.pos, prog.best)) prog.best = { ch, i }; keep(); } await play[beats[i].t](beats[i], { ch, i }); if (r !== run) return; }
+  for (let i = from; i < beats.length; i++) { if (!replay) { prog.pos = { ch, i }; if (after(prog.pos, prog.best)) prog.best = { ch, i }; keep(); } audio.ahead(beats.slice(i + 1, i + 4).filter((b) => b.t === 'say').map((b) => fill(b.text))); await play[beats[i].t](beats[i], { ch, i }); if (r !== run) return; }
   if (!replay && ch + 1 < QUEST.length) { prog.pos = { ch: ch + 1, i: 0 }; if (after(prog.pos, prog.best)) prog.best = { ...prog.pos }; keep(); }
   clearGo(); if (ch === QUEST.length - 1) return card('The end', `And that is how Princess ${name()}, Sorceress of the First Line, saved Merlandia. You learned a whole programming language, right down to where every value lives. Now make something of your own.`, ['Open the tide pool', pool], ['Back to the start', title]);
   if (replay) return map(); card('End of the chapter', `Next up: ${QUEST[ch + 1].title}. ${QUEST[ch + 1].idea}. This is a good place to stop for today. Your place is saved.`, ['Next chapter', () => chapter(ch + 1)], ['Stop for today', title]);

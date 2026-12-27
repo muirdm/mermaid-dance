@@ -43,5 +43,5 @@ document.addEventListener('click', (e) => { const t = e.target; if (t !== began 
 keepWorn(); watchScrolling(); music.begin(); hold(); open(where());
 // Friends who are there right now. Only if she has any.
 setTimeout(() => { try { if (JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length || ['play', 'escape'].includes(document.body.dataset.place)) import('./online.js').then((m) => m.begin()); } catch { /* another time */ } }, 2500);
-// A better voice for reading aloud, if one was picked. It gets ready while nothing else is going on.
-if (voices.on() && (save.settings.speak || young())) setTimeout(() => voices.load().then(() => young() && voices.ahead(['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!', 'Seven!', 'Eight!', 'Nine!', 'Ten!']), () => {}), 1500);
+// The voice for reading aloud gets ready while nothing else is going on, but only where something is read aloud.
+if (voices.on() && !save.settings.hush && (save.settings.speak || young())) setTimeout(() => document.body.dataset.place !== 'story' && voices.load().then(() => young() && voices.ahead(Array.from({ length: 20 }, (_, i) => String(i + 1))), () => {}), 1500);

@@ -86,7 +86,7 @@ function restore(beats, i, princess) {
   if (sc) stage.setScene(sc); stage.setCast(cs); stage.setSolo(solo); stage.setLook(p); if (crowd) stage.crowd();
 }
 
-async function playBeats(beats, from, onBeat) { const r = run; for (let i = from; i < beats.length; i++) { onBeat && onBeat(i); await play[beats[i].t](beats[i]); if (r !== run) return new Promise(() => {}); } }
+async function playBeats(beats, from, onBeat) { const r = run; for (let i = from; i < beats.length; i++) { onBeat && onBeat(i); audio.ahead(beats.slice(i + 1, i + 4).filter((b) => b.t === 'say').map((b) => fill(b.text, save.name))); await play[beats[i].t](beats[i]); if (r !== run) return new Promise(() => {}); } }
 
 const CROWN = STORY.findIndex((c) => c.id === 'pearl');
 // Play one chapter. replay = visiting an old chapter, which never moves the bookmark.
