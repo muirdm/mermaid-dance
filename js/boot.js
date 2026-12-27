@@ -20,8 +20,11 @@ const PLACES = {
 };
 // The same doors, for somebody who does not read yet. A game that is not in here is not there for her at all.
 const FOR_YOUNG = {
+  typing: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/letters.js'), title: 'Mermaid Dance: letters' },
   math: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/math.js'), title: 'Mermaid Dance: counting' },
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css', 'young/young.css'], quest: true, load: () => import('../young/story.js'), title: 'Mermaid Dance: silly stories' },
+  mystery: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/cases.js'), title: 'Mermaid Dance: mysteries' },
+  code: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/robot.js'), title: 'Mermaid Dance: robots' },
   play: PLACES.play, escape: PLACES.escape, // only when somebody bigger takes her along
 };
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
