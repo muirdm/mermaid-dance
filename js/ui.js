@@ -1,6 +1,6 @@
 // Small building blocks shared by the crossroads and the adventure games.
 import { save, persist } from './store.js';
-import { Merfolk, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, PATTERNS, FINS, finPic, EYES, DEFAULT_LOOK } from './rig.js';
+import { Merfolk, headView, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, PATTERNS, FINS, finPic, EYES, DEFAULT_LOOK } from './rig.js';
 import { THINGS, SLOTS, found, thingSVG, progress } from './wardrobe.js';
 import * as audio from './audio.js';
 import { fill } from './full.js';
@@ -19,7 +19,7 @@ const icon = (cls, label, svg, fn) => h('button', { class: cls, type: 'button', 
 export const playBtn = (fn) => first(h('button', { class: 'go play', type: 'button', html: TRI + '<span>Play</span>', onclick: () => { audio.wake(); fill(); fn(); } }));
 export const corners = (home, gear, me) => [home ? icon('edgebtn house', 'Home', HOUSE, home) : null, icon('edgebtn gear', 'Settings', GEAR, gear), me ? portrait(me) : null].filter(Boolean);
 // A little picture of her, with whatever she is wearing. It opens the page where she can change. redraw: after she has changed.
-export function portrait(fn, label = 'My mermaid') { const b = icon('edgebtn mebtn', label, '', fn); b.redraw = () => { const m = new Merfolk(playerLook(save.look), { mood: 'happy' }); m.update(0); m.svg.setAttribute('viewBox', '-88 -398 176 176'); m.svg.removeAttribute('class'); b.replaceChildren(m.svg); }; b.redraw(); return b; }
+export function portrait(fn, label = 'My mermaid') { const b = icon('edgebtn mebtn', label, '', fn); b.redraw = () => { const m = new Merfolk(playerLook(save.look), { mood: 'happy' }); m.update(0); m.svg.setAttribute('viewBox', headView(save.look)); m.svg.removeAttribute('class'); b.replaceChildren(m.svg); }; b.redraw(); return b; }
 const BOOK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10C15 6.500 9 6 4.500 7V31.500C9 30.500 15 31 20 34.500C25 31 31 30.500 35.500 31.500V7C31 6 25 6.500 20 10Z" fill="currentColor"/><path d="M20 11V33M9 14.500C12 14.200 14 14.700 16 15.700M9 21C12 20.700 14 21.200 16 22.200M31 14.500C28 14.200 26 14.700 24 15.700M31 21C28 20.700 26 21.200 24 22.200" stroke="#fff6f0" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>';
 export const chaptersBtn = (fn) => h('button', { class: 'go soft pict', type: 'button', html: BOOK + '<span>Chapters</span>', onclick: () => { audio.wake(); fn(); } });
 export const toggle = (label, get, set) => { const b = h('button', { class: 'pill', type: 'button' }, label), d = () => b.setAttribute('aria-pressed', String(!!get())); b.onclick = () => { set(!get()); persist(); d(); }; d(); return b; };

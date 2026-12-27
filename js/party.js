@@ -3,7 +3,7 @@
 import { SEATS, connect, newCode, cleanCode, looksRight, newToken } from './link.js';
 import { h, btn, panel, first, maker } from './ui.js';
 import { save } from './store.js';
-import { Merfolk, playerLook } from './rig.js';
+import { Merfolk, playerLook, headView } from './rig.js';
 import { go } from './boot.js';
 import * as audio from './audio.js';
 import * as backup from './backup.js';
@@ -13,7 +13,7 @@ const TOGETHER = ['play', 'escape'];
 const KEEP = 'mermaid-friends', stored = { get: () => { try { const r = JSON.parse(sessionStorage.getItem(KEEP)); return r && Date.now() - r.at < 3 * 3600e3 ? r : null; } catch { return null; } }, set: (r) => { try { r ? sessionStorage.setItem(KEEP, JSON.stringify({ ...r, at: Date.now() })) : sessionStorage.removeItem(KEEP); } catch { /* she can still play */ } } };
 const PALS = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><circle cx="14" cy="13" r="6.500"/><path d="M2.500 33C2.500 25.500 7 21.500 14 21.500S25.500 25.500 25.500 33Z"/><circle cx="28.500" cy="14.500" r="5.200"/><path d="M24.500 21.800C32.500 20 37.500 25 37.500 32H28.200C28.200 27.500 27 24.200 24.500 21.800Z"/></g></svg>';
 const YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.500 5.500L20 6.500" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>', NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>', MIC = (off) => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/>${off ? '<path d="M4 3l16 18" stroke="#fff6f0" stroke-width="5"/><path d="M4 3l16 18" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/>' : ''}</svg>`;
-export { PALS, MIC }; export const face = (look) => { const m = new Merfolk(playerLook(look), { mood: 'happy' }); m.update(0); m.svg.setAttribute('viewBox', '-88 -398 176 176'); m.svg.removeAttribute('class'); return m.svg; };
+export { PALS, MIC }; export const face = (look) => { const m = new Merfolk(playerLook(look), { mood: 'happy' }); m.update(0); m.svg.setAttribute('viewBox', headView(look)); m.svg.removeAttribute('class'); return m.svg; };
 
 // g: what the game on this page does. place: where this is. show, resume, toast, dressed. playing(): is she free to open a menu?
 // came(seat), left(seat, who), crew(), entered(), lost(for good?), leave(), far(): is she in somebody else's world?, door(place), and msg(from, m) for everything else.

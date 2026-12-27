@@ -283,3 +283,5 @@ html.duo:not(:has(#game:is(.work, .puzzle))) #overlay.title { padding-right: cal
 @media (max-height: 500px) { .panelwrap:has(> .change) { padding-block: 8px; } .panel.change { padding-block: 10px; } .change .who { margin-bottom: 6px; min-height: 44px; padding-right: 210px; flex-wrap: nowrap; } .change .who h1 { font-size: 25px !important; } .change .who .namebox { font-size: 20px; padding: 4px 10px; } .change > .row:last-child { position: absolute; right: 18px; top: 10px; margin: 0 !important; } .change .maker .tab { padding: 7px 12px 8px; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .moreknob { animation: none; } }
 .change .maker .doll svg { max-width: 100%; } @media (orientation: landscape) { .panel.change > .maker { grid-template-columns: minmax(170px, 27%) minmax(0, 1fr); gap: 22px; } } @media (max-height: 500px) { .change .who h1 { white-space: nowrap; font-size: 22px !important; } }
+/* The menu button has nothing to do while a menu is open, and on small screens it would sit on top of the home button. */
+body:has(#overlay:not([hidden])) #menuBtn { visibility: hidden; }

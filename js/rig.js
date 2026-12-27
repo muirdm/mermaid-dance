@@ -324,3 +324,5 @@ export class Merfolk {
     if (this._sh !== o.fy) { this._sh = o.fy; P.shadow.setAttribute('cx', f1(o.fx * (this.flip ? -1 : 1))); P.shadow.setAttribute('rx', f1(58 + o.fy * 0.6)); }
   }
 }
+// The part of her that goes into a round portrait: her head in the middle, and a little more room above it if there is something on it.
+export const headView = (look) => (look?.hat ? '-94 -386 188 188' : look?.ears ? '-92 -380 184 184' : '-90 -372 180 180');
