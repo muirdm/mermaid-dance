@@ -288,3 +288,7 @@ html.duo:not(:has(#game:is(.work, .puzzle))) #overlay.title { padding-right: cal
 .change .maker .doll svg { max-width: 100%; } @media (orientation: landscape) { .panel.change > .maker { grid-template-columns: minmax(170px, 27%) minmax(0, 1fr); gap: 22px; } } @media (max-height: 500px) { .change .who h1 { white-space: nowrap; font-size: 22px !important; } }
 /* The menu button has nothing to do while a menu is open, and on small screens it would sit on top of the home button. */
 body:has(#overlay:not([hidden])) #menuBtn { visibility: hidden; }
+
+/* Something new to wear, earned in any of the games. */
+.newthing { position: fixed; z-index: 90; left: 50%; top: calc(14px + env(safe-area-inset-top)); translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 8px 22px 8px 12px; border-radius: 20px; background: #fff6f0; color: #2a1838; box-shadow: 0 8px 26px #0006; pointer-events: none; font-size: 18px; animation: newthing .5s cubic-bezier(.3, 1.6, .5, 1); }
+.newthing svg { width: 72px; height: 72px; overflow: visible; } @keyframes newthing { from { scale: .4; opacity: 0; } }

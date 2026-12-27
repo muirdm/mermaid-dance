@@ -7,7 +7,7 @@ import { h, btn, panel } from '../js/ui.js';
 const store = loadProgress('mermaid-mystery/v1', { odd: 0 });
 const ODD = CASES.flatMap((c) => c.beats.filter((b) => b.t === 'odd'));
 adventure({
-  chapters: CASES, kinds: KINDS, names: NAMES, hat: 'sleuth', store, word: 'Case', name: ['The Detective', 'Agency'], rank: 'Detective', sub: 'Look at everything. Believe nothing. Bring snacks.', titleBg: 'kelp', makerTitle: 'Who is the new detective?',
+  chapters: CASES, feats: { boss: 'sleuth', all: 'casesdone' }, kinds: KINDS, names: NAMES, hat: 'sleuth', store, word: 'Case', name: ['The Detective', 'Agency'], rank: 'Detective', sub: 'Look at everything. Believe nothing. Bring snacks.', titleBg: 'kelp', makerTitle: 'Who is the new detective?',
   ending: 'And that is how {name} got a detective agency, a gold sign, and enough cake for a year. If something goes missing, you know who to ask.',
   badges: (p) => ODD.map((b, i) => `<span class="${i < p.odd ? 'got' : ''}" title="${i < p.odd ? b.title : ''}">${obj(b.o)}</span>`).join(''),
   beats: ({ prog, keep, show1, badges }) => ({ async odd(b) { const k = ODD.indexOf(b); if (prog.odd < k + 1) prog.odd = k + 1; keep(); await show1(obj(b.o), b.title, b.text, 'to pin it to the board'); badges(); } }),

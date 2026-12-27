@@ -11,6 +11,7 @@ import { prog, keep, wipe } from './progress.js';
 import { h, btn, codeBlock, setup, open, close, editor } from './bench.js';
 import { paint } from './editor.js';
 import * as audio from '../js/audio.js';
+import { count1 } from '../js/feats.js';
 import { home } from '../js/boot.js';
 import { sounds, playBtn, corners, chaptersBtn, maker as changer } from '../js/ui.js';
 
@@ -54,7 +55,7 @@ const play = {
     });
     clearInterval(party); audio.stopDance(); audio.fanfare(); stage.confetti(); stage.hush(); all().forEach((f) => f.setMode('bow')); await sleep(1400); all().forEach((f) => f.setMode('float')); stage.player.setMood('smile'); stage.mode('dancing', false); await sleep(400);
   },
-  async end() { prog.done = true; keep(); },
+  async end() { prog.done = true; keep(); count1('kelpdone', 1); },
   async level(b, ctx) { await level(b, ctx.ch, `Puzzle ${LEVELS.filter((l) => l.ch === ctx.ch && l.at <= ctx.i).length} of ${LEVELS.filter((l) => l.ch === ctx.ch).length}`); stage.setCast(casting); stage.hush(); },
 };
 async function show1(svg, title, text) { const d = h('div', { class: 'present', html: svg + '<h2></h2><p></p>' }); d.querySelector('h2').textContent = title; d.querySelector('p').textContent = text; stage.fxl.append(d); stage.hush(); audio.fanfare(); stage.confetti(); await waitGo('to keep it'); d.remove(); }
@@ -81,7 +82,7 @@ const panel = (cls, ...k) => h('div', { class: 'panelwrap' }, h('div', { class: 
 const card = (t, text, a, b) => show(panel('small', h('h1', {}, t), h('p', {}, text), h('div', { class: 'row mid' }, first(btn(...a)), btn(b[0], b[1], 'go soft'))), { esc: title });
 
 function title() {
-  halt(); mode = 'title'; game.classList.add('fullstage'); stage.setCast([]); stage.setScene(prog.done ? 'palace' : 'reef'); stage.setLook(true); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
+  halt(); mode = 'title'; if (prog.done) count1('kelpdone', 1); game.classList.add('fullstage'); stage.setCast([]); stage.setScene(prog.done ? 'palace' : 'reef'); stage.setLook(true); stage.resetClock(); stage.player.setMode('dance'); stage.player.setMood('happy');
   const on = prog.started; show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'The Rainbow'), h('span', {}, 'Pearl')), h('p', { class: 'sub' }, prog.done ? `Welcome back, Sorceress ${name()}.` : on ? `Chapter ${prog.pos.ch + 1}: ${QUEST[prog.pos.ch].title}` : 'Save Merlandia by learning to code.'),
     h('div', { class: 'row starts' }, playBtn(() => (prog.done ? map() : on ? chapter(prog.pos.ch, prog.pos.i) : save.look && save.name ? chapter(0) : maker())), on || prog.unlockAll ? chaptersBtn(map) : null), ...corners(home, () => grownups(title), on ? () => maker(title) : null)], { cls: 'title', esc: home });
 }

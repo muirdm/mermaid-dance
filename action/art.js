@@ -1,5 +1,6 @@
 // Everything in the action game is drawn once, as pictures, and then copied to the screen very fast.
 import { Merfolk, playerLook } from '../js/rig.js';
+import { tall } from '../js/wardrobe.js';
 import { creature } from '../js/creatures.js';
 const INK = '#2a1838', EDGE = '#fff6f0';
 const eye = (x, y, r = 7, look = -1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + look * r * 0.24}" cy="${y + r * 0.08}" r="${r * 0.68}" fill="${INK}"/><circle cx="${x + look * r * 0.24 + r * 0.25}" cy="${y - r * 0.25}" r="${r * 0.25}" fill="#fff"/>`;
@@ -209,7 +210,7 @@ const DANCE = [1, (t) => { const o = Merfolk.prototype.pose.call({ mode: 'dance'
 const MOOD = { dance: 'happy', hurt: 'oh', float: 'oh', cheer: 'happy', spin: 'happy', up: 'happy' };
 export const HER = 0.335; // how big she is drawn: pixels in the world for each unit of the puppet
 export async function mermaid(look, k) {
-  const out = {}, rig = new Merfolk(playerLook(look)), jobs = []; rig.phase = 1.2; rig.awake = true; rig.svg.setAttribute('viewBox', '-200 -420 400 540'); const W = 400 * HER * k, H = 540 * HER * k; rig.svg.setAttribute('width', W); rig.svg.setAttribute('height', H); rig.p.shadow.remove(); rig.p.shadow = { setAttribute() {} };
+  const up = tall(look?.hat) ? 490 : 420, out = {}, rig = new Merfolk(playerLook(look)), jobs = []; rig.phase = 1.2; rig.awake = true; rig.svg.setAttribute('viewBox', `-200 -${up} 400 ${up + 120}`); const W = 400 * HER * k, H = (up + 120) * HER * k; rig.svg.setAttribute('width', W); rig.svg.setAttribute('height', H); rig.p.shadow.remove(); rig.p.shadow = { setAttribute() {} };
   // Her head is bigger here, and so is her hair. Wings and tails go in front of it, and grow along, or nobody would ever see them.
   rig.p.back.before(rig.p.hb);
   // look the way she is going
@@ -217,5 +218,5 @@ export async function mermaid(look, k) {
   const paint = (name, f, t) => { rig.pose = () => f(t); rig.setMood(MOOD[name] || 'smile'); rig.update(1); const o = rig.pose(), at = rig.p.head.getAttribute('transform') + ' scale(1.46)'; for (const q of ['head', 'hb']) rig.p[q].setAttribute('transform', at); for (const q of ['back', 'waist']) rig.p[q].setAttribute('transform', `${rig.p[q].getAttribute('transform') || ''} scale(1.42)`); rig.p.hb.innerHTML = loose[0]; rig.p.hf.innerHTML = loose[1]; comb(rig.p.hb, o.hair, o.lift || 0); comb(rig.p.hf, o.hair * 0.4, (o.lift || 0) * 0.5); return load(new XMLSerializer().serializeToString(rig.svg)).then((img) => { const c = canvas(W, H); c.getContext('2d').drawImage(img, 0, 0, W, H); return fixed(c); }); };
   for (const [name, [n, f]] of Object.entries(POSES)) { out[name] = []; for (let i = 0; i < n; i++) jobs.push(paint(name, f, n > 1 ? i / n : 0).then((c) => (out[name][i] = c))); }
   let busy = false, gone = false; const smooth = async () => { if (busy) return; busy = true; for (const [name, [n, swing]] of Object.entries(MORE)) { const f = (POSES[name] || DANCE)[1], list = []; for (let i = 0; i < n && !gone; i++) { list.push(await paint(name, f, swing ? Math.asin(-1 + (2 * i) / (n - 1)) / (2 * PI) : i / n)); await new Promise((r) => setTimeout(r, document.hidden ? 400 : 45)); } if (gone) return; list.swing = swing; out[name] = list; } };
-  await Promise.all(jobs); return { smooth, drop: () => (gone = true), frames: out, w: 400 * HER, h: 540 * HER, ox: 200 * HER, oy: 420 * HER };
+  await Promise.all(jobs); return { smooth, drop: () => (gone = true), frames: out, w: 400 * HER, h: (up + 120) * HER, ox: 200 * HER, oy: up * HER };
 }

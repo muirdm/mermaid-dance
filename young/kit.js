@@ -6,6 +6,7 @@ import { Merfolk, playerLook } from '../js/rig.js';
 import { save } from '../js/store.js';
 import { join } from './cast.js';
 import { home } from '../js/boot.js';
+import { count1 } from '../js/feats.js';
 import { tell, hush, setYoung } from '../js/young.js';
 import * as audio from '../js/audio.js';
 export { h, tell, hush, audio };
@@ -59,7 +60,7 @@ export function youngGame({ key, title: T, line, bg, face, kinds, order, before,
   /* ---------- stickers ---------- */
   const POOL = ['king', 'grandma', 'princess', 'pirate', 'baby', 'pig', 'dino', 'octopus', 'elephant', 'robot', 'chicken', 'dragon', 'poop', 'cake', 'rocket', 'car', 'train', 'plane', 'volcano', 'rainbow', 'moon', 'tree', 'flower', 'chest', 'toilet', 'bed', 'melon', 'undies', 'bath', 'school', 'heart', 'fireworks', 'biscuit', 'otto', 'norman', 'moss', 'bertha', 'jelly', 'racer', 'duncan', 'grace', 'gladys', 'goldie', 'puck', 'boing', 'dentures', 'sock', 'crane', 'turtle', 'butt', 'mermaid'];
   async function sticker() {
-    const my = run, left = POOL.filter((n) => !prog.stickers.includes(n)), three = mix(left.length >= 3 ? left : POOL).slice(0, 3); play.replaceChildren(); const c = table('me'); audio.fanfare(); c.mat.append(h('div', { class: 'yg-stars' }, Array.from({ length: 5 }, () => img('star')))); c.ask('You get a sticker! Which one?'); const got = await c.cards(three.map((n) => ({ pic: n, say: call(n), ok: true })), { cls: 'three' }); if (my !== run) return; prog.stickers.push(got.pic); keep(); await sleep(500); await beach(got.pic);
+    const my = run, left = POOL.filter((n) => !prog.stickers.includes(n)), three = mix(left.length >= 3 ? left : POOL).slice(0, 3); play.replaceChildren(); const c = table('me'); audio.fanfare(); c.mat.append(h('div', { class: 'yg-stars' }, Array.from({ length: 5 }, () => img('star')))); c.ask('You get a sticker! Which one?'); const got = await c.cards(three.map((n) => ({ pic: n, say: call(n), ok: true })), { cls: 'three' }); if (my !== run) return; prog.stickers.push(got.pic); keep(); count1('stickers', prog.stickers.length); await sleep(500); await beach(got.pic);
   }
   // Her own page. Every sticker can be put wherever she likes.
   function beach(fresh) {

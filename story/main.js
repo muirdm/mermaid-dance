@@ -2,6 +2,7 @@
 import { $, h, btn, panel, first, sounds, playBtn, corners, chaptersBtn, maker } from '../js/ui.js';
 import { creature } from '../js/creatures.js';
 import { home } from '../js/boot.js';
+import { count1 } from '../js/feats.js';
 import * as audio from '../js/audio.js';
 import { Theater } from './theater.js';
 import { noise, speak, hush } from './sound.js';
@@ -92,7 +93,7 @@ async function perform(play, i, pick, { next = true } = {}) {
 async function opening(play) { letter.hidden = true; T.open(false); sign.replaceChildren(h('b', { class: 'st-hz', lang: lang.info.tag[prog.script] }, plain(lang.title(play))), h('span', {}, NAMES[play])); sign.hidden = false; desk.replaceChildren(h('div', { class: 'st-hush' }, h('span', {}, puppet('turtle')), h('span', {}, puppet('crane')))); noise('pop'); await live(speak(lang.sayClip('begin'))); await sleep(700); sign.hidden = true; }
 function halt() { run++; keys = null; hush(); tip(null); letter.hidden = true; sign.hidden = true; T.clear('party'); T.open(false); desk.replaceChildren(); }
 const stepsDone = (p) => prog.done[p] || 0, isOpen = (p) => prog.open || ORDER.indexOf(p) === 0 || stepsDone(ORDER[ORDER.indexOf(p) - 1]) >= 2, nextUp = () => { for (const p of ORDER) if (stepsDone(p) < 4) return [p, stepsDone(p)]; return null; };
-const finished = (play, step) => { if (stepsDone(play) === step) prog.done[play] = step + 1; prog.shows++; keep(); };
+const finished = (play, step) => { if (stepsDone(play) === step) prog.done[play] = step + 1; prog.shows++; keep(); count1('stories', ORDER.filter((p) => stepsDone(p) >= 4).length); count1('words', Object.values(prog.know).filter((v) => v >= 2).length); };
 
 // Free play: whatever she likes.
 async function free(play) {

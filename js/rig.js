@@ -22,14 +22,14 @@ export const DEFAULT_LOOK = { skin: 2, hair: 0, tail: 0, style: 0 };
 const HEX = /^#[0-9a-f]{6}$/i, isHex = (c) => typeof c === 'string' && HEX.test(c); export const mixed = (k, v) => (k === 'tail' ? Array.isArray(v) && v.length === 2 && v.every(isHex) : ['hair', 'skin', 'eyes'].includes(k) && isHex(v));
 const color = (k, v, a) => (mixed(k, v) ? v : a[v] || a[0]);
 // A look that came from another computer: only what this game knows, and nothing else.
-export const cleanLook = (l) => { const o = {}; for (const [k, a] of [['skin', SKINS], ['hair', HAIRS], ['tail', TAILS], ['style', HAIRSTYLES], ['pattern', PATTERNS], ['fin', FINS], ['eyes', EYES]]) if ((Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < a.length) || mixed(k, l?.[k])) o[k] = l[k]; for (const k of ['lashes', 'freckles', 'glasses', 'champ']) if (l?.[k] === true) o[k] = true; for (const k of ['hat', 'ears', 'back', 'waist', 'hands']) if (typeof l?.[k] === 'string' && slotOf(l[k])) o[k] = l[k]; return { ...DEFAULT_LOOK, ...o }; };
+export const cleanLook = (l) => { const o = {}; for (const [k, a] of [['skin', SKINS], ['hair', HAIRS], ['tail', TAILS], ['style', HAIRSTYLES], ['pattern', PATTERNS], ['fin', FINS], ['eyes', EYES]]) if ((Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < a.length) || mixed(k, l?.[k])) o[k] = l[k]; for (const k of ['lashes', 'freckles', 'glasses', 'champ']) if (l?.[k] === true) o[k] = true; for (const k of ['hat', 'face', 'ears', 'back', 'waist', 'hands']) if (typeof l?.[k] === 'string' && slotOf(l[k])) o[k] = l[k]; return { ...DEFAULT_LOOK, ...o }; };
 export function playerLook(look, princess) {
   const l = { ...DEFAULT_LOOK, ...look };
   return {
     skin: color('skin', l.skin, SKINS), hair: color('hair', l.hair, HAIRS), tail: color('tail', l.tail, TAILS)[0], trim: color('tail', l.tail, TAILS)[1],
     style: HAIRSTYLES[l.style], crown: princess ? 'princess' : null, champ: !!l.champ, necklace: true,
     pattern: PATTERNS[l.pattern] || 'scales', fin: FINS[l.fin] || 'classic', eye: color('eyes', l.eyes, EYES), lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
-    hat: l.hat || null, ears: l.ears || null, back: slotOf(l.back) === 'back' ? l.back : null, waist: l.waist || (slotOf(l.back) === 'waist' ? l.back : null), hands: l.hands || null, // tails used to go on her back
+    hat: l.hat || null, face: slotOf(l.face) === 'face' ? l.face : null, ears: l.ears || null, back: slotOf(l.back) === 'back' ? l.back : null, waist: l.waist || (slotOf(l.back) === 'waist' ? l.back : null), hands: l.hands || null, // tails used to go on her back
   };
 }
 
@@ -189,9 +189,10 @@ export class Merfolk {
         <path data-p="brow" d="${browY.join(' ')}" fill="none" stroke="${L.beard ? '#cfe3da' : brow(L.hair)}" stroke-width="3.6" stroke-linecap="round"/>
         <ellipse cx="-27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/><ellipse cx="27" cy="-18" rx="7" ry="4.5" fill="#ff6f7d" opacity=".4" stroke="none"/>
         ${L.beard ? `<path d="M-42 -30 C-46 10 -30 46 0 58 C30 46 46 10 42 -30 C34 -20 24 -24 0 -25 C-24 -24 -34 -20 -42 -30Z" fill="${L.hair}"/><path d="M-18 14 Q-12 32 -4 42 M18 14 Q12 32 4 42 M0 10 V34" stroke="#b9d6ca" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
-        <g data-p="extra">${L.freckles ? `<path d="M-31 -24 h0 M-25 -21 h0 M-20 -25 h0 M31 -24 h0 M25 -21 h0 M20 -25 h0" stroke="#a8603c" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/>` : ''}${L.glasses ? `<path d="M-3 -34 Q0 -38 3 -34 M-31 -36 L-40 -40 M31 -36 L40 -40" fill="none" stroke="#c23a50" stroke-width="3.4" stroke-linecap="round"/><circle cx="-17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/><circle cx="17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/>` : ''}</g>
+        <g data-p="extra">${L.freckles ? `<path d="M-31 -24 h0 M-25 -21 h0 M-20 -25 h0 M31 -24 h0 M25 -21 h0 M20 -25 h0" stroke="#a8603c" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/>` : ''}${L.glasses && !L.face ? `<path d="M-3 -34 Q0 -38 3 -34 M-31 -36 L-40 -40 M31 -36 L40 -40" fill="none" stroke="#c23a50" stroke-width="3.4" stroke-linecap="round"/><circle cx="-17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/><circle cx="17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/>` : ''}</g>
         <g data-p="mouth"></g>
         <g data-p="hf">${hairFront(L.style, L.hair)}</g>
+        ${drawThing(L.face, L)}
         ${L.champ ? crown('champ') : drawThing(L.hat, L) || crown(L.crown)}
       </g>`;
     // The white edge comes from a fatter copy behind her. That works for shapes, but arms are thick lines, so they need a fatter line of their own.

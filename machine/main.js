@@ -7,7 +7,7 @@ import { U, part, icon, crab, STUFFS, cave, sandy, lift, steel, spout } from './
 import { film, CARVED } from './story.js';
 import { $, h, btn, panel, first, sounds, maker, playBtn, corners, chaptersBtn } from '../js/ui.js';
 import { save } from '../js/store.js';
-import { THINGS } from '../js/wardrobe.js';
+import { count1 as earn } from '../js/feats.js';
 import { home } from '../js/boot.js';
 import * as audio from '../js/audio.js';
 import { play } from '../action/sfx.js';
@@ -26,7 +26,7 @@ const total = () => ROOMS.reduce((n, r) => n + (prog.best[r.id] || 0), 0), waiti
 let room = null, at = 0, placed = [], m = null, running = false, fast = false, picked = null, drag = null, onEsc = null, left = 0, last = 0, view = null, won = null, idle = 0, been = new Set(), falls = 0, hintAt = 0, taught = '', own = null;
 
 // What she has earned here goes into the same wardrobe as everything else. The adventure keeps the list.
-function count1(k, n) { if (small1) return; let a; try { a = JSON.parse(localStorage.getItem('mermaid-action/v1')) || {}; } catch { a = {}; } a.own ||= []; (a.feats ||= {})[k] = Math.max(a.feats[k] || 0, n); for (const id in THINGS) { const f = THINGS[id].feat; if (f?.[0] !== k || n < f[1] || a.own.includes(id)) continue; a.own.push(id); setTimeout(() => { audio.fanfare(); toast(`${THINGS[id].name}! It is in your wardrobe.`, 5000); }, 900); } try { localStorage.setItem('mermaid-action/v1', JSON.stringify(a)); } catch { /* next time */ } }
+const count1 = (k, n) => small1 || earn(k, n);
 
 /* ---------- cards ---------- */
 function show(node, { cls = '', esc = null } = {}) { ov.className = cls; ov.replaceChildren(...[].concat(node).filter(Boolean)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true }); }

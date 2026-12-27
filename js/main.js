@@ -8,6 +8,7 @@ import { session, toast } from './typing.js';
 import { playChapter, playPractice, stop } from './game.js';
 import * as audio from './audio.js';
 import { home } from './boot.js';
+import { count1 } from './feats.js';
 import { sounds, playBtn, corners, chaptersBtn, maker as changer } from './ui.js';
 
 const game = document.querySelector('#game'), ov = document.querySelector('#overlay'), app = document.querySelector('#stage');
@@ -35,7 +36,7 @@ async function go(ch, i = 0, replay = false) {
 }
 async function practice() { hide(); game.classList.remove('fullstage'); await playPractice(); summary('Lovely typing!', 'Every bit of practice makes your pearls shine brighter.', [['Practice again', practice], ['Back to the start', title]]); }
 
-function score() { const wpm = session.ms > 3000 ? Math.round(session.hits / 5 / (session.ms / 60000)) : null, acc = session.hits ? Math.round((100 * session.hits) / (session.hits + session.miss)) : 100; return h('div', { class: 'score' }, h('div', {}, h('b', {}, acc + '%'), 'first-try keys'), wpm ? h('div', {}, h('b', {}, String(wpm)), 'words a minute') : null, h('div', {}, h('b', {}, String(session.hits)), 'keys typed')); }
+function score() { const wpm = session.ms > 3000 ? Math.round(session.hits / 5 / (session.ms / 60000)) : null, acc = session.hits ? Math.round((100 * session.hits) / (session.hits + session.miss)) : 100; if (session.hits >= 120) { count1('steady', acc); if (wpm) count1('wpm', wpm); } return h('div', { class: 'score' }, h('div', {}, h('b', {}, acc + '%'), 'first-try keys'), wpm ? h('div', {}, h('b', {}, String(wpm)), 'words a minute') : null, h('div', {}, h('b', {}, String(session.hits)), 'keys typed')); }
 function summary(head, text, buttons) { const [a, b] = buttons; const first = btn(a[0], a[1]); first.dataset.first = '1'; show(panel('small', h('h1', {}, head), h('p', {}, text), score(), h('div', { class: 'row mid' }, first, b ? btn(b[0], b[1], 'go soft') : null)), { esc: title }); }
 function chapterDone(ch, replay) {
   if (ch === STORY.length - 1) return summary('The end', `And that is the story of Princess ${save.name}, who learned to type and never stopped dancing. The sea is all yours now: practice, or visit any chapter again.`, [['Practice', practice], ['Back to the start', title]]);

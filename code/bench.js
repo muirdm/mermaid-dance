@@ -10,6 +10,7 @@ import { meaning } from './words.js';
 import { stage } from '../js/stage.js';
 import { creature } from '../js/creatures.js';
 import * as audio from '../js/audio.js';
+import { count1 } from '../js/feats.js';
 
 const $ = (s) => document.querySelector(s);
 export const h = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === null || v === undefined) continue; if (k === 'class') n.className = v; else if (k.startsWith('on')) n[k] = v; else if (k === 'html') n.innerHTML = v; else n.setAttribute(k, v); } n.append(...kids.flat().filter((x) => x !== null && x !== undefined)); return n; };
@@ -146,7 +147,7 @@ async function run(step) {
     if (my !== token) return;
   }
   $('#toast').hidden = true; stopAll(); ed.lock(false); foot(); if (!lv.sandbox) bad ||= styleProblem(lv, src);
-  if (bad) { if (bad.line) ed.mark(bad.line, 'bad'); else ed.unmark(); result('oops', (bad.line ? `Line ${bad.line}. ` : '') + bad.msg, bad.hint); if (!board) audio.oops(); return; }
+  if (bad) { (prog.tripped ||= {})[lv.id] = true; keep(); if (bad.line) ed.mark(bad.line, 'bad'); else ed.unmark(); result('oops', (bad.line ? `Line ${bad.line}. ` : '') + bad.msg, bad.hint); if (!board) audio.oops(); return; }
   ed.unmark(); if (lv.sandbox) { result('good', 'Finished!', ''); return; } win(src);
 }
 const mineNow = (ses, e) => e.line <= ses.lines && ses.kelp.frames.length === 1;
@@ -165,6 +166,6 @@ async function guess() {
 }
 
 function win(src) {
-  const lv = level; if (!lv.predict) prog.solved[lv.id] = src; else prog.solved[lv.id] = true; keep(); audio.fanfare(); stage.confetti(); if (board) board.cheer(); if (!board || lv.rounds || lv.cases?.[0].rounds) { stage.player.setMode('cheer'); stage.player.setMood('happy'); setTimeout(() => { if (level === lv) stage.player.setMode('float'); }, 1600); }
+  const lv = level; if (!lv.predict && !prog.solved[lv.id] && !prog.tripped?.[lv.id]) count1('firstrun', (prog.first = (prog.first || 0) + 1)); if (!lv.predict) prog.solved[lv.id] = src; else prog.solved[lv.id] = true; keep(); audio.fanfare(); stage.confetti(); if (board) board.cheer(); if (!board || lv.rounds || lv.cases?.[0].rounds) { stage.player.setMode('cheer'); stage.player.setMood('happy'); setTimeout(() => { if (level === lv) stage.player.setMode('float'); }, 1600); }
   if (lv.foeDrab) $('#' + lv.foe)?.classList.remove('drab'); if (lv.cures) $('#' + lv.npc.replace('!', ''))?.classList.remove('drab'); const next = btn('Next', () => onWin()); result('good', lv.win, ''); $('#foot .result').append(next); next.focus({ preventScroll: true });
 }
