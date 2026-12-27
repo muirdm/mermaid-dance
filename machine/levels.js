@@ -1,8 +1,9 @@
 // The rooms, from the deepest one up. #: rock. s: sand, which a digging shell goes through. n in a hatch is how many crabs are waiting there.
 // need: how many must get out. best: one way through, for the tests only. Every room is about something that no other room is about.
+import { TOWNS, FAR } from './towns.js';
 export const NOTE = {girder: 'Girder. Tap it to tilt it.', spring: 'Spring. It throws things straight up.', post: 'Post. It turns crabs around.', digger: 'Digging shell. The first crab to reach it digs straight down through sand.', lever: 'Lever. When one end goes down hard, the other end throws.', glider: 'Gliding shells. There is one for every crab.', spike: 'Spike. It pops bubbles.', belt: 'Belt. It runs as long as it has power.', launcher: 'Launcher. It throws whatever gets in. Tap it to turn it around.', bridge: 'Bridge shell. The first crab to reach it builds a bridge, five squares long.', fan: 'Fan. Tap it to turn it.', climber: 'Climbing shells. There is one for every crab. They go straight up a wall of rock.', magnet: 'Magnet. It pulls the core, as long as it has power.', drill: 'Tunnel shell. The first crab to reach it digs straight ahead, through sand.', flap: 'Flap. Everything gets through one way, and nothing comes back. Tap it to turn it around.', turner: 'Turnstile. Every second crab has to turn back.'};
-// The machine has five great wheels. Each hall of rooms belongs to one of them, and the wheel turns again when its last room is done.
-export const HALLS = [['The first wheel', 12], ['The second wheel', 6], ['The third wheel', 6], ['The fourth wheel', 6], ['The heart', 1]];
+// The machine has five great wheels, and after that there are nine towns with machines of their own. Each hall of rooms belongs to one of them, and the wheel turns again when its last room is done.
+export const HALLS = [['The first wheel', 12], ['The second wheel', 6], ['The third wheel', 6], ['The fourth wheel', 6], ['The heart', 1], ...TOWNS];
 export const ROOMS = [
   { id: 'spark', title: 'Power', goal: 'The gate has no power. Get the glowing core into the socket.', need: 6, new: 'girder', tray: {girder: 2}, things: [['socket', 16, 6, 0, {net: 1}], ['hatch', 0, 9, 0, {n: 6}], ['gate', 12, 8, 0, {net: 1}], ['door', 18, 9]], stuff: [['core', 3.5, 0.6]], hints: ['The core has to be rolling before it reaches the hole in the floor.', 'A girder can be a slope, and it can also lie flat.'], best: [['girder', 3, 5, 1], ['girder', 7, 6, 0]], map: [
     '....................',
@@ -407,4 +408,5 @@ export const ROOMS = [
     '...............####.',
     '...............####.',
     '####################'] },
+  ...FAR,
 ];

@@ -43,10 +43,11 @@ function reel(id, then) { if (small1 || !id || prog.films.includes(id)) return t
 // The machine itself: five great wheels. The rooms of a wheel hang under it, and it turns once they are done.
 const hallOf = HALLS.map(([name, n], i) => { const from = HALLS.slice(0, i).reduce((k, [, q]) => k + q, 0); return { name, from, to: from + n }; }), turns = (h1) => ROOMS.slice(h1.from, h1.to).every((r) => prog.best[r.id]);
 const great = (on, n = 14) => `<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="mk-great${on ? ' on' : ''}">${Array.from({ length: n }, (_, i) => `<rect x="-6" y="-57" width="12" height="20" rx="3" transform="rotate(${(i * 360) / n})"/>`).join('')}<circle r="44"/><circle r="29" class="in"/><path d="M0 -36 V36 M-36 0 H36" class="sp"/><circle r="10"/></g></svg>`;
+const WHEELS = 5, lamps = (n) => Array.from({ length: 9 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
 function rooms() {
   halt(); const card = (r, i) => { const n = prog.best[r.id] || 0, of = waiting(r), b = h('button', { type: 'button', class: 'mk-room' + (n >= of ? ' full' : ''), onclick: () => { audio.wake(); enter(i); } }, h('i', {}, String(i + 1)), h('b', {}, open(i) ? r.title : ''), n ? count(n, of) : h('span', { class: 'mk-n' })); b.disabled = !open(i); return b; }, now1 = hallOf.findIndex((q) => !turns(q));
-  show([panel('wide', h('h1', {}, 'Chapters'), small1 ? null : h('div', { class: 'mk-wheels', 'aria-label': `${hallOf.filter(turns).length} of ${hallOf.length} wheels are turning`, html: hallOf.map((q) => great(turns(q))).join('') }), hallOf.map((q, i) => h('section', { class: 'mk-hall' + (open(q.from) ? '' : ' shut') }, h('h2', {}, q.name), h('div', { class: 'mk-rooms' }, ROOMS.slice(q.from, q.to).map((r, k) => card(r, q.from + k))))), h('div', { class: 'row' }, btn('Back', room ? back : title, 'linkish'))), ...corners(home, () => settings(rooms))], { esc: room ? back : title });
-  if (now1 > 0) ov.querySelectorAll('.mk-hall')[now1]?.scrollIntoView({ block: 'center' });
+  show([panel('wide', h('h1', {}, 'Chapters'), small1 ? null : h('div', { class: 'mk-wheels', 'aria-label': `${hallOf.slice(0, WHEELS).filter(turns).length} of ${WHEELS} wheels are turning`, html: hallOf.slice(0, WHEELS).map((q) => great(turns(q))).join('') }), hallOf.map((q, i) => { const far = !small1 && i >= WHEELS, shut = !open(q.from); if (far && !open(31)) return null; return [i === WHEELS && far ? h('div', { class: 'mk-nine' }, h('h2', {}, 'The nine towns'), h('div', { class: 'mk-lights', 'aria-hidden': 'true', html: lamps(hallOf.slice(WHEELS).filter(turns).length) })) : null, h('section', { class: 'mk-hall' + (shut ? ' shut' : '') }, h('h2', {}, q.name), far && shut ? null : h('div', { class: 'mk-rooms' }, ROOMS.slice(q.from, q.to).map((r, k) => card(r, q.from + k))))]; }), h('div', { class: 'row' }, btn('Back', room ? back : title, 'linkish'))), ...corners(home, () => settings(rooms))], { esc: room ? back : title });
+  if (now1 > 0) [...ov.querySelectorAll('.mk-hall')].at(now1)?.scrollIntoView({ block: 'center' });
 }
 const back = () => hide();
 function pause() { if (!ov.hidden) return; if (running) stop(); show([panel('small', h('h1', {}, 'Paused'), h('div', { class: 'row mid' }, playBtn(back), shop.on ? btn('Workshop', shop.shelf, 'go soft') : own ? btn(own.test ? 'Back to building' : 'Workshop', own.back, 'go soft') : chaptersBtn(rooms))), ...corners(home, () => settings(() => { hide(); pause(); }), () => make(() => { hide(); pause(); }))], { esc: back }); }
@@ -120,7 +121,8 @@ class View {
 }
 
 /* ---------- a room ---------- */
-function enter(i) { at = i; prog.at = i; keep(); own = null; shop.leave(); load(ROOMS[i]); }
+// The way to the other towns starts with somebody knocking.
+function enter(i) { if (i === 31 && !small1 && !prog.films.includes('next')) return reel('next', () => enter(i)); at = i; prog.at = i; keep(); own = null; shop.leave(); load(ROOMS[i]); }
 // how: what happens with a room that is not one of ours. test: she is trying out her own. after(n, parts): somebody got through. back: where to go from here.
 function enterOwn(r, how) { own = how; at = -1; taught = r.id; load(r); }
 function load(r) {
@@ -213,7 +215,7 @@ function frame(now) {
 }
 function finish(n) {
   if (own) return finishOwn(n);
-  const of = waiting(room), was = prog.best[room.id] || 0; prog.best[room.id] = Math.max(was, n); keep(); count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length); if (room.live && n >= of) count1('notime', 1); game.classList.remove('stuck', 'enough'); if (small1) tell(n >= of ? 'Everybody is out! Hooray!' : 'You did it!'); const next = at + 1 < ROOMS.length, go = () => reel(CARVED[at + 1], () => (next ? enter(at + 1) : ending()));
+  const of = waiting(room), was = prog.best[room.id] || 0; prog.best[room.id] = Math.max(was, n); keep(); count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length); if (room.live && n >= of) count1('notime', 1); if (!small1 && at === 30) count1('awake', 1); if (!small1) count1('towns', hallOf.slice(WHEELS).filter(turns).length); game.classList.remove('stuck', 'enough'); if (small1) tell(n >= of ? 'Everybody is out! Hooray!' : 'You did it!'); const next = at + 1 < ROOMS.length, go = () => reel(CARVED[at + 1], () => (next ? enter(at + 1) : ending()));
   show(panel('small mk-done', h('h1', {}, n >= of ? 'Everybody is out!' : `${n} are out!`), h('div', { class: 'mk-gang', html: Array.from({ length: of }, (_, i) => `<svg viewBox="-26 -32 62 54" class="${i < n ? '' : 'no'}">${crab(i)}</svg>`).join('') }), small1 ? null : h('div', { class: 'mk-sum' }, count(total(), ALL)), h('div', { class: 'row mid' }, first(btn('Next', go)), btn(n >= of ? 'Again' : 'Try for all of them', () => { hide(); redraw(); }, 'go soft'))), { esc: go });
 }
 // A room that somebody built herself.
@@ -221,7 +223,7 @@ function finishOwn(n) {
   game.classList.remove('stuck', 'enough'); const of = waiting(room), h1 = own, then = h1.after?.(n, placed.map((o) => [o.t, o.x, o.y, o.turn])); if (h1.test && then) return then(); audio.fanfare();
   show(panel('small mk-done', h('h1', {}, n >= of ? 'Everybody is out!' : `${n} are out!`), h('div', { class: 'mk-gang', html: Array.from({ length: of }, (_, i) => `<svg viewBox="-26 -32 62 54" class="${i < n ? '' : 'no'}">${crab(i)}</svg>`).join('') }), room.by && !made.mine().includes(room) ? h('p', {}, `${room.by} built this one. Nice work, both of you!`) : null, h('div', { class: 'row mid' }, first(btn('Done', h1.back)), btn('Again', () => { hide(); redraw(); }, 'go soft'))), { esc: h1.back });
 }
-function ending() { audio.fanfare(); if (small1) { tell('You helped all of them!'); return title(); } count1('awake', 1); show([panel('small', h('h1', {}, 'The machine is awake'), h('div', { class: 'mk-wheels', html: hallOf.map(() => great(true)).join('') }), h('p', {}, total() >= ALL ? 'Everybody is out, and the ground can shake as much as it likes.' : `${total()} of ${ALL} crabs are out. The others are in no hurry anymore, but they would like to go home, too.`), h('div', { class: 'row mid' }, first(btn('Home', home)), btn('Chapters', rooms, 'go soft')))], { esc: title }); }
+function ending() { audio.fanfare(); if (small1) { tell('You helped all of them!'); return title(); } show([panel('small', h('h1', {}, 'All nine lights are on'), h('div', { class: 'mk-lights', html: lamps(9) }), h('p', {}, total() >= ALL ? 'Everybody is out, in every town, and the ground can shake as much as it likes.' : `${total()} of ${ALL} crabs are out. The others are in no hurry anymore, but they would like to go home, too.`), h('div', { class: 'row mid' }, first(btn('Home', home)), btn('Chapters', rooms, 'go soft')))], { esc: title }); }
 
 addEventListener('keydown', (e) => { if (ov.classList.contains('film') && !ov.hidden) return; if (e.code === 'Escape') { if (!ov.hidden) onEsc?.(); else pause(); return; } if (!ov.hidden || !room || e.repeat || shop.on) return; if (e.code === 'Space' && !e.target.closest?.('.mk-slot, .mk-s')) { e.preventDefault(); running ? stop() : run(); } if (e.code === 'KeyF') fast = !fast; });
 $('#menuBtn').onclick = pause; addEventListener('resize', () => { if (!room) return; view?.paint(); if (!running && !shop.on) teach(); });
