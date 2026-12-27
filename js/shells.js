@@ -13,3 +13,4 @@ export const ACTION = `<main id="game" class="act"><section id="stage" aria-labe
 export const STORY = `<main id="game" class="st-game"><section id="st-top" aria-label="The theater"></section><section id="st-desk" aria-label="The story"></section>${MENU}${TAIL}</main>`;
 export const MACHINE = `<main id="game" class="act mk"><header id="mk-top"></header><section id="mk-board" aria-label="The room"></section><section id="mk-tray" aria-label="Parts"></section>${MENU}${TAIL}</main>`;
 export const YOUNG = `<main id="game" class="yg"><div id="yg-scene" aria-hidden="true"></div><section id="yg-play" aria-label="The game"></section>${MENU}${TAIL}</main>`;
+export const REEF = `<main id="game" class="reef"><section id="rf-stage" aria-label="The games"></section>${MENU}${TAIL}</main>`;

@@ -22,12 +22,12 @@ export const DEFAULT_LOOK = { skin: 2, hair: 0, tail: 0, style: 0 };
 const HEX = /^#[0-9a-f]{6}$/i, isHex = (c) => typeof c === 'string' && HEX.test(c); export const mixed = (k, v) => (k === 'tail' ? Array.isArray(v) && v.length === 2 && v.every(isHex) : ['hair', 'skin', 'eyes'].includes(k) && isHex(v));
 const color = (k, v, a) => (mixed(k, v) ? v : a[v] || a[0]);
 // A look that came from another computer: only what this game knows, and nothing else.
-export const cleanLook = (l) => { const o = {}; for (const [k, a] of [['skin', SKINS], ['hair', HAIRS], ['tail', TAILS], ['style', HAIRSTYLES], ['pattern', PATTERNS], ['fin', FINS], ['eyes', EYES]]) if ((Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < a.length) || mixed(k, l?.[k])) o[k] = l[k]; for (const k of ['lashes', 'freckles', 'glasses']) if (l?.[k] === true) o[k] = true; for (const k of ['hat', 'ears', 'back', 'waist', 'hands']) if (typeof l?.[k] === 'string' && slotOf(l[k])) o[k] = l[k]; return { ...DEFAULT_LOOK, ...o }; };
+export const cleanLook = (l) => { const o = {}; for (const [k, a] of [['skin', SKINS], ['hair', HAIRS], ['tail', TAILS], ['style', HAIRSTYLES], ['pattern', PATTERNS], ['fin', FINS], ['eyes', EYES]]) if ((Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < a.length) || mixed(k, l?.[k])) o[k] = l[k]; for (const k of ['lashes', 'freckles', 'glasses', 'champ']) if (l?.[k] === true) o[k] = true; for (const k of ['hat', 'ears', 'back', 'waist', 'hands']) if (typeof l?.[k] === 'string' && slotOf(l[k])) o[k] = l[k]; return { ...DEFAULT_LOOK, ...o }; };
 export function playerLook(look, princess) {
   const l = { ...DEFAULT_LOOK, ...look };
   return {
     skin: color('skin', l.skin, SKINS), hair: color('hair', l.hair, HAIRS), tail: color('tail', l.tail, TAILS)[0], trim: color('tail', l.tail, TAILS)[1],
-    style: HAIRSTYLES[l.style], crown: princess ? 'princess' : null, necklace: true,
+    style: HAIRSTYLES[l.style], crown: princess ? 'princess' : null, champ: !!l.champ, necklace: true,
     pattern: PATTERNS[l.pattern] || 'scales', fin: FINS[l.fin] || 'classic', eye: color('eyes', l.eyes, EYES), lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
     hat: l.hat || null, ears: l.ears || null, back: slotOf(l.back) === 'back' ? l.back : null, waist: l.waist || (slotOf(l.back) === 'waist' ? l.back : null), hands: l.hands || null, // tails used to go on her back
   };
@@ -115,6 +115,8 @@ function hairFront(style, c) {
 
 function crown(kind) {
   if (kind === 'princess') return `<path d="M-24 -76 L-27 -98 L-13 -87 L0 -106 L13 -87 L27 -98 L24 -76 Q0 -84 -24 -76Z" fill="#ffd45e"/><circle cx="0" cy="-106" r="5" fill="#fff4f8"/><circle cx="-27" cy="-98" r="4" fill="#fff4f8"/><circle cx="27" cy="-98" r="4" fill="#fff4f8"/><circle cx="0" cy="-88" r="4.5" fill="#ff5d7e"/>`;
+  // The crown of the Reef Games. It is much too big, and somebody lives in it.
+  if (kind === 'champ') return `<path d="M-46 -66 L-60 -134 L-34 -108 L-22 -150 L0 -112 L22 -150 L34 -108 L60 -134 L46 -66 Q0 -84 -46 -66Z" fill="#ffc93d" stroke="#d9942a" stroke-width="4" stroke-linejoin="round"/><path d="M-46 -66 Q0 -84 46 -66 L44 -80 Q0 -98 -44 -80Z" fill="#e8608a"/><circle cx="-60" cy="-136" r="8" fill="#7fe0c3"/><circle cx="60" cy="-136" r="8" fill="#7fe0c3"/><circle cx="-22" cy="-152" r="7" fill="#fff4f8"/><circle cx="22" cy="-152" r="7" fill="#fff4f8"/><circle cx="0" cy="-86" r="7" fill="#7fe0c3"/><circle cx="-24" cy="-82" r="5" fill="#fff4f8"/><circle cx="24" cy="-82" r="5" fill="#fff4f8"/><path d="M-19 -124 C-19 -142 19 -142 19 -124 C19 -110 -19 -110 -19 -124Z" fill="#ff6f59"/><path d="M-18 -128 q-12 -4 -14 -14 M18 -128 q12 -4 14 -14 M-7 -136 v-9 M7 -136 v-9" fill="none" stroke="#ff6f59" stroke-width="5" stroke-linecap="round"/><circle cx="-7" cy="-147" r="5.500" fill="#fff"/><circle cx="7" cy="-147" r="5.500" fill="#fff"/><circle cx="-6" cy="-147" r="2.500" fill="#2a1838"/><circle cx="8" cy="-147" r="2.500" fill="#2a1838"/><path d="M-6 -121 q6 5 12 0" stroke="#2a1838" stroke-width="2.500" fill="none" stroke-linecap="round"/>`;
   if (kind === 'king') return `<path d="M-34 -72 L-40 -110 L-20 -92 L0 -118 L20 -92 L40 -110 L34 -72 Q0 -84 -34 -72Z" fill="#f2b92e"/><circle cx="0" cy="-118" r="6" fill="#ff6f59"/><circle cx="-40" cy="-110" r="5" fill="#ff6f59"/><circle cx="40" cy="-110" r="5" fill="#ff6f59"/><path d="M-32 -80 Q0 -92 32 -80" fill="none" stroke="#b97a10" stroke-width="4"/>`;
   if (kind === 'bonnet') return `<path d="M-44 -46 C-60 -96 -22 -116 0 -114 C22 -116 60 -96 44 -46 C30 -78 -30 -78 -44 -46Z" fill="#fff1d6"/><path d="M-44 -54 C-30 -86 30 -86 44 -54" fill="none" stroke="#6b5bd6" stroke-width="7"/><path d="M0 -122 C-18 -136 -30 -118 -4 -110 C-10 -96 14 -96 6 -110 C32 -118 18 -136 0 -122Z" fill="#ff8fab"/>`;
   if (kind === 'sleuth') return `<path d="M-50 -58 C-52 -108 -18 -116 0 -116 C18 -116 52 -108 50 -58 C28 -72 -28 -72 -50 -58Z" fill="#b08a55"/><path d="M-18 -114 C-24 -96 -26 -80 -24 -66 M18 -114 C24 -96 26 -80 24 -66 M-48 -84 C-20 -96 20 -96 48 -84" fill="none" stroke="#7a5a2e" stroke-width="4"/><path d="M-54 -58 C-62 -46 -40 -48 -30 -62 M54 -58 C62 -46 40 -48 30 -62" fill="#8a6a3a"/><circle cx="0" cy="-117" r="6" fill="#7a5a2e"/>`;
@@ -190,7 +192,7 @@ export class Merfolk {
         <g data-p="extra">${L.freckles ? `<path d="M-31 -24 h0 M-25 -21 h0 M-20 -25 h0 M31 -24 h0 M25 -21 h0 M20 -25 h0" stroke="#a8603c" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/>` : ''}${L.glasses ? `<path d="M-3 -34 Q0 -38 3 -34 M-31 -36 L-40 -40 M31 -36 L40 -40" fill="none" stroke="#c23a50" stroke-width="3.4" stroke-linecap="round"/><circle cx="-17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/><circle cx="17" cy="-33" r="14" fill="#fff" fill-opacity=".16" stroke="#c23a50" stroke-width="3.4"/>` : ''}</g>
         <g data-p="mouth"></g>
         <g data-p="hf">${hairFront(L.style, L.hair)}</g>
-        ${drawThing(L.hat, L) || crown(L.crown)}
+        ${L.champ ? crown('champ') : drawThing(L.hat, L) || crown(L.crown)}
       </g>`;
     // The white edge comes from a fatter copy behind her. That works for shapes, but arms are thick lines, so they need a fatter line of their own.
     const armW = 11 * Math.sqrt(w) + 9, armE = (s) => `<path data-p="arme${s}" stroke-width="${armW}"/><g data-p="hande${s}"><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" stroke-width="13.5"/></g>`;

@@ -1,5 +1,5 @@
 // One address for everything. The main page is a cove she can walk about in, with a passage to each game. Going through one loads that game right here.
-import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE, YOUNG } from './shells.js';
+import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE, YOUNG, REEF } from './shells.js';
 import { young } from './young.js';
 import * as music from './music.js';
 import { keepWorn } from './ui.js';
@@ -16,6 +16,7 @@ const PLACES = {
   escape: { html: ADVENTURE, css: ['css/adventure.css', 'css/party.css', 'submarine/submarine.css'], quest: true, load: () => import('../submarine/main.js'), title: 'The Leaky Submarine: a game for two to four' },
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css'], quest: true, load: () => import('../story/main.js'), title: 'The Silly Story Theater' },
   machine: { html: MACHINE, css: ['css/adventure.css', 'css/party.css', 'machine/machine.css'], quest: true, load: () => import('../machine/main.js'), title: 'The Machine Below' },
+  reef: { html: REEF, css: ['css/adventure.css', 'css/party.css', 'reef/reef.css'], quest: true, load: () => import('../reef/main.js'), title: 'The Reef Games: for two to four' },
   play: { html: ACTION, css: ['css/adventure.css', 'css/party.css', 'action/action.css'], quest: true, load: () => import('../action/main.js'), title: 'Mermaid Dance' },
 };
 // The same doors, for somebody who does not read yet. A game that is not in here is not there for her at all.
@@ -25,7 +26,7 @@ const FOR_YOUNG = {
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css', 'young/young.css'], quest: true, load: () => import('../young/story.js'), title: 'Mermaid Dance: silly stories' },
   mystery: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/cases.js'), title: 'Mermaid Dance: mysteries' },
   code: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/robot.js'), title: 'Mermaid Dance: robots' },
-  play: PLACES.play, escape: PLACES.escape, // only when somebody bigger takes her along
+  play: PLACES.play, escape: PLACES.escape, reef: PLACES.reef, // only when somebody bigger takes her along
 };
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
 const where = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
@@ -50,6 +51,6 @@ let began = null; addEventListener('pointerdown', (e) => (began = e.target), tru
 document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
 keepWorn(); watchScrolling(); music.begin(); hold(); open(where()).catch((e) => (globalThis.__heal ? globalThis.__heal(e) : console.error(e)));
 // Friends who are there right now. Only if she has any.
-setTimeout(() => { try { if (JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length || ['play', 'escape'].includes(document.body.dataset.place)) import('./online.js').then((m) => m.begin()); } catch { /* another time */ } }, 2500);
+setTimeout(() => { try { if (JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length || ['play', 'escape', 'reef'].includes(document.body.dataset.place)) import('./online.js').then((m) => m.begin()); } catch { /* another time */ } }, 2500);
 // The voice for reading aloud gets ready while nothing else is going on, but only where something is read aloud.
 if (voices.on() && !save.settings.hush && (save.settings.speak || young())) setTimeout(() => document.body.dataset.place !== 'story' && voices.load().then(() => young() && voices.ahead(Array.from({ length: 20 }, (_, i) => String(i + 1))), () => {}), 1500);

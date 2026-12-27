@@ -2,7 +2,7 @@
 // All of it fits on one screen. There is room for more: SPOTS is a list of floors, and it can go up as far as it likes.
 import { T } from './sim.js';
 import { Builder } from './lowtide.js';
-const L0 = ['typing', 'code', 'math', 'machine'], R0 = ['mystery', 'escape', 'story'], FLOOR = 4;
+const L0 = ['typing', 'code', 'math', 'machine'], R0 = ['mystery', 'escape', 'story', 'reef'], FLOOR = 4;
 // open: which doors there are, for somebody young. The others close up.
 export function cove(tall = false, open = null) {
   // Two doors side by side on every floor, the first one nearer to the gate.
