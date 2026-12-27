@@ -63,20 +63,20 @@ export class Host {
       case 'beat': if (o?.foe) w.hitFoe(o, sign(num(q)), !!z); break; case 'bub': if (o?.foe && !o.bub && !o.heavy) { w.catch1(o); w.say('caught', { x: o.x, y: o.y - o.h / 2, n: w.things.filter((s) => s.bub && !s.dead).length, t: o.t, st: o.st }); } break;
       case 'boss': w.hitTheBoss(1, num(q), num(z), !!any); break; case 'tap': if (o) w.tap(o); break; case 'smash': if (!!z === !!w.upside) w.smash(num(id), num(q)); break; case 'flip': if (!!id === !!w.upside) w.flip(); break;
       case 'clam': if (o?.t === 'clam' && !o.open) { for (const c of w.things) if (c.t === 'clam') c.open = false; o.open = true; w.at = w.upside ? { x: o.x, y: num(z), fl: true } : { x: o.x, y: o.y }; w.say('saved', { x: o.x, y: o.y - 40 }); w.free(o); } break;
-      case 'chest': if (o?.t === 'chest') w.say('chest', { x: o.x, y: o.y - 40, gives: o.gives }); break; case 'spark': if (o?.t === 'spark' && !o.gone) o.gone = 0.01; break; case 'gate': if (o?.t === 'gate' && !w.over && !w.boss) { w.over = true; w.door = o; w.say('finish'); w.gatherAt(o); } break; case 'wake': if (!w.boss && w.L.boss && !w.beaten) w.wakeUp(num(id), num(q)); break;
+      case 'chest': if (o?.t === 'chest') w.say('chest', { x: o.x, y: o.y - 40, gives: o.gives }); break; case 'wish': if (o?.t === 'wish') w.light1(o); break; case 'spark': if (o?.t === 'spark' && !o.gone) o.gone = 0.01; break; case 'gate': if (o?.t === 'gate' && !w.over && !w.boss) { w.over = true; w.door = o; w.say('finish'); w.gatherAt(o); } break; case 'wake': if (!w.boss && w.L.boss && !w.beaten) w.wakeUp(num(id), num(q)); break;
       case 'bat': { const s = w.shots.find((v) => v.nid === id && !v.ours); if (s) w.sendBack(s, num(q), p); break; } case 'spent': { const s = w.shots.find((v) => v.nid === id); if (s) s.dead = true; break; } case 'guard': { const f = this.player(id); if (f) w.guard(f); break; }
     } } w.by = undefined; w.froze = froze;
     const out = []; for (const e of Array.isArray(m.e) ? m.e.slice(0, 40) : []) { if (!e || !HERS.has(e.e)) continue; const o = { by: seat }; for (const k in e) if (typeof e[k] === 'string' ? e[k].length < 20 : Number.isFinite(e[k]) || typeof e[k] === 'boolean') o[k] = e[k]; o.by = seat; if (o.e === 'blow') bubble(w, o, p); out.push(o); } this.note(out); return out;
   }
 }
 // What the others may see and hear of somebody's own mermaid.
-const HERS = new Set(['jump', 'double', 'spin', 'dive', 'thud', 'splash', 'kick', 'blow', 'ouch', 'float', 'sponge', 'wobble', 'spat', 'slurp', 'boing', 'stomp', 'unshield', 'shield', 'sunk', 'freed', 'honk', 'boop']);
+const HERS = new Set(['jump', 'double', 'spin', 'dive', 'thud', 'splash', 'kick', 'blow', 'ouch', 'float', 'sponge', 'wobble', 'spat', 'slurp', 'boing', 'zip', 'stomp', 'unshield', 'shield', 'sunk', 'freed', 'honk', 'boop']);
 const bubble = (w, e, p) => w.shots.push({ kind: 'bubble', ours: true, show: true, from: p, x: e.bx, y: e.by1, w: 34, h: 34, vx: e.vx, vy: e.vy, age: 0 });
 const turned = (a, W, H) => { const b = new Uint8Array(a.length); for (let y = 0; y < H; y++) b.set(a.subarray(y * W, (y + 1) * W), (H - 1 - y) * W); return b; };
 
 /* ---------- everybody else's side ---------- */
 // The things that a screen has already shown by itself, so they are not shown a second time when the host says so too.
-const SHOWN = new Set(['chest', 'beat', 'clang', 'smash', 'bosshit', 'clink', 'caught', 'saved', 'spark', 'knock', 'finish', 'shield', 'pop']);
+const SHOWN = new Set(['chest', 'beat', 'clang', 'smash', 'wish', 'bosshit', 'clink', 'caught', 'saved', 'spark', 'knock', 'finish', 'shield', 'pop']);
 export class Echo extends World {
   constructor(level, { player = {}, seat, got }) {
     super(level, { players: [player], got }); this.far = this.team = true; this.seat = seat; this.players[0].seat = seat; this.things = []; this.lamps = []; this.beam = []; this.asked = []; this.line = []; this.pt = null; this.late = 0.1; this.full = false; this.heard = []; this.dry = 0; this.early = new Map(); this.next1 = 0;
@@ -133,7 +133,7 @@ export class Echo extends World {
       else if (o.t === 'bus' && !this.halt.has(o.lane)) { if (p.on === o) { p.on = null; p.ground = false; } if (!p.ground && p.vy > 0 && Math.abs(p.x - o.x) < o.w / 2 + 12 && p.y > o.y - 4 && p.y < o.y + 26) { p.y = o.y - 5; p.vy = -430; p.vx = (sign(p.x - o.x) || 1) * 300; p.dbl = false; p.held = true; p.dive = false; this.say('honk', { x: o.x, y: o.y }); } }
     }
     for (const s of this.shots) if (!s.ours && !s.mine && !s.dead && hit(s, p.box()) && p.hurt(sign(s.vx) || 1)) { s.dead = true; this.ask('spent', s.nid); }
-    const b = this.boss; if (b?.t === 'under' && b.st === 'pull' && b.tm > 0.5) { const d = b.x - p.x, nx = p.x + sign(d) * Math.min(175, Math.abs(d) * 2) * DT; if (p.clear(nx, p.y)) p.x = nx; }
+    const b = this.boss; if (b?.t === 'owl' && b.st === 'flap' && b.tm > 0.5) { const nx = p.x + sign(p.x - b.x || 1) * 150 * DT; if (p.clear(nx, p.y)) p.x = nx; } if (b?.t === 'under' && b.st === 'pull' && b.tm > 0.5) { const d = b.x - p.x, nx = p.x + sign(d) * Math.min(175, Math.abs(d) * 2) * DT; if (p.clear(nx, p.y)) p.x = nx; }
     const z = this.tide; if (z) { const f = z.float, top = (Math.round(z.y / T) - f.h) * T; if (p.x + 17 > f.x * T && p.x - 17 < (f.x + f.w) * T && p.y > top && p.y - 78 < top + f.h * T) { if (p.y - top <= T + 14) { p.y = top; p.vy = Math.min(p.vy, 0); if (!p.clear(p.x, top)) p.x = [f.x * T + 18, (f.x + f.w) * T - 18].find((x) => p.clear(x, top)) ?? p.x; } else { p.x = f.x * T - 18; p.vx = Math.min(p.vx, -60); } } }
   }
   step(inputs) {
