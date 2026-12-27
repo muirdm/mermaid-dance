@@ -49,3 +49,5 @@ html.duo .act ~ #overlay:not(.title), html.duo .act #overlay:not(.title) { botto
 /* Playing together */
 .edgebtn.pals { left: calc(14px + var(--sl)); top: calc(14px + var(--st)); } .edgebtn.pals[hidden] { display: none; } .thumbs .edgebtn.pals { top: calc(74px + var(--st)); } @media (orientation: portrait) { .thumbs .edgebtn.pals { top: calc(14px + var(--st)); left: calc(82px + var(--sl)); } }
 .wait1 { display: none; } .waiting .wait1 { display: flex; position: absolute; z-index: 8; top: 78px; left: 50%; translate: -50% 0; }
+/* The littlest one needs a stick and one big button. */
+.little .tb.shot { display: none; } .thumbs .little .tb.jump { width: 118px; height: 118px; } .bigplay { width: 130px; height: 130px; border-radius: 50%; display: grid; place-items: center; } .act .bigplay svg { width: 66px !important; height: 66px !important; } .thumbs .little .tb.spin { right: 150px; bottom: 26px; } .seats .done1 { width: 130px; } .seats .done1 > span { width: 122px; height: 122px; }

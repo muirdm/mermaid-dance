@@ -21,6 +21,8 @@ export function follow(p, a, w, over) {
   if (far || !p.seenOnce) { p.x = x; p.y = y; p.next = null; p.seenOnce = true; } else p.next = { x, y, t: over };
 }
 
+// A little helper does not make anything harder for the others.
+const grown = (w) => Math.max(1, w.players.filter((p) => !p.easy).length);
 /* ---------- the host's side ---------- */
 export class Host {
   constructor(w) { this.w = w; w.team = true; w.lend = (q) => this.gifts.push(q.seat); this.things = new Map(); this.shots = new Map(); this.facts = {}; this.boss = null; this.grid = w.g.slice(); this.up = !!w.upside; this.events = []; this.gifts = []; this.since = 0; this.seq = 0; this.sink(); }
@@ -29,12 +31,12 @@ export class Host {
   // Where a newcomer appears: beside whoever is doing well, on the last good ground she stood on.
   spot() { const w = this.w, q = w.players.find((p) => !p.down && !p.out && !p.away && !p.far) || w.players.find((p) => !p.down && !p.out) || w.players[0]; if (q.far) return [q.x, q.y]; const h = !!q.home.fl === !!w.upside ? q.home : q.homes[+!!w.upside] || q; return [h.x, h.y]; }
   come(seat, more = {}) {
-    this.go(seat); const w = this.w, [x, y] = this.spot(), n = (k, d, a, b) => (Number.isFinite(more[k]) ? Math.max(a, Math.min(b, more[k])) : d), p = new Player(w, { magnet: n('magnet', 46, 46, 150), hearts: n('hearts', FEEL.hearts, 1, 9) }, x, y); Object.assign(p, { far: true, seat, out: { x, y }, reach: n('reach', FEEL.spinR, 90, 140) }); w.players.push(p); w.crowd(w.players.length);
+    this.go(seat); const w = this.w, [x, y] = this.spot(), n = (k, d, a, b) => (Number.isFinite(more[k]) ? Math.max(a, Math.min(b, more[k])) : d), p = new Player(w, { magnet: n('magnet', 46, 46, 150), hearts: n('hearts', FEEL.hearts, 1, 9) }, x, y); Object.assign(p, { far: true, seat, out: { x, y }, reach: n('reach', FEEL.spinR, 90, 140) }); p.easy = !!more.easy; w.players.push(p); w.crowd(grown(w));
     // Pearls that she has not found yet are there again.
     const dx = [0, -46, 46, 92][seat] || 0; if (p.clear(x + dx, y) && w.solid(Math.floor((x + dx) / T), Math.floor((y + 6) / T))) { p.x += dx; p.out.x += dx; }
     const has = new Set(Array.isArray(more.pearls) ? more.pearls : []); w.L.things.forEach((o) => { if (o.t === 'pearl' && !has.has(o.n) && w.got.pearls.has(o.n) && !w.taken.has(o.n) && !w.things.some((q) => q.t === 'pearl' && q.n === o.n)) { w.lacks.add(o.n); w.spare1?.(o); w.things.push(w.fresh(o)); } }); return p;
   }
-  go(seat) { const w = this.w, p = this.player(seat); if (!p || !p.far) return; p.gone = true; w.players = w.players.filter((q) => q !== p); w.crowd(w.players.length); }
+  go(seat) { const w = this.w, p = this.player(seat); if (!p || !p.far) return; p.gone = true; w.players = w.players.filter((q) => q !== p); w.crowd(grown(w)); }
   // Everything there is, for somebody who has only just come.
   all(seat) { const w = this.w; const p = this.player(seat); return { t: 'w', full: 1, q: this.seq, T: r2(w.t), up: !!w.upside, era: w.era, n: [...this.things.keys()].map((id) => w.things.find((o) => o.nid === id)).filter((o) => o && !o.dead).map(whole), shots: w.shots.filter((s) => !s.show && !s.ours && this.shots.has(s.nid)).map((s) => this.shot(s)), w: Object.fromEntries(Object.entries(this.facts).map(([k, v]) => [k, JSON.parse(v)])), tide: w.tide ? r1(w.tide.y) : null, boss: this.boss, g: this.diff(w.L.g, this.up, this.grid), to: [r1(p.x), r1(p.y)] }; }
   shot(s) { const { from, ...o } = s; return { ...Object.fromEntries(Object.entries(o).filter(([, v]) => plain(v))), x: r1(s.x), y: r1(s.y), vx: r1(s.vx), vy: r1(s.vy) }; }
@@ -63,7 +65,7 @@ export class Host {
   }
 }
 // What the others may see and hear of somebody's own mermaid.
-const HERS = new Set(['jump', 'double', 'spin', 'dive', 'thud', 'splash', 'kick', 'blow', 'ouch', 'float', 'sponge', 'wobble', 'spat', 'slurp', 'boing', 'stomp', 'unshield', 'shield', 'sunk', 'freed', 'honk']);
+const HERS = new Set(['jump', 'double', 'spin', 'dive', 'thud', 'splash', 'kick', 'blow', 'ouch', 'float', 'sponge', 'wobble', 'spat', 'slurp', 'boing', 'stomp', 'unshield', 'shield', 'sunk', 'freed', 'honk', 'boop']);
 const bubble = (w, e, p) => w.shots.push({ kind: 'bubble', ours: true, show: true, from: p, x: e.bx, y: e.by1, w: 34, h: 34, vx: e.vx, vy: e.vy, age: 0 });
 const turned = (a, W, H) => { const b = new Uint8Array(a.length); for (let y = 0; y < H; y++) b.set(a.subarray(y * W, (y + 1) * W), (H - 1 - y) * W); return b; };
 

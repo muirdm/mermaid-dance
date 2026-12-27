@@ -5,6 +5,7 @@ import { cleanName, newToken } from './link.js';
 import { h } from './ui.js';
 import { save } from './store.js';
 import * as audio from './audio.js';
+import { young, tell } from './young.js';
 const KEY = 'mermaid-pals/v1', MOST = 12, NEAR = 6, CURVE = { name: 'ECDH', namedCurve: 'P-256' };
 let S = { v: 1, pub: '', key: null, list: [], off: false }; try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.v === 1) S = { ...S, ...d }; } catch { /* nobody yet */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* only for today */ } };
@@ -44,7 +45,7 @@ let el = null, asking = null, timer = 0, answer = null; export const onAnswer = 
 async function slip(pub, kind, m) {
   if (asking) return; asking = pub; const { face } = await import('./party.js'), t = rooms.get(pub)?.there; if (!t) return quiet(); if (!el) { const l = h('link', { rel: 'stylesheet', href: 'css/online.css' }); document.head.append(l); el = h('div', { id: 'calling', role: 'status', hidden: true }); document.body.append(el); await new Promise((r) => { l.onload = l.onerror = r; setTimeout(r, 1500); }); }
   const b = (cls, label, svg, yes) => h('button', { type: 'button', class: cls, 'aria-label': label, title: label, html: svg, onclick: () => { audio.wake(); quiet(); if (!yes) return rooms.get(pub)?.tell({ t: 'no' }); if (kind === 'ask') return answer?.(kind, pub, m); if (answer) return answer(kind, pub, m); leaveFor(m); } });
-  el.replaceChildren(h('span', { class: 'face' }, face(t.look)), h('span', {}, h('b', {}, t.name), kind === 'ask' ? ' wants to come along.' : ' wants to play with you!'), b('yes', 'Yes', YES, true), b('no', 'Not now', NO, false)); el.hidden = false; audio.done(); clearTimeout(timer); timer = setTimeout(quiet, 45000);
+  el.replaceChildren(h('span', { class: 'face' }, face(t.look)), h('span', {}, h('b', {}, t.name), kind === 'ask' ? ' wants to come along.' : ' wants to play with you!'), b('yes', 'Yes', YES, true), b('no', 'Not now', NO, false)); el.hidden = false; audio.done(); if (young()) tell(`${t.name} ${kind === 'ask' ? 'wants to come along' : 'wants to play with you'}!`); clearTimeout(timer); timer = setTimeout(quiet, 45000);
 }
 // Off to a friend, from any game. The home page finds the note.
 export async function leaveFor({ code, pass }) { try { sessionStorage.setItem('mermaid-play-join', `${code}|${pass}`); sessionStorage.removeItem('mermaid-friends'); } catch { return; } (await import('./boot.js')).go(null); }

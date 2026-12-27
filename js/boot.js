@@ -22,7 +22,7 @@ const PLACES = {
 const FOR_YOUNG = {
   math: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/math.js'), title: 'Mermaid Dance: counting' },
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css', 'young/young.css'], quest: true, load: () => import('../young/story.js'), title: 'Mermaid Dance: silly stories' },
-  play: PLACES.play,
+  play: PLACES.play, escape: PLACES.escape, // only when somebody bigger takes her along
 };
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
 const where = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
@@ -42,6 +42,6 @@ let began = null; addEventListener('pointerdown', (e) => (began = e.target), tru
 document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
 keepWorn(); watchScrolling(); music.begin(); hold(); open(where());
 // Friends who are there right now. Only if she has any.
-if (!young()) setTimeout(() => { try { if (JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length || ['play', 'escape'].includes(document.body.dataset.place)) import('./online.js').then((m) => m.begin()); } catch { /* another time */ } }, 2500);
+setTimeout(() => { try { if (JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length || ['play', 'escape'].includes(document.body.dataset.place)) import('./online.js').then((m) => m.begin()); } catch { /* another time */ } }, 2500);
 // A better voice for reading aloud, if one was picked. It gets ready while nothing else is going on.
 if (voices.on() && (save.settings.speak || young())) setTimeout(() => voices.load().then(() => young() && voices.ahead(['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!', 'Seven!', 'Eight!', 'Nine!', 'Ten!']), () => {}), 1500);
