@@ -21,6 +21,11 @@ export function follow(p, a, w, over) {
   if (far || !p.seenOnce) { p.x = x; p.y = y; p.next = null; p.seenOnce = true; } else p.next = { x, y, t: over };
 }
 
+// At home everybody runs her own mermaid, and the others only see where she is. The doors are closer together on an upright screen, so places are counted in doors from the middle.
+const doorsOff = (x, H) => { const [a, b] = H.at, d = Math.abs(x - H.x); return Math.sign(x - H.x) * (d < a ? d / a : 1 + (d - a) / (b - a)); }, backTo = (u, H) => { const [a, b] = H.at, d = Math.abs(u); return H.x + Math.sign(u) * (d < 1 ? d * a : a + (d - 1) * (b - a)); };
+export const placed = (p, H) => { const a = pose(p, false, 0); a[0] = Math.round(doorsOff(p.x, H) * 1000) / 1000; a[1] = Math.round((p.y - H.y) * 10) / 10; a[15] = 0; return a; };
+export const found = (a, H) => (Array.isArray(a) && a.every(Number.isFinite) && Math.abs(a[0]) < 9 ? [backTo(a[0], H), a[1] + H.y, ...a.slice(2)] : null);
+
 // A little helper does not make anything harder for the others.
 const grown = (w) => Math.max(1, w.players.filter((p) => !p.easy).length);
 /* ---------- the host's side ---------- */

@@ -108,7 +108,10 @@ function fit() {
   const desk = $('#desk'), body = $('#deskbody'); if (!game.classList.contains('work')) return; game.classList.toggle('slim', phone()); if (!phone()) return desk.style.removeProperty('--vh');
   const at = (v) => { desk.style.setProperty('--vh', `${v.toFixed(2)}px`); return body.scrollHeight <= body.clientHeight + 1 && wide1(); }; let lo = innerHeight * 0.0045, hi = innerHeight * 0.024; if (!at(lo)) return; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (at(m)) lo = m; else hi = m; } at(lo);
 }
-let refit = 0; const later1 = (ms) => { clearTimeout(refit); refit = setTimeout(fit, ms); }; addEventListener('resize', () => later1(120));
+// Safari jumps back to the top when a picture is swapped for a new one, so remember how far down she was.
+const ROLLS = () => [document.scrollingElement, document.body, $('#desk'), $('#deskbody'), ...$('#deskbody').querySelectorAll('.split, .col')].map((e) => [e, e.scrollTop, e.scrollLeft]).filter((x) => x[1] || x[2]);
+function still(f) { const at = ROLLS(); f(); if (!at.length) return; const back = () => { void document.body.offsetHeight; for (const [e, y, x] of at) if (e.isConnected && e.scrollTop !== y) e.scrollTo({ top: y, left: x, behavior: 'instant' }); }; back(); requestAnimationFrame(back); }
+let refit = 0; const later1 = (ms) => { clearTimeout(refit); refit = setTimeout(() => still(fit), ms); }; addEventListener('resize', () => later1(120));
 // Something grew after all, a drawing or an answer: make room for it.
 const grew = new ResizeObserver(() => { const b = $('#deskbody'); if (phone() && game.classList.contains('work') && b.scrollHeight > b.clientHeight + 3 && !(grew.n > 8)) { grew.n = (grew.n || 0) + 1; later1(60); } });
 function level(b, same) {
@@ -119,7 +122,7 @@ function level(b, same) {
     body.className = `k-${src.kind || b.kind} r-${me1}`; body.replaceChildren(); const t0 = S.key, kind1 = src.kind || b.kind, mates = solo ? [at()] : matesOf(S, at()), place = mates.indexOf(at()), ctx = { at: place, do: (a) => { if (S.key === t0 && !S.lvl.won && mayDo(kind1, a, place, mates.length)) act({ t: 'move', a }); }, keys: (f) => (keyer = f) }; view = K.view[me1](body, d, ctx) || (() => {}); lastBad = L.bad[0]; lastNice = L.nice[0]; window.__duo = { kind: src.kind || b.kind }; foot.replaceChildren(); tools(K, me1); shared = mates.length > 1 && !b.free ? { kind: kind1, role: me1, names: mates.map((i) => pal(i).name), at: place } : null; if (/^Fwoomp/.test(L.bad[1])) { note('oops', L.bad[1], L.bad[2]); tools(K, me1); }
   }
   if (L.asked >= 6 && !L.won && !foot.querySelector('.tools')?.textContent.includes('Skip')) tools(K, me1);
-  stage.cell(b.kind === 'cells' ? (L.won || (me1 === 'a' && L.st.out) ? 'open' : 'shut') : null); if (b.kind === 'galley' && L.st.asleep && stage.cast.length) { stage.setCast([]); stage.hush(); } hud(b); if (pressing && !K.live) later = () => { if (S?.key === draw.key && S.lvl) view(S.lvl.st); }; else view(L.st); if (!same) { fit(); grew.disconnect(); grew.n = 0; [body, foot, ...body.children].forEach((e) => grew.observe(e)); } else if (phone() && body.scrollHeight > body.clientHeight + 3) fit();
+  stage.cell(b.kind === 'cells' ? (L.won || (me1 === 'a' && L.st.out) ? 'open' : 'shut') : null); if (b.kind === 'galley' && L.st.asleep && stage.cast.length) { stage.setCast([]); stage.hush(); } hud(b); if (pressing && !K.live) later = () => { if (S?.key === draw.key && S.lvl) still(() => view(S.lvl.st)); }; else if (same) still(() => view(L.st)); else view(L.st); if (!same) { fit(); grew.disconnect(); grew.n = 0; [body, foot, ...body.children].forEach((e) => grew.observe(e)); } else if (phone() && body.scrollHeight > body.clientHeight + 3) still(fit);
   dealt(); if (L.bad[0] !== lastBad) { lastBad = L.bad[0]; audio.oops(); stage.shake(); note('oops', L.bad[1], L.bad[2]); tools(K, me1); } if (L.nice[0] !== lastNice) { lastNice = L.nice[0]; audio.done(); note('hint', L.nice[1]); }
   if (L.won && !foot.querySelector('.good')) { body.classList.add('over'); keyer = null; audio.fanfare(); stage.confetti(); foot.querySelector('.tools')?.remove(); note('good', L.won, '', btn('Next', () => act({ t: 'next' }))); }
 }
@@ -141,6 +144,8 @@ function swap() { const other = 1 - seat; show(panel('small', h('h1', {}, 'Swap 
 
 /* ---------- the crew bar: talking, muting, and quick signals ---------- */
 const SIGNALS = ['Say that again?', 'Slow down!', 'Got it!', 'Uh oh.', 'Ha ha!', 'Are you ready?'], bar = h('div', { id: 'crew', hidden: true }); stage.el.append(bar);
+// The names may need a second row. Whatever is above them moves up.
+new ResizeObserver(() => stage.el.style.setProperty('--crewh', `${Math.max(42, bar.offsetHeight)}px`)).observe(bar);
 function crew() {
   bar.hidden = !(mode === 'play' && !solo && P.on); if (bar.hidden) return; const on = P.link.mic === 'on', sig = h('button', { type: 'button', class: 'cbtn', 'aria-expanded': 'false', onclick: () => { const m = bar.querySelector('.sigs'); m.hidden = !m.hidden; sig.setAttribute('aria-expanded', String(!m.hidden)); } }, 'Signals');
   const mic = h('button', { type: 'button', class: 'cbtn mic' + (on ? ' on' : ''), 'aria-label': on ? 'Mute my microphone' : 'Turn on my microphone', onclick: () => (on ? P.link.mute() : talk()) }); mic.innerHTML = MIC(!on); mic.append(on ? 'Mute' : 'Talk');

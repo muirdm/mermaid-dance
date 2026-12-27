@@ -12,5 +12,5 @@ export function cove(tall = false, open = null) {
   side(LEFT, -1); side(RIGHT, 1); b.put('way', C, G, { to: 'plug', gate: true });
   if (!tall) b.deco('post', C - 4.4, G, { text: 'move' }).deco('post', C + 4.4, G, { text: 'jump' }).deco('weed', C - 9.3, G).deco('weed', C + 9.3, G).deco('weed', C - 17, G).deco('weed', C + 16, G).deco('castle', C + 19, G).deco('boat', C - 20, G);
   const up = Math.max((floors - 1) * FLOOR + 4, tall ? 9.6 : 11.4);
-  return { id: 'cove', name: 'Home', tall, home: { x: (C + 0.5) * T, y: G * T, wide: (off * 2 + (tall ? 2.7 : 3.4)) * T, high: (up + (tall ? 2.2 : 0.35)) * T, title: (G - up - (tall ? 0.45 : -2.95)) * T }, big: tall ? 1.35 : 1.6, W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: [], marks: b.marks, decor: b.decor, pearls: 0, start: { x: (C + 0.5) * T, y: G * T }, clams: [] };
+  return { id: 'cove', name: 'Home', tall, home: { at: at.map((q) => q * T), x: (C + 0.5) * T, y: G * T, wide: (off * 2 + (tall ? 2.7 : 3.4)) * T, high: (up + (tall ? 2.2 : 0.35)) * T, title: (G - up - (tall ? 0.45 : -2.95)) * T }, big: tall ? 1.35 : 1.6, W: b.W, H: b.H, g: b.g, wet: b.wet, things: b.things, flows: [], marks: b.marks, decor: b.decor, pearls: 0, start: { x: (C + 0.5) * T, y: G * T }, clams: [] };
 }
