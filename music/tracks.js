@@ -1,9 +1,8 @@
-// The music. Every tune is in C major or A minor, because the typing game plays a note from C for each correct key.
+// The music. Every tune is in C major or A minor, because the typing game plays a note from C for each correct key. (The sneaky one and the pirates borrow a note here and there.)
 import { Desk } from './synth.js';
-const CH = { C: 'C4 E4 G4', Am: 'A3 C4 E4', F: 'A3 C4 F4', G: 'B3 D4 G4', Em: 'B3 E4 G4', Dm: 'A3 D4 F4', E: 'B3 E4 G#4', Fmaj9: 'A3 C4 E4 G4', Em7: 'G3 B3 D4 E4', Dm9: 'A3 C4 E4 F4', Cmaj7: 'G3 B3 C4 E4', Am9: 'G3 B3 C4 E4', G6: 'A3 B3 D4 E4', Fmaj7: 'A3 C4 E4 F4', Cadd9: 'G3 C4 D4 E4', Am7: 'G3 A3 C4 E4', Gsus: 'G3 C4 D4 G4' };
-const ROOT = { C: 'C', A: 'A', F: 'F', G: 'G', E: 'E', D: 'D' }, notes = (c) => CH[c].split(' '), root = (c, o) => ROOT[c[0]] + o;
-const fifth = { C: 'G', F: 'C', G: 'D', A: 'E', E: 'B', D: 'A' };
-const each = (list, fn) => list.trim().split(/\s+/).forEach((c, bar) => fn(c, bar));
+import { CH, ROOT, notes, root, fifth, each } from './chords.js';
+import { MERPAL } from './merpal.js';
+void CH; void ROOT;
 
 export const TRACKS = [
   { id: 'arcade', name: 'Barnacle Arcade', about: 'Beeps and boops from an old game machine', make() {
@@ -84,7 +83,8 @@ export const TRACKS = [
       for (let s = 0; s < 4; s++) { if (!quiet || bar >= 20) k.hit('kick', b + s, { vol: quiet ? 0.12 : 0.2 }); k.hit('hat', b + s + 0.5, { vol: quiet ? 0.03 : 0.065, pan: 0.15 }); } if (!quiet) [1, 3].forEach((s) => k.hit('snap', b + s, { vol: 0.09, send: 0.3 }));
       if (bar % 4 === 3) ['E5', 'A5', 'C6', 'E6', 'A6'].forEach((x, i) => k.bubble(x, b + 2.75 + i * 0.25, { vol: 0.07, pan: -0.6 + i * 0.3, send: 0.4 })); });
     return [k, { bright: 11000, size: 0.6, room: 0.95, pump: 0.6 }]; } },
+  ...MERPAL,
 ];
 // What plays where, until she picks a favorite.
-export const PLACE = { typing: 'hammock', code: 'arcade', mystery: 'tiptoe', math: 'teapot', escape: 'whale', two: 'hammock', story: 'disco', play: 'crab', play2: 'teapot', play3: 'arcade', play4: 'tiptoe', play5: 'hammock', play6: 'whale', playboss: 'arcade' };
+export const PLACE = { typing: 'hammock', code: 'arcade', mystery: 'tiptoe', math: 'teapot', escape: 'whale', two: 'hammock', story: 'disco', play: 'crab', play2: 'teapot', play3: 'arcade', play4: 'tiptoe', play5: 'hammock', play6: 'whale', playboss: 'arcade', merpal: 'follow', mpcamp: 'kelp', mpdeep: 'down', mpfight: 'splash', mppirates: 'finders', mpcaptain: 'hands' };
 export function render(id) { const [k, o] = TRACKS.find((t) => t.id === id).make(); const [L, R] = k.finish(o); return { L, R, desk: k }; }
