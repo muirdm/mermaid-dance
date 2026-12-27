@@ -6,11 +6,11 @@ export const TYPES = {
   kelp: { name: 'Kelp', color: '#58b947', dark: '#27701f', why: { current: 'It drinks it up', glow: 'Plants eat light' } },
   current: { name: 'Current', color: '#3f9df0', dark: '#1a5ca8', why: { shell: 'Water wears it down', ink: 'It washes right off' } },
   glow: { name: 'Glow', color: '#ff8fc8', dark: '#b03d80', why: { shell: 'It finds every crack', ink: 'The dark is afraid of it' } },
-  shell: { name: 'Shell', color: '#c98d55', dark: '#7a4a1f', why: { spark: 'It does not feel a thing', kelp: 'It flattens it' } },
+  shell: { name: 'Shell', color: '#c98d55', dark: '#7a4a1f', why: { spark: 'It hardly feels a thing', kelp: 'It flattens it' } },
   ink: { name: 'Ink', color: '#7a5fc0', dark: '#43307f', why: { spark: 'It short-circuits', kelp: 'Nothing grows in it' } },
 };
 export const RING = { spark: 0, kelp: 0, current: 1, glow: 1, shell: 2, ink: 2 };
-export const effect = (a, d) => (a === 'spark' && d === 'shell' ? 0 : (RING[a] + 1) % 3 === RING[d] ? 1.6 : (RING[d] + 1) % 3 === RING[a] ? 0.62 : 1);
+export const effect = (a, d) => ((RING[a] + 1) % 3 === RING[d] ? 1.6 : (RING[d] + 1) % 3 === RING[a] ? 0.62 : 1);
 
 /* ---------- when two types meet ---------- */
 // A move leaves a mark of its type. If a move of another type hits it before the mark is gone, this happens.
@@ -51,10 +51,10 @@ export const PALS = {
   fizzle: P('Fizzle', 'spark', 5, [48, 62, 40, 70], [[1, 'zap'], [1, 'bonk'], [1, 'charge'], [6, 'static'], [9, 'zoom'], [13, 'chain']], 'An electric eel pup. It jumps every time that it sparks, which makes it spark.', { be: [['crackeel', { lv: 14 }, 'It crackles more every day.']], mood: 'timid' }),
   crackeel: P('Crackeel', 'spark', 5, [62, 80, 50, 88], [[1, 'zap'], [1, 'charge'], [1, 'static'], [1, 'zoom'], [13, 'chain'], [19, 'bolt']], 'Can light a small town, or one very nervous lamp.', { from: 'fizzle', be: [['thundereel', { lv: 25 }, 'A storm is building up in there.']] }),
   thundereel: P('Thundereel', 'spark', 5, [86, 104, 72, 108], [[1, 'zap'], [1, 'charge'], [1, 'static'], [1, 'zoom'], [1, 'chain'], [1, 'bolt'], [25, 'overload']], 'Not scared of its own sparks anymore. Everybody else is.', { from: 'crackeel' }),
-  swizzle: P('Swizzle', 'current', 5, [58, 54, 52, 54], [[1, 'squirt'], [1, 'brace'], [5, 'spin'], [9, 'rinse'], [13, 'wave']], 'A narwhal calf. Spins until it is dizzy, waits, and spins the other way.', { be: [['twirlwhal', { lv: 14 }, 'Its horn has started to hum.']], mood: 'playful' }),
+  swizzle: P('Swizzle', 'current', 5, [58, 54, 52, 54], [[1, 'squirt'], [1, 'bonk'], [1, 'brace'], [6, 'spin'], [9, 'rinse'], [13, 'wave']], 'A narwhal calf. Spins until it is dizzy, waits, and spins the other way.', { be: [['twirlwhal', { lv: 14 }, 'Its horn has started to hum.']], mood: 'playful' }),
   twirlwhal: P('Twirlwhal', 'current', 5, [76, 70, 68, 66], [[1, 'squirt'], [1, 'brace'], [1, 'spin'], [1, 'rinse'], [13, 'wave'], [19, 'geyser']], 'Practices jousting against seaweed. The seaweed is winning.', { from: 'swizzle', be: [['maelstorn', { lv: 25 }, 'It bows before every fight now.']] }),
   maelstorn: P('Maelstorn', 'current', 5, [96, 90, 86, 80], [[1, 'squirt'], [1, 'brace'], [1, 'spin'], [1, 'rinse'], [1, 'wave'], [1, 'geyser'], [25, 'whirl']], 'A knight of the deep. One twist of its horn, and the whole sea turns.', { from: 'twirlwhal' }),
-  nook: P('Nook', 'shell', 5, [62, 48, 66, 32], [[1, 'clank'], [1, 'brace'], [5, 'crunch'], [9, 'teatime'], [13, 'dome']], 'A hermit crab in a teacup. Do not touch the teacup.', { be: [['chestnook', { lv: 14 }, 'The teacup is getting tight.']], mood: 'proud' }),
+  nook: P('Nook', 'shell', 5, [62, 48, 66, 32], [[1, 'clank'], [1, 'bonk'], [1, 'brace'], [6, 'crunch'], [9, 'teatime'], [13, 'dome']], 'A hermit crab in a teacup. Do not touch the teacup.', { be: [['chestnook', { lv: 14 }, 'The teacup is getting tight.']], mood: 'proud' }),
   chestnook: P('Chestnook', 'shell', 5, [82, 62, 88, 38], [[1, 'clank'], [1, 'brace'], [1, 'crunch'], [1, 'teatime'], [13, 'dome'], [19, 'slam']], 'Moved into a treasure chest. Kept the teacup, for guests.', { from: 'nook', be: [['cannook', { lv: 25 }, 'It has been looking at real estate. Big real estate.']] }),
   cannook: P('Cannook', 'shell', 5, [98, 80, 108, 42], [[1, 'clank'], [1, 'brace'], [1, 'crunch'], [1, 'teatime'], [1, 'dome'], [1, 'slam'], [25, 'cannon']], 'Lives in a cannon. It is not loaded. It is home.', { from: 'chestnook' }),
 
@@ -111,5 +111,6 @@ export const KINDS = Object.keys(PALS), FIRST = ['fizzle', 'swizzle', 'nook'];
 export const RARE = ['', 'Common', 'Uncommon', 'Rare', 'Legendary', 'First friend'];
 // What a wild one is like, and what helps.
 export const MOODS = { timid: { name: 'Timid', hint: 'It would like you better if nobody hit it for a moment.' }, proud: { name: 'Proud', hint: 'It only respects somebody who beats it fair and square. But not to a pulp.' }, playful: { name: 'Playful', hint: 'It loves a good show. Combine two moves!' }, hungry: { name: 'Hungry', hint: 'Its tummy is rumbling.' } };
-export const ITEMS = { chip: { name: 'Kelp chips', n: 1.35, say: 'Crunchy. Most pals like them.' }, honey: { name: 'Sea honey', n: 1.8, say: 'Sweet and sticky. Hungry pals adore it.' }, shrimp: { name: 'Golden shrimp', n: 3, say: 'Nobody says no to that. Almost nobody.' }, cursed: { name: 'Cursed doubloon', say: 'It is cold, and it whispers. Some pals like that.' } };
+// use: what it does in a fight. The others are for making friends (n), or for something else altogether.
+export const ITEMS = { tea: { name: 'Bubble tea', use: { heal: 0.5 }, say: 'Heals half of a pal\'s health in a fight.' }, pop: { name: 'Fizzy pop', use: { fizz: 5 }, say: 'Fills up a pal\'s fizz in a fight, and washes off anything bad.' }, chip: { name: 'Kelp chips', n: 1.35, say: 'Offer them to a wild pal, and it likes you a bit better.' }, honey: { name: 'Sea honey', n: 1.8, say: 'Offer it to a wild pal, and it likes you a lot better.' }, shrimp: { name: 'Golden shrimp', n: 3, say: 'Offer it to a wild pal. Almost nobody says no to that.' }, cursed: { name: 'Cursed doubloon', say: 'It is cold, and it whispers. Some pals like that.' } };
 export const root = (k) => { while (PALS[k].from) k = PALS[k].from; return k; };

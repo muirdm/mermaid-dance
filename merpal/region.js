@@ -16,8 +16,8 @@ export const AREAS = {
 #~~.,,,.....s...~~~~~#
 #~~~~~........~~~~~~~#
 ######################`,
-    has: { 2: go('tangle', 10, 13), 3: go('flats', 1, 6), C: { t: 'camp' }, L: { t: 'folk', id: 'limpet' }, A: { t: 'crate', k: 'fizzle' }, B: { t: 'crate', k: 'swizzle' }, D: { t: 'crate', k: 'nook' }, W: { t: 'sign', say: 'East: the Tide Flats. North: the Tangle. Everywhere: pirates.' }, s: { t: 'chest', id: 'c1', item: 'chip', n: 3 }, h: { t: 'home' } },
-    wild: { ',': [['blubbin', 3, 2, 4], ['pinchip', 3, 2, 4], ['shrimpish', 2, 3, 5], ['flapjack', 2, 3, 5]] } },
+    has: { 2: go('tangle', 10, 13), 3: go('flats', 1, 6), C: { t: 'camp' }, L: { t: 'folk', id: 'limpet' }, A: { t: 'crate', k: 'fizzle' }, B: { t: 'crate', k: 'swizzle' }, D: { t: 'crate', k: 'nook' }, W: { t: 'sign', say: 'East: the Tide Flats. North: the Tangle. Everywhere: pirates.' }, s: { t: 'chest', id: 'c1', item: 'tea', n: 2 }, h: { t: 'home' } },
+    wild: { ',': [['blubbin', 3, 2, 3], ['pinchip', 3, 2, 3], ['wriggle', 2, 2, 3], ['shrimpish', 2, 2, 4], ['flapjack', 1, 3, 4]] } },
   tangle: { name: 'The Tangle', song: 'merpal', fight: 'kelp', theme: 'kelp', n: 8, map: `
 ########################
 #TTTTTTTTTTTTTTTTTTTTTT#

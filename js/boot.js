@@ -30,8 +30,11 @@ const FOR_YOUNG = {
   code: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/robot.js'), title: 'Mermaid Dance: robots' },
   play: PLACES.play, escape: PLACES.escape, reef: PLACES.reef, two: PLACES.two, merpal: PLACES.merpal, machine: PLACES.machine, // only when somebody bigger takes her along
 };
-const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
-const where = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
+// Where she is. A phone may throw the page away while something else is open, and forget even that; so there is a second note, which counts for a while.
+const NOTE = 'md-last', jot = (p) => { try { if (p) localStorage.setItem(NOTE, JSON.stringify([p, Date.now()])); else localStorage.removeItem(NOTE); } catch { /* fine without it */ } };
+const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } jot(p); };
+const where = () => { try { const p = sessionStorage.getItem(KEY); if (p) return p; if (sessionStorage.getItem('mermaid-from') !== null) return null; const [q, t] = JSON.parse(localStorage.getItem(NOTE)) || []; if (q && Object.hasOwn(PLACES, q) && Date.now() - t < 45 * 60000) { sessionStorage.setItem(KEY, q); return q; } } catch { /* home, then */ } return null; };
+for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => { if (e === 'pagehide' || document.hidden) jot(sessionStorage.getItem(KEY)); }, true);
 const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = globalThis.__styles?.[href] ? `${href}?v=${globalThis.__styles[href]}` : href; l.onload = l.onerror = res; document.head.append(l); });
 
 async function open(place) {

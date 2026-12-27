@@ -15,6 +15,8 @@ function compose(id) { // written in the background, so nothing stutters
   });
   asked.set(id, p); while (asked.size > 3) { const old = [...asked.keys()].find((k) => k !== id && k !== now?.id); asked.delete(old); made.delete(old); } return p;
 }
+// The sound had to start over: the music comes along.
+audio.onNew(() => { bus = null; now = null; if (woken) play(); });
 async function play() {
   if (!s.bgm) return stop(); const id = nowPlaying(), raw = await compose(id); if (!woken || !s.bgm || id !== nowPlaying() || now?.id === id) return; const ac = audio.context(); if (!ac) return;
   if (!bus) { bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination); level = 0; }
