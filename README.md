@@ -1,6 +1,6 @@
 # mermaid.dance
 
-Eight games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
+Ten games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
 
 | Game | Teaches | Link straight to it |
 | --- | --- | --- |
@@ -11,6 +11,8 @@ Eight games that share one mermaid. They all live at [mermaid.dance](https://mer
 | The Silly Story Theater | Reading Mandarin or Korean (see [story/README.md](story/README.md)) | [mermaid.dance/story](https://mermaid.dance/story/) |
 | The Machine Below | Planning, cause and effect, trying again | [mermaid.dance/machine](https://mermaid.dance/machine/) |
 | The Leaky Submarine | Explaining and listening, for two to four players | [mermaid.dance/escape](https://mermaid.dance/escape/) |
+| The Reef Games | Quick contests, for two to four players | the last door at home |
+| The Two of Us | Solving things together, for exactly two players | [mermaid.dance/two](https://mermaid.dance/two/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
@@ -53,6 +55,21 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `js/rig.js` | The merfolk puppet and the mermaid dance |
 | `js/creatures.js`, `js/scenes.js` | Drawings |
 | `js/audio.js` | Music and sound, made in the browser |
+
+## The Two of Us
+
+Four worlds, 71 rooms, and two abilities on every floor. Each room is a map drawn with letters, plus a walkthrough (`sol`) that two robots play in the tests, so that a room nobody can finish never gets published.
+
+| File | What it holds |
+| --- | --- |
+| `two/sim.js` | The rules of moving, and everything that all worlds share. The whole state of a room is plain numbers and lists |
+| `two/s1.js` to `two/s4.js` | The abilities of each world |
+| `two/w1.js` to `two/w4.js` | The rooms of each world |
+| `two/games.js` | The eight contests |
+| `two/net.js` | Two computers, one room: the host decides, and the guest predicts |
+| `two/say.js`, `two/scene.js` | The story, and its pictures |
+| `two/draw.js`, `two/look.js`, `two/bosses.js`, `two/props.js`, `two/duel.js` | How it looks |
+| `two/main.js` | Everything around the rooms |
 
 ## The Rainbow Pearl
 
