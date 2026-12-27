@@ -46,7 +46,10 @@ export class World {
   flag(f) { if (this.flags.has(f)) return; this.flags.add(f); this.share(); }
   come(seat, name, team = []) { const p = { seat, name, area: 'camp', x: 10.5, y: 9.5, team: team.map(clean).filter(Boolean), busy: 1, safe: this.t + 3, fight: null }; this.who.set(seat, p); return p; }
   leave(seat) { this.who.delete(seat); for (const f of this.fights.values()) if (f.seats.includes(seat)) { f.gone.add(seat); this.robots(f); this.ripe(f); } }
-  at(seat, m) { const p = this.who.get(seat); if (!p || !AREAS[m.a]) return; p.area = m.a; p.x = +m.x || 0; p.y = +m.y || 0; p.f = m.f < 0 ? -1 : 1; p.m = m.m ? 1 : 0; p.busy = m.b ? 1 : 0; p.d = m.d ? 1 : 0; p.lead = PALS[m.k] ? m.k : ''; p.odd = m.o ? 1 : 0; if (p.m) p.moved = this.t; }
+  at(seat, m) { const p = this.who.get(seat); if (!p || !AREAS[m.a]) return; p.area = m.a; p.x = +m.x || 0; p.y = +m.y || 0; p.f = m.f < 0 ? -1 : 1; p.m = m.m ? 1 : 0; const was = p.busy; p.busy = m.b ? 1 : 0; if (was && !p.busy) this.breathe(p); p.d = m.d ? 1 : 0; p.lead = PALS[m.k] ? m.k : ''; p.odd = m.o ? 1 : 0; if (p.m) p.moved = this.t; }
+
+  // She is back in the reef, from a fight or a menu. The clock only starts now, however long she looked at her new level. And whoever is close by minds their own business for a while.
+  breathe(p) { const n = p.after ? 6 : 1.5; p.after = 0; p.safe = Math.max(p.safe, this.t + n); if (n < 2) return; for (const q of this.land[p.area]?.wilds || []) if (!q.held && dist(q, p) < 5) { q.tired = Math.max(q.tired || 0, this.t + n + 2); if (q.st !== 'calm') { q.st = 'walk'; q.tx = q.hx; q.ty = q.hy; q.w = 4; } } }
 
   /* ---------- time goes by ---------- */
   step(dt) {
@@ -61,12 +64,13 @@ export class World {
     const want = a.n + Math.min(3, here.length - 1); if (L.wilds.length < want && (L.new || this.t > L.next)) { for (let k = 0; k < (L.new ? want : 1); k++) { const [x, y, z] = pickOf(L.cells), p = { x: x + 0.5, y: y + 0.5 }; if (here.some((q) => dist(q, p) < (L.new ? 3 : 5)) || L.wilds.some((q) => dist(q, p) < 1.3)) continue; L.wilds.push({ id: this.n++, ...wildOne(id, z, this.side, extra(this.flags)), ...p, z, hx: p.x, hy: p.y, f: 1, st: 'rest', w: R0() * 3, tx: p.x, ty: p.y }); } L.new = 0; L.next = this.t + 5; }
     for (const q of L.wilds) {
       if (q.held) continue; q.w -= dt; const mood = PALS[q.k].mood || 'proud', p = here.filter((o) => this.ready(o) && o.safe < this.t).sort((x, y) => dist(x, q) - dist(y, q))[0], d = p ? dist(p, q) : 99; const go = (x, y, v) => { const n = Math.hypot(x, y) || 1; if (Math.abs(x) > 0.05) q.f = x < 0 ? -1 : 1; return walk(a, q, (x / n) * v * dt, (y / n) * v * dt, S, true) > v * dt * 0.25; };
-      if (d < 0.78) { this.wildFight(id, q, p); continue; } if (q.st === 'calm') { if (q.w < 0) q.st = 'rest'; continue; }
+      // It has caught her, or she has walked right into it. One that just strolls by does nothing.
+      if (d < 0.78 && (q.st === 'chase' || this.t - (p.moved ?? -9) < 0.25)) { this.wildFight(id, q, p); continue; } if (q.st === 'calm') { if (q.w < 0) q.st = 'rest'; continue; }
       if (q.st === 'see') { if (q.w < 0) { q.st = mood === 'timid' ? 'flee' : 'chase'; q.w = mood === 'timid' ? 2.2 : 5.5; } continue; }
       if (['flee', 'chase'].includes(q.st) && (Math.hypot(q.x - q.hx, q.y - q.hy) > HOME || !L.cells.some(([x, y]) => Math.hypot(x + 0.5 - q.x, y + 0.5 - q.y) < BUSH))) { q.st = 'walk'; q.tx = q.hx; q.ty = q.hy; q.w = 5; q.tired = this.t + 4; }
       if (q.st === 'flee') { if (!p || d > 6) { q.st = 'rest'; q.w = 1; continue; } const ok = go(q.x - p.x, q.y - p.y, 2.3); if (!ok || q.w < 0) { q.st = 'chase'; q.w = 3; } continue; }
       if (q.st === 'chase') { if (!p || d > 6 || q.w < 0) { q.st = 'rest'; q.w = 1.5; q.tired = this.t + 4; continue; } const v = { proud: 2.6, playful: 2.35, hungry: 2, timid: 2.4 }[mood], side = mood === 'playful' ? Math.sin(this.t * 4 + q.id) * 1.3 : 0; if (!go(p.x - q.x + (q.y - p.y) * side * 0.5, p.y - q.y + (p.x - q.x) * side * 0.5, v)) go(R0() - 0.5, R0() - 0.5, v); continue; }
-      if (d < (mood === 'proud' ? 3.5 : 2.9) && !(q.tired > this.t)) { q.st = 'see'; q.w = 0.55; q.f = p.x < q.x ? -1 : 1; continue; }
+      if (d < (mood === 'proud' ? 3.5 : 2.9) && !(q.tired > this.t)) { q.st = 'see'; q.w = 0.8; q.f = p.x < q.x ? -1 : 1; continue; }
       if (q.st === 'rest') { if (q.w < 0) { const C = L.cells.filter(([x, y, z]) => z === q.z && Math.hypot(x + 0.5 - q.hx, y + 0.5 - q.hy) < 3.2); const c = C.length ? pickOf(C) : [q.hx, q.hy]; q.tx = c[0] + 0.3 + R0() * 0.4; q.ty = c[1] + 0.3 + R0() * 0.4; q.st = 'walk'; q.w = 4; } continue; }
       if (Math.hypot(q.tx - q.x, q.ty - q.y) < 0.12 || q.w < 0 || !go(q.tx - q.x, q.ty - q.y, 0.85)) { q.st = 'rest'; q.w = 0.8 + R0() * 2.6; }
     }
@@ -93,7 +97,7 @@ export class World {
   ripe(f) { if (f.B.over || f.seats.every((x) => f.gone.has(x))) { if (!f.B.over) { f.B.over = 'fled'; this.end(f); } return; } if (!f.seats.every((s) => this.done(f, s))) return; const ev = turn(f.B, f.picks); f.picks = {}; f.since = this.t; f.slow.clear(); this.robots(f); this.tell({ t: 'ev', id: f.id, ev, B: f.B }, f.seats); if (f.B.over) this.end(f); else if (f.seats.every((x) => this.done(f, x))) this.ripe(f); /* only pals of somebody who has left are still standing */ }
   help(seat, id) { const f = this.fights.get(id), p = this.who.get(seat); if (!f || !p || f.B.over || f.B.kind === 'duel' || p.fight || !p.team.length || f.seats.length >= 4) return; const ev = join(f.B, { seat, name: p.name, team: p.team }); if (!ev.length) return; p.fight = id; p.busy = 1; const old = f.seats.slice(); f.seats.push(seat); for (const u in f.picks) if (!all(f.B).some((v) => v.u === +u)) delete f.picks[u]; this.tell({ t: 'ev', id, ev, B: f.B, keep: 1 }, old); this.tell({ t: 'f', id, B: f.B, src: f.src, again: 1, x: f.x, y: f.y, picks: f.picks }, [seat]); this.marks(); }
   end(f) {
-    const B = f.B, L = this.land[f.area], won = B.over === 'won'; this.fights.delete(f.id); for (const s of f.seats) { const p = this.who.get(s); if (!p) continue; p.fight = null; p.safe = this.t + 4;  } if (!won && f.src) this.fails[f.src] = (this.fails[f.src] || 0) + 1; if (L) { if (won) L.wilds = L.wilds.filter((q) => !f.wilds.includes(q.id)); else for (const q of L.wilds) if (f.wilds.includes(q.id)) { q.held = 0; q.st = 'calm'; q.w = 7; q.x = q.hx; q.y = q.hy; } }
+    const B = f.B, L = this.land[f.area], won = B.over === 'won'; this.fights.delete(f.id); for (const s of f.seats) { const p = this.who.get(s); if (!p) continue; p.fight = null; p.after = 1; p.safe = this.t + 6; } if (!won && f.src) this.fails[f.src] = (this.fails[f.src] || 0) + 1; if (L) { if (won) L.wilds = L.wilds.filter((q) => !f.wilds.includes(q.id)); else for (const q of L.wilds) if (f.wilds.includes(q.id)) { q.held = 0; q.st = 'calm'; q.w = 7; q.x = q.hx; q.y = q.hy; } }
     if (B.kind === 'pirate' && (won || B.lose === false) && !f.again) this.flag(f.src); if (['nimbuluga', 'jukebass'].includes(f.src) && won) this.flag({ nimbuluga: 'nimbus', jukebass: 'juke' }[f.src]); this.marks();
   }
 
