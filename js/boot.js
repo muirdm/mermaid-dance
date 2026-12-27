@@ -26,7 +26,7 @@ const FOR_YOUNG = {
 };
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
 const where = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
-const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = res; document.head.append(l); });
+const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = globalThis.__styles?.[href] ? `${href}?v=${globalThis.__styles[href]}` : href; l.onload = l.onerror = res; document.head.append(l); });
 
 async function open(place) {
   const all = young() ? FOR_YOUNG : PLACES; if (!Object.hasOwn(all, place)) place = 'play'; const p = all[place]; document.title = p.title; if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.at(place); await p.load();
@@ -40,7 +40,7 @@ if (window.history.state === null) history.replaceState({ place: where() }, '');
 // A tap on the dark part around a menu closes it, the same as Escape.
 let began = null; addEventListener('pointerdown', (e) => (began = e.target), true);
 document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
-keepWorn(); watchScrolling(); music.begin(); hold(); open(where());
+keepWorn(); watchScrolling(); music.begin(); hold(); open(where()).catch((e) => (globalThis.__heal ? globalThis.__heal(e) : console.error(e)));
 // Friends who are there right now. Only if she has any.
 setTimeout(() => { try { if (JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length || ['play', 'escape'].includes(document.body.dataset.place)) import('./online.js').then((m) => m.begin()); } catch { /* another time */ } }, 2500);
 // The voice for reading aloud gets ready while nothing else is going on, but only where something is read aloud.

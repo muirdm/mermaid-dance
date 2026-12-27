@@ -44,6 +44,7 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `js/story.js` | The whole story, as a list of beats. Edit dialogue here. |
 | `js/lessons.js` | Key order, word list, lesson builder |
 | `js/store.js` | The typing game's saved progress, in `localStorage` |
+| `tools/stamp.mjs` | Run before publishing. Gives every script and style an address that changes with it, so that a browser never mixes old and new files |
 | `js/online.js` | Friends who are there now. After one party together, two devices know each other's public keys (ECDH), and meet in a room that only the two of them can work out. No list, no server of ours |
 | `js/voices.js`, `js/english.js`, `js/debug.js`, `js/voice-kokoro.js` | The voice that reads English aloud (Supertonic 3, the same files as the Korean stories), and a hidden menu to try others: tap "Settings" on the home screen five times, or open `/#debug`. The files of the others are on the `voices` branch |
 | `js/backup.js`, `js/safe.js`, `js/words5.js` | Keeping progress safe: scrambled copies with friends, a save file, and the settings for both |
