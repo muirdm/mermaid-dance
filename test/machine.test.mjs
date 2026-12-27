@@ -12,6 +12,8 @@ for (const L of ROOMS) {
   const a = play(L, L.best), b = play(L, L.best); say(a.won && a.home === waits(L), `${L.id}: everybody can get out (${a.home} of ${waits(L)})`); say(a.n === b.n && a.home === b.home, `${L.id}: twice the same`); say(!play(L, [], 45).won, `${L.id}: not by itself`);
   L.best.forEach((_, i) => say(!play(L, L.best.filter((__, j) => j !== i), 45).won, `${L.id}: needs every part of its answer (${L.best[i][0]})`));
 }
+// The little one's rooms: one part each, and it works in the place that glows.
+{ const { LITTLE } = await import('../machine/little.js'); for (const L of LITTLE) { const kit = Object.values(L.tray); say(kit.length === 1 && kit[0] === 1 && L.best.length === 1, `${L.id}: one part`); say(NOTE[L.best[0][0]] && L.goal && L.title, `${L.id}: has words`); say(fits(L, [], ...L.best[0].slice(0, 3)), `${L.id}: it fits`); const m = play(L, L.best); say(m.won && m.home === waits(L), `${L.id}: everybody gets out (${m.home})`); say(!play(L, [], 45).won, `${L.id}: not by itself`); } }
 // how high is too high
 const flat = (row) => ({ need: 1, map: Array.from({ length: 12 }, (_, y) => (y === 11 ? '#'.repeat(20) : y === row ? '######..............' : '.'.repeat(20))), things: [['hatch', 0, row - 2, 0, { n: 1 }], ['door', 17, 9]], stuff: [] });
 say(play(flat(7), []).home === 1, 'four squares down is fine'); say(play(flat(6), []).lost === 1, 'five is too many'); say(play(flat(3), [['glider', 4, 2]]).home === 1, 'not with a gliding shell');

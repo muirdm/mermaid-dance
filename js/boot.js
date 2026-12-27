@@ -26,7 +26,7 @@ const FOR_YOUNG = {
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css', 'young/young.css'], quest: true, load: () => import('../young/story.js'), title: 'Mermaid Dance: silly stories' },
   mystery: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/cases.js'), title: 'Mermaid Dance: mysteries' },
   code: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/robot.js'), title: 'Mermaid Dance: robots' },
-  play: PLACES.play, escape: PLACES.escape, reef: PLACES.reef, // only when somebody bigger takes her along
+  play: PLACES.play, escape: PLACES.escape, reef: PLACES.reef, machine: PLACES.machine, // only when somebody bigger takes her along
 };
 const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } };
 const where = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };

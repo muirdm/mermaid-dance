@@ -1,6 +1,8 @@
 // The Machine Below: put the old parts back, press go, and get the crabs out.
 import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
-import { ROOMS, NOTE, HALLS } from './levels.js';
+import { ROOMS as BIG, NOTE, HALLS as BIGHALLS } from './levels.js';
+import { LITTLE } from './little.js';
+import { young, tell } from '../js/young.js';
 import { U, part, icon, crab, STUFFS, cave, sandy, lift, steel, spout } from './art.js';
 import { film, CARVED } from './story.js';
 import { $, h, btn, panel, first, sounds, maker, playBtn, corners, chaptersBtn } from '../js/ui.js';
@@ -13,7 +15,9 @@ import { face } from '../js/party.js';
 import { workshop, WRENCH } from './editor.js';
 import * as made from './made.js';
 
-const KEY = 'mermaid-machine/v1', fresh = () => ({ v: 1, best: {}, at: 0, films: [], tries: {}, unlockAll: false }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); }
+// The little one has rooms of her own.
+const small1 = young(), ROOMS = small1 ? LITTLE : BIG, HALLS = small1 ? [['', LITTLE.length]] : BIGHALLS;
+const KEY = small1 ? 'mermaid-young-machine/v1' : 'mermaid-machine/v1', fresh = () => ({ v: 1, best: {}, at: 0, films: [], tries: {}, unlockAll: false }); let prog; try { prog = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { prog = fresh(); }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* she can still play */ } };
 const NS = 'http://www.w3.org/2000/svg', el = (tag, at = {}, html = '') => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (html) e.innerHTML = html; return e; };
 const ov = $('#overlay'), board = $('#mk-board'), tray = $('#mk-tray'), top = $('#mk-top'), game = $('#game');
@@ -22,7 +26,7 @@ const total = () => ROOMS.reduce((n, r) => n + (prog.best[r.id] || 0), 0), waiti
 let room = null, at = 0, placed = [], m = null, running = false, fast = false, picked = null, drag = null, onEsc = null, left = 0, last = 0, view = null, won = null, idle = 0, been = new Set(), falls = 0, hintAt = 0, taught = '', own = null;
 
 // What she has earned here goes into the same wardrobe as everything else. The adventure keeps the list.
-function count1(k, n) { let a; try { a = JSON.parse(localStorage.getItem('mermaid-action/v1')) || {}; } catch { a = {}; } a.own ||= []; (a.feats ||= {})[k] = Math.max(a.feats[k] || 0, n); for (const id in THINGS) { const f = THINGS[id].feat; if (f?.[0] !== k || n < f[1] || a.own.includes(id)) continue; a.own.push(id); setTimeout(() => { audio.fanfare(); toast(`${THINGS[id].name}! It is in your wardrobe.`, 5000); }, 900); } try { localStorage.setItem('mermaid-action/v1', JSON.stringify(a)); } catch { /* next time */ } }
+function count1(k, n) { if (small1) return; let a; try { a = JSON.parse(localStorage.getItem('mermaid-action/v1')) || {}; } catch { a = {}; } a.own ||= []; (a.feats ||= {})[k] = Math.max(a.feats[k] || 0, n); for (const id in THINGS) { const f = THINGS[id].feat; if (f?.[0] !== k || n < f[1] || a.own.includes(id)) continue; a.own.push(id); setTimeout(() => { audio.fanfare(); toast(`${THINGS[id].name}! It is in your wardrobe.`, 5000); }, 900); } try { localStorage.setItem('mermaid-action/v1', JSON.stringify(a)); } catch { /* next time */ } }
 
 /* ---------- cards ---------- */
 function show(node, { cls = '', esc = null } = {}) { ov.className = cls; ov.replaceChildren(...[].concat(node).filter(Boolean)); ov.hidden = false; onEsc = esc; ov.scrollTop = 0; (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true }); }
@@ -31,17 +35,17 @@ function toast(t, ms = 3600) { const x = $('#toast'); x.textContent = t; x.hidde
 const CR = () => `<svg viewBox="-26 -32 62 54" aria-hidden="true">${crab(0)}</svg>`, count = (n, of) => h('span', { class: 'mk-n', html: `${CR()}<b>${n}${of ? `<i>/${of}</i>` : ''}</b>` });
 function title() {
   halt(); own = null; shop.leave(); game.classList.add('fullstage'); room = null; view = null; board.replaceChildren(); board.append(scene()); const on = Object.keys(prog.best).length > 0;
-  show([h('h1', { class: 'wordmark quest' }, h('span', {}, 'The Machine'), h('span', {}, 'Below')), h('p', { class: 'sub' }, on ? count(total(), ALL) : 'A whole town is trapped down here.'), h('div', { class: 'row starts' }, playBtn(() => (save.look && save.name ? begin() : make())), on || prog.unlockAll ? chaptersBtn(rooms) : null, on || prog.unlockAll || made.got().length ? h('button', { type: 'button', class: 'go soft pict', html: `${WRENCH}<span>Workshop</span>`, onclick: () => { audio.wake(); shop.shelf(); } }) : null), ...corners(home, () => settings(title), on || (save.look && save.name) ? () => make(title) : null)], { cls: 'title light', esc: home });
+  show([h('h1', { class: 'wordmark quest' }, h('span', {}, small1 ? 'Machines' : 'The Machine'), small1 ? null : h('span', {}, 'Below')), h('p', { class: 'sub' }, on ? count(total(), ALL) : small1 ? '' : 'A whole town is trapped down here.'), h('div', { class: 'row starts' }, playBtn(() => (save.look && save.name ? begin() : make())), on || prog.unlockAll ? chaptersBtn(rooms) : null, !small1 && (on || prog.unlockAll || made.got().length) ? h('button', { type: 'button', class: 'go soft pict', html: `${WRENCH}<span>Workshop</span>`, onclick: () => { audio.wake(); shop.shelf(); } }) : null), ...corners(home, () => settings(title), on || (save.look && save.name) ? () => make(title) : null)], { cls: 'title light', esc: home });
 }
 const make = (back) => show(maker({ heading: back ? 'Change my mermaid' : 'Who is going down there?', needName: true, start: !back, done: back || begin, back: back || title }), { esc: back || title });
 const begin = () => reel('quake', () => enter(Math.max(0, ROOMS.findIndex((r, i) => open(i) && !prog.best[r.id]))));
-function reel(id, then) { if (!id || prog.films.includes(id)) return then(); halt(); onEsc = null; film(ov, [id], () => { prog.films.push(id); keep(); hide(); then(); }); }
+function reel(id, then) { if (small1 || !id || prog.films.includes(id)) return then(); halt(); onEsc = null; film(ov, [id], () => { prog.films.push(id); keep(); hide(); then(); }); }
 // The machine itself: five great wheels. The rooms of a wheel hang under it, and it turns once they are done.
 const hallOf = HALLS.map(([name, n], i) => { const from = HALLS.slice(0, i).reduce((k, [, q]) => k + q, 0); return { name, from, to: from + n }; }), turns = (h1) => ROOMS.slice(h1.from, h1.to).every((r) => prog.best[r.id]);
 const great = (on, n = 14) => `<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="mk-great${on ? ' on' : ''}">${Array.from({ length: n }, (_, i) => `<rect x="-6" y="-57" width="12" height="20" rx="3" transform="rotate(${(i * 360) / n})"/>`).join('')}<circle r="44"/><circle r="29" class="in"/><path d="M0 -36 V36 M-36 0 H36" class="sp"/><circle r="10"/></g></svg>`;
 function rooms() {
   halt(); const card = (r, i) => { const n = prog.best[r.id] || 0, of = waiting(r), b = h('button', { type: 'button', class: 'mk-room' + (n >= of ? ' full' : ''), onclick: () => { audio.wake(); enter(i); } }, h('i', {}, String(i + 1)), h('b', {}, open(i) ? r.title : ''), n ? count(n, of) : h('span', { class: 'mk-n' })); b.disabled = !open(i); return b; }, now1 = hallOf.findIndex((q) => !turns(q));
-  show([panel('wide', h('h1', {}, 'Chapters'), h('div', { class: 'mk-wheels', 'aria-label': `${hallOf.filter(turns).length} of ${hallOf.length} wheels are turning`, html: hallOf.map((q) => great(turns(q))).join('') }), hallOf.map((q, i) => h('section', { class: 'mk-hall' + (open(q.from) ? '' : ' shut') }, h('h2', {}, q.name), h('div', { class: 'mk-rooms' }, ROOMS.slice(q.from, q.to).map((r, k) => card(r, q.from + k))))), h('div', { class: 'row' }, btn('Back', room ? back : title, 'linkish'))), ...corners(home, () => settings(rooms))], { esc: room ? back : title });
+  show([panel('wide', h('h1', {}, 'Chapters'), small1 ? null : h('div', { class: 'mk-wheels', 'aria-label': `${hallOf.filter(turns).length} of ${hallOf.length} wheels are turning`, html: hallOf.map((q) => great(turns(q))).join('') }), hallOf.map((q, i) => h('section', { class: 'mk-hall' + (open(q.from) ? '' : ' shut') }, h('h2', {}, q.name), h('div', { class: 'mk-rooms' }, ROOMS.slice(q.from, q.to).map((r, k) => card(r, q.from + k))))), h('div', { class: 'row' }, btn('Back', room ? back : title, 'linkish'))), ...corners(home, () => settings(rooms))], { esc: room ? back : title });
   if (now1 > 0) ov.querySelectorAll('.mk-hall')[now1]?.scrollIntoView({ block: 'center' });
 }
 const back = () => hide();
@@ -120,8 +124,10 @@ function enter(i) { at = i; prog.at = i; keep(); own = null; shop.leave(); load(
 // how: what happens with a room that is not one of ours. test: she is trying out her own. after(n, parts): somebody got through. back: where to go from here.
 function enterOwn(r, how) { own = how; at = -1; taught = r.id; load(r); }
 function load(r) {
-  halt(); hide(); game.classList.remove('fullstage'); room = r; placed = []; picked = null; won = null; falls = 0; hintAt = 0; fast = false; view = null; view = new View(); reset(); head(); trays(); teach();
+  halt(); hide(); game.classList.remove('fullstage'); room = r; placed = []; picked = null; won = null; falls = 0; hintAt = 0; fast = false; view = null; view = new View(); reset(); head(); trays(); teach(); if (small1) tell(room.goal);
 }
+// After a try that did not work, the place where the part belongs starts to glow.
+function glow() { view?.svg.querySelector('.mk-place')?.remove(); if (!small1 || !falls || running || placed.length) return; const [t, x, y, turn1 = 0] = room.best[0], [a, b] = PARTS[t].size; view.svg.append(el('g', { class: 'mk-place', transform: `translate(${x * U} ${y * U})` }, `<g opacity=".35">${part(t, turn1, true)}</g><rect x="-5" y="-5" width="${a * U + 10}" height="${b * U + 10}" rx="12"/>`)); }
 const reset = () => { m = new Machine(room, placed); left = 0; won = null; idle = 0; for (const n of view.fx.children) n.remove(); view.nodes.forEach((n) => n.remove()); view.nodes.clear(); view.s = null; view.draw(0); };
 function head() {
   const n = m.home, of = waiting(room); top.replaceChildren(h('div', { class: 'mk-t' }, h('b', {}, own ? room.title || 'A new room' : `${at + 1}. ${room.title}`), h('p', {}, own ? (own.test ? 'Can you get them out?' : room.by ? `Built by ${room.by}` : '') : room.goal)), h('div', { class: 'mk-c' + (n >= room.need ? ' ok' : ''), 'aria-label': `${n} of ${of} crabs are out. ${room.need} are enough.` }, count(n, of), h('i', { style: `--k:${n / of};--need:${room.need / of}` })));
@@ -129,6 +135,7 @@ function head() {
 const spare = (t) => (room.tray[t] || 0) - placed.filter((o) => o.t === t).length, tries = () => prog.tries[room.id] || 0;
 // The parts that are left, and the big button.
 function trays() {
+  glow();
   const locked = room.live ? !running : running, can = room.live && running, soon = room.live && !running;
   const slots = Object.keys(room.tray).map((t) => { const n = spare(t), b = h('button', { type: 'button', class: 'mk-slot' + (picked === t ? ' on' : '') + (room.new === t && !placed.length && !tries() ? ' fresh' : ''), 'aria-label': `${NOTE[t]} ${n} left.`, html: `${icon(t, PARTS[t].size)}<b>${n}</b>` }); b.dataset.t = t; b.disabled = n < 1 || (locked && !soon); b.onpointerdown = (e) => { if (soon) { say(RUSH, true); return; } if (!b.disabled) lift1(e, t); }; b.onclick = (e) => { if (e.detail === 0 && !b.disabled) soon ? say(RUSH, true) : pick(t); }; return b; });
   const go = h('button', { type: 'button', class: 'mk-go' + (running && won ? ' fresh' : running ? ' stop' : room.live ? ' fresh' : ''), 'aria-label': running && won ? 'That will do' : running ? 'Stop, and put everything back' : 'Go', html: running && won ? OK1 : running ? SQ : TRI, onclick: () => { audio.wake(); running ? stop() : run(); } });
@@ -139,7 +146,7 @@ function trays() {
 const RUSH = 'Everything is coming down, so there is no time to plan. Press go first, then put the parts in while they walk.';
 function hint() { const t = room.hints[Math.min(hintAt, room.hints.length - 1)]; hintAt++; say(t, true); }
 // One line at the bottom of the picture: what a part is, or a hint.
-function say(t, idea) { let x = board.querySelector('.mk-say'); if (!t) return x?.remove(); if (!x) board.append((x = h('p', { class: 'mk-say', 'aria-live': 'polite', onclick: () => x.remove() }))); x.className = 'mk-say' + (idea ? ' idea' : ''); x.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => x.remove(), idea ? 12000 : 5000); }
+function say(t, idea) { if (small1 && t) tell(t); let x = board.querySelector('.mk-say'); if (!t) return x?.remove(); if (!x) board.append((x = h('p', { class: 'mk-say', 'aria-live': 'polite', onclick: () => x.remove() }))); x.className = 'mk-say' + (idea ? ' idea' : ''); x.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => x.remove(), idea ? 12000 : 5000); }
 // In the first room, a hand shows how it goes: carry a part in, tap it, press the button. In the others a new part says its name once.
 function teach() {
   game.querySelector('.mk-hand')?.remove(); if (own || Object.keys(prog.best).length || at || running) { if (!own && room.new && !running && taught !== room.id) { taught = room.id; say(room.live ? RUSH : NOTE[room.new], room.live); } return; }
@@ -151,10 +158,12 @@ function teach() {
 /* ---------- moving parts about ---------- */
 const given = (t) => room.with?.[t] || {};
 function ghost(t, turn, x, y, ok) { view.ghost.innerHTML = t ? `<g transform="translate(${x * U} ${y * U})" class="gh ${ok ? '' : 'no'}">${part(t, turn, true)}${(() => { const [a, b] = PARTS[t].size; return `<rect x="-3" y="-3" width="${a * U + 6}" height="${b * U + 6}" rx="9" class="gb"/>`; })()}</g>` : ''; view.svg.classList.toggle('grid', !!t); }
-const snap = (t, [x, y]) => { const [a, b] = PARTS[t].size; return [Math.max(0, Math.min(W - a, Math.round(x - a / 2))), Math.max(0, Math.min(H - b, Math.round(y - b / 2)))]; };
+// For the little one a part already faces the right way (but for the rooms about turning it), and small fingers may miss by a little.
+const start0 = () => (small1 && !room.turn ? room.best[0][3] || 0 : 0);
+const snap = (t, [x, y]) => { const [a, b] = PARTS[t].size; if (small1) { const [, bx, by] = room.best[0]; if (Math.hypot(x - a / 2 - bx, y - b / 2 - by) < 1.6) return [bx, by]; } return [Math.max(0, Math.min(W - a, Math.round(x - a / 2))), Math.max(0, Math.min(H - b, Math.round(y - b / 2)))]; };
 const inside = ([x, y]) => x > -0.4 && y > -0.4 && x < W + 0.4 && y < H + 0.4;
 function lift1(e, t, o = null) {
-  if (drag) return; e.preventDefault(); audio.wake(); drag = { t, o, turn: o ? o.turn : 0, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, touch: e.pointerType !== 'mouse', dx: 0, dy: 0 }; if (o) { const c = view.cell(e), [a, b] = PARTS[t].size; drag.dx = o.x + a / 2 - c[0]; drag.dy = o.y + b / 2 - c[1]; }
+  if (drag) return; e.preventDefault(); audio.wake(); drag = { t, o, turn: o ? o.turn : start0(), x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, touch: e.pointerType !== 'mouse', dx: 0, dy: 0 }; if (o) { const c = view.cell(e), [a, b] = PARTS[t].size; drag.dx = o.x + a / 2 - c[0]; drag.dy = o.y + b / 2 - c[1]; }
   addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', cancel);
 }
 // On a touch screen the part floats a little above the finger, so that she can see it.
@@ -178,13 +187,13 @@ board.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('.mk-tool')) say('');
   if (shop.on) return shop.down(e);
   if (!room || !view || e.target.closest('.mk-say')) return; const c = view.cell(e), [x, y] = c; if (!running) { const near = (o) => { const [a, b] = PARTS[o.t].size; return x > o.x - 0.15 && x < o.x + a + 0.15 && y > o.y - 0.25 && y < o.y + b + (o.t === 'girder' && o.turn ? 0.35 : 0.2); }, o = placed.findLast(near); if (o) return lift1(e, o.t, o); }
-  if (picked && (!running || room.live) && spare(picked) > 0) { const [a, b] = snap(picked, c), t = picked; if (fits(room, placed, t, a, b)) { picked = null; put(t, a, b, 0); view.svg.classList.remove('grid'); redraw(); } else play({ e: 'empty' }); }
+  if (picked && (!running || room.live) && spare(picked) > 0) { const [a, b] = snap(picked, c), t = picked; if (fits(room, placed, t, a, b)) { picked = null; put(t, a, b, start0()); view.svg.classList.remove('grid'); redraw(); } else play({ e: 'empty' }); }
 });
 
 /* ---------- running ---------- */
 function run() { if (running) return; picked = null; say(''); view.svg.classList.remove('grid'); if (room.live) placed = []; reset(); running = true; if (!own) { prog.tries[room.id] = tries() + 1; keep(); } play({ e: 'lever', high: true }); game.classList.add('running'); trays(); teach(); }
 function halt() { running = false; game.classList.remove('running'); game.querySelector('.mk-hand')?.remove(); }
-function stop() { const was = won; halt(); if (!was) falls++; if (room.live) placed = []; reset(); head(); trays(); if (was) finish(was); }
+function stop() { const was = won; halt(); if (!was) { falls++; if (small1) tell('Not yet! Try it in another place.'); } if (room.live) placed = []; reset(); head(); trays(); if (was) finish(was); }
 const SND = { hello: () => play({ e: 'pop' }), boing: () => play({ e: 'sponge' }), knock: (e) => play({ e: e.v > 5 ? 'thud' : 'land' }), clack: () => play({ e: 'clink' }), fling: () => play({ e: 'dash' }), power: () => play({ e: 'hum' }), press: () => play({ e: 'lever' }), snap: () => play({ e: 'shut' }), ptoo: () => play({ e: 'puff' }), gulp: () => play({ e: 'gulp' }), squeak: () => play({ e: 'creak' }), shell: () => play({ e: 'got', t: 'pearl' }), dig: () => play({ e: 'smash' }), tap: () => play({ e: 'knock' }), blub: () => play({ e: 'blow' }), pop: () => play({ e: 'pop' }), hop: () => play({ e: 'float' }), plop: () => play({ e: 'land' }), lost: () => play({ e: 'ouch' }), home: () => play({ e: 'got', t: 'heart' }), kick: () => play({ e: 'land' }) };
 function hear(e) {
   SND[e.e]?.(e); switch (e.e) {
@@ -204,15 +213,15 @@ function frame(now) {
 }
 function finish(n) {
   if (own) return finishOwn(n);
-  const of = waiting(room), was = prog.best[room.id] || 0; prog.best[room.id] = Math.max(was, n); keep(); count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length); if (room.live && n >= of) count1('notime', 1); game.classList.remove('stuck', 'enough'); const next = at + 1 < ROOMS.length, go = () => reel(CARVED[at + 1], () => (next ? enter(at + 1) : ending()));
-  show(panel('small mk-done', h('h1', {}, n >= of ? 'Everybody is out!' : `${n} are out!`), h('div', { class: 'mk-gang', html: Array.from({ length: of }, (_, i) => `<svg viewBox="-26 -32 62 54" class="${i < n ? '' : 'no'}">${crab(i)}</svg>`).join('') }), h('div', { class: 'mk-sum' }, count(total(), ALL)), h('div', { class: 'row mid' }, first(btn('Next', go)), btn(n >= of ? 'Again' : 'Try for all of them', () => { hide(); redraw(); }, 'go soft'))), { esc: go });
+  const of = waiting(room), was = prog.best[room.id] || 0; prog.best[room.id] = Math.max(was, n); keep(); count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length); if (room.live && n >= of) count1('notime', 1); game.classList.remove('stuck', 'enough'); if (small1) tell(n >= of ? 'Everybody is out! Hooray!' : 'You did it!'); const next = at + 1 < ROOMS.length, go = () => reel(CARVED[at + 1], () => (next ? enter(at + 1) : ending()));
+  show(panel('small mk-done', h('h1', {}, n >= of ? 'Everybody is out!' : `${n} are out!`), h('div', { class: 'mk-gang', html: Array.from({ length: of }, (_, i) => `<svg viewBox="-26 -32 62 54" class="${i < n ? '' : 'no'}">${crab(i)}</svg>`).join('') }), small1 ? null : h('div', { class: 'mk-sum' }, count(total(), ALL)), h('div', { class: 'row mid' }, first(btn('Next', go)), btn(n >= of ? 'Again' : 'Try for all of them', () => { hide(); redraw(); }, 'go soft'))), { esc: go });
 }
 // A room that somebody built herself.
 function finishOwn(n) {
   game.classList.remove('stuck', 'enough'); const of = waiting(room), h1 = own, then = h1.after?.(n, placed.map((o) => [o.t, o.x, o.y, o.turn])); if (h1.test && then) return then(); audio.fanfare();
   show(panel('small mk-done', h('h1', {}, n >= of ? 'Everybody is out!' : `${n} are out!`), h('div', { class: 'mk-gang', html: Array.from({ length: of }, (_, i) => `<svg viewBox="-26 -32 62 54" class="${i < n ? '' : 'no'}">${crab(i)}</svg>`).join('') }), room.by && !made.mine().includes(room) ? h('p', {}, `${room.by} built this one. Nice work, both of you!`) : null, h('div', { class: 'row mid' }, first(btn('Done', h1.back)), btn('Again', () => { hide(); redraw(); }, 'go soft'))), { esc: h1.back });
 }
-function ending() { audio.fanfare(); count1('awake', 1); show([panel('small', h('h1', {}, 'The machine is awake'), h('div', { class: 'mk-wheels', html: hallOf.map(() => great(true)).join('') }), h('p', {}, total() >= ALL ? 'Everybody is out, and the ground can shake as much as it likes.' : `${total()} of ${ALL} crabs are out. The others are in no hurry anymore, but they would like to go home, too.`), h('div', { class: 'row mid' }, first(btn('Home', home)), btn('Chapters', rooms, 'go soft')))], { esc: title }); }
+function ending() { audio.fanfare(); if (small1) { tell('You helped all of them!'); return title(); } count1('awake', 1); show([panel('small', h('h1', {}, 'The machine is awake'), h('div', { class: 'mk-wheels', html: hallOf.map(() => great(true)).join('') }), h('p', {}, total() >= ALL ? 'Everybody is out, and the ground can shake as much as it likes.' : `${total()} of ${ALL} crabs are out. The others are in no hurry anymore, but they would like to go home, too.`), h('div', { class: 'row mid' }, first(btn('Home', home)), btn('Chapters', rooms, 'go soft')))], { esc: title }); }
 
 addEventListener('keydown', (e) => { if (ov.classList.contains('film') && !ov.hidden) return; if (e.code === 'Escape') { if (!ov.hidden) onEsc?.(); else pause(); return; } if (!ov.hidden || !room || e.repeat || shop.on) return; if (e.code === 'Space' && !e.target.closest?.('.mk-slot, .mk-s')) { e.preventDefault(); running ? stop() : run(); } if (e.code === 'KeyF') fast = !fast; });
 $('#menuBtn').onclick = pause; addEventListener('resize', () => { if (!room) return; view?.paint(); if (!running && !shop.on) teach(); });

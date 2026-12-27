@@ -5,7 +5,7 @@ import * as voices from './voices.js';
 export const young = () => !!save.settings.young;
 export const setYoung = (on) => { save.settings.young = !!on; persist(); };
 // Which games there are for her, and what they are called out loud. The others are not on the shelf at all.
-export const GAMES = { typing: 'Letters', math: 'Counting', story: 'Silly stories', mystery: 'Mysteries', code: 'Robots', reef: 'Reef Games' };
+export const GAMES = { typing: 'Letters', math: 'Counting', story: 'Silly stories', mystery: 'Mysteries', code: 'Robots', reef: 'Reef Games', machine: 'Machines' };
 export const has = (id) => id === 'plug' || Object.hasOwn(GAMES, id);
 
 /* ---------- the voice ---------- */
