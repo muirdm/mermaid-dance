@@ -1,6 +1,7 @@
 // Small building blocks shared by the crossroads and the adventure games.
 import { save, persist } from './store.js';
-import { Merfolk, headView, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, PATTERNS, FINS, finPic, EYES, DEFAULT_LOOK } from './rig.js';
+import { Merfolk, headView, playerLook, SKINS, HAIRS, TAILS, HAIRSTYLES, PATTERNS, FINS, finPic, EYES, DEFAULT_LOOK, mixed } from './rig.js';
+import { mixer } from './mixer.js';
 import { THINGS, SLOTS, found, thingSVG, progress } from './wardrobe.js';
 import * as audio from './audio.js';
 import { fill } from './full.js';
@@ -48,8 +49,13 @@ export function keepWorn() {
 export function maker({ heading, hat, princess = false, needName, done, back, change, extra, start }) {
   const look = { ...DEFAULT_LOOK, ...save.look }, dress = () => { const L = playerLook(look, princess); return hat ? { ...L, crown: hat } : L; }, d = new Merfolk(dress(), { mood: 'happy' }); d.setMode('dance');
   const upd = () => { d.setLook(dress()); save.look = { ...look }; persist(); change?.(); };
-  const pick = (key, make, cls = 'row') => { const bs = make((i) => () => { look[key] = i; m(); upd(); }), m = () => bs.forEach((b, i) => b.classList.contains('notyet') || b.setAttribute('aria-pressed', String((look[key] || 0) === i))); m(); return h('div', { class: cls }, ...bs); };
-  const sw = (key, cols, n) => pick(key, (on) => cols.map((c, i) => h('button', { class: 'sw', type: 'button', style: `--c:${Array.isArray(c) ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c}`, 'aria-label': `${n} ${i + 1}`, onclick: on(i) })));
+  // The last one of the colors is her own to mix. It starts from whatever she has on, and look.mine remembers it.
+  let mixing = null; const sw = (key, cols, n) => {
+    const two = key === 'tail', now = () => (mixed(key, look[key]) ? look[key] : cols[look[key] || 0] || cols[0]), ways = (c) => (two ? `linear-gradient(135deg, ${c[0]} 55%, ${c[1]} 55%)` : c), set = (v) => { look[key] = v; if (mixed(key, v)) look.mine = { ...look.mine, [key]: v }; }, own = mixed(key, look.mine?.[key]) ? look.mine[key] : null, on = mixed(key, look[key]), open = on && mixing === key;
+    const bs = cols.map((c, i) => h('button', { class: 'sw', type: 'button', style: `--c:${ways(c)}`, 'aria-label': `${n} ${i + 1}`, 'aria-pressed': String(!on && (look[key] || 0) === i), onclick: () => { set(i); mixing = null; upd(); again(); } }));
+    const mine = h('button', { class: `sw swmix${own ? '' : ' none'}`, type: 'button', style: own ? `--c:${ways(own)}` : '', title: 'Mix a color', 'aria-label': 'Mix my own color', 'aria-pressed': String(on), onclick: () => { if (open) mixing = null; else { if (!on) set(own || now()); mixing = key; } upd(); again(); if (mixing) body.querySelector('.mixer')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+    const c = now(); return h('div', {}, h('div', { class: 'row' }, ...bs, mine), open ? mixer(two ? [['Tail', c[0]], ['Fins', c[1]]] : [['', c]], (i, v) => { set(two ? (i ? [look[key][0], v] : [v, look[key][1]]) : v); d.setLook(dress()); mine.style.setProperty('--c', ways(look[key])); }, () => { upd(); if (body.querySelector('.pics')) fresh(); }) : null);
+  };
   // A piece of her own self, in her own colors, for the pictures.
   const bit = (o, box) => { const f = new Merfolk({ skin: '#fff' }); f.phase = 0; f.svg.setAttribute('viewBox', box); f.svg.removeAttribute('class'); f.setLook({ ...playerLook({ ...look, hat: null, back: null, ears: null, waist: null, hands: null, ...o }), necklace: false }); f.update(0); return f.svg; };
   const NAMES = { waves: 'Long waves', ponytail: 'Ponytail', bob: 'Short bob', scales: 'Scales', plain: 'Plain', classic: 'Classic', round: 'Round' }, say = h('p', { class: 'tells', 'aria-live': 'polite' }), tell = (t) => (say.textContent = t);
@@ -62,7 +68,9 @@ export function maker({ heading, hat, princess = false, needName, done, back, ch
     ['Hair', () => [h('h2', {}, 'Style'), grid('style', HAIRSTYLES, '-104 -386 208 208', true), h('h2', {}, 'Color'), sw('hair', HAIRS, 'Hair color')]],
     ['Face', () => [h('h2', {}, 'Skin'), sw('skin', SKINS, 'Skin'), h('h2', {}, 'Eyes'), sw('eyes', EYES, 'Eye color'), h('h2', {}, 'And'), h('div', { class: 'row' }, flip('Freckles', 'freckles'), flip('Long lashes', 'lashes'), flip('Glasses', 'glasses'))]],
     ['Accessories', worn]];
-  let at = 0; const again = () => turn(at, true), body = h('div', { class: 'looks' }), tabs = pages.map(([n, make], i) => h('button', { class: 'tab', type: 'button', onclick: () => turn(i) }, n)), turn = (i, keep) => { at = i; const y = body.scrollTop; body.replaceChildren(...pages[i][1]()); body.scrollTop = keep ? y : 0; if (!keep) tell(''); tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); }; turn(0);
+  // New colors in the little pictures, without taking the mixer away from under her finger.
+  const fresh = () => { const n = h('div', {}, ...pages[at][1]()).querySelectorAll('.pics'); body.querySelectorAll('.pics').forEach((e, i) => n[i] && e.replaceWith(n[i])); };
+  let at = 0; const again = () => turn(at, true), body = h('div', { class: 'looks' }), tabs = pages.map(([n, make], i) => h('button', { class: 'tab', type: 'button', onclick: () => turn(i) }, n)), turn = (i, keep) => { at = i; const y = body.scrollTop; body.replaceChildren(...pages[i][1]()); body.scrollTop = keep ? y : 0; if (!keep) { tell(''); mixing = null; } tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); }; turn(0);
   const nm = h('input', { class: 'namebox', type: 'text', maxlength: '14', value: save.name || '', placeholder: 'Your name', 'aria-label': 'Your name', autocomplete: 'off' });
   const fin = () => { if (needName) { const v = nm.value.replace(/[^a-zA-Z '\-]/g, '').trim(); if (!v) { nm.focus(); nm.placeholder = 'Type your name'; return; } save.name = v; } upd(); done(); }; nm.onkeydown = (e) => { if (e.key === 'Enter') fin(); };
   const node = panel(extra ? 'change more' : 'change', h('div', { class: 'who' }, h('h1', {}, heading), needName ? nm : null), h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('div', { class: 'tabs' }, ...tabs), body, say)), extra || null, h('div', { class: 'row', style: 'margin-top:20px' }, start || (needName && !save.name) ? playBtn(fin) : first(btn('Done', fin)), btn('Back', back, 'linkish')));

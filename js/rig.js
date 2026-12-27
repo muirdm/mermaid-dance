@@ -18,14 +18,17 @@ export const FINS = ['classic', 'pointy', 'round', 'flame', 'butterfly', 'veil',
 export const EYES = ['#2a1838', '#3f7fd6', '#3f9e5a', '#9a5a26', '#8a5bd6', '#d1497f'];
 export const DEFAULT_LOOK = { skin: 2, hair: 0, tail: 0, style: 0 };
 
+// Colors that she has mixed herself: '#rrggbb', and two of them for the tail.
+const HEX = /^#[0-9a-f]{6}$/i, isHex = (c) => typeof c === 'string' && HEX.test(c); export const mixed = (k, v) => (k === 'tail' ? Array.isArray(v) && v.length === 2 && v.every(isHex) : ['hair', 'skin', 'eyes'].includes(k) && isHex(v));
+const color = (k, v, a) => (mixed(k, v) ? v : a[v] || a[0]);
 // A look that came from another computer: only what this game knows, and nothing else.
-export const cleanLook = (l) => { const o = {}; for (const [k, a] of [['skin', SKINS], ['hair', HAIRS], ['tail', TAILS], ['style', HAIRSTYLES], ['pattern', PATTERNS], ['fin', FINS], ['eyes', EYES]]) if (Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < a.length) o[k] = l[k]; for (const k of ['lashes', 'freckles', 'glasses']) if (l?.[k] === true) o[k] = true; for (const k of ['hat', 'ears', 'back', 'waist', 'hands']) if (typeof l?.[k] === 'string' && slotOf(l[k])) o[k] = l[k]; return { ...DEFAULT_LOOK, ...o }; };
+export const cleanLook = (l) => { const o = {}; for (const [k, a] of [['skin', SKINS], ['hair', HAIRS], ['tail', TAILS], ['style', HAIRSTYLES], ['pattern', PATTERNS], ['fin', FINS], ['eyes', EYES]]) if ((Number.isInteger(l?.[k]) && l[k] >= 0 && l[k] < a.length) || mixed(k, l?.[k])) o[k] = l[k]; for (const k of ['lashes', 'freckles', 'glasses']) if (l?.[k] === true) o[k] = true; for (const k of ['hat', 'ears', 'back', 'waist', 'hands']) if (typeof l?.[k] === 'string' && slotOf(l[k])) o[k] = l[k]; return { ...DEFAULT_LOOK, ...o }; };
 export function playerLook(look, princess) {
   const l = { ...DEFAULT_LOOK, ...look };
   return {
-    skin: SKINS[l.skin], hair: HAIRS[l.hair], tail: TAILS[l.tail][0], trim: TAILS[l.tail][1],
+    skin: color('skin', l.skin, SKINS), hair: color('hair', l.hair, HAIRS), tail: color('tail', l.tail, TAILS)[0], trim: color('tail', l.tail, TAILS)[1],
     style: HAIRSTYLES[l.style], crown: princess ? 'princess' : null, necklace: true,
-    pattern: PATTERNS[l.pattern] || 'scales', fin: FINS[l.fin] || 'classic', eye: EYES[l.eyes] || EYES[0], lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
+    pattern: PATTERNS[l.pattern] || 'scales', fin: FINS[l.fin] || 'classic', eye: color('eyes', l.eyes, EYES), lashes: !!l.lashes, freckles: !!l.freckles, glasses: !!l.glasses,
     hat: l.hat || null, ears: l.ears || null, back: slotOf(l.back) === 'back' ? l.back : null, waist: l.waist || (slotOf(l.back) === 'waist' ? l.back : null), hands: l.hands || null, // tails used to go on her back
   };
 }
