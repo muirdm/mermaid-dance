@@ -1,8 +1,8 @@
 // The adventure with friends: does everybody see the same world, and can two, three or four of them win together? Everything they say to each other goes through JSON, late, as it would over the internet.
 import { World, DT, T, BLANK, FEEL, extras, ROCK } from '../action/sim.js'; import { Host, Echo, EVERY } from '../action/share.js';
-import { build } from '../action/lowtide.js'; import { build2 } from '../action/jelly.js'; import { build3 } from '../action/rush.js'; import { build4 } from '../action/unlit.js'; import { build5 } from '../action/pipes.js'; import { build6 } from '../action/othersea.js';
+import { build } from '../action/lowtide.js'; import { build2 } from '../action/jelly.js'; import { build3 } from '../action/rush.js'; import { build4 } from '../action/unlit.js'; import { build5 } from '../action/pipes.js'; import { build6 } from '../action/othersea.js'; import { build7 } from '../action/weather.js';
 let dice = 1; const chance = () => (dice = (dice * 48271) % 2147483647) / 2147483647; // the same delays every time, so that a failure means something
-let bad = 0, n = 0; const say = (ok, what) => { n++; if (!ok) { bad++; console.log('BAD ', what); } }, LEVELS = { '1-1': build(), '2-1': build2(), '3-1': build3(), '4-1': build4(), '5-1': build5(), '6-1': build6() };
+let bad = 0, n = 0; const say = (ok, what) => { n++; if (!ok) { bad++; console.log('BAD ', what); } }, LEVELS = { '1-1': build(), '2-1': build2(), '3-1': build3(), '4-1': build4(), '5-1': build5(), '6-1': build6(), '7-1': build7() };
 // lag: seconds each way. jitter: up to this much more, but never out of order.
 export class Party {
   constructor(L, { lag = 0.04, jitter = 0.03, from = null, got = {} } = {}) { this.L = L; this.t = 0; this.lag = lag; this.jitter = jitter; this.w = new World(L, { from, got }); this.host = new Host(this.w); this.echo = new Map(); this.mail = []; this.said = 0; this.most = 0; this.lastAt = {}; this.log = {}; }

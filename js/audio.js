@@ -57,7 +57,7 @@ export function speak(text, who) {
   if (voices.on()) return void voices.say(text, { speed: 1 + ((PITCH[who]?.[1] ?? 1.1) - 1.1) * 0.2 }).then((r) => r === null && my === asked && device(text, who)); device(text, who);
 }
 // How fast and how high everybody talks.
-const PITCH = { biscuit: [1.05, 1.5], triton: [0.9, 0.6], dragon: [0.85, 0.4], duncan: [0.95, 0.7], moss: [0.8, 0.9], me: [1, 1.4], norman: [0.75, 0.8], evie: [1.2, 1.6], glimmer: [1, 1.8], pinch: [1, 0.7], claude: [0.9, 0.6], gary: [0.9, 0.8], hair: [0.95, 0.7], under: [0.85, 0.4] };
+const PITCH = { biscuit: [1.05, 1.5], triton: [0.9, 0.6], dragon: [0.85, 0.4], duncan: [0.95, 0.7], moss: [0.8, 0.9], me: [1, 1.4], norman: [0.75, 0.8], evie: [1.2, 1.6], glimmer: [1, 1.8], pinch: [1, 0.7], claude: [0.9, 0.6], gary: [0.9, 0.8], hair: [0.95, 0.7], under: [0.85, 0.4], storm: [0.9, 0.6] };
 let asked = 0;
 function device(text, who) {
   if (!window.speechSynthesis) return; speechSynthesis.cancel();

@@ -1,7 +1,7 @@
 // One world on up to four screens. No drawing and no network in here, so the tests can play it too.
 // The host's computer runs the world. The others show it a moment late (an Echo), and each one runs only its own mermaid, so that she always moves the instant a key goes down.
 // What she does to the world is decided on the screen where it happened, and the host is told. If it looked like a hit, it was one.
-import { World, Player, DT, T, FEEL, bossBody } from './sim.js';
+import { World, Player, DT, T, FEEL, ZAP, bossBody } from './sim.js';
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, sign = Math.sign, hit = (a, b) => a.x - a.w / 2 < b.x + b.w / 2 && a.x + a.w / 2 > b.x - b.w / 2 && a.y - a.h < b.y && a.y > b.y - b.h, box = (o, w, h) => ({ x: o.x, y: o.y, w, h });
 export const EVERY = 0.05; // how often the host tells the others: twenty times a second
 // What the others never need to hear about a thing. Some of it they work out for themselves.
@@ -128,6 +128,7 @@ export class Echo extends World {
   dangers(p) {
     if (p.out || p.down || p.away || p.tube) return; for (const o of this.things) {
       if (o.t === 'wave') { if (hit(p.box(), box(o, 36, 38))) p.hurt(o.face); } else if (o.t === 'stamp') { if (o.st === 'down' && p.on !== o && p.y - 60 > o.y - o.h && hit(p.box(), box(o, o.w - 16, 34))) p.hurt(sign(p.x - o.x) || 1); }
+      else if (o.t === 'bolt') { if (this.strikes(o) === 2) this.burn(p, o); } else if (o.t === 'zap') { if (o.age > ZAP[0] && o.age < ZAP[1]) this.burn(p, o); }
       else if (o.t === 'veil') { const d = Math.abs(p.x - o.x), near = p.y > o.y - o.h && p.y - FEEL.h < o.y; if (p.veil === o.nid && (d > 70 || !near)) p.veil = null; if (d < 16 && near && p.veil !== o.nid) { p.veil = o.nid; this.flip(); } }
       else if (o.t === 'bus' && !this.halt.has(o.lane)) { if (p.on === o) { p.on = null; p.ground = false; } if (!p.ground && p.vy > 0 && Math.abs(p.x - o.x) < o.w / 2 + 12 && p.y > o.y - 4 && p.y < o.y + 26) { p.y = o.y - 5; p.vy = -430; p.vx = (sign(p.x - o.x) || 1) * 300; p.dbl = false; p.held = true; p.dive = false; this.say('honk', { x: o.x, y: o.y }); } }
     }
