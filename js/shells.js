@@ -15,4 +15,5 @@ export const MACHINE = `<main id="game" class="act mk"><header id="mk-top"></hea
 export const YOUNG = `<main id="game" class="yg"><div id="yg-scene" aria-hidden="true"></div><section id="yg-play" aria-label="The game"></section>${MENU}${TAIL}</main>`;
 export const REEF = `<main id="game" class="reef"><section id="rf-stage" aria-label="The games"></section>${MENU}${TAIL}</main>`;
 
+export const MERPAL = `<main id="game" class="act merpal"><section id="stage" aria-label="The game"><canvas id="world"></canvas>${MENU}</section>${TAIL}</main>`;
 export const TWO = `<main id="game" class="act two"><section id="stage" aria-label="The game"><canvas id="world"></canvas>${MENU}</section>${TAIL}</main>`;

@@ -1,6 +1,6 @@
 # mermaid.dance
 
-Ten games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
+Eleven games that share one mermaid. They all live at [mermaid.dance](https://mermaid.dance), where the front page has a door into each one.
 
 | Game | Teaches | Link straight to it |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ Ten games that share one mermaid. They all live at [mermaid.dance](https://merma
 | The Leaky Submarine | Explaining and listening, for two to four players | [mermaid.dance/escape](https://mermaid.dance/escape/) |
 | The Reef Games | Quick contests, for two to four players | the last door at home |
 | The Two of Us | Solving things together, for exactly two players | [mermaid.dance/two](https://mermaid.dance/two/) |
+| Merpal | An adventure with creatures to befriend, for one to four players | [mermaid.dance/merpal](https://mermaid.dance/merpal/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
@@ -70,6 +71,24 @@ Four worlds, 71 rooms, and two abilities on every floor. Each room is a map draw
 | `two/say.js`, `two/scene.js` | The story, and its pictures |
 | `two/draw.js`, `two/look.js`, `two/bosses.js`, `two/props.js`, `two/duel.js` | How it looks |
 | `two/main.js` | Everything around the rooms |
+
+## Merpal
+
+A region of nine places, 55 creatures, and pirates. Alone or for up to four: the world runs on the computer of whoever invited the others, and everybody keeps her own creatures.
+
+| File | What it does |
+| --- | --- |
+| `merpal/dex.js` | Every creature, type, move and combination |
+| `merpal/grow.js` | Levels, and turning into something else. Also checks creatures that arrive in a message |
+| `merpal/battle.js` | A fight, as one plain object. The same picks always give the same fight |
+| `merpal/region.js` | The maps, drawn with letters, and the pirates |
+| `merpal/world.js` | Who is where, the wild ones, the tide, the night, the story so far. No screen, so robots can play it |
+| `merpal/story.js` | What everybody says |
+| `merpal/save.js` | What one player has |
+| `merpal/pals.js`, `folk.js`, `places.js`, `view.js` | How it looks |
+| `merpal/fight.js`, `menus.js`, `main.js` | The battle screen, the book, and everything around it |
+
+`test/merpal.test.mjs` lets robots win the whole story, alone, in pairs and in fours.
 
 ## The Rainbow Pearl
 

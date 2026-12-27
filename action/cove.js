@@ -2,7 +2,7 @@
 // All of it fits on one screen. There is room for more: SPOTS is a list of floors, and it can go up as far as it likes.
 import { T } from './sim.js';
 import { Builder } from './lowtide.js';
-const L0 = ['typing', 'code', 'math', 'machine'], R0 = ['two', 'mystery', 'escape', 'story', 'reef'], FLOOR = 4;
+const L0 = ['typing', 'code', 'math', 'machine', 'merpal'], R0 = ['two', 'mystery', 'escape', 'story', 'reef'], FLOOR = 4;
 // open: which doors there are, for somebody young. The others close up.
 export function cove(tall = false, open = null) {
   // Doors side by side on every floor, the first one nearer to the gate. On a wide screen there is room for three on the ground, and for two on a ledge above. On a tall one, there are two of them on every floor.
