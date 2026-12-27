@@ -70,6 +70,8 @@ export const ahead = (list) => { if (save.settings.speak || save.settings.young)
 export const hush = () => { asked++; voices.stop(); window.speechSynthesis?.cancel(); };
 // One note, for puzzles with tunes in them.
 export const note = (m, at = 0, len = 0.4) => { busy.tune = Math.max(busy.tune, performance.now() + (at + len + 2.5) * 1000); tone(m, { at, len, vol: 0.22, type: 'triangle' }); };
+// The band of the dance-off. It is heard even when the music is off, since she has to follow it.
+const BAND = { sing: { len: 0.2, vol: 0.13, type: 'square' }, bass: { len: 0.24, vol: 0.32, type: 'triangle' }, drum: { len: 0.13, vol: 0.5, slide: -14 }, hat: { len: 0.04, vol: 0.06, type: 'square' } }; export const beat = (k, m, at) => { busy.tune = Math.max(busy.tune, performance.now() + 2500); tone(m, { ...BAND[k], at }); };
 // Ten silly noises, for two people to do for each other out loud.
 const SILLY = [
   () => { tone(45, { len: 0.2, vol: 0.34, type: 'triangle', slide: 19 }); [0.18, 0.34, 0.48, 0.6].forEach((at, i) => tone(62 - i, { at, len: 0.13, vol: 0.24 - i * 0.05, type: 'triangle', slide: i % 2 ? 5 : -7 })); },

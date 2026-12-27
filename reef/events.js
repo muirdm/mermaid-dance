@@ -9,6 +9,8 @@ import { face } from '../js/party.js';
 import { tell } from '../js/young.js';
 import * as audio from '../js/audio.js';
 import { FACTS, DRAW1, DRAW2 } from './facts.js';
+import { bump } from './bump.js';
+import { dance } from './dance.js';
 
 export const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const R = Math.random, int = (a, b, r = R) => a + Math.floor(r() * (b - a + 1)), some = (l, r = R) => l[Math.floor(r() * l.length)], mix = (l, r = R) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, sleep = (ms) => new Promise((f) => setTimeout(f, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v) => (Number.isFinite(v) ? v : 0);
@@ -19,6 +21,7 @@ const table = (c, start = '') => { const T = new Map(c.seats.map((s) => [s.seat,
 const pearls = (n) => h('span', { class: 'rf-pearls' }, [0, 1, 2].map((i) => h('i', { class: i < n ? '' : 'gone' })));
 
 export const EVENTS = {
+  dance: dance(pic, rng), bump: bump(pic),
   /* ---------- the race ---------- */
   race: { name: 'Seahorse race', rule: 'Tap up or down to change lanes. Take the stars, and stay out of the seaweed.', icon: () => pic('grace'), color: '#1f9fb5',
     data: () => ({ seed: int(1, 1e9), len: 8200 }),
