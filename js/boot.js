@@ -37,6 +37,11 @@ export function go(place) { remember(place); history.pushState({ place }, ''); l
 export function home() { try { sessionStorage.setItem('mermaid-from', where() || ''); } catch { /* the middle will do */ } go(null); }
 window.addEventListener('popstate', (e) => { remember(e.state && e.state.place); location.reload(); });
 if (window.history.state === null) history.replaceState({ place: where() }, '');
+// One tap is one tap. An iPhone sometimes spends the first one on "hovering", and it loses a tap if the button was drawn again in the meantime. So a tap on a button counts as soon as the finger comes up.
+let finger = null, rolled = 0; addEventListener('scroll', () => (rolled = performance.now()), { capture: true, passive: true }); const said = (b) => b.getAttribute('aria-label') || b.textContent;
+addEventListener('touchstart', (e) => { const b = e.touches.length === 1 && e.target.closest?.('button'), t = performance.now(); finger = b && !b.closest('#pad') && t - rolled > 150 ? { b, t, name: said(b), x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { capture: true, passive: true });
+addEventListener('touchmove', (e) => { if (finger && Math.hypot(e.touches[0].clientX - finger.x, e.touches[0].clientY - finger.y) > 12) finger = null; }, { capture: true, passive: true }); addEventListener('touchcancel', () => (finger = null), { capture: true, passive: true });
+addEventListener('touchend', (e) => { const f = finger; finger = null; if (!f || e.defaultPrevented || !e.cancelable || performance.now() - f.t > 700) return; const at = document.elementFromPoint(f.x, f.y)?.closest('button'), b = at === f.b || (at && !f.b.isConnected && said(at) === f.name) ? at : null; if (!b || b.disabled) return; e.preventDefault(); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: f.x, clientY: f.y })); }, { passive: false });
 // A tap on the dark part around a menu closes it, the same as Escape.
 let began = null; addEventListener('pointerdown', (e) => (began = e.target), true);
 document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
