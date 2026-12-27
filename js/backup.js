@@ -2,7 +2,8 @@
 // A friend's browser cannot open it, and only knows it by a number that is worked out from the words. Whoever has the words can ask for it back.
 import { invent, tidy, check } from './words5.js';
 export { check, tidy };
-const MINE = 'mermaid-backup/v1', KEPT = 'mermaid-kept/v1', PRE = 'mermaid-', OURS = [MINE, KEPT], MOST = 20, EACH = 3, BIG = 600000;
+// Who her friends know her as belongs to one device only, so it is not in the file.
+const PALS = 'mermaid-pals/v1', MINE = 'mermaid-backup/v1', KEPT = 'mermaid-kept/v1', PRE = 'mermaid-', OURS = [MINE, KEPT], MOST = 20, EACH = 3, BIG = 600000;
 const read = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) || or; } catch { return or; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }, un64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)), text = new TextEncoder();
 
@@ -11,10 +12,10 @@ export const all = () => Object.fromEntries(Object.keys(localStorage).filter((k)
 const fine = (d) => d && typeof d === 'object' && Object.keys(d).length > 0 && Object.entries(d).every(([k, v]) => k.startsWith(PRE) && !OURS.includes(k) && typeof v === 'string' && (() => { try { return typeof JSON.parse(v) === 'object'; } catch { return false; } })());
 // What is in there, in a few numbers, so that a parent can tell one from the other.
 export function about(d) { const p = (k) => { try { return JSON.parse(d[k]) || {}; } catch { return {}; } }, a = p('mermaid-action/v1'), t = p('mermaid-dance/v1'); return { name: t.name || '', things: (a.own || a.hats || []).length, trips: Object.keys(a.won || {}).length, puzzles: ['math', 'mystery', 'code'].reduce((n, k) => n + Object.keys(p(`mermaid-${k}/v1`).solved || {}).length, 0) + Object.keys(p('mermaid-machine/v1').best || {}).length, days: Object.keys(t.days || {}).length }; }
-export function putBack(d) { if (!fine(d)) throw new Error('not a save'); for (const k of Object.keys(all())) localStorage.removeItem(k); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }
+export function putBack(d) { if (!fine(d)) throw new Error('not a save'); for (const k of Object.keys(all())) if (k !== PALS || d[k]) localStorage.removeItem(k); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }
 
 /* ---------- a file ---------- */
-export const file = () => JSON.stringify({ what: 'Mermaid Dance', at: Date.now(), data: all() });
+export const file = () => JSON.stringify({ what: 'Mermaid Dance', at: Date.now(), data: Object.fromEntries(Object.entries(all()).filter(([k]) => k !== PALS)) });
 export function unfile(t) { const x = JSON.parse(t); if (x.what !== 'Mermaid Dance' || !fine(x.data)) throw new Error('not a save'); return { at: x.at, data: x.data }; }
 
 /* ---------- scrambling ---------- */

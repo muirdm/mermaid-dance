@@ -48,6 +48,8 @@ export async function connect({ code, host, me, token, known = [], on }) {
     if (m.t === 'bye') { boss = null; seat = -1; crew = []; return on('bye'); } on('msg', { from: 0, m });
   });
   return {
+    // Somebody who was invited by name does not have to knock.
+    expect(t) { if (host) friends.add(t); },
     host, code, get seat() { return seat; }, get crew() { return crew; }, get friends() { return [...friends]; }, get waiting() { return [...waiting].map(([id, d]) => ({ id, ...d })); },
     send: (m) => tell(boss, m), to: (s, m) => tell(seats.get(s)?.id, m), all: (m) => Promise.all([...seats].map(([, p]) => tell(p.id, m))),
     admit(id, yes) { const d = waiting.get(id); if (!d) return; if (yes) return let_in(id, d); waiting.delete(id); tell(id, { t: 'no' }); },

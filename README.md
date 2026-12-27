@@ -44,6 +44,7 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `js/story.js` | The whole story, as a list of beats. Edit dialogue here. |
 | `js/lessons.js` | Key order, word list, lesson builder |
 | `js/store.js` | The typing game's saved progress, in `localStorage` |
+| `js/online.js` | Friends who are there now. After one party together, two devices know each other's public keys (ECDH), and meet in a room that only the two of them can work out. No list, no server of ours |
 | `js/voices.js`, `js/voice-kokoro.js`, `js/english.js`, `js/debug.js` | Other voices for reading aloud, only for trying out: tap "Settings" on the home screen five times, or open `/#debug`. The files are on the `voices` branch |
 | `js/backup.js`, `js/safe.js`, `js/words5.js` | Keeping progress safe: scrambled copies with friends, a save file, and the settings for both |
 | `js/game.js` | Plays the beats |
