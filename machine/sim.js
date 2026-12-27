@@ -31,10 +31,14 @@ export const PARTS = {
   // turn: which way things come out. 0: right, 1: left, 2: up, 3: down. Crabs and cores fall or walk in at one end.
   pipe: { size: [1, 1], turns: 1, shapes: () => [] },
   climber: { size: [1, 1], turns: 1, shapes: () => [] },
+  // A flap lets everything through one way, and nothing back. A turnstile sends every second crab back.
+  flap: { size: [1, 2], turns: 2, shapes: (d) => [cap(d.x + 0.5, d.y + 0.15, d.x + 0.5, d.y + 1.9, 0.12, { flap: d })] }, turner: { size: [1, 2], turns: 1, shapes: () => [] },
+  // The clock switches its cable on and off, all by itself.
+  clock: { size: [2, 2], turns: 1, shapes: () => [] }, drill: { size: [1, 1], turns: 1, shapes: () => [] },
   digger: { size: [1, 1], turns: 1, shapes: () => [] }, glider: { size: [1, 1], turns: 1, shapes: () => [] }, bridge: { size: [1, 1], turns: 1, shapes: () => [] },
   hatch: { size: [2, 2], turns: 2, shapes: () => [] }, door: { size: [2, 2], turns: 1, shapes: () => [] },
 };
-export const SHELLS = ['digger', 'glider', 'bridge', 'climber'];
+export const SHELLS = ['digger', 'glider', 'bridge', 'climber', 'drill'];
 export const cells = (t, x, y) => { const [w, h] = PARTS[t].size, out = []; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) out.push([x + i, y + j]); return out; };
 
 export class Machine {
@@ -82,7 +86,9 @@ export class Machine {
       case 'plate': for (const b of this.bodies) if (b.kind !== 'bubble' && !b.dead && !b.held && !b.in && b.x > d.x && b.x < d.x + 2 && b.y < d.y + 1 && b.y + b.r > d.y + 0.88) d.down = this.n; if (d.down !== undefined && this.n - d.down < 24) { this.live.add(d.net); if (!d.low) { d.low = true; this.say('press', { x: d.x, y: d.y }); } } else d.low = false; break;
       case 'trap': d.open = clamp((d.open || 0) + (live ? 6 : -6) * DT, 0, 1); d.shapes[0].off = d.open > 0.4; break;
       case 'pipe': if (d.to === undefined) break; for (const b of this.bodies) if (!b.dead && !b.held && !b.in && b.kind !== 'bubble' && b.kind !== 'rock' && !(b.piped > this.t - 0.4) && abs(b.x - d.x - 0.5) < 0.34 && abs(b.y - d.y - 0.5) < 0.5) { b.held = d; b.pipeAt = this.t; b.vx = b.vy = 0; b.x = d.x + 0.5; b.y = d.y + 0.5; this.say('gulp', { x: b.x, y: b.y }); } for (const b of this.bodies) if (b.held === d && this.t - b.pipeAt > (d.long || 0.7)) { const [x, y, w = 0] = d.to, v = [[1, 0], [-1, 0], [0, -1], [0, 1]][w]; b.held = null; b.piped = this.t; b.x = x + 0.5 + v[0] * 0.5; b.y = y + 0.5 + v[1] * 0.5; b.vx = v[0] * 2.4; b.vy = w === 2 ? -(d.push || 7) : v[1] * 1; b.top = b.y; b.ground = 0; if (b.kind === 'crab') { if (w < 2) b.dir = v[0]; b.st = 'walk'; } this.say('ptoo', { x: b.x, y: b.y }); } break;
-      case 'climber': case 'digger': case 'glider': case 'bridge': if ((d.took || 0) < (d.pile || 1)) for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && !b.job && abs(b.x - d.x - 0.5) < 0.16 && b.y > d.y - 0.1 && b.y < d.y + 1.1) { d.took = (d.took || 0) + 1; this.wear(b, d.t); break; } break;
+      case 'clock': { const on = d.on || 3, off = d.off || 3, k = (d.age - DT) % (on + off); d.lit = d.late ? k >= off : k < on; if (d.lit) this.live.add(d.net); if (d.lit !== d.was) { if (d.was !== undefined) this.say('tick', { x: d.x + 1, y: d.y + 1, on: d.lit }); d.was = d.lit; } break; }
+      case 'turner': for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && b.st === 'walk' && b.ground > 0 && !(b.spun === d && this.t - b.spunAt < 0.7) && abs(b.x - d.x - 0.5) < 0.12 && b.y > d.y && b.y < d.y + 2) { d.n1 = (d.n1 || 0) + 1; b.spun = d; b.spunAt = this.t; d.spin = this.t; if (d.n1 % 2 === 0) { b.dir *= -1; b.turned = b.age; b.vx = 0; } this.say('clink', { x: b.x, y: b.y }); } break;
+      case 'climber': case 'drill': case 'digger': case 'glider': case 'bridge': if ((d.took || 0) < (d.pile || 1)) for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && !b.job && abs(b.x - d.x - 0.5) < 0.16 && b.y > d.y - 0.1 && b.y < d.y + 1.1) { d.took = (d.took || 0) + 1; this.wear(b, d.t); break; } break;
       case 'door': for (const b of this.bodies) if (b.kind === 'crab' && !b.dead && !b.held && !b.in && abs(b.x - d.x - 1) < 0.3 && b.y > d.y + 0.4 && b.y < d.y + 2.1) { b.dead = true; this.home++; this.say('home', { x: b.x, y: b.y, n: this.home }); } break;
       default:
     }
@@ -92,7 +98,7 @@ export class Machine {
 
   // Everything that pulls and pushes, for one short moment.
   push(b) {
-    b.age += DT; if (b.held || b.in) return; if (b.st === 'climb') return this.climb(b); if (b.kind === 'crab' && (b.st === 'dig' || b.st === 'build') && b.ground > 0) return this.work(b);
+    b.age += DT; if (b.held || b.in) return; if (b.st === 'climb') return this.climb(b); if (b.kind === 'crab' && (b.st === 'dig' || b.st === 'build' || b.st === 'bore') && b.ground > 0) return this.work(b);
     let g = b.g; if (b.job === 'glider' && b.vy > 0) { g = 6; b.vy *= 1 - 3 * DT; b.vy = Math.min(b.vy, 1.7); b.vx *= 1 - 0.6 * DT; } b.vy += g * DT; const k = 1 - b.k * DT; b.vx *= b.kind === 'crab' && b.ground <= 0 ? 1 - 0.15 * DT : k; b.vy *= k; b.vx = clamp(b.vx, -13, 13); b.vy = clamp(b.vy, -15, 13);
     if (b.kind === 'crab') b.ground = Math.max(0, b.ground - 1); b.x += b.vx * DT; b.y += b.vy * DT; b.rot += (b.vx * DT) / b.r;
   }
@@ -103,12 +109,14 @@ export class Machine {
   work(b) {
     b.vx = b.vy = 0; b.top = b.y; b.wait -= DT; if (b.wait > 0) return;
     if (b.st === 'dig') { const c = b.cell, y = Math.floor(b.y + R + 0.1); if (y < H && this.rows[y][c] === 's') { this.rows[y][c] = '.'; this.sand = this.sand.filter((q) => q.x0 !== c || q.y0 !== y); b.x = c + 0.5; b.ground = 0; b.vy = 1; b.wait = 0.42; b.dug = true; this.say('dig', { x: c + 0.5, y: y + 0.5 }); } else { b.st = 'walk'; b.job = null; this.say('shrug', { x: b.x, y: b.y }); } return; }
+    if (b.st === 'bore') { const x = Math.floor(b.x + b.dir * (R + 0.3)), y = Math.floor(b.y); if (x >= 0 && x < W && y >= 0 && this.rows[y][x] === 's') { this.rows[y][x] = '.'; this.sand = this.sand.filter((q) => q.x0 !== x || q.y0 !== y); this.say('dig', { x: x + 0.5, y: y + 0.5 }); } b.st = 'walk'; b.turned = b.age; return; }
     const c = b.at; if (b.left > 0 && !this.solid(c, b.row) && !this.solid(c, b.row - 1)) { this.things.push(this.make(['step', c, b.row], false)); b.left--; b.at += b.dir; b.wait = 0.5; b.x += b.dir * 1; this.say('tap', { x: c + 0.5, y: b.row }); } else if (b.left === 5 && this.solid(c, b.row)) { b.x += b.dir * WALK * DT * 1; b.at = b.dir > 0 ? Math.floor(b.x) + 1 : Math.floor(b.x) - 1; if (this.solid(c, b.row - 1)) { b.st = 'walk'; b.job = null; } } else { b.st = 'walk'; b.job = null; }
   }
   collide(b) { if (b.in) return; for (const q of this.rock) this.meet(b, q); for (const q of this.sand) this.meet(b, q); for (const d of this.things) for (const q of d.shapes) this.meet(b, q, d); }
   meet(b, q, d) {
-    if (q.off) return; if (d && d.t === 'launcher' && b.kind === 'crab' && b.ground > 0 && (d.got || d.rest > d.age) && (d.x + 1 - b.x) * b.dir > 0) { if (abs(b.x - d.x - 1) < 1.25) { b.x = d.x + 1 - b.dir * 1.25; b.vx = 0; } return; } if (q.lip && b.kind === 'crab') return;
+    if (q.off) return; if (d && d.t === 'launcher' && b.kind === 'crab' && b.ground > 0 && (d.got || d.rest > d.age) && (d.x + 1 - b.x) * b.dir > 0) { if (abs(b.x - d.x - 1) < 1.25) { b.x = d.x + 1 - b.dir * 1.25; b.vx = 0; } return; } if (q.lip && b.kind === 'crab') return; if (q.flap && b.kind === 'bubble') return;
     if (b.x + b.r + q.r < Math.min(q.x0, q.x1) || b.x - b.r - q.r > Math.max(q.x0, q.x1) || b.y + b.r + q.r < Math.min(q.y0, q.y1) || b.y - b.r - q.r > Math.max(q.y0, q.y1)) return;
+    if (q.flap) { const way = d.turn ? -1 : 1, side = b.x < d.x + 0.5 ? -1 : 1; if (side === -way || (b.thru === d && this.n - b.thruAt < 6)) { b.thru = d; b.thruAt = this.n; d.swing = this.t; return; } }
     let px, py; if (q.bar) { const ax = q.x1 - q.x0, ay = q.y1 - q.y0, l = ax * ax + ay * ay, t = l ? clamp(((b.x - q.x0) * ax + (b.y - q.y0) * ay) / l, 0, 1) : 0; px = q.x0 + ax * t; py = q.y0 + ay * t; } else { px = clamp(b.x, q.x0, q.x1); py = clamp(b.y, q.y0, q.y1); }
     let nx = b.x - px, ny = b.y - py, l = nx * nx + ny * ny; const far = b.r + q.r; if (l >= far * far) return;
     if (l < 1e-9) { const a = b.x - q.x0, c = q.x1 - b.x, u = b.y - q.y0, v = q.y1 - b.y, m = Math.min(a, c, u, v); [nx, ny] = m === u ? [0, -1] : m === a ? [-1, 0] : m === c ? [1, 0] : [0, 1]; b.x += nx * (m + b.r); b.y += ny * (m + b.r); l = 1; } else { l = sq(l); nx /= l; ny /= l; b.x += nx * (far - l); b.y += ny * (far - l); }
@@ -121,7 +129,7 @@ export class Machine {
       const e = vn < -1.6 && !q.soft ? b.e : 0; let j = -(1 + e) * vn; if (q.see) { const inv = 1 + (ny * lev * ny * lev * b.m) / 0.5; j /= inv; d.w -= (j * b.m * ny * lev) / 0.5; if (vn < -3) this.say('knock', { x: b.x, y: b.y, v: -vn }); } b.vx += j * nx; b.vy += j * ny;
       if (vn < -2.4 && b.kind !== 'crab' && b.kind !== 'bubble' && !q.see) this.say('knock', { x: b.x, y: b.y, v: -vn }); if (q.press && !d.hit && b.kind !== 'bubble') { d.hit = d.age || DT; this.say('press', { x: b.x, y: b.y }); this.switchOn(d); } if (q.bell && !(d.rung > d.age - 1) && (vn < -0.8 || b.kind === 'crab')) { d.rung = d.age; this.rung++; this.say('ring', { x: d.x + 1, y: d.y + 1 }); }
     }
-    if (b.kind === 'crab') { if (ny < -0.55) { b.ground = 5; b.nx = nx; b.ny = ny; b.sx = sx; if (q.soft) b.top = b.y; } else if (nx * b.dir < -0.72 && b.st === 'walk' && !(b.turned > b.age - 0.15) && (b.ground > 0 || abs(b.vx) > 0.2 || !b.flung)) { if (b.job === 'climber' && b.ground > 0 && !d && this.wall(b)) { b.st = 'climb'; b.vx = b.vy = 0; b.ground = 0; return; } b.dir *= -1; b.turned = b.age; if (b.ground <= 0) b.vx = b.dir * 0.8; } return; }
+    if (b.kind === 'crab') { if (ny < -0.55) { b.ground = 5; b.nx = nx; b.ny = ny; b.sx = sx; if (q.soft) b.top = b.y; } else if (nx * b.dir < -0.72 && b.st === 'walk' && !(b.turned > b.age - 0.15) && (b.ground > 0 || abs(b.vx) > 0.2 || !b.flung)) { if (b.job === 'drill' && b.ground > 0 && q.sand) { b.st = 'bore'; b.wait = 0.4; b.vx = 0; return; } if (b.job === 'climber' && b.ground > 0 && !d && this.wall(b)) { b.st = 'climb'; b.vx = b.vy = 0; b.ground = 0; return; } b.dir *= -1; b.turned = b.age; if (b.ground <= 0) b.vx = b.dir * 0.8; } return; }
     // Rolling along: the belt takes things with it, and presents do not roll.
     const tx = -ny, ty = nx, vt = b.vx * tx + b.vy * ty, want = (q.belt && this.power(d) ? (d.turn ? -1 : 1) * 2.3 * tx : 0) + sy * ty, rub = q.belt ? (ny < -0.6 ? 0.12 : 0) : b.rub || (q.soft ? 0.05 : 0.0008), dv = (want - vt) * rub; b.vx += dv * tx; b.vy += dv * ty;
   }

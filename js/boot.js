@@ -15,7 +15,7 @@ const PLACES = {
   mystery: { html: ADVENTURE, css: ['css/adventure.css', 'mystery/mystery.css'], quest: true, load: () => import('../mystery/main.js'), title: 'The Crusty Detective Agency: mysteries' },
   escape: { html: ADVENTURE, css: ['css/adventure.css', 'css/party.css', 'submarine/submarine.css'], quest: true, load: () => import('../submarine/main.js'), title: 'The Leaky Submarine: a game for two to four' },
   story: { html: STORY, css: ['css/adventure.css', 'story/story.css'], quest: true, load: () => import('../story/main.js'), title: 'The Silly Story Theater' },
-  machine: { html: MACHINE, css: ['css/adventure.css', 'machine/machine.css'], quest: true, load: () => import('../machine/main.js'), title: 'The Machine Below' },
+  machine: { html: MACHINE, css: ['css/adventure.css', 'css/party.css', 'machine/machine.css'], quest: true, load: () => import('../machine/main.js'), title: 'The Machine Below' },
   play: { html: ACTION, css: ['css/adventure.css', 'css/party.css', 'action/action.css'], quest: true, load: () => import('../action/main.js'), title: 'Mermaid Dance' },
 };
 // The same doors, for somebody who does not read yet. A game that is not in here is not there for her at all.
