@@ -498,7 +498,7 @@ function line() {
         : h('span', { class: 'nobody' }),
     h('div', {}, FOLK[who] || FOLK[k] ? h('b', {}, FOLK[who] || FOLK[k]) : null, h('p', { 'aria-live': 'polite' }, t)),
     arrow(),
-    lines.list.length > 2 ? skipper(() => done()) : null,
+    ...(lines.list.length > 2 ? [skipper(() => done())] : []),
   );
   saying.hidden = false;
   audio.speak(t, { limpet: 'queen', krill: 'pinch', grubb: 'kevin' }[who] || who);

@@ -441,17 +441,23 @@ html:has(#game.reef) {
   margin-left: -13px;
 }
 /* tune */
+/* --s is how big a shell is. Said outright, because Safari makes them bigger than their column if they only have an aspect-ratio. */
 .rf-shells {
+  --gap: clamp(10px, 2.4cqw, 28px);
+  --s: min((100cqw - 32px - 3 * var(--gap)) / 4, 100cqh - 190px, 214px);
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(10px, 2.4cqw, 28px);
-  width: min(100%, 940px);
+  grid-template-columns: repeat(4, var(--s));
+  gap: var(--gap);
 }
 .rf-shell {
-  aspect-ratio: 1;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--s);
+  height: var(--s);
   border: 0;
   border-radius: 36% 40% 34% 42%;
-  padding: 12%;
+  padding: 0;
   box-shadow: 0 8px 0 #0003;
   touch-action: none;
   transition:
@@ -459,8 +465,8 @@ html:has(#game.reef) {
     filter 0.2s;
 }
 .rf-shell .rf-pic {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 13%;
 }
 .rf-shells.off .rf-shell {
   filter: saturate(0.65) brightness(0.86);
@@ -1307,8 +1313,8 @@ html:has(#game.reef) {
     font-size: 14px;
   }
   .rf-shells {
-    grid-template-columns: repeat(2, 1fr);
-    width: min(100% - 12px, 100cqh - 300px);
+    --s: min((100cqw - 44px - var(--gap)) / 2, (100cqh - 250px - var(--gap)) / 2);
+    grid-template-columns: repeat(2, var(--s));
   }
   .rf-item {
     width: 76px;
@@ -1347,9 +1353,9 @@ html:has(#game.reef) {
     font-size: 18px;
   }
   .rf-shells {
-    grid-template-columns: repeat(4, 1fr);
-    width: min(100% - 24px, (100cqh - 134px) * 4 + 36px);
-    gap: 12px;
+    --gap: 12px;
+    --s: min((100cqw - 56px - 3 * var(--gap)) / 4, 100cqh - 142px);
+    grid-template-columns: repeat(4, var(--s));
   }
   .rf-pool {
     min-height: 60px;
