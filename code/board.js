@@ -1,4 +1,5 @@
 // Draws a map puzzle and animates what happens on it.
+import { clock } from '../js/clock.js';
 import { Merfolk, playerLook } from '../js/rig.js';
 import { creature, scaleSVG } from '../js/creatures.js';
 import { save } from '../js/store.js';
@@ -107,12 +108,10 @@ export class Board {
     this.place(sim.x, sim.y, 0);
     this.alive = true;
     const t0 = performance.now();
-    const loop = (now) => {
-      if (!this.alive) return;
+    clock((now) => {
+      if (!this.alive) return false;
       this.doll.update(Math.max(0, now - t0) / 1000);
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
+    });
   }
   destroy() {
     this.alive = false;

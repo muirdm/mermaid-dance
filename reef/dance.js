@@ -1,4 +1,5 @@
 // The dance-off: arrows come down with the music. Tap on the beat, and the mermaid dances. Everybody has steps for their own age, and what counts is how many of them were right.
+import { clock } from '../js/clock.js';
 import { h } from '../js/ui.js';
 import { Merfolk, playerLook } from '../js/rig.js';
 import { tell } from '../js/young.js';
@@ -219,8 +220,7 @@ export const dance = (pic, rng) => ({
     };
     let half = false;
     const frame = (now) => {
-      if (!lanes.isConnected) return;
-      requestAnimationFrame(frame);
+      if (!lanes.isConnected) return false;
       const t = time();
       H1 = pads[0].parentNode.offsetTop + pads[0].offsetTop + pads[0].offsetHeight / 2 || H1;
       half = !half;
@@ -267,7 +267,7 @@ export const dance = (pic, rng) => ({
         audio.fanfare();
       }
     };
-    requestAnimationFrame(frame);
+    clock(frame);
     wow('Get ready', 'big');
     if (lv === 0) setTimeout(() => tell('Tap the arrow when it is on the ring!'), 100);
   },

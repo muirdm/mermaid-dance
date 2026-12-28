@@ -1,6 +1,6 @@
 // The Machine Below: put the old parts back, press go, and get the crabs out.
 import { hide, menu, show, store, toast } from '../js/frame.js';
-import { spot } from '../js/spot.js';
+import { follow, spot } from '../js/drag.js';
 import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
 import { ROOMS as BIG, NOTE, HALLS as BIGHALLS } from './levels.js';
 import { LITTLE } from './little.js';
@@ -717,9 +717,8 @@ class View {
       { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.5,0,.9,.6)' },
     ).onfinish = () => q.remove();
   }
-  cell(e) {
-    const [x, y] = spot(this.svg, e.clientX, e.clientY);
-    return [x / U, y / U];
+  cell(x, y) {
+    return spot(this.svg, x, y).map((v) => v / U);
   }
 }
 
@@ -985,36 +984,22 @@ function lift1(e, t, o = null) {
   if (drag) return;
   e.preventDefault();
   audio.wake();
-  drag = {
-    t,
-    o,
-    turn: o ? o.turn : start0(),
-    x0: e.clientX,
-    y0: e.clientY,
-    moved: false,
-    id: e.pointerId,
-    touch: e.pointerType !== 'mouse',
-    dx: 0,
-    dy: 0,
-  };
+  drag = { t, o, turn: o ? o.turn : start0(), touch: e.pointerType !== 'mouse', dx: 0, dy: 0 };
   if (o) {
-    const c = view.cell(e),
+    const c = view.cell(e.x, e.y),
       [a, b] = PARTS[t].size;
     drag.dx = o.x + a / 2 - c[0];
     drag.dy = o.y + b / 2 - c[1];
   }
-  addEventListener('pointermove', move);
-  addEventListener('pointerup', drop);
-  addEventListener('pointercancel', cancel);
+  follow(e, { slack: 7, move, up: drop });
 }
 // On a touch screen the part floats a little above the finger, so that she can see it.
-const where = (e) => {
-  const c = view.cell(e);
+const where = (q) => {
+  const c = view.cell(q.x, q.y);
   return [c[0] + drag.dx, c[1] + drag.dy - (drag.touch && !drag.o ? 1.3 : 0)];
 };
-function move(e) {
-  if (!drag || e.pointerId !== drag.id) return;
-  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7) return;
+function move(q) {
+  if (!drag) return;
   if (!drag.moved) {
     drag.moved = true;
     picked = null;
@@ -1026,7 +1011,7 @@ function move(e) {
       if (n) n.style.opacity = 0.25;
     }
   }
-  const c = where(e);
+  const c = where(q);
   if (!inside(c)) {
     drag.at = null;
     ghost(null);
@@ -1038,9 +1023,6 @@ function move(e) {
 }
 const others = (o) => placed.filter((q) => q !== o);
 function done1() {
-  removeEventListener('pointermove', move);
-  removeEventListener('pointerup', drop);
-  removeEventListener('pointercancel', cancel);
   game.classList.remove('carrying');
   ghost(null);
   drag = null;
@@ -1051,8 +1033,9 @@ function cancel() {
     redraw();
   }
 }
-function drop(e) {
-  if (!drag || e.pointerId !== drag.id) return;
+function drop(q) {
+  if (!drag) return;
+  if (q.lost) return cancel();
   const d = drag;
   done1();
   if (!d.moved) {
@@ -1106,7 +1089,7 @@ board.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('.mk-tool')) say('');
   if (shop.on) return shop.down(e);
   if (!room || !view || e.target.closest('.mk-say')) return;
-  const c = view.cell(e),
+  const c = view.cell(e.x, e.y),
     [x, y] = c;
   if (!running) {
     const near = (o) => {

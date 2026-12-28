@@ -1,6 +1,8 @@
 // The contests. Each one has two sides. play: what a player sees and does, on every device. host: who decides, on one device only.
 // c: box, data, me, seats [{seat, name, look, lv}], send(m) to the host, on = (m) => ..., done(), left(ms), say(text). lv: 0 little, 1 kid, 2 grown up.
 // H: data, seats(), all(m), to(seat, m), on = (seat, m) => ..., end(scores), after(ms, f), left = (seat) => ...
+import { clock } from '../js/clock.js';
+import { drag, part } from '../js/drag.js';
 import { h, btn } from '../js/ui.js';
 import { creature, itemSVG, itemNames, CREATURES } from '../js/creatures.js';
 import { puppet, names as puppets } from '../story/puppets.js';
@@ -225,8 +227,7 @@ export const EVENTS = {
         setTimeout(() => g.remove(), 700);
       })();
       const frame = (now) => {
-        if (!view.isConnected) return;
-        requestAnimationFrame(frame);
+        if (!view.isConnected) return false;
         const dt = on ? Math.min(0.06, (now - last) / 1000) : 0;
         last = now;
         const W = view.clientWidth,
@@ -297,7 +298,7 @@ export const EVENTS = {
           q.d.style.left = `${clamp(q.x / LEN, 0, 1) * 100}%`;
         }
       };
-      requestAnimationFrame(frame);
+      clock(frame);
     },
     host(H) {
       const at = {},
@@ -898,8 +899,8 @@ export const EVENTS = {
         x = cv.getContext('2d'),
         low = h('div', { class: 'rf-low' }),
         bar = h('i'),
-        clock = h('div', { class: 'rf-clock' }, bar);
-      c.box.append(T.el, msg, h('div', { class: 'rf-sheet' }, cv, clock), low);
+        dial = h('div', { class: 'rf-clock' }, bar);
+      c.box.append(T.el, msg, h('div', { class: 'rf-sheet' }, cv, dial), low);
       x.lineCap = x.lineJoin = 'round';
       let mine = false,
         color = '#2a1838',
@@ -935,48 +936,46 @@ export const EVENTS = {
           buf = buf.slice(-2);
           flush.fresh = false;
         },
-        at = (e) => {
-          const r = cv.getBoundingClientRect();
-          return [Math.round(((e.clientX - r.left) / r.width) * 1000), Math.round(((e.clientY - r.top) / r.height) * 700)];
+        at = (px, py) => {
+          const [a, b] = part(cv, px, py);
+          return [Math.round(a * 1000), Math.round(b * 700)];
         };
       clean();
-      cv.onpointerdown = (e) => {
-        if (!mine) return;
-        e.preventDefault();
-        audio.wake();
-        cv.setPointerCapture(e.pointerId);
-        on = true;
-        last = at(e);
-        drawn++;
-        buf = [...last];
-        line(last, color, size);
-        flush();
-      };
-      cv.onpointermove = (e) => {
-        if (!on) return;
-        const all = e.getCoalescedEvents?.();
-        for (const q of all?.length ? all : [e]) {
-          const p = at(q);
-          if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 3) continue;
-          line([...last, ...p], color, size);
-          buf.push(...p);
-          last = p;
-        }
-        if (performance.now() - (flush.t || 0) > 70) {
-          flush.t = performance.now();
+      drag(cv, {
+        down: (q) => {
+          if (!mine) return false;
+          audio.wake();
+          on = true;
+          last = at(q.x, q.y);
+          drawn++;
+          buf = [...last];
+          line(last, color, size);
           flush();
-        }
-      };
-      cv.onpointerup = cv.onpointercancel = () => {
-        if (on) flush();
-        on = false;
-      };
+        },
+        move: (q) => {
+          if (!on) return;
+          for (const z of q.all) {
+            const p = at(...z);
+            if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 3) continue;
+            line([...last, ...p], color, size);
+            buf.push(...p);
+            last = p;
+          }
+          if (performance.now() - (flush.t || 0) > 70) {
+            flush.t = performance.now();
+            flush();
+          }
+        },
+        up: () => {
+          if (on) flush();
+          on = false;
+        },
+      });
       const tick = () => {
-        if (!cv.isConnected) return;
-        requestAnimationFrame(tick);
+        if (!cv.isConnected) return false;
         bar.style.width = `${clamp(((tick.end || 0) - performance.now()) / (tick.len || 1), 0, 1) * 100}%`;
       };
-      tick();
+      clock(tick, () => 30);
       c.on = (m) => {
         if (m.k === 'pick') {
           clean();
@@ -1399,8 +1398,7 @@ export const EVENTS = {
       };
       c.keysUp = (e) => e.key === ' ' && up();
       const frame = (now) => {
-        if (!bub.isConnected) return;
-        requestAnimationFrame(frame);
+        if (!bub.isConnected) return false;
         if (on) {
           t += Math.min(0.05, (now - last) / 1000);
           last = now;
@@ -1417,7 +1415,7 @@ export const EVENTS = {
           bub.style.opacity = t ? 1 : 0;
         }
       };
-      requestAnimationFrame(frame);
+      clock(frame);
       c.on = (m) => {
         if (m.k === 'sum') T.set(m.s, m.v, m.n > 2 ? 'ready' : '');
       };

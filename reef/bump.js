@@ -1,5 +1,6 @@
 // Bumper bubbles: everybody aims in secret, then all of them shoot at once. The rock gets smaller. Whoever is on it at the end wins.
 // Every device works out the same shot from the same numbers, so only the aims have to travel.
+import { drag } from '../js/drag.js';
 import { h } from '../js/ui.js';
 import { face } from '../js/party.js';
 import { tell } from '../js/young.js';
@@ -166,7 +167,6 @@ export const bump = (pic) => ({
       S = null,
       k = 1,
       aim = null,
-      held = false,
       shot = null,
       n = -1;
     const E = new Map(),
@@ -218,12 +218,12 @@ export const bump = (pic) => ({
       arrow.style.height = `${46 * k}px`;
       arrow.style.transform = `translate(${b.x * k}px, ${b.y * k}px) rotate(${Math.atan2(aim[1], aim[0])}rad) translate(${b.r * 0.7 * k}px, -50%)`;
     }
-    const drag = (e) => {
+    const pull = (f) => {
         const b = mine();
         if (!b) return;
         const q = sea.getBoundingClientRect(),
-          x = (e.clientX - q.left - q.width / 2) / k - b.x,
-          y = (e.clientY - q.top - q.height / 2) / k - b.y,
+          x = (f.x - q.left - q.width / 2) / k - b.x,
+          y = (f.y - q.top - q.height / 2) / k - b.y,
           d = len(x, y),
           l = clamp((d - 30) / 230, 0, 1);
         aim = d < 34 ? null : [(x / d) * Math.max(0.12, l), (y / d) * Math.max(0.12, l)];
@@ -235,24 +235,17 @@ export const bump = (pic) => ({
           c.send({ k: 'aim', n, a: aim.map((v) => +v.toFixed(4)) });
         }
       };
-    const wrap = sea.parentNode;
-    wrap.onpointerdown = (e) => {
-      audio.wake();
-      if (shot || !mine() || n < 0) return;
-      e.preventDefault();
-      try {
-        wrap.setPointerCapture(e.pointerId);
-      } catch {
-        /* fine */
-      }
-      held = true;
-      drag(e);
-    };
-    wrap.onpointermove = (e) => held && !shot && drag(e);
-    wrap.onpointerup = wrap.onpointercancel = () => {
-      if (held && !shot) send();
-      held = false;
-    };
+    drag(sea.parentNode, {
+      down: (q) => {
+        audio.wake();
+        if (shot || !mine() || n < 0) return false;
+        pull(q);
+      },
+      move: (q) => shot || pull(q),
+      up: () => {
+        if (!shot) send();
+      },
+    });
     let turn1 = 0,
       power = 0.7;
     c.keys = (e) => {
@@ -290,7 +283,6 @@ export const bump = (pic) => ({
       if (m.k === 'turn') {
         if (!Array.isArray(m.B)) return;
         shot = null;
-        held = false;
         aim = null;
         n = m.n;
         B = m.B;

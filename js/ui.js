@@ -1,4 +1,5 @@
 // Small building blocks shared by the crossroads and the adventure games.
+import { clock } from './clock.js';
 import { save, persist } from './store.js';
 import {
   Merfolk,
@@ -552,10 +553,9 @@ export function maker({ heading, hat, princess = false, needName, done, back, ch
     ),
   );
   const t0 = performance.now();
-  (function tick(t) {
-    if (!node.isConnected && t > t0 + 500) return;
+  clock((t) => {
+    if (!node.isConnected && t > t0 + 500) return false;
     d.update(Math.max(0, t - t0) / 1000);
-    requestAnimationFrame(tick);
-  })(t0);
+  });
   return node;
 }

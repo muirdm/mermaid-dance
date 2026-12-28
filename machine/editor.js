@@ -1,4 +1,5 @@
 // The workshop: she builds rooms of her own. A room can go to a friend once she has shown that there is a way through it.
+import { follow } from '../js/drag.js';
 import { PARTS, W, H, fits } from './sim.js';
 import { NOTE } from './levels.js';
 import { U, part, icon, STUFFS, crab, sandy, spout, lift } from './art.js';
@@ -726,20 +727,17 @@ export function workshop(A) {
     if (act) return;
     e.preventDefault();
     audio.wake();
-    act = { ...what, x0: e.clientX, y0: e.clientY, id: e.pointerId, touch: e.pointerType !== 'mouse', moved: false };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', stop);
+    act = { ...what, touch: e.pointerType !== 'mouse', moved: false };
+    follow(e, { slack: what.paint ? 0 : 7, move, up: (q) => (q.lost ? stop() : up()) });
   }
   const inside = (c) => c[0] > -0.4 && c[1] > -0.4 && c[0] < W + 0.4 && c[1] < H + 0.4;
-  const place = (e) => {
-    const c = A.view().cell(e);
+  const place = (q) => {
+    const c = A.view().cell(q.x, q.y);
     return [c[0] + (act.dx || 0), c[1] + (act.dy || 0) - (act.touch && !act.o ? 1.2 : 0)];
   };
-  function move(e) {
-    if (!act || e.pointerId !== act.id) return;
-    if (act.paint) return brush(e);
-    if (!act.moved && Math.hypot(e.clientX - act.x0, e.clientY - act.y0) < 7) return;
+  function move(q) {
+    if (!act) return;
+    if (act.paint) return brush(q);
     act.moved = true;
     if (tool) {
       tool = null;
@@ -748,7 +746,7 @@ export function workshop(A) {
     sel = null;
     tools();
     A.say('');
-    const c = place(e);
+    const c = place(q);
     if (!inside(c)) {
       act.at = null;
       return A.ghost(null);
@@ -765,9 +763,6 @@ export function workshop(A) {
     }
   }
   function off() {
-    removeEventListener('pointermove', move);
-    removeEventListener('pointerup', up);
-    removeEventListener('pointercancel', stop);
     A.ghost(null);
     const a = act;
     act = null;
@@ -777,8 +772,8 @@ export function workshop(A) {
     const a = off();
     if (a?.paint && a.any) changed();
   };
-  function up(e) {
-    if (!act || e.pointerId !== act.id) return;
+  function up() {
+    if (!act) return;
     const a = off();
     if (!d) return;
     if (a.paint) {
@@ -848,8 +843,8 @@ export function workshop(A) {
     sel = { o };
     return true;
   }
-  function brush(e) {
-    const c = A.view().cell(e),
+  function brush(q) {
+    const c = A.view().cell(q.x, q.y),
       x = Math.floor(c[0]),
       y = Math.floor(c[1]);
     if (x < 0 || y < 0 || x >= W || y >= H || act.last === `${x},${y}`) return;
@@ -864,7 +859,7 @@ export function workshop(A) {
   }
   function down(e) {
     if (!d || e.target.closest('.mk-tool, .mk-say')) return;
-    const c = A.view().cell(e);
+    const c = A.view().cell(e.x, e.y);
     if (tool && '#s.'.includes(tool)) {
       const x = Math.floor(c[0]),
         y = Math.floor(c[1]),

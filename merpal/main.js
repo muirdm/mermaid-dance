@@ -1,4 +1,5 @@
 // Merpal. Somebody runs the region (world.js): she herself, or whoever invited her. Everything that she sees and does is here.
+import { clock } from '../js/clock.js';
 import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { arrow, onward, skipper } from '../js/onward.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
@@ -1713,7 +1714,6 @@ function follow(o, trail, dt) {
   return t;
 }
 function frame(ms) {
-  requestAnimationFrame(frame);
   const t = ms / 1000,
     dt = Math.min(0.05, t - (last || t));
   if (fight.on && t - (frame.f || 0) < 0.026) return;
@@ -1842,7 +1842,7 @@ const own = () => {
   }
   return own1;
 };
-requestAnimationFrame(frame);
+clock(frame);
 
 /* ---------- menus ---------- */
 function pause() {

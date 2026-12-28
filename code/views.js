@@ -1,4 +1,5 @@
 // Draws and animates the puzzle worlds that are not maps: dancing, painting, sonar, racing and duels.
+import { clock } from '../js/clock.js';
 import { creature } from '../js/creatures.js';
 import { Merfolk, playerLook } from '../js/rig.js';
 import { save } from '../js/store.js';
@@ -257,13 +258,11 @@ export class SonarView {
     this.v = v;
     this.q = (c) => v.querySelector(c);
     this.alive = true;
-    const t0 = performance.now(),
-      loop = (n) => {
-        if (!this.alive) return;
-        this.doll.update(Math.max(0, n - t0) / 1000);
-        requestAnimationFrame(loop);
-      };
-    requestAnimationFrame(loop);
+    const t0 = performance.now();
+    clock((n) => {
+      if (!this.alive) return false;
+      this.doll.update(Math.max(0, n - t0) / 1000);
+    });
     this.top = top;
     this.H = H;
   }

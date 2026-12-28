@@ -25,6 +25,22 @@ A typing adventure under the sea. You wake up as a mermaid with no name, make fr
 
 It is a plain static site: no build step, no server, no tracking, and one bundled library (for connecting friends). GitHub Pages serves the `main` branch as it is.
 
+
+## Shared by every game
+
+Use these instead of writing the same thing again:
+
+| File | For |
+| --- | --- |
+| `js/frame.js` | Menus over a game (`show`, `hide`, `menu.esc`), short messages (`toast`), saving (`store`), who she is (`me`, `needMe`) |
+| `js/onward.js` | How a story goes on: a tap anywhere, Space, Enter or the right arrow, with the same arrow and the same skip button everywhere |
+| `js/drag.js` | Following one finger (`drag`, `follow`), and where it is (`part`, `spot`). Never `getScreenCTM()`: it is wrong on an iPad |
+| `js/clock.js` | Anything that moves. At most 60 pictures a second, and it stops when `draw` says `false` |
+| `js/ui.js` | `h`, buttons, panels, settings, the customizer |
+| `js/party.js` | Playing together |
+
+Code is laid out by Prettier (`.prettierrc.json`). `npm test` runs all the tests, as many at a time as there are processors; `node test/all.mjs two reef` runs only those. A test that says nothing counts as failed. Tests that look into the source use `test/source.mjs`, so that the layout does not matter.
+
 ## Run it
 
 ```sh

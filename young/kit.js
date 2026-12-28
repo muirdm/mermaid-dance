@@ -1,4 +1,5 @@
 // What all the games for a five-year-old share: somebody who asks out loud, big pictures to tap, and stickers.
+import { drag, part } from '../js/drag.js';
 import { hide, menu, show, store } from '../js/frame.js';
 import { $, h, corners, playBtn, panel, sounds, first, btn, maker } from '../js/ui.js';
 import { creature, itemSVG, itemNames, CREATURES } from '../js/creatures.js';
@@ -558,31 +559,25 @@ export function youngGame({ key, title: T, line, bg, face, kinds, order, before,
         s.style.left = at[0] + '%';
         s.style.top = at[1] + '%';
         pad.append(s);
-        let on = null;
-        s.onpointerdown = (e) => {
-          audio.wake();
-          s.setPointerCapture(e.pointerId);
-          on = [e.clientX, e.clientY];
-          pad.append(s);
-          s.classList.add('held');
-          tell(call(n));
-        };
-        s.onpointermove = (e) => {
-          if (!on) return;
-          const r = pad.getBoundingClientRect();
-          prog.pos[i] = [
-            Math.max(3, Math.min(97, ((e.clientX - r.left) / r.width) * 100)),
-            Math.max(5, Math.min(95, ((e.clientY - r.top) / r.height) * 100)),
-          ].map((v) => +v.toFixed(1));
-          s.style.left = prog.pos[i][0] + '%';
-          s.style.top = prog.pos[i][1] + '%';
-        };
-        s.onpointerup = s.onpointercancel = () => {
-          on = null;
-          s.classList.remove('held');
-          keep();
-          audio.pop();
-        };
+        drag(s, {
+          down: () => {
+            audio.wake();
+            pad.append(s);
+            s.classList.add('held');
+            tell(call(n));
+          },
+          move: (q) => {
+            const [x, y] = part(pad, q.x, q.y);
+            prog.pos[i] = [Math.max(3, Math.min(97, x * 100)), Math.max(5, Math.min(95, y * 100))].map((v) => +v.toFixed(1));
+            s.style.left = prog.pos[i][0] + '%';
+            s.style.top = prog.pos[i][1] + '%';
+          },
+          up: () => {
+            s.classList.remove('held');
+            keep();
+            audio.pop();
+          },
+        });
       });
       if (fresh) tell(`A ${call(fresh)}! Put it wherever you like.`);
     });

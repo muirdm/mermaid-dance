@@ -1,5 +1,5 @@
 // First reading and writing: what words start with, what rhymes, letters to trace, and little words to build and to read.
-import { spot } from '../js/spot.js';
+import { drag, spot } from '../js/drag.js';
 import { youngGame, h, tell, img, mix, some, int, call, audio } from './kit.js';
 import { save } from '../js/store.js';
 // A word, and what is in its picture. Whatever is not in PIC is simply called the same.
@@ -248,7 +248,7 @@ function traced(l, onpart) {
       });
     };
   const here = (e) => {
-      const [x, y] = spot(S, e.clientX, e.clientY);
+      const [x, y] = spot(S, e.x, e.y);
       return { x, y };
     },
     near = (p, a) => {
@@ -288,25 +288,22 @@ function traced(l, onpart) {
           put();
         }
       };
-      S.onpointerdown = (e) => {
-        audio.wake();
-        if (k >= base.length) return;
-        try {
-          S.setPointerCapture(e.pointerId);
-        } catch {
-          /* fine */
-        }
-        if (near(here(e), at) < 26) {
-          on = true;
-          step(e);
-        } else {
-          dot.classList.remove('here1');
-          void dot.getBBox();
-          dot.classList.add('here1');
-        }
-      };
-      S.onpointermove = step;
-      S.onpointerup = S.onpointercancel = () => (on = false);
+      drag(S, {
+        down: (q) => {
+          audio.wake();
+          if (k >= base.length) return false;
+          if (near(here(q), at) < 26) {
+            on = true;
+            step(q);
+          } else {
+            dot.classList.remove('here1');
+            void dot.getBBox();
+            dot.classList.add('here1');
+          }
+        },
+        move: step,
+        up: () => (on = false),
+      });
       put();
     }),
   };

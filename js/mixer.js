@@ -1,4 +1,5 @@
 // Any color she likes. Across: which color. Up and down: light or dark. The strip underneath: gray or bright. No numbers, and her mermaid changes along with her finger.
+import { drag, part } from './drag.js';
 import { h } from './ui.js';
 const hex = (n) =>
     Math.round(Math.max(0, Math.min(255, n)))
@@ -83,33 +84,26 @@ export function mixer(parts, change, done) {
       change(at, toHex(...hsl[at]));
     });
   };
-  const drag = (el, f) => {
-    const go = (e) => {
-      const r = el.getBoundingClientRect();
-      f(clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height));
+  const slide = (el, f) => {
+    const go = (q) => {
+      f(...part(el, q.x, q.y).map(clamp));
       tell();
     };
-    el.addEventListener('pointerdown', (e) => {
-      if (e.button) return;
-      e.preventDefault();
-      el.focus({ preventScroll: true });
-      el.setPointerCapture(e.pointerId);
-      go(e);
-      el.onpointermove = go;
+    drag(el, {
+      down: (q) => {
+        el.focus({ preventScroll: true });
+        go(q);
+      },
+      move: go,
+      up: () => setTimeout(done, 30),
     });
-    for (const n of ['pointerup', 'pointercancel'])
-      el.addEventListener(n, () => {
-        if (!el.onpointermove) return;
-        el.onpointermove = null;
-        setTimeout(done, 30);
-      });
   };
-  drag(pad, (x, y) => {
+  slide(pad, (x, y) => {
     const v = hsl[at];
     v[0] = Math.min(x, 0.9999);
     v[2] = HIGH - y * (HIGH - LOW);
   });
-  drag(strip, (x) => (hsl[at][1] = x));
+  slide(strip, (x) => (hsl[at][1] = x));
   const keys = (f) => (e) => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (!d) return;

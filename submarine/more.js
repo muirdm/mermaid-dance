@@ -1,5 +1,6 @@
 // More two-player puzzles. No kind is ever used twice on the voyage, because the fun is in working out HOW to talk about it, and that only happens once.
 // So each of these needs a different way of telling each other things: noises, drawings, nods, no numbers, no words at all. See kinds.js for how a kind is built.
+import { drag, part } from '../js/drag.js';
 import { h, btn } from '../js/ui.js';
 import * as audio from '../js/audio.js';
 import { save } from '../js/store.js';
@@ -371,11 +372,7 @@ export const sketch = {
           ),
         );
       let cur = null;
-      const at = (e) => {
-          const b = paper.getBoundingClientRect(),
-            f = (v) => Math.max(0, Math.min(100, Math.round(v)));
-          return [f(((e.clientX - b.left) / b.width) * 100), f(((e.clientY - b.top) / b.height) * 100)];
-        },
+      const at = (q) => part(paper, q.x, q.y).map((v) => Math.max(0, Math.min(100, Math.round(v * 100)))),
         live = () => {
           let g = paper.querySelector('.qlive');
           if (!g) {
@@ -393,28 +390,22 @@ export const sketch = {
           ctx.do({ ink: p });
         };
       paper.classList.add('mine');
-      paper.onpointerdown = (e) => {
-        e.preventDefault();
-        try {
-          paper.setPointerCapture(e.pointerId);
-        } catch {
-          /* fine */
-        }
-        cur = at(e);
-      };
-      paper.onpointermove = (e) => {
-        if (!cur) return;
-        const p = at(e);
-        if (Math.hypot(p[0] - cur.at(-2), p[1] - cur.at(-1)) < 1.8) return;
-        cur.push(...p);
-        live();
-        if (cur.length >= 156) {
-          const t = cur.slice(-2);
-          end();
-          cur = t;
-        }
-      };
-      paper.onpointerup = paper.onpointercancel = end;
+      drag(paper, {
+        down: (q) => void (cur = at(q)),
+        move: (q) => {
+          if (!cur) return;
+          const p = at(q);
+          if (Math.hypot(p[0] - cur.at(-2), p[1] - cur.at(-1)) < 1.8) return;
+          cur.push(...p);
+          live();
+          if (cur.length >= 156) {
+            const t = cur.slice(-2);
+            end();
+            cur = t;
+          }
+        },
+        up: end,
+      });
       host.replaceChildren(
         h(
           'div',

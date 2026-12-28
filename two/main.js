@@ -1,4 +1,6 @@
 // The Two of Us. For exactly two: each on her own screen, or side by side at one keyboard. Whoever invited the other one runs it.
+import { clock } from '../js/clock.js';
+import { drag } from '../js/drag.js';
 import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { arrow, onward, skipper } from '../js/onward.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
@@ -957,26 +959,23 @@ function inputs() {
 }
 pad(host, () => audio.wake());
 // Drawing with a finger, or the mouse.
-cv.addEventListener('pointerdown', (e) => {
-  if (G?.ph === 'scene') return;
-  if (!playing() || !game.classList.contains('drawing') || stroke) return;
-  e.preventDefault();
-  cv.setPointerCapture?.(e.pointerId);
-  stroke = { id: e.pointerId, p: art.toRoom(e.clientX, e.clientY) };
-});
-cv.addEventListener('pointermove', (e) => {
-  if (!stroke || e.pointerId !== stroke.id) return;
-  for (const q of e.getCoalescedEvents?.() || [e]) {
-    const [x, y] = art.toRoom(q.clientX, q.clientY);
-    if (Math.hypot(x - stroke.p.at(-2), y - stroke.p.at(-1)) > 9 && stroke.p.length < 780) stroke.p.push(Math.round(x), Math.round(y));
-  }
-});
-for (const n of ['pointerup', 'pointercancel'])
-  cv.addEventListener(n, (e) => {
-    if (!stroke || e.pointerId !== stroke.id) return;
-    if (stroke.p.length >= 6) ink = stroke.p.map(Math.round);
+drag(cv, {
+  down: (q) => {
+    if (G?.ph === 'scene' || !playing() || !game.classList.contains('drawing')) return false;
+    stroke = { p: art.toRoom(q.x, q.y) };
+  },
+  move: (q) => {
+    if (!stroke) return;
+    for (const z of q.all) {
+      const [x, y] = art.toRoom(...z);
+      if (Math.hypot(x - stroke.p.at(-2), y - stroke.p.at(-1)) > 9 && stroke.p.length < 780) stroke.p.push(Math.round(x), Math.round(y));
+    }
+  },
+  up: () => {
+    if (stroke?.p.length >= 6) ink = stroke.p.map(Math.round);
     stroke = null;
-  });
+  },
+});
 onward(() => tap(), { once: false, wait: 0, when: () => G?.ph === 'scene' && ov.hidden });
 
 /* ---------- the clock ---------- */
@@ -1038,7 +1037,6 @@ function tick() {
   }
 }
 function frame(now) {
-  requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - (last || now)) / 1000);
   last = now;
   if (document.hidden) return;
@@ -1080,7 +1078,7 @@ function frame(now) {
     );
   }
 }
-requestAnimationFrame(frame);
+clock(frame);
 
 /* ---------- menus ---------- */
 const again = () => {

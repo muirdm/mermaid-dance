@@ -1,4 +1,5 @@
 // The Reef Games: quick contests for two, three or four. Whoever invited the others runs them. Everybody plays on a screen of their own, and at a level of their own.
+import { clock } from '../js/clock.js';
 import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
 import { save, persist } from '../js/store.js';
@@ -751,11 +752,10 @@ function podium(g) {
     ),
   );
   const t0 = performance.now();
-  (function tick(t) {
-    if (!box.querySelector('.rf-podium')) return;
+  clock((t) => {
+    if (!box.querySelector('.rf-podium')) return false;
     figs.forEach(({ m }) => m.update(Math.max(0, t - t0) / 1000));
-    requestAnimationFrame(tick);
-  })(t0);
+  });
   show(
     h(
       'div',
