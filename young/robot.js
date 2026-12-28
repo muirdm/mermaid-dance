@@ -1,5 +1,5 @@
 // Telling a robot what to do: first all the steps, and then it goes. The same ideas as in the big coding game, with arrows instead of words.
-import { youngGame, h, tell, img, mix, some, int, sleep, call, audio, tick } from './kit.js';
+import { youngGame, h, tell, img, mix, some, int, sleep, call, audio } from './kit.js';
 export const DIRS = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] },
   NAME = { r: 'right', l: 'left', u: 'up', d: 'down' };
 const TURN = { r: 90, d: 180, l: 270, u: 0 };

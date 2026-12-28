@@ -1,6 +1,6 @@
 // Everything you see above the sand: scenery, actors, speech bubbles, effects.
 import { Merfolk, FOLK, playerLook } from './rig.js';
-import { creature, CREATURES, itemSVG, itemNames } from './creatures.js';
+import { creature, CREATURES, itemSVG } from './creatures.js';
 import { SCENES, renderScene } from './scenes.js';
 import { PEARLS } from './lessons.js';
 import { save, shine } from './store.js';

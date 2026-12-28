@@ -1,4 +1,5 @@
 // The cove, and Who Pulled the Plug? Reads the keys, runs the rules, and hands the result to the painter.
+import { hide, menu, show, store, toast } from '../js/frame.js';
 import { World, Player, DT, FEEL, T, CLAUDE } from './sim.js';
 import { Echo } from './share.js';
 import { friends } from './friends.js';
@@ -16,7 +17,7 @@ import { young, setYoung, GAMES, has, tell } from '../js/young.js';
 import { pad, on as thumb, thumbs, touching, lift } from './touch.js';
 import { Stage } from './draw.js';
 import { pictures, mermaid } from './art.js';
-import { THINGS, SLOTS } from '../js/wardrobe.js';
+import { THINGS } from '../js/wardrobe.js';
 import { HAIRSTYLES, PATTERNS, FINS } from '../js/rig.js';
 import { play } from './sfx.js';
 import { creature } from '../js/creatures.js';
@@ -49,13 +50,7 @@ if (young())
   } catch {
     prog = { ...fresh(), own: prog.own };
   }
-const keep = () => {
-  try {
-    localStorage.setItem(young() ? EASY : KEY, JSON.stringify(prog));
-  } catch {
-    /* she can still play */
-  }
-};
+const keep = () => store(young() ? EASY : KEY, prog);
 prog.own = [...new Set([...prog.own, ...(prog.hats || [])])];
 delete prog.hats;
 delete prog.wear;
@@ -89,7 +84,6 @@ const ov = $('#overlay'),
 let level = LEVELS.cove;
 let w = null,
   mode = 'load',
-  onEsc = null,
   clock = 0,
   left = 0,
   last = 0,
@@ -97,26 +91,6 @@ let w = null,
   drawn = '';
 
 /* ---------- cards ---------- */
-function show(node, { cls = '', esc = null } = {}) {
-  ov.className = cls;
-  ov.replaceChildren(...[].concat(node).filter(Boolean));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  ov.hidden = true;
-  ov.replaceChildren();
-  onEsc = null;
-}
-function toast(t, ms = 4200) {
-  const x = $('#toast');
-  x.textContent = t;
-  x.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (x.hidden = true), ms);
-}
 const K = (...k) =>
   h(
     'dt',
@@ -473,7 +447,7 @@ function watch(
   mode = 'film';
   keysUp();
   stats.hidden = true;
-  onEsc = null;
+  menu.esc = null;
   reel = film(ov, list, () => {
     reel = null;
     prog.films = [...new Set([...(prog.films || []), ...list])];
@@ -1122,7 +1096,7 @@ addEventListener('keydown', (e) => {
     if (mode === 'play') {
       e.preventDefault();
       pause();
-    } else if (onEsc) onEsc();
+    } else menu.esc?.();
     return;
   }
   if (e.code === 'KeyE' && !e.repeat && (mode === 'play' || mode === 'things')) {
@@ -1245,7 +1219,7 @@ function pads() {
       if (hit('r') || hit('d')) row[(i + 1) % row.length].focus();
       if (hit('l') || hit('u')) row[(i + row.length - 1) % row.length].focus();
       if (hit('jump')) (row[i] || row[0]).click();
-      if ((hit('menu') || (hit('bag') && mode === 'things')) && onEsc) onEsc();
+      if ((hit('menu') || (hit('bag') && mode === 'things')) && menu.esc) menu.esc();
     }
     padWas = o;
     return {};

@@ -1,7 +1,7 @@
 // Puts the world on the screen. The rules live in sim.js; nothing here can change what happens.
 import { rim } from '../js/full.js';
 import { PLACES, fits } from '../js/places.js';
-import { SHY, NIGHT, T, ROCK, LEDGE, CORAL, SAND, CRACK, DOOR, CLAUDE, GARY, FEEL } from './sim.js';
+import { SHY, NIGHT, T, ROCK, LEDGE, CORAL, SAND, CRACK, DOOR, GARY, FEEL } from './sim.js';
 const PI = Math.PI,
   clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k;

@@ -2,7 +2,7 @@
 import { h } from '../js/ui.js';
 import * as audio from '../js/audio.js';
 import { noise, song } from './sound.js';
-import { puppet } from './puppets.js';
+import './puppets.js';
 import * as voice from './voice.js';
 
 const HIGH = { baby: 168, pig: 158, dino: 238, octopus: 196, elephant: 208, robot: 226, mermaid: 268, chicken: 150, turtle: 180 },

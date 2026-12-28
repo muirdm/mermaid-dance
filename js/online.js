@@ -1,5 +1,6 @@
 // Friends who are there right now. Whoever has been in a party together once is remembered on both sides, and after that nobody needs the secret words again.
 // Each device has a key pair of its own. Two friends know each other's public halves, and work out a meeting place from them that nobody else can find. There is no list of anybody anywhere.
+import { store } from './frame.js';
 import { cleanLook } from './rig.js';
 import { cleanName, newToken } from './link.js';
 import { h } from './ui.js';
@@ -17,13 +18,7 @@ try {
 } catch {
   /* nobody yet */
 }
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(S));
-  } catch {
-    /* only for today */
-  }
-};
+const keep = () => store(KEY, S);
 const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))),
   un64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)),
   hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');

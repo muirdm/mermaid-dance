@@ -1,5 +1,5 @@
 // What each of them holds. The same pictures are on the button for thumbs, and on the cards that say what she can do.
-import { INK, PI, TAU, rr, dot, oval, shape, poly, seg, glow, at, star } from './look.js';
+import { INK, PI, rr, dot, oval, shape, poly, seg, glow, at, star } from './look.js';
 const S = Math.sin,
   C = Math.cos;
 const magnet = (c) => (g) => {

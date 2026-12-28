@@ -1,4 +1,5 @@
 // The Rainbow Pearl: story player, title, map, Kelp book and tide pool.
+import { hide, menu, show, toast } from '../js/frame.js';
 import { onward } from '../js/onward.js';
 import { WHO } from '../js/story.js';
 import { QUEST, LEVELS, CUP, CAST, COLORS } from './quest.js';
@@ -9,7 +10,7 @@ import { SCENES } from '../js/scenes.js';
 import { runAll, KelpError } from './kelp.js';
 import { RIVALS, casesOf, locked } from './worlds.js';
 import { prog, keep, wipe } from './progress.js';
-import { h, btn, codeBlock, setup, open, close, editor } from './bench.js';
+import { h, btn, codeBlock, setup, open, close } from './bench.js';
 import { paint } from './editor.js';
 import * as audio from '../js/audio.js';
 import { count1 } from '../js/feats.js';
@@ -22,7 +23,6 @@ const $ = (s) => document.querySelector(s),
   ov = $('#overlay'),
   goon = $('#goon');
 let run = 0,
-  onEsc = null,
   casting = [],
   go1 = null,
   mode = 'title';
@@ -34,13 +34,6 @@ const name = () => save.name || 'Pearl',
   fill = (t) => t.replaceAll('{name}', name());
 const RAINBOW = Object.values(COLORS);
 
-function toast(t, ms = 3000) {
-  const n = $('#toast');
-  n.textContent = t;
-  n.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (n.hidden = true), ms);
-}
 function drawBow() {
   $('#bow').innerHTML = Object.entries(COLORS)
     .map(([k, c]) => `<span class="${prog.scales.includes(k) ? 'got' : ''}">${scaleSVG(c)}</span>`)
@@ -69,7 +62,7 @@ function waitGo(at = stage.bubble) {
 }
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!ov.hidden) onEsc && onEsc();
+    if (!ov.hidden) menu.esc?.();
     else if (document.activeElement?.tagName !== 'TEXTAREA') pause();
     return;
   }
@@ -396,19 +389,6 @@ async function one(l) {
 }
 
 /* ---------- screens ---------- */
-function show(node, { cls = '', esc = null } = {}) {
-  ov.className = cls;
-  ov.replaceChildren(...[].concat(node));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  ov.hidden = true;
-  ov.replaceChildren();
-  onEsc = null;
-}
 const panel = (cls, ...k) => h('div', { class: 'panelwrap' }, h('div', { class: 'panel ' + cls, role: 'dialog' }, ...k)),
   first = (b) => {
     b.dataset.first = '1';

@@ -1,6 +1,6 @@
 // First reading and writing: what words start with, what rhymes, letters to trace, and little words to build and to read.
 import { spot } from '../js/spot.js';
-import { youngGame, h, tell, img, mix, some, int, sleep, call, audio, tick } from './kit.js';
+import { youngGame, h, tell, img, mix, some, int, call, audio } from './kit.js';
 import { save } from '../js/store.js';
 // A word, and what is in its picture. Whatever is not in PIC is simply called the same.
 const PIC = { hen: 'chicken', crab: 'racer', whale: 'bertha' },

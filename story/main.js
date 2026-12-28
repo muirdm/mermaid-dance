@@ -1,4 +1,5 @@
 // The Silly Story Theater. She picks the words, the puppets act them out, and somebody always ends up in the toilet.
+import { hide, menu, show, store, toast } from '../js/frame.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, chaptersBtn, maker } from '../js/ui.js';
 import { creature } from '../js/creatures.js';
 import { home } from '../js/boot.js';
@@ -40,13 +41,7 @@ try {
 } catch {
   /* a new start */
 }
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(prog));
-  } catch {
-    /* only for today, then */
-  }
-};
+const keep = () => store(KEY, prog);
 const NAMES = { cake: 'The Birthday Cake', loo: 'Something in the Toilet', lava: 'Lava Butt', hunt: "The Pirate's Treasure" },
   FACE = { cake: 'cake', loo: 'toilet', lava: 'butt', hunt: 'chest' };
 const WHO = {
@@ -97,34 +92,13 @@ FF.load().catch(() => {
 });
 let run = 0,
   mode = 'title',
-  onEsc = null,
   keys = null;
 const live = (p) => {
     const r = run;
     return new Promise((res) => p.then((v) => r === run && res(v)));
   },
   sleep = (ms) => live(new Promise((r) => setTimeout(r, ms / T.rate)));
-const show = (nodes, { cls = '', esc = null } = {}) => {
-    tip(null);
-    ov.className = cls;
-    ov.replaceChildren(...[nodes].flat().filter(Boolean));
-    ov.hidden = false;
-    onEsc = esc;
-    ov.querySelector('[data-first]')?.focus({ preventScroll: true });
-    ov.scrollTop = 0;
-  },
-  hide = () => {
-    ov.hidden = true;
-    ov.replaceChildren();
-    onEsc = null;
-  };
-function toast(t, ms = 3600) {
-  const x = $('#toast');
-  x.textContent = t;
-  x.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (x.hidden = true), ms);
-}
+menu.on = (open) => open && tip(null);
 
 /* ---------- words ---------- */
 const plain = (list) => list.map((t, i) => (lang.info.spaced && i && !t.mark && !t.glue ? ' ' : '') + (t.w ? text(t.w) : t.mark)).join('');
@@ -1234,7 +1208,7 @@ function pause() {
 $('#menuBtn').onclick = pause;
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!ov.hidden) onEsc?.();
+    if (!ov.hidden) menu.esc?.();
     else pause();
     return;
   }

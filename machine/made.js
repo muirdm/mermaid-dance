@@ -1,4 +1,5 @@
 // Rooms that somebody has made herself, and rooms that friends have sent. A room from another device is looked at closely: only what the machine knows gets in, and nothing else.
+import { store as write } from '../js/frame.js';
 import { PARTS, SHELLS, W, H, fits } from './sim.js';
 const KEY = 'mermaid-machine-made/v1';
 let S = { v: 1, mine: [], got: [] };
@@ -15,13 +16,7 @@ const read = () => {
     /* nothing yet */
   }
 };
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(S));
-  } catch {
-    /* only for today */
-  }
-};
+const keep = () => write(KEY, S);
 export const MOST = { mine: 60, got: 60 },
   NETS = [1, 2, 3],
   NETC = ['', '#7ff3e4', '#ffb84d', '#d79bff'];

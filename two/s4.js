@@ -1,5 +1,5 @@
 // The mountain: digging and flying, water and cold, bubbles and wind, honey and jelly, and the big organ.
-import { T, DT, F, OBJ, ROLE, SYS, SNOW, AIR, SPIKE, clamp, to } from './sim.js';
+import { T, DT, OBJ, ROLE, SYS, SNOW, AIR, SPIKE, clamp, to } from './sim.js';
 import './s1.js';
 const sign = Math.sign;
 

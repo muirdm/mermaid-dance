@@ -1,6 +1,6 @@
 // Draws a map puzzle and animates what happens on it.
 import { Merfolk, playerLook } from '../js/rig.js';
-import { creature, itemSVG, scaleSVG } from '../js/creatures.js';
+import { creature, scaleSVG } from '../js/creatures.js';
 import { save } from '../js/store.js';
 const NS = 'http://www.w3.org/2000/svg',
   C = 100;

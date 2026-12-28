@@ -1,5 +1,5 @@
 // The observatory: doors in the air, upside down, light and mirrors, time that stops, red and blue.
-import { T, DT, F, OBJ, ROLE, SYS, PANEL, SPIKE, clamp, to } from './sim.js';
+import { T, DT, OBJ, ROLE, SYS, PANEL, clamp, to } from './sim.js';
 import './s1.js';
 const sign = Math.sign;
 

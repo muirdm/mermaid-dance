@@ -1,4 +1,5 @@
 // Title screen, menus, mermaid maker and the grown-ups page.
+import { hide, menu, show } from './frame.js';
 import { save, persist, reset, skill } from './store.js';
 import { STORY } from './story.js';
 import { SCENES } from './scenes.js';
@@ -14,8 +15,7 @@ import { sounds, playBtn, corners, chaptersBtn, maker as changer } from './ui.js
 const game = document.querySelector('#game'),
   ov = document.querySelector('#overlay'),
   app = document.querySelector('#stage');
-let onEsc = null,
-  resume = null;
+let resume = null;
 
 const h = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -42,23 +42,8 @@ const btn = (text, fn, cls = 'go') =>
     },
     text,
   );
-function show(node, { title = false, esc = null } = {}) {
-  ov.className = title ? 'title' : '';
-  ov.replaceChildren(...[].concat(node));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  const f = ov.querySelector('[data-first]') || ov.querySelector('button');
-  f && f.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  ov.hidden = true;
-  ov.replaceChildren();
-  onEsc = null;
-  document.activeElement?.blur();
-}
 const panel = (cls, ...kids) => h('div', { class: 'panelwrap' }, h('div', { class: 'panel ' + cls, role: 'dialog' }, ...kids));
-document.addEventListener('escape', () => (ov.hidden ? pause() : onEsc && onEsc()));
+document.addEventListener('escape', () => (ov.hidden ? pause() : menu.esc?.()));
 document.querySelector('#menuBtn').onclick = () => pause();
 const applySettings = () => document.body.classList.toggle('nohands', save.settings.hands === 'off');
 
@@ -95,7 +80,7 @@ export function title() {
       ),
       ...corners(home, () => grownups(title), started() ? () => maker(false, title) : null),
     ],
-    { title: true, esc: home },
+    { cls: 'title', esc: home },
   );
 }
 

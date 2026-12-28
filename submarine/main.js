@@ -1,9 +1,10 @@
 // The Leaky Submarine: a game for two, three or four players in different places (or two players sharing one computer).
 // The host of the party runs the rules (rules.js) and sends the result to the others. Every browser draws what it is told.
+import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { arrow, onward } from '../js/onward.js';
 import { WHO } from '../js/story.js';
 import { stage } from '../js/stage.js';
-import { save, persist } from '../js/store.js';
+import { save } from '../js/store.js';
 import { itemSVG, itemNames } from '../js/creatures.js';
 import { SCENES } from '../js/scenes.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
@@ -33,39 +34,30 @@ if (prog.book !== BOOK) {
   prog.book = BOOK;
   if (prog.pos.ch !== 1) prog.pos = { ch: prog.pos.ch, i: 0 };
 }
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(prog));
-    return true;
-  } catch {
-    return false;
-  }
+const keep = () => store(KEY, prog);
+const room = {
+  get: () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(ROOM));
+    } catch {
+      return null;
+    }
+  },
+  set: (r) => {
+    try {
+      if (r) sessionStorage.setItem(ROOM, JSON.stringify(r));
+      else sessionStorage.removeItem(ROOM);
+    } catch {
+      /* it only helps after a refresh */
+    }
+  },
 };
-const me = () => ({ name: save.name || 'Pearl', look: save.look }),
-  room = {
-    get: () => {
-      try {
-        return JSON.parse(sessionStorage.getItem(ROOM));
-      } catch {
-        return null;
-      }
-    },
-    set: (r) => {
-      try {
-        if (r) sessionStorage.setItem(ROOM, JSON.stringify(r));
-        else sessionStorage.removeItem(ROOM);
-      } catch {
-        /* it only helps after a refresh */
-      }
-    },
-  };
 // solo: two players on this computer, and seat says whose turn it is to look. friend: who the other one is, then.
 let S = null,
   seat = 0,
   solo = false,
   friend = null,
   mode = 'title',
-  onEsc = null,
   view = null,
   lastBad = 0,
   lastNice = 0,
@@ -76,26 +68,6 @@ let S = null,
   P = null;
 
 /* ---------- little helpers ---------- */
-function toast(t, ms = 3400) {
-  const x = $('#toast');
-  x.textContent = t;
-  x.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (x.hidden = true), ms);
-}
-function show(node, { cls = '', esc = null } = {}) {
-  ov.className = cls;
-  ov.replaceChildren(...[].concat(node).filter(Boolean));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  ov.hidden = true;
-  ov.replaceChildren();
-  onEsc = null;
-}
 // Everybody has a place in the team, from 0. at(): which one is she? pal(i): who is that? others(): everybody else, in order.
 const at = () => (solo ? seat : Math.max(0, (S?.team || P.seats).indexOf(P.seat))),
   size = () => (solo ? 2 : S ? crewOf(S) : P.size),
@@ -120,10 +92,6 @@ const ROLE = { a: 'the engine room', b: 'the map room' },
   },
   role = () => roleOf(S, at()),
   roomOf = (r) => ((S?.lvl && ROOMS[roundOf(S).kind || beatAt(S).kind]) || ROLE)[r];
-const needMe = (go, back = title) =>
-  save.look && save.name
-    ? go()
-    : show(maker({ heading: 'Who is coming aboard?', hat: 'sailor', needName: true, done: go, back }), { esc: back });
 
 /* ---------- sending and receiving ---------- */
 // Everything anybody does goes through here. The host's browser decides what comes of it.
@@ -313,7 +281,7 @@ function title() {
       h(
         'div',
         { class: 'row starts' },
-        playBtn(() => needMe(together)),
+        playBtn(() => needMe(together, title, { heading: 'Who is coming aboard?', hat: 'sailor' })),
       ),
       ...corners(
         homeward,
@@ -1375,7 +1343,7 @@ function grownups(back) {
 addEventListener('keydown', (e) => {
   P.link?.unblock();
   if (e.key === 'Escape') {
-    if (!ov.hidden) onEsc && onEsc();
+    if (!ov.hidden) menu.esc?.();
     else pause();
     return;
   }

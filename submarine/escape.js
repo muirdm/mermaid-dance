@@ -4,7 +4,7 @@
 import { h } from '../js/ui.js';
 import * as audio from '../js/audio.js';
 import { creature } from '../js/creatures.js';
-import { pic, thing } from './art.js';
+import { pic } from './art.js';
 const range = (n) => Array.from({ length: n }, (_, i) => i),
   other = (r) => (r === 'a' ? 'b' : 'a');
 const K = '#2a1838',

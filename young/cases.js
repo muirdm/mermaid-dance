@@ -1,5 +1,5 @@
 // Mysteries in pictures: somebody took the cake, a string is in a tangle, something is missing. Nobody has to read, but everybody has to look closely and think.
-import { youngGame, h, tell, img, mix, some, int, sleep, call, calls, audio } from './kit.js';
+import { youngGame, h, tell, img, mix, some, int, sleep, call, audio } from './kit.js';
 const LAND = [
     'pig',
     'dino',

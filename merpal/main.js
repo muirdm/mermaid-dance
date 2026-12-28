@@ -1,4 +1,5 @@
 // Merpal. Somebody runs the region (world.js): she herself, or whoever invited her. Everything that she sees and does is here.
+import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { arrow, onward, skipper } from '../js/onward.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
 import { save } from '../js/store.js';
@@ -26,13 +27,7 @@ const ov = $('#overlay'),
   cv = $('#world'),
   stage = $('#stage');
 let prog = load(localStorage.getItem(KEY));
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(prog));
-  } catch {
-    /* only for today */
-  }
-};
+const keep = () => store(KEY, prog);
 const sfx = (e, o = {}) => {
     try {
       play({ e, n: 1, ...o });
@@ -40,13 +35,11 @@ const sfx = (e, o = {}) => {
       /* quiet */
     }
   },
-  now = () => performance.now() / 1000,
-  me = () => ({ name: save.name || 'Pearl', look: save.look });
+  now = () => performance.now() / 1000;
 // st: what is going on in the region, as far as she knows. pos: where she is. folks: where the others are.
 let P = null,
   W = null,
   mode = 'title',
-  onEsc = null,
   st = { flags: new Set(), tide: 0, night: 0, side: 'moon', away: [], seed: 1 },
   pos = { ...prog.at, f: 1, m: 0 },
   folks = new Map(),
@@ -67,31 +60,10 @@ const view = new View(cv),
   up = (m) => (hosting() ? handle(0, m) : P.link?.send(m));
 
 /* ---------- little helpers ---------- */
-function toast(t, ms = 3400, pic = null) {
-  const x = $('#toast');
-  x.replaceChildren(...[pic, t].filter(Boolean));
-  x.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (x.hidden = true), ms);
-}
-function show(node, { cls = '', esc = null } = {}) {
-  ov.className = cls;
-  ov.replaceChildren(...[].concat(node).filter(Boolean));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  letGo();
+menu.on = (open) => {
   noTip();
-  (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  noTip();
-  ov.hidden = true;
-  ov.replaceChildren();
-  onEsc = null;
-}
-const needMe = (go) =>
-  save.look && save.name ? go() : show(maker({ heading: 'Who is playing?', needName: true, done: go, back: title }), { esc: title });
+  if (open) letGo();
+};
 const free1 = () => mode === 'play' && ov.hidden && !fight.on && !lines && !busy;
 
 /* ---------- the party ---------- */
@@ -391,7 +363,7 @@ function title() {
       h(
         'div',
         { class: 'row starts' },
-        playBtn(() => needMe(enter1)),
+        playBtn(() => needMe(enter1, title)),
       ),
       ...corners(
         homeward,
@@ -404,7 +376,7 @@ function title() {
   dress();
 }
 const homeward = () => {
-  store();
+  stow();
   prog.live = 0;
   prog.fight = null;
   keep();
@@ -452,7 +424,7 @@ function begin() {
   keep();
   talk(SCENES.start);
 }
-const store = () => {
+const stow = () => {
   if (mode !== 'play' || (!W && !P.guest)) return;
   if (!P.guest) prog.at = { a: pos.a, x: +pos.x.toFixed(2), y: +pos.y.toFixed(2) };
   if (W) {
@@ -462,9 +434,9 @@ const store = () => {
   prog.live = Date.now();
   keep();
 };
-document.addEventListener('visibilitychange', () => document.hidden && store());
-setInterval(store, 9000);
-addEventListener('pagehide', store);
+document.addEventListener('visibilitychange', () => document.hidden && stow());
+setInterval(stow, 9000);
+addEventListener('pagehide', stow);
 // She is somewhere new.
 function arrive(quiet) {
   const a = area();
@@ -1433,7 +1405,7 @@ addEventListener('keydown', (e) => {
   P.link?.unblock();
   if (e.target.closest?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') {
-    if (!ov.hidden) return onEsc?.();
+    if (!ov.hidden) return menu.esc?.();
     if (fight.on) return void fight.key(e);
     if (free1()) pause();
     return;
@@ -1715,7 +1687,7 @@ function leave(q, c, x, y) {
   const to = q.to;
   pos = { a: to, ...spot(AREAS[to], q.x + 0.5, q.y + 0.5, st), f: pos.f, m: 0 };
   arrive();
-  store();
+  stow();
 }
 // Whoever goes first follows her around.
 function follow(o, trail, dt) {

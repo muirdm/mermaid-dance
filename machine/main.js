@@ -1,4 +1,5 @@
 // The Machine Below: put the old parts back, press go, and get the crabs out.
+import { hide, menu, show, store, toast } from '../js/frame.js';
 import { spot } from '../js/spot.js';
 import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
 import { ROOMS as BIG, NOTE, HALLS as BIGHALLS } from './levels.js';
@@ -28,13 +29,7 @@ try {
 } catch {
   prog = fresh();
 }
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(prog));
-  } catch {
-    /* she can still play */
-  }
-};
+const keep = () => store(KEY, prog);
 const NS = 'http://www.w3.org/2000/svg',
   el = (tag, at = {}, html = '') => {
     const e = document.createElementNS(NS, tag);
@@ -70,7 +65,6 @@ let room = null,
   fast = false,
   picked = null,
   drag = null,
-  onEsc = null,
   left = 0,
   last = 0,
   view = null,
@@ -86,27 +80,6 @@ let room = null,
 const count1 = (k, n) => small1 || earn(k, n);
 
 /* ---------- cards ---------- */
-function show(node, { cls = '', esc = null } = {}) {
-  ov.className = cls;
-  ov.replaceChildren(...[].concat(node).filter(Boolean));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  ov.hidden = true;
-  ov.replaceChildren();
-  ov.className = '';
-  onEsc = null;
-}
-function toast(t, ms = 3600) {
-  const x = $('#toast');
-  x.textContent = t;
-  x.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (x.hidden = true), ms);
-}
 const CR = () => `<svg viewBox="-26 -32 62 54" aria-hidden="true">${crab(0)}</svg>`,
   count = (n, of) => h('span', { class: 'mk-n', html: `${CR()}<b>${n}${of ? `<i>/${of}</i>` : ''}</b>` });
 function title() {
@@ -168,7 +141,7 @@ const begin = () =>
 function reel(id, then) {
   if (small1 || !id || prog.films.includes(id)) return then();
   halt();
-  onEsc = null;
+  menu.esc = null;
   film(ov, [id], () => {
     prog.films.push(id);
     keep();
@@ -1406,7 +1379,7 @@ function ending() {
 addEventListener('keydown', (e) => {
   if (ov.classList.contains('film') && !ov.hidden) return;
   if (e.code === 'Escape') {
-    if (!ov.hidden) onEsc?.();
+    if (!ov.hidden) menu.esc?.();
     else pause();
     return;
   }

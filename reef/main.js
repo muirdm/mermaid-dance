@@ -1,4 +1,5 @@
 // The Reef Games: quick contests for two, three or four. Whoever invited the others runs them. Everybody plays on a screen of their own, and at a level of their own.
+import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
 import { save, persist } from '../js/store.js';
 import { home } from '../js/boot.js';
@@ -24,21 +25,13 @@ try {
 } catch {
   /* the first time */
 }
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(prog));
-  } catch {
-    /* only for today */
-  }
-};
-const me = () => ({ name: save.name || 'Pearl', look: save.look }),
-  LV = ['Little kid', 'Kid', 'Grown-up'],
+const keep = () => store(KEY, prog);
+const LV = ['Little kid', 'Kid', 'Grown-up'],
   level = () => prog.lv ?? (young() ? 0 : 1);
 // G: what everybody knows. The host makes it. phase: lobby, intro, play, res, end. H: the host's side of the contest that is on. c: this player's side.
 let G = null,
   H = null,
   c = null,
-  onEsc = null,
   mode = 'title',
   P = null,
   lv = {},
@@ -47,29 +40,7 @@ let G = null,
   drawn = '';
 
 /* ---------- little helpers ---------- */
-function toast(t, ms = 3400) {
-  const x = $('#toast');
-  x.textContent = t;
-  x.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (x.hidden = true), ms);
-}
-function show(node, { cls = '', esc = null } = {}) {
-  ov.className = cls;
-  ov.replaceChildren(...[].concat(node).filter(Boolean));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  ov.hidden = true;
-  ov.replaceChildren();
-  onEsc = null;
-}
-const needMe = (go, back = title) =>
-    save.look && save.name ? go() : show(maker({ heading: 'Who is playing?', needName: true, done: go, back }), { esc: back }),
-  hosting = () => alone || !P.link || P.host,
+const hosting = () => alone || !P.link || P.host,
   crew = () => (alone || !P.link?.crew.length ? [{ seat: 0, ...me() }] : P.link.crew),
   mySeat = () => (alone ? 0 : P.seat);
 const people = () =>
@@ -243,7 +214,7 @@ function title() {
       h(
         'div',
         { class: 'row starts' },
-        playBtn(() => needMe(together)),
+        playBtn(() => needMe(together, title)),
       ),
       ...corners(
         homeward,
@@ -905,7 +876,7 @@ function settings(done) {
 addEventListener('keydown', (e) => {
   P.link?.unblock();
   if (e.key === 'Escape') {
-    if (!ov.hidden) onEsc?.();
+    if (!ov.hidden) menu.esc?.();
     else pause();
     return;
   }

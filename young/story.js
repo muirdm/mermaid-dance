@@ -1,5 +1,6 @@
 // Silly stories for somebody who does not read yet. She picks pictures, the storyteller says them, and the puppets do whatever she said.
 // Two ways to play: a book of her own, made of whatever she likes, and the four stories from the big theater with a picture for every choice.
+import { hide, menu, show, store } from '../js/frame.js';
 import { $, h, corners, playBtn, panel, sounds, first, btn, maker } from '../js/ui.js';
 import { home } from '../js/boot.js';
 import { setYoung } from '../js/young.js';
@@ -65,13 +66,7 @@ function start() {
   } catch {
     /* the first one */
   }
-  const keep = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(prog));
-    } catch {
-      /* only for today */
-    }
-  };
+  const keep = () => store(KEY, prog);
   const T = new Theater(),
     game = $('#game'),
     ov = $('#overlay'),
@@ -79,8 +74,7 @@ function start() {
   $('#st-top').append(T.el);
   game.classList.add('yg-story');
   T.clear('party');
-  let run = 0,
-    onEsc = null;
+  let run = 0;
   const live = (p) => {
       const r = run;
       return new Promise((res) =>
@@ -98,18 +92,7 @@ function start() {
       }
       return a;
     };
-  const show = (nodes, { cls = '', esc = null } = {}) => {
-      ov.className = cls;
-      ov.replaceChildren(...[nodes].flat().filter(Boolean));
-      ov.hidden = false;
-      onEsc = esc;
-    },
-    hide = () => {
-      ov.hidden = true;
-      ov.replaceChildren();
-      onEsc = null;
-    },
-    tell = (t, who) => speak(Array.isArray(t) || typeof t === 'string' ? line(t, who) : t),
+  const tell = (t, who) => speak(Array.isArray(t) || typeof t === 'string' ? line(t, who) : t),
     soon = (t) => voice.make(line(t), true).catch(() => {});
   const halt = () => {
     run++;
@@ -253,7 +236,7 @@ function start() {
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (ov.hidden) pause();
-      else onEsc?.();
+      else menu.esc?.();
     }
   });
   // The voice may still be on its way. Somebody is looking for it, and the bar shows how it is going.

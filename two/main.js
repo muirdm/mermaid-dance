@@ -1,7 +1,8 @@
 // The Two of Us. For exactly two: each on her own screen, or side by side at one keyboard. Whoever invited the other one runs it.
+import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { arrow, onward, skipper } from '../js/onward.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
-import { save } from '../js/store.js';
+import '../js/store.js';
 import { home } from '../js/boot.js';
 import { count1 } from '../js/feats.js';
 import { party, face } from '../js/party.js';
@@ -31,22 +32,14 @@ try {
 } catch {
   /* the first time */
 }
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(prog));
-  } catch {
-    /* only for today */
-  }
-};
-const me = () => ({ name: save.name || 'Pearl', look: save.look }),
-  SECOND = { name: 'Player 2', look: { hair: 'curly', skin: 4, tail: 'teal', color: 'black' } };
+const keep = () => store(KEY, prog);
+const SECOND = { name: 'Player 2', look: { hair: 'curly', skin: 4, tail: 'teal', color: 'black' } };
 // G: what both of them know. The host makes it. ph: map, scene, room, card (what a contest is about), res (who won). sim: the room itself, on this side.
 let G = null,
   sim = null,
   both = false,
   P = null,
   mode = 'title',
-  onEsc = null,
   held1 = false,
   ready = new Set(),
   then = null,
@@ -59,29 +52,7 @@ let G = null,
   view = null;
 
 /* ---------- little helpers ---------- */
-function toast(t, ms = 3400) {
-  const x = $('#toast');
-  x.textContent = t;
-  x.hidden = false;
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => (x.hidden = true), ms);
-}
-function show(node, { cls = '', esc = null } = {}) {
-  ov.className = cls;
-  ov.replaceChildren(...[].concat(node).filter(Boolean));
-  ov.hidden = false;
-  onEsc = esc;
-  ov.scrollTop = 0;
-  lift();
-  (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-}
-function hide() {
-  ov.hidden = true;
-  ov.replaceChildren();
-  onEsc = null;
-}
-const needMe = (go) =>
-  save.look && save.name ? go() : show(maker({ heading: 'Who is playing?', needName: true, done: go, back: title }), { esc: title });
+menu.on = (open) => open && lift();
 const hosting = () => both || !P.link || P.host,
   mate = () => (both ? SECOND : P.others()[0] || null),
   mateSeat = () => (hosting() ? P.others()[0]?.seat : 0),
@@ -217,7 +188,7 @@ function title() {
       h(
         'div',
         { class: 'row starts' },
-        playBtn(() => needMe(together)),
+        playBtn(() => needMe(together, title)),
       ),
       ...corners(
         homeward,
@@ -886,7 +857,7 @@ addEventListener('keydown', (e) => {
   P.link?.unblock();
   if (e.target.closest?.('input')) return;
   if (e.key === 'Escape') {
-    if (!ov.hidden) onEsc?.();
+    if (!ov.hidden) menu.esc?.();
     else if (G?.ph === 'room') pause();
     return;
   }
@@ -944,16 +915,16 @@ const keys = (M) => {
     for (const k in NONE) if (b[k]) a[k] = 1;
     return a;
   };
-let menu = 0,
+let padMenu = 0,
   robot = null;
 function inputs() {
   if (robot && playing()) return robot(sim.w);
   const pads = gp().map(read1),
     go = playing();
   if (pads.some((q) => q.menu)) {
-    if (!menu && go) pause();
-    menu = 1;
-  } else menu = 0;
+    if (!padMenu && go) pause();
+    padMenu = 1;
+  } else padMenu = 0;
   let out;
   if (both) {
     out = [keys(LEFT), keys(RIGHT)];

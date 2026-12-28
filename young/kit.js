@@ -1,4 +1,5 @@
 // What all the games for a five-year-old share: somebody who asks out loud, big pictures to tap, and stickers.
+import { hide, menu, show, store } from '../js/frame.js';
 import { $, h, corners, playBtn, panel, sounds, first, btn, maker } from '../js/ui.js';
 import { creature, itemSVG, itemNames, CREATURES } from '../js/creatures.js';
 import { puppet, names as puppets } from '../story/puppets.js';
@@ -145,28 +146,10 @@ export function youngGame({ key, title: T, line, bg, face, kinds, order, before,
   } catch {
     /* the first time */
   }
-  const keep = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(prog));
-    } catch {
-      /* only for today */
-    }
-  };
-  let run = 0,
-    onEsc = null;
+  const keep = () => store(KEY, prog);
+  let run = 0;
   scene.innerHTML = bg;
   game.dataset.yg = key;
-  const show = (nodes, { cls = '', esc = null } = {}) => {
-      ov.className = cls;
-      ov.replaceChildren(...[nodes].flat().filter(Boolean));
-      ov.hidden = false;
-      onEsc = esc;
-    },
-    hide = () => {
-      ov.hidden = true;
-      ov.replaceChildren();
-      onEsc = null;
-    };
   function title() {
     run++;
     hush();
@@ -293,7 +276,7 @@ export function youngGame({ key, title: T, line, bg, face, kinds, order, before,
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (ov.hidden) pause();
-      else onEsc?.();
+      else menu.esc?.();
     }
   });
 

@@ -1,7 +1,7 @@
 // One world on up to four screens. No drawing and no network in here, so the tests can play it too.
 // The host's computer runs the world. The others show it a moment late (an Echo), and each one runs only its own mermaid, so that she always moves the instant a key goes down.
 // What she does to the world is decided on the screen where it happened, and the host is told. If it looked like a hit, it was one.
-import { World, Player, DT, T, FEEL, ZAP, bossBody } from './sim.js';
+import { World, Player, DT, T, FEEL, ZAP } from './sim.js';
 const r1 = (v) => Math.round(v * 10) / 10,
   r2 = (v) => Math.round(v * 100) / 100,
   sign = Math.sign,

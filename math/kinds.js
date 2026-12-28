@@ -1,6 +1,6 @@
 // The kinds of math puzzle. Each one: mount(host, d, ctx) draws it, solve(d) works out an answer for the tests,
 // and auto(d) says how to click through it.
-import { Q, q, add, sub, mul, div, cmp, eq, val, parse, str, html, pile, lcm, money, rich } from './frac.js';
+import { Q, q, add, sub, mul, div, cmp, eq, val, parse, str, html, lcm, money } from './frac.js';
 import { h, btn } from '../js/ui.js';
 import { stones, pairs, split } from './tables.js';
 import * as audio from '../js/audio.js';

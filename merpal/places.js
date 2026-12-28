@@ -1,5 +1,5 @@
 // What the region looks like. One square is 100 units wide. The ground is one big picture; whatever stands on it is drawn on top, from the back to the front.
-import { INK, PI, TAU, mk, rr, dot, oval, shape, poly, seg, glow, at, star, dice, cog } from '../two/look.js';
+import { INK, mk, rr, dot, oval, shape, poly, seg, glow, at, star, dice, cog } from '../two/look.js';
 import { pal } from './pals.js';
 import { folk } from './folk.js';
 import { TYPES } from './dex.js';

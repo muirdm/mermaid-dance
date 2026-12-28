@@ -1,4 +1,5 @@
 // Plays a story made of chapters, with puzzles in between. Used by the potion shop and the detective agency.
+import { hide, menu, show, toast } from './frame.js';
 import { onward } from './onward.js';
 import { WHO } from './story.js';
 import { stage } from './stage.js';
@@ -65,7 +66,6 @@ export function adventure(cfg) {
     LEVELS = chapters.flatMap((c, ci) => c.beats.map((b, i) => (b.t === 'level' ? { ...b, ch: ci, at: i } : null)).filter(Boolean));
   let crowded = false,
     run = 0,
-    onEsc = null,
     casting = [],
     go1 = null,
     mode = 'title',
@@ -77,13 +77,6 @@ export function adventure(cfg) {
     name = () => save.name || 'Pearl',
     fill = (t) => t.replaceAll('{name}', name());
   WHO.me = name();
-  function toast(t, ms = 3200) {
-    const x = $('#toast');
-    x.textContent = t;
-    x.hidden = false;
-    clearTimeout(toast.t);
-    toast.t = setTimeout(() => (x.hidden = true), ms);
-  }
   const badges = () => {
     $('#badges').innerHTML = cfg.badges ? cfg.badges(prog) : '';
   };
@@ -122,7 +115,7 @@ export function adventure(cfg) {
   }
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!ov.hidden) onEsc && onEsc();
+      if (!ov.hidden) menu.esc?.();
       else pause();
       return;
     }
@@ -700,19 +693,6 @@ export function adventure(cfg) {
   }
 
   /* ---------- screens ---------- */
-  function show(node, { cls = '', esc = null } = {}) {
-    ov.className = cls;
-    ov.replaceChildren(...[].concat(node).filter(Boolean));
-    ov.hidden = false;
-    onEsc = esc;
-    ov.scrollTop = 0;
-    (ov.querySelector('[data-first]') || ov.querySelector('button'))?.focus({ focusVisible: false, preventScroll: true });
-  }
-  function hide() {
-    ov.hidden = true;
-    ov.replaceChildren();
-    onEsc = null;
-  }
   const card = (t, text, a, b) =>
     show(panel('small', h('h1', {}, t), h('p', {}, text), h('div', { class: 'row mid' }, first(btn(...a)), btn(b[0], b[1], 'go soft'))), {
       esc: title,

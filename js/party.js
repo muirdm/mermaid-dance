@@ -1,5 +1,6 @@
 // The party. Up to four mermaids find each other at home, and then they stay together from game to game: whoever invited the others opens the doors for everybody.
 // Only one place knows about the connection, and it is this one. The games get their news through it.
+import { me } from './frame.js';
 import { SEATS, connect, newCode, cleanCode, looksRight, newToken } from './link.js';
 import { h, btn, panel, first, maker } from './ui.js';
 import { save } from './store.js';
@@ -58,8 +59,7 @@ export function party(g) {
     lastCrew = '',
     gone = false;
   const slip = h('div', { id: 'knock', hidden: true });
-  const me = () => ({ name: save.name || 'Pearl', look: save.look }),
-    others = () => (link ? link.crew.filter((c) => c.seat !== link.seat) : []),
+  const others = () => (link ? link.crew.filter((c) => c.seat !== link.seat) : []),
     keep = () => stored.set(room && { ...room, known: link?.friends || room.known });
   function heardFrom(on, d) {
     if (on === 'knock' || on === 'unknock') {
