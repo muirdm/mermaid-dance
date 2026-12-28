@@ -307,4 +307,4 @@ await Promise.all([document.fonts.load('700 19px Andika'), document.fonts.load("
 export const peek = { get w() { return w; }, get pals() { return pals; }, stage, get mode() { return mode; }, enter };
 { let code = null; try { code = sessionStorage.getItem('mermaid-play-join'); sessionStorage.removeItem('mermaid-play-join'); } catch { /* she can type the words */ } pals.begin(code); setTimeout(cats, 1600); }
 globalThis.__pass = pass; globalThis.__w = () => w;
-if (location.hash === '#debug') { history.replaceState(history.state, '', location.pathname); setTimeout(() => secret(resume), 900); }
+if (location.hash === '#debug') { history.replaceState(history.state, '', location.pathname + location.search); setTimeout(() => secret(resume), 900); }

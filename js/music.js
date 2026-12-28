@@ -19,7 +19,7 @@ function compose(id) { // written in the background, so nothing stutters
 audio.onNew(() => { bus = null; now = null; if (woken) play(); });
 async function play() {
   if (!s.bgm) return stop(); const id = nowPlaying(), raw = await compose(id); if (!woken || !s.bgm || id !== nowPlaying() || now?.id === id) return; const ac = audio.context(); if (!ac) return;
-  if (!bus) { bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination); level = 0; }
+  if (!bus) { bus = ac.createGain(); bus.gain.value = 0; bus.connect(audio.out()); level = 0; }
   if (!made.has(id)) { const b = ac.createBuffer(2, raw.L.length, raw.sr); b.getChannelData(0).set(raw.L); b.getChannelData(1).set(raw.R); made.set(id, b); }
   const g = ac.createGain(), src = ac.createBufferSource(), t = ac.currentTime + (now ? 0.4 : 0.05); stop(); src.buffer = made.get(id); src.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.1); src.connect(g).connect(bus); src.start(t); now = { id, src, g }; mix();
 }
@@ -32,7 +32,7 @@ function mix() {
 }
 // Browsers only allow sound after a click or a key.
 const wake = () => { if (!s.bgm) return; audio.wake(); if (woken) return; woken = true; play(); };
-export function begin() { setInterval(mix, 150); document.addEventListener('visibilitychange', mix); for (const e of ['pointerup', 'keydown', 'touchend']) addEventListener(e, wake, { capture: true, passive: true }); }
+export function begin() { setInterval(mix, 150); document.addEventListener('visibilitychange', mix); for (const e of ['pointerup', 'click', 'keydown', 'touchend']) addEventListener(e, wake, { capture: true, passive: true }); if (s.bgm && audio.going()) woken = true; }
 
 export function at(p) { place = p; if (s.bgm) setTimeout(() => (woken ? play() : compose(nowPlaying())), 300); }
 export function setMusic(on) { s.bgm = on; persist(); if (on) { woken = true; audio.wake(); play(); } else stop(); mix(); paint(); }

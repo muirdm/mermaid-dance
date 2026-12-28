@@ -1,8 +1,8 @@
 // Short sounds for a fast game, all made on the spot.
 import { save } from '../js/store.js';
-import { context } from '../js/audio.js';
+import { context, out as room } from '../js/audio.js';
 let out = null, hiss = null; const last = {};
-const start = () => { const ac = context(); if (!ac || !save.settings.sound) return null; if (!out || out.context !== ac) { out = ac.createGain(); out.gain.value = 0.42; out.connect(ac.destination); hiss = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return ac; };
+const start = () => { const ac = context(); if (!ac || !save.settings.sound) return null; if (!out || out.context !== ac) { out = ac.createGain(); out.gain.value = 0.42; out.connect(room()); hiss = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return ac; };
 function tone(f0, f1, len, vol, type = 'triangle', at = 0) { const ac = start(); if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + 0.02); }
 function whoosh(f0, f1, len, vol, q = 1.2, at = 0) { const ac = start(); if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + len * 0.2); g.gain.exponentialRampToValueAtTime(0.001, t + len); s.connect(b).connect(g).connect(out); s.start(t, Math.random() * 0.2); s.stop(t + len + 0.02); }
 let run = 0, runAt = 0; const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96], hz = (m) => 440 * 2 ** ((m - 69) / 12);

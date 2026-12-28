@@ -26,7 +26,7 @@ const reef = () => `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax sl
 const back1 = h('div', { class: 'rf-reef', html: reef() }), box = h('div', { class: 'rf-box1' }), hud = h('div', { class: 'rf-hud' }); stage.append(back1, box, hud);
 
 // While a keyboard is open there is only half a screen. Everything moves into that half, so that she can see the drawing and what she types.
-const vv = globalThis.visualViewport, fitKeys = () => { const open = vv.height < innerHeight - 120 && document.activeElement?.tagName === 'INPUT'; box.style.cssText = open ? `top:${Math.round(vv.offsetTop)}px;bottom:auto;height:${Math.round(vv.height)}px` : ''; game.classList.toggle('keys1', open); }; if (vv) for (const e of ['resize', 'scroll']) vv.addEventListener(e, fitKeys);
+const vv = (() => { try { return window.top.visualViewport || globalThis.visualViewport; } catch { return globalThis.visualViewport; } })(), fitKeys = () => { const open = vv.height < innerHeight - 120 && document.activeElement?.tagName === 'INPUT'; box.style.cssText = open ? `top:${Math.round(vv.offsetTop)}px;bottom:auto;height:${Math.round(vv.height)}px` : ''; game.classList.toggle('keys1', open); }; if (vv) for (const e of ['resize', 'scroll']) vv.addEventListener(e, fitKeys);
 
 /* ---------- the party ---------- */
 P = party({ place: 'reef', show: (n, o) => show(n, o), resume: () => (['title', 'lobby'].includes(mode) ? (P.on ? lobby() : title()) : hide()), toast, playing: () => true, dressed: () => {},

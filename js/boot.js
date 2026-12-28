@@ -8,6 +8,8 @@ import { hold } from './backup.js';
 import * as voices from './voices.js';
 import { save } from './store.js';
 const KEY = 'mermaid-place';
+// Inside of the page that keeps the sound (index.html), the edges of the screen are known only out there.
+const outside = (() => { try { return window.top !== window.self && window.top.__shell ? window.top : null; } catch { return null; } })(); if (outside) { const rule = document.head.appendChild(document.createElement('style')), edges = () => { const c = outside.getComputedStyle(outside.document.querySelector('#edge')), s = `:root { --st: ${c.paddingTop}; --sr: ${c.paddingRight}; --sb: ${c.paddingBottom}; --sl: ${c.paddingLeft}; }`; if (rule.textContent !== s) rule.textContent = s; }; edges(); for (const t of [300, 1200]) addEventListener('resize', () => setTimeout(edges, t)); }
 const PLACES = {
   typing: { html: TYPING, css: [], load: () => import('./main.js'), title: 'Mermaid Dance: typing' },
   code: { html: CODE, css: ['code/code.css'], quest: true, load: () => import('../code/main.js'), title: 'The Rainbow Pearl: coding' },
@@ -38,7 +40,7 @@ for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => { if
 const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = globalThis.__styles?.[href] ? `${href}?v=${globalThis.__styles[href]}` : href; l.onload = l.onerror = res; document.head.append(l); });
 
 async function open(place) {
-  const all = young() ? FOR_YOUNG : PLACES; if (!Object.hasOwn(all, place)) place = 'play'; const p = all[place]; document.title = p.title; if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.at(place); await p.load();
+  const all = young() ? FOR_YOUNG : PLACES; if (!Object.hasOwn(all, place)) place = 'play'; const p = all[place]; document.title = p.title; try { if (outside) outside.document.title = p.title; } catch { /* only a name */ } if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.at(place); await p.load(); outside?.__up?.();
 }
 // Each game keeps its own clocks and drawings running, so every trip starts with a clean page. Same address, though.
 export function go(place) { remember(place); history.pushState({ place }, ''); location.reload(); }

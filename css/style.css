@@ -247,6 +247,10 @@ html.longpage, html.longpage body { height: auto; overflow: visible; } html.long
 :where(html.duo, html.duo *) { touch-action: pan-y; }
 html.duo:not(:has(#game:is(.work, .puzzle))) { --sr: var(--rim); overflow: visible; } html.duo:not(:has(#game:is(.work, .puzzle))) body { position: relative; width: calc(100% + var(--rim)); height: 100dvh; overflow: visible; transform: translateZ(0); }
 html.duo:not(:has(#game:is(.work, .puzzle))) #overlay.title { padding-right: calc(16px + var(--rim)); } html.duo:not(:has(#game:is(.work, .puzzle))) .panelwrap { padding-right: calc(16px + var(--rim)) !important; } html.duo:not(:has(#game:is(.work, .puzzle))) #toast { left: calc(50% - var(--rim) / 2); }
+/* On an iPhone, the page is a frame inside of a page that keeps the sound: see index.html. The outer page does all of the above to itself. */
+#in { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; border: 0; background: #5fc9c0; } html.duo #in { height: calc(100dvh + var(--drop)); } html.duo.flat #in { width: calc(100% - var(--rim)); height: 100dvh; }
+html.framed.longpage body { min-height: 100dvh; } html.framed:not(:has(#game:is(.work, .puzzle))) { overscroll-behavior: auto; }
+html.framed.duo:not(:has(#game:is(.work, .puzzle))) body { width: 100%; height: calc(100dvh - var(--drop)); } html.framed.duo #game:not(.work, .puzzle) { height: calc(100dvh - var(--drop)); }
 .panel.wide { width: min(1040px, 100%); }
 .namebox { font: 600 26px/1.2 var(--display); color: var(--plum); width: 100%; max-width: 330px; border: 3px solid #d9b6c4; border-radius: 12px; padding: 7px 12px; background: #fff; }
 /* her portrait */
@@ -290,5 +294,5 @@ html.duo:not(:has(#game:is(.work, .puzzle))) #overlay.title { padding-right: cal
 body:has(#overlay:not([hidden])) #menuBtn { visibility: hidden; }
 
 /* Something new to wear, earned in any of the games. */
-.newthing { position: fixed; z-index: 90; left: 50%; top: calc(14px + env(safe-area-inset-top)); translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 8px 22px 8px 12px; border-radius: 20px; background: #fff6f0; color: #2a1838; box-shadow: 0 8px 26px #0006; pointer-events: none; font-size: 18px; animation: newthing .5s cubic-bezier(.3, 1.6, .5, 1); }
+.newthing { position: fixed; z-index: 90; left: 50%; top: calc(14px + var(--st)); translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 8px 22px 8px 12px; border-radius: 20px; background: #fff6f0; color: #2a1838; box-shadow: 0 8px 26px #0006; pointer-events: none; font-size: 18px; animation: newthing .5s cubic-bezier(.3, 1.6, .5, 1); }
 .newthing svg { width: 72px; height: 72px; overflow: visible; } @keyframes newthing { from { scale: .4; opacity: 0; } }

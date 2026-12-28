@@ -1,22 +1,26 @@
 import { save } from './store.js';
 import * as voices from './voices.js';
 // All sound is made in the browser; there are no audio files.
-let ac, master, musicBus, timer, doubt = false, looking = 0; const again = [];
+// On an iPhone, the page around this one keeps the sound, so that it goes on from one game to the next.
+const around = (() => { try { return window.top !== window.self && window.top.__sound ? window.top.__sound : null; } catch { return null; } })();
+let ac, room, master, musicBus, timer, doubt = false, looking = 0; const again = [];
 // Whoever holds on to parts of the old sound has to hear about a new one.
 export const onNew = (f) => again.push(f);
 // An iPhone takes the sound away while something else is open, and does not always give it back: it may say 'interrupted', or say that all is well while nothing comes out. So after every return, with the first touch, this looks whether time goes by in there. If not, it starts all over.
-function look() { if (looking || !ac) return; const t = ac.currentTime, old = ac; looking = setTimeout(() => { looking = 0; if (ac !== old) return; if (ac.state === 'running' && ac.currentTime > t) { doubt = false; return; } try { old.close(); } catch { /* it is gone anyway */ } ac = null; doubt = false; wake(); for (const f of again) f(); }, 400); }
+function look() { if (looking || !ac) return; const t = ac.currentTime, old = ac; looking = setTimeout(() => { looking = 0; if (ac !== old) return; if (ac.state === 'running' && ac.currentTime > t) { doubt = false; return; } try { old.close(); } catch { /* it is gone anyway */ } ac = null; if (around) around.ac = null; doubt = false; wake(); for (const f of again) f(); }, 400); }
 const back = () => { if (!ac) return; doubt = true; if (ac.state !== 'running') ac.resume()?.catch?.(() => {}); };
-if (globalThis.document?.addEventListener) { document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend?.()?.catch?.(() => {}); else back(); }); addEventListener('pageshow', back); addEventListener('focus', back); for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, () => ac && wake(), { capture: true, passive: true }); }
+if (globalThis.document?.addEventListener) { document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) around || ac.suspend?.()?.catch?.(() => {}); else back(); }); addEventListener('pageshow', back); addEventListener('focus', back); if (around) addEventListener('pagehide', () => room && around.leave(room)); for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => ac && wake(), { capture: true, passive: true }); }
 export function wake() {
   if (!ac || ac.state === 'closed') {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    ac = new C(); master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+    ac = around ? (around.ac && around.ac.state !== 'closed' ? around.ac : around.make()) : new C(); if (!ac) return; room = ac.createGain(); room.connect(ac.destination); master = ac.createGain(); master.gain.value = 0.5; master.connect(room);
     musicBus = ac.createGain(); musicBus.gain.value = 0.5; musicBus.connect(master);
   }
   if (ac.state !== 'running') ac.resume()?.catch?.(() => {}); if (doubt) look();
 }
-export const context = () => ac;
+export const context = () => ac, out = () => room;
+// Somebody has tapped in the game before this one, and the sound is still on.
+export const going = () => { if (around?.ac?.state !== 'running') return false; wake(); return true; };
 // What the background music has to make room for.
 export const busy = { dance: false, voice: false, tune: 0 };
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
