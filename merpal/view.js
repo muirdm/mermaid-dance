@@ -3,7 +3,7 @@ import { INK, PI, TAU, mk, rr, dot, oval, shape, poly, seg, glow, at, star } fro
 import { mermaid } from '../action/art.js';
 import { pal, boxOf, SIZE, HIGH } from './pals.js';
 import { folk } from './folk.js';
-import { ground, mouth, Plants, growing, THING, LOOKS } from './places.js';
+import { REEF, coral, ground, mouth, Plants, growing, ripple, THING, LOOKS } from './places.js';
 import { AREAS, PIRATES } from './region.js';
 import { there, isPirate } from './world.js';
 import { TYPES } from './dex.js';
@@ -343,14 +343,26 @@ export class View {
           );
       });
     }
-    for (const p of s.pets || [])
-      put(p.y * 100 + 26, () => {
-        oval(g, p.x * 100, p.y * 100 + 23, 28, 7, '#00000022');
-        this.sprites.draw(g, p.k, p.x * 100, p.y * 100 + 26 - (p.m ? Math.abs(S(t * 8 + p.x)) * 6 : 0), 0.47, k, t, {
-          odd: p.odd,
-          face: p.f,
-          phase: p.x,
+    if (a.id === 'camp')
+      for (const [kind, cx, cy, z] of REEF)
+        put(cy * 100, () => {
+          ripple(g, cx * 100, cy * 100 - 2, 62 * z, this.L, t);
+          coral(g, kind, cx * 100, cy * 100, z, t);
         });
+    // The ones at home are in the water, up to their bellies.
+    for (const p of s.pets || [])
+      put(p.y * 100, () => {
+        const x = p.x * 100,
+          y = p.y * 100,
+          bob = S(t * 1.8 + p.hx * 3) * 3,
+          w = 30 * (SIZE[p.k] || 1);
+        ripple(g, x, y - 2, w, this.L, t);
+        g.save();
+        g.beginPath();
+        g.rect(x - 200, y - 400, 400, 400);
+        g.clip();
+        this.sprites.draw(g, p.k, x, y + 9 + bob, 0.47, k, t, { odd: p.odd, face: p.f, phase: p.hx });
+        g.restore();
       });
     for (const o of s.folks) {
       const x = o.x * 100,

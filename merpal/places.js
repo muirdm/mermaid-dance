@@ -537,6 +537,87 @@ const box = (g, w, h, c = '#c98f55') => {
   for (const x of [-w / 2 + 6, w / 2 - 14]) rr(g, x, -h + 6, 9, h - 12, 3, '#a8703a');
 };
 // q: the thing. s: { t, night, tide, flags, open, near, calm, breathing }.
+// The reef at home, in the corner of the camp: what grows there, and where there is room for a pal. In squares of the map.
+export const REEF = [
+    ['fan', 17.35, 9.62, 0.8],
+    ['tubes', 18.55, 9.5, 0.86],
+    ['brain', 19.6, 9.56, 0.8],
+    ['fan', 20.35, 9.62, 0.78],
+    ['soft', 15.7, 10.62, 0.7],
+    ['brain', 18.15, 10.72, 0.6],
+    ['tubes', 20.45, 10.98, 0.7],
+    ['soft', 14.75, 11.75, 0.72],
+    ['tubes', 16.4, 11.86, 0.66],
+    ['brain', 18.95, 11.9, 0.5],
+    ['soft', 20.25, 11.86, 0.74],
+  ],
+  BERTHS = [
+    [17.0, 10.35],
+    [19.3, 10.3],
+    [16.4, 11.1],
+    [18.7, 11.2],
+    [19.9, 10.6],
+    [17.5, 11.45],
+    [15.4, 11.4],
+    [19.75, 11.45],
+    [18.1, 10.15],
+  ];
+export function coral(g, kind, x, y, z, t) {
+  const sway = S(t * 1.1 + x * 0.02) * 0.05;
+  at(
+    g,
+    x,
+    y,
+    () => {
+      if (kind === 'brain') {
+        shape(g, 'M-50 0C-58-46-24-66 2-64C34-62 58-40 50 0Z', '#ff8fab', INK, 5);
+        shape(
+          g,
+          P2('M-34-8C-38-30-14-30-16-12M-8-4C-10-34 14-40 12-14M-20-44C-8-54 6-52 12-46M24-6C22-30 40-28 36-12'),
+          null,
+          '#d8567c',
+          5,
+        );
+      } else if (kind === 'tubes') {
+        for (const [dx, h, w] of [
+          [-28, 62, 13],
+          [26, 74, 14],
+          [-2, 98, 15],
+        ]) {
+          shape(g, P2(`M${dx - w * 0.75} 0L${dx - w} ${-h}H${dx + w}L${dx + w * 0.75} 0Z`), '#ffc04a', INK, 5);
+          oval(g, dx, -h, w, 6.5, '#a8641c', INK, 4.5);
+        }
+      } else if (kind === 'fan') {
+        shape(g, 'M-7 0L-9-22C-58-34-60-92-22-108C16-124 64-96 54-54C48-32 24-24 9-22L7 0Z', '#a56be0', INK, 5);
+        shape(g, P2('M0-20C-4-50-20-72-34-84M0-24C2-56 0-80-2-100M2-22C12-46 28-62 40-72M-14-54L-40-56M14-44L42-46'), null, '#7a3fb8', 4.5);
+      } else {
+        for (const [dx, h] of [
+          [-34, 40],
+          [-17, 60],
+          [0, 68],
+          [17, 58],
+          [34, 38],
+        ]) {
+          const e = dx * 1.25 + S(t * 2 + dx) * 6;
+          seg(g, dx * 0.6, 0, e, -h, INK, 17);
+          seg(g, dx * 0.6, 0, e, -h, '#5fd0a8', 9);
+          dot(g, e, -h, 9, '#ffe45e', INK, 4);
+        }
+      }
+    },
+    sway,
+    z,
+  );
+}
+// Water around something that stands in it.
+export function ripple(g, x, y, w, L, t) {
+  const k = 1 + S(t * 2 + x) * 0.05;
+  oval(g, x, y, w * k, w * 0.3, L.deep);
+  g.save();
+  g.globalAlpha = 0.75;
+  oval(g, x, y + 1, w * 1.12 * k, w * 0.33, null, L.foam, 3.5);
+  g.restore();
+}
 export const THING = {
   sign(g, q, s) {
     seg(g, 0, 0, 0, -50, INK, 13);
@@ -588,21 +669,22 @@ export const THING = {
       j * 0.01,
     );
   },
+  // The way to the reef at home: a post with a shell on it, at the edge of the water. The reef itself is in REEF.
   home(g, q, s) {
-    for (const x of [-46, 46]) {
-      rr(g, x - 13, -96, 26, 96, 9, '#ff9f8a', INK, 5);
-      for (const y of [-26, -56]) dot(g, x + (y % 3) * 2, y, 5, '#fff8');
-      dot(g, x, -102, 16, '#ffc04a', INK, 4.5);
-    }
-    shape(g, 'M-46-100C-30-150 30-150 46-100', null, INK, 22);
-    shape(g, 'M-46-100C-30-150 30-150 46-100', null, '#ff9f8a', 12);
+    oval(g, 0, -4, 44, 12, '#0003');
+    rr(g, -7, -60, 14, 60, 5, '#a8743c', INK, 5);
     at(
       g,
       0,
-      -118,
-      () => shape(g, 'M0 20C-30 16-32-16 0-28C32-16 30 16 0 20ZM0 20V-22M0 20L-15-16M0 20L15-16', '#fff4e0', INK, 4),
-      S(s.t * 1.4) * 0.07,
+      -84,
+      () => {
+        rr(g, -44, -30, 88, 58, 12, '#d9a45c', INK, 5);
+        shape(g, 'M0 19C-25 14-27-14 0-23C27-14 25 14 0 19ZM0 19V-17M0 19L-12-12M0 19L12-12', '#ff9f8a', INK, 4);
+      },
+      -0.05,
     );
+    coral(g, 'brain', -40, -2, 0.62, s.t);
+    coral(g, 'fan', 38, 4, 0.55, s.t);
   },
   tide(g, q, s) {
     oval(g, 0, -4, 52, 15, '#0003');

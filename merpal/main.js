@@ -1,4 +1,5 @@
 // Merpal. Somebody runs the region (world.js): she herself, or whoever invited her. Everything that she sees and does is here.
+import { BERTHS } from './places.js';
 import { clock } from '../js/clock.js';
 import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
 import { arrow, onward, skipper } from '../js/onward.js';
@@ -438,6 +439,17 @@ const stow = () => {
 document.addEventListener('visibilitychange', () => document.hidden && stow());
 setInterval(stow, 9000);
 addEventListener('pagehide', stow);
+// Whoever is at home swims in the reef at the camp: the last nine. Never somebody who is on her team, so this looks again all the time.
+function swimmers() {
+  if (pos.a !== 'camp') return;
+  const home9 = prog.box.slice(-BERTHS.length);
+  pets = pets.filter((p) => home9.some((q) => q.id === p.id && q.k === p.k));
+  for (const q of home9) {
+    if (pets.some((p) => p.id === q.id)) continue;
+    const [x, y] = BERTHS.find(([x, y]) => !pets.some((p) => p.hx === x && p.hy === y));
+    pets.push({ id: q.id, k: q.k, odd: q.odd, x, y, hx: x, hy: y, gx: x, gy: y, f: x > 18 ? -1 : 1, w: Math.random() * 3 });
+  }
+}
 // She is somewhere new.
 function arrive(quiet) {
   const a = area();
@@ -455,19 +467,7 @@ function arrive(quiet) {
   view.cam = null;
   tail.length = 0;
   if (!quiet) sfx('enter');
-  pets =
-    pos.a === 'camp'
-      ? prog.box
-          .slice(-9)
-          .map((p, i) => ({
-            k: p.k,
-            odd: p.odd,
-            x: 12 + (i % 5) * 1.4,
-            y: 5.4 + Math.floor(i / 5) * 3.1 + (i % 2) * 0.5,
-            f: 1,
-            w: Math.random() * 3,
-          }))
-      : [];
+  pets = [];
   send(1);
 }
 
@@ -1783,23 +1783,20 @@ function frame(ms) {
     o.ty2 = o.type;
     L.push({ id: o.id, k: o.k, odd: o.odd, x: o.x, y: o.y, f: o.f, st: o.st, held: o.held, mv: o.mv, ty: o.type || '' });
   }
+  swimmers();
   for (const p of pets) {
     p.w -= dt;
     if (p.w < 0) {
-      p.gx = p.x + (Math.random() - 0.5) * 3;
-      p.gy = p.y + (Math.random() - 0.5) * 1.6;
-      p.w = 2 + Math.random() * 4;
+      p.gx = p.hx + (Math.random() - 0.5) * 0.7;
+      p.gy = p.hy + (Math.random() - 0.5) * 0.3;
+      p.w = 2 + Math.random() * 5;
     }
-    if (p.gx !== undefined) {
-      const d = Math.hypot(p.gx - p.x, p.gy - p.y);
-      p.m = d > 0.1;
-      if (p.m) {
-        const vx = ((p.gx - p.x) / d) * dt * 0.7,
-          vy = ((p.gy - p.y) / d) * dt * 0.7;
-        if (!walk(a, p, vx, vy, st, true)) p.gx = undefined;
-        p.f = vx < 0 ? -1 : 1;
-      }
-    }
+    const dx = p.gx - p.x,
+      d = Math.hypot(dx, p.gy - p.y);
+    if (d < 0.03) continue;
+    p.x += (dx / d) * dt * 0.28;
+    p.y += ((p.gy - p.y) / d) * dt * 0.28;
+    if (Math.abs(dx) > 0.05) p.f = dx < 0 ? -1 : 1;
   }
   close1 = free1() ? nearest() : null;
   const key = close1?.icon || '';
@@ -1966,6 +1963,9 @@ export const peek = {
   step1,
   got,
   wilds,
+  get pets() {
+    return pets;
+  },
   folks,
   get busy() {
     return busy;
