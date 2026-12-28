@@ -1029,7 +1029,12 @@ export class Fight {
       if (v.owner === me && v.side === this.side && L[v.i] && !v.out) {
         const o = L[v.i];
         if (o.xp >= 1) this.pop(u, `+${Math.round(o.xp)} XP`, '#a5e4ff', 1.15);
-        if (o.up) setTimeout(() => this.on && this.id === id && this.U.has(u) && this.pop(u, `Level ${o.p.lv}!`, '#ffe45e', 1.3, -26), 650);
+        if (o.up)
+          setTimeout(() => {
+            if (!this.on || this.id !== id || !this.U.has(u)) return;
+            v.lv = o.p.lv; // the number above it goes up with the cheer
+            this.pop(u, `Level ${o.p.lv}!`, '#ffe45e', 1.3, -26);
+          }, 650);
       }
     const bars = [];
     this.desk.classList.remove('off');
