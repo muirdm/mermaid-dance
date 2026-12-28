@@ -34,7 +34,7 @@ import {
   SPEED,
 } from './world.js';
 import { PALS, FIRST, ITEMS, TYPES, KINDS } from './dex.js';
-import { make, clean, become, nameOf, stats } from './grow.js';
+import { make, clean, become, nameOf, stats, treat, TOP } from './grow.js';
 import { KEY, load, note, add, had, learned, changes, finds, TEAM } from './save.js';
 import { hush as noTip } from './tips.js';
 import { FOLK, SCENES, CHAT, TAUNT, fill } from './story.js';
@@ -735,7 +735,7 @@ function over(B) {
                   'roe',
                   pickOf([
                     'I dragged you all the way back here. You are heavy. Have some soup.',
-                    'You nearly had them! I was watching. From very far away.',
+                    'They are strong. So train a bit, have some cake, and come back stronger. That is what I do. Mostly the cake.',
                     'Your pals are awake again. They are already arguing about what to do next time.',
                   ]),
                 ]
@@ -743,7 +743,7 @@ function over(B) {
                   'limpet',
                   pickOf([
                     'There, there. Everybody had a nap, and now there is soup.',
-                    'You are safe, dear. Some fights are like that. Your pals want another go already.',
+                    'You are safe, dear. Some fights are like that. A bit of training in the tall grass, and then you try again.',
                     'I found you floating past. Again. Have a cookie.',
                   ]),
                 ],
@@ -1185,7 +1185,7 @@ function challenge(q, go) {
     L =
       id === 'tempest'
         ? []
-        : foesFor(id, Math.max(1, [...folks.values()].filter((o) => o.a === pos.a).length + 1), prog.first, again, 0, [prog.team]),
+        : foesFor(id, Math.max(1, [...folks.values()].filter((o) => o.a === pos.a).length + 1), prog.first, again, [prog.team]),
     lv = (l) => {
       const a = l.map((p) => p.lv),
         x = Math.min(...a),
@@ -1511,6 +1511,26 @@ const menus = new Menus({
     team();
     lead();
   },
+  // A slice of cake, and whatever comes of it.
+  cake: (p) => {
+    if (!(prog.items.cake > 0) || p.lv >= TOP || busy) return;
+    prog.items.cake--;
+    const r = treat(p);
+    keep();
+    audio.fanfare();
+    const E = changes(prog, { at: pos.a, night: st.night }).filter((e) => e.q === p);
+    // Its page shows the new level, unless there is something bigger to look at first.
+    if (!r.learn.length && !E.length) return menus.one(p);
+    busy = 1;
+    for (const m of r.learn) later.push(() => learnt(p, m));
+    for (const e of E) later.push(() => evolve(e.q, e.to));
+    later.push(() => {
+      busy = 0;
+      team();
+      menus.one(p);
+    });
+    step1();
+  },
   where: () => [
     { a: pos.a, face: () => face(me().look) },
     ...[...folks.values()].map((o) => ({ a: o.a, face: () => face(P.link?.crew.find((c) => c.seat === o.seat)?.look || {}) })),
@@ -1753,6 +1773,8 @@ function send(force) {
 }
 function beat() {
   if ((mode !== 'play' && !(W?.who.size > 0)) || !W || !hosting()) return;
+  // Nobody is looking, and nobody else is here: then the world waits.
+  if (document.hidden && W.who.size < 2) return void (stepT = 0);
   const t = now(),
     dt = Math.min(0.5, t - (stepT || t));
   stepT = t;
@@ -1917,8 +1939,6 @@ function frame(ms) {
     return fight.frame(t, dt);
   }
   frame.n = 0;
-  const quiet = !ov.hidden || mode === 'title';
-  if (quiet && (frame.k = !frame.k)) return;
   if (mode === 'play') move(dt);
   lead();
   send();
@@ -2032,7 +2052,15 @@ const own = () => {
   }
   return own1;
 };
-clock(frame);
+// Sixty pictures a second only while something is really moving. Whoever stands, talks or reads a page does not need them, and the phone stays cooler.
+clock(frame, () => {
+  if (document.hidden) return 0;
+  if (fight.on) return 60; // it has a pace of its own
+  if (mode === 'title') return 30;
+  if (!ov.hidden) return 20;
+  const moving = pos.m || goal || glide || stick?.on || idle < 1 || [...folks.values()].some((o) => o.a === pos.a && o.m);
+  return moving && !lines ? 60 : 30;
+});
 
 /* ---------- menus ---------- */
 function pause() {

@@ -1757,3 +1757,12 @@ button.mp-pl:hover {
     max-width: 240px;
   }
 }
+@media (max-height: 430px) {
+  .mp-one .mp-stats {
+    margin-right: 46px;
+  }
+  .mp-pick .mp-row .mp-op {
+    flex: 0 1 236px;
+    min-width: 0;
+  }
+}

@@ -168,7 +168,7 @@ export class Menus {
       d = PALS[p.k],
       s = stats(p),
       i = P.team.indexOf(p),
-      top = { max: 190, atk: 110, def: 110, spd: 110 },
+      top = { max: 330, atk: 185, def: 185, spd: 185 },
       name = h('b', {}, nameOf(p)),
       pen = h('button', {
         type: 'button',
@@ -298,7 +298,7 @@ export class Menus {
                     ['spd', 'Speed'],
                   ].map(([k, n]) => [
                     h('span', {}, n),
-                    h('span', { class: 'st' }, h('i', { style: `width:${Math.min(100, (s[k] / top[k]) * 100)}%` })),
+                    h('span', { class: 'st' }, h('i', { style: `width:${Math.min(100, (s[k] / top[k]) ** 0.7 * 100)}%` })),
                     h('b', {}, String(s[k])),
                   ]),
                 ),
@@ -311,6 +311,7 @@ export class Menus {
                   'div',
                   { class: 'row mid' },
                   move(),
+                  P.items.cake > 0 && p.lv < TOP ? btn(`Give it cake (${P.items.cake})`, () => this.cake(p), 'go soft') : null,
                   btn('Back', () => this.open('team'), 'linkish'),
                 ),
               ],

@@ -1,6 +1,6 @@
 // One pal of your own: how strong it is, what it knows, and when it is ready to become something else.
 import { PALS, MOVES, root } from './dex.js';
-export const TOP = 70,
+export const TOP = 80,
   LATE = 34, // from here on there is something big to learn, also for whoever is above it already
   need = (lv) => 14 * lv + 12;
 let n = 0;
@@ -50,8 +50,13 @@ export function gain(p, xp) {
   }
   return { up: p.lv - from, got, learn };
 }
+// Whoever is much stronger learns less from somebody small, but training near home still leads somewhere.
 export const worth = (foe, mine, k = 1) =>
-  6.2 * foe.lv * k * [1, 1, 1.25, 1.6, 2.5, 1.3][PALS[foe.k].rare] * Math.min(2.6, Math.max(0.12, 1 + (foe.lv - mine.lv) * 0.16));
+  6.2 *
+  foe.lv *
+  k *
+  [1, 1, 1.25, 1.6, 2.5, 1.3][PALS[foe.k].rare] *
+  Math.min(2.6, Math.max(0.12, 1 + (foe.lv - mine.lv) * (foe.lv < mine.lv ? 0.11 : 0.16)));
 // Is it ready? now: { at, night, items, feat, team }.
 export function ready(p, now = {}) {
   if (p.no === p.lv) return null;
@@ -86,6 +91,8 @@ export function become(p, to) {
   delete p.no;
   return { from: old, got, learn: fresh };
 }
+// One whole level, just like that.
+export const treat = (p) => gain(p, need(p.lv) - p.xp);
 export const family = (k) => {
   const r = root(k),
     out = [r];

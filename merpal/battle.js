@@ -71,7 +71,7 @@ export const RULES = {
   thorns: 'Whoever hits them gets hurt a little, too. A few big hits are better than many small ones.',
   quiet: 'Moves that cost three fizz or more hurt whoever uses them.',
   wheel: 'Every three turns, the wheel decides what happens. It is not on anybody’s side.',
-  rewind: 'Every four turns, their pals are as healthy as they were two turns before. Finish somebody off before that.',
+  rewind: 'Every four turns, their pals get back some of the health that they have just lost. Finish somebody off before that.',
   bong: 'Every four turns, the bell stuns everybody who does not brace or have a shield.',
 };
 
@@ -357,6 +357,7 @@ function potion(B, u, p, say) {
   if (!q || B.kind === 'duel') return;
   say('item', { u: u.u, to: v.u, item: p.item });
   if (q.heal) heal(v, v.max * q.heal, say);
+  if (q.up) up(v, q.up, say);
   if (q.fizz) {
     v.fz = FIZZ;
     say('fizz', { u: v.u, fz: v.fz });
@@ -724,7 +725,7 @@ function trick(B, say) {
   if (t === 'rewind') {
     if (B.round % 4 === 0 && them.some((u) => (B.past?.[0]?.[u.u] || 0) > u.hp)) {
       go();
-      for (const u of them) heal(u, Math.min((B.past[0][u.u] || 0) - u.hp, u.max * (u.big ? 0.08 : 0.35)), say);
+      for (const u of them) heal(u, Math.min((B.past[0][u.u] || 0) - u.hp, u.max * (u.big ? 0.08 : 0.2)), say);
     }
     B.past = [...(B.past || []), Object.fromEntries(them.map((u) => [u.u, u.hp]))].slice(-2);
   }
@@ -752,7 +753,7 @@ function check(B, say) {
     for (const u of B.field[s].filter((q) => q.hp <= 0)) {
       B.field[s] = B.field[s].filter((q) => q !== u);
       if (B.trick === 'wind' && u.owner < 0 && !u.wound) {
-        const v = { ...u, u: B.next++, wound: 1, hp: Math.round(u.max * 0.3), stun: 0, dizzy: 0, ache: 0, weak: 0, mark: null, fz: 2 };
+        const v = { ...u, u: B.next++, wound: 1, hp: Math.round(u.max * 0.2), stun: 0, dizzy: 0, ache: 0, weak: 0, mark: null, fz: 2 };
         B.field[s].push(v);
         say('trick', { t: 'wind', soft: B.tricked++ > 2 ? 1 : 0 });
         say('in', { unit: snap(v) });

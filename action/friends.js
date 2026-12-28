@@ -115,6 +115,11 @@ export function friends(g) {
         ticker.onmessage = () => {
           if (document.hidden) g.beat();
         };
+        // A laptop can go on like that. A phone in a pocket should not.
+        if (matchMedia('(pointer: coarse)').matches) {
+          const mine = ticker;
+          setTimeout(() => mine.terminate(), 30000);
+        }
       } catch {
         /* they will have to wait */
       }

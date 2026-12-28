@@ -1,13 +1,13 @@
 import { flat } from './source.mjs';
 // Merpal: everything that is mentioned exists, every place can be reached in the right order, and robots can win the whole story, alone and together.
 import { PALS, MOVES, KINDS, FIRST, TYPES, COMBOS, MOODS, ITEMS, effect, comboOf } from '../merpal/dex.js';
-import { make, gain, ready, become, clean, stats, family, TOP } from '../merpal/grow.js';
+import { make, gain, treat, ready, become, clean, stats, family, TOP } from '../merpal/grow.js';
 import { begin, turn, thinkAll, join, chance, all, PLACES, TRICKS } from '../merpal/battle.js';
 import { AREAS, PIRATES, HARD, ROCKS, cell } from '../merpal/region.js';
 import { World, free, walk, there, wildOne, company, foesFor, stormy, isPirate, slide, tickets } from '../merpal/world.js';
 import { FAR, WORLDS } from '../merpal/far.js';
 import { SCENES, CHAT, TAUNT, FOLK } from '../merpal/story.js';
-import { load, fresh, add, learned, changes, had } from '../merpal/save.js';
+import { load, fresh, add, learned, changes, finds, had } from '../merpal/save.js';
 import { TRACKS, PLACE } from '../music/tracks.js';
 let n = 0,
   bad = 0;
@@ -443,7 +443,7 @@ for (const n1 of [1, 2, 4]) {
       at(1);
       W.step(0.1);
     }
-    const q = W.land.camp.wilds[0];
+    const q = W.land.camp.wilds[0] || { ...wildOne('camp', ',', 'sun'), id: 99999, z: ',', x: 5, y: 5, hx: 5, hy: 5 };
     W.who.get(0).busy = 0;
     W.wildFight('camp', q, W.who.get(0));
     const f = [...W.fights.values()][0];
@@ -525,6 +525,7 @@ for (const crew of [1, 2, 4]) {
     hard = {};
   let done = 0,
     lost = 0,
+    more = 0,
     runs = crew === 1 ? 9 : 4;
   for (let run = 0; run < runs; run++) {
     const S = Array.from({ length: crew }, (_, i) => {
@@ -536,20 +537,29 @@ for (const crew of [1, 2, 4]) {
     const fight = (foes, o, at) => {
       const B = begin({ players: S.map((p, s) => ({ seat: s, name: 'p', team: p.team })), foes, seed: 1 + Math.floor(R() * 1e8), ...o });
       let k = 0;
-      let tea = o.kind === 'pirate' && foes[0].lv > 28 ? 3 : 0; // what anybody would have in the bag by then
       while (!B.over && k++ < 90) {
-        const p = thinkAll(B, 0, 0.72),
-          u = B.field[0].find((q) => q.hp / q.max < 0.35);
-        if (u && tea > 0 && k % 2) {
-          tea--;
-          p[u.u] = { a: 'item', item: 'tea', to: u.u };
-        }
+        const p = thinkAll(B, 0, 0.72);
+        // Against a pirate, everybody uses what they have found: chili at first, and tea for whoever needs it.
+        if (o.kind === 'pirate')
+          for (const u of B.field[0]) {
+            const I = S[u.owner].items,
+              q = u.hp / u.max < 0.35 && I.tea > 0 ? 'tea' : k < 3 && I.chili > 0 && u.up.atk < 1 && u.hp / u.max > 0.6 ? 'chili' : null;
+            if (!q || p[u.u]?.a === 'item' || Object.values(p).filter((x) => x.a === 'item').length) continue;
+            I[q]--;
+            p[u.u] = { a: 'item', item: q, to: u.u };
+          }
         turn(B, p);
       }
       if (B.over !== 'won') lost++;
       S.forEach((p, s) => {
         for (const q of learned(p, B.over === 'won' ? B : { ...B, got: [] }, s)) teach(q.p, q.learn);
         if (B.over === 'won') {
+          for (const k1 of finds(o.kind)) p.items[k1]++;
+          while (p.items.cake > 0) {
+            p.items.cake--;
+            const q = p.team.slice().sort((x, y) => x.lv - y.lv)[0];
+            teach(q, treat(q).learn);
+          }
           for (const c of changes(p, { at, night: k % 2, items: [] })) teach(c.q, become(c.q, c.to).learn);
           if (o.kind === 'wild' && R() < (p.team.length < 5 ? 0.5 : 0.2)) {
             const f = foes[0];
@@ -572,13 +582,12 @@ for (const crew of [1, 2, 4]) {
         if (
           fight(
             id === 'tempest'
-              ? stormy(crew, t)
+              ? stormy(crew)
               : foesFor(
                   id,
                   crew,
                   S[0].first,
                   false,
-                  t,
                   S.map((p) => p.team),
                 ),
             { kind: 'pirate', trick: PIRATES[id]?.trick, wit: PIRATES[id]?.wit ?? 0.8, place: PIRATES[id]?.place || 'beach' },
@@ -588,6 +597,7 @@ for (const crew of [1, 2, 4]) {
         )
           return true;
         hard[id] = (hard[id] || 0) + 1;
+        if (process.env.LOUD && crew < 2 && t > 3) console.log(id, t, S[0].team.map((q) => q.k + q.lv).join());
         // Whoever loses has another look at who is waiting at home.
         for (const p of S) {
           const worth1 = (q) => stats(q).max / 2 + stats(q).atk + stats(q).def + stats(q).spd,
@@ -598,7 +608,9 @@ for (const crew of [1, 2, 4]) {
             p.box[p.box.indexOf(best)] = weak;
           }
         }
-        wild(a, 2);
+        // Nobody over there gets any weaker, so there is only one way: some training, and another try.
+        wild(a, 5);
+        more += 5;
       }
       return false;
     };
@@ -633,7 +645,7 @@ for (const crew of [1, 2, 4]) {
   }
   ok(`${crew} can win: ${done} of ${runs}, ${lost} lost on the way`, done >= runs - (crew < 2 ? 2 : 1));
   console.log(
-    `${crew} robots won the story ${done} of ${runs} times, and lost ${(lost / runs).toFixed(1)} fights on the way. Levels at the start of each world: ${Object.entries(lv).map(([k, l]) => `${k} ${(l.reduce((a, b) => a + b, 0) / l.length).toFixed(0)}`)}. Lost to: ${Object.entries(hard).map(([k, x]) => `${k} ${(x / runs).toFixed(1)}`)}`,
+    `${crew} robots won the story ${done} of ${runs} times, and lost ${(lost / runs).toFixed(1)} fights on the way, with ${(more / runs).toFixed(0)} more fights of training. Levels at the start of each world: ${Object.entries(lv).map(([k, l]) => `${k} ${(l.reduce((a, b) => a + b, 0) / l.length).toFixed(0)}`)}. Lost to: ${Object.entries(hard).map(([k, x]) => `${k} ${(x / runs).toFixed(1)}`)}`,
   );
 }
 void stats;

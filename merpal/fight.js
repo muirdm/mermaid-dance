@@ -1006,8 +1006,9 @@ export class Fight {
           .slice()
           .sort((a, b) => a.hp / a.max - b.hp / b.max)[0] || u,
       L = [
-        ['tea', hurt, `${hurt.name} gets half of its health back`],
-        ['pop', u, `Full fizz for ${u.name}, and washes off anything bad`],
+        ['tea', hurt, `Half of the health back for ${hurt.name}`],
+        ['pop', u, `Full fizz for ${u.name}, and nothing bad on it`],
+        ['chili', u, `${u.name} is much stronger until it swaps`],
       ].filter(([k]) => this.left(k) > 0);
     this.row(
       L.length ? 'What would you like to use?' : 'Nothing to use in your bag right now. You find things in chests and after fights.',
@@ -1563,6 +1564,15 @@ export const snack = (g, k) => {
     dot(g, 8, -10, 2.2, INK);
     shape(g, 'M12-14C16-20 20-20 22-16M9 11L18 9L15 17Z', '#ffd21f', INK, 2.5);
     star(g, -16, -14, 5, '#fff', INK, 4, 0.35);
+  } else if (k === 'chili') {
+    shape(g, 'M-9-9C-1-13 9-9 9 1C9 11 1 17-13 16C-5 12-3 7-6 1C-8-3-11-5-9-9Z', '#e8304a', INK, 3.5);
+    shape(g, 'M-2-10C-4-14-2-18 4-18', null, '#4c9a56', 5);
+    seg(g, 2, -4, 4, 3, '#ff9f9a', 3);
+  } else if (k === 'cake') {
+    poly(g, [-16, -2, 14, -10, 16, -2, 16, 13, -16, 13], '#ffe0b0', INK, 3.5);
+    poly(g, [-16, -2, 14, -10, 16, -2], '#ff9fc8', INK, 3);
+    seg(g, -14, 6, 15, 6, '#ff7fb0', 4);
+    dot(g, 5, -13, 4.5, '#e8304a', INK, 3);
   } else if (k === 'cone') {
     poly(g, [-13, -8, 13, -8, 0, 18], '#e0a55c', INK, 3.5);
     for (const [a, b, c, d] of [

@@ -182,6 +182,40 @@ export async function connect({ code, host, me, token, known = [], on }) {
     talkTo();
   });
 
+  // A phone that somebody has locked or put away: whatever plays or listens would keep all of it awake. So nobody is heard, and after a moment the microphone is off, too. When she comes back, so does the talk.
+  let nap = 0,
+    spoke = false;
+  const doze = () => {
+    clearTimeout(nap);
+    if (document.hidden) {
+      spoke ||= !!mic && !muted;
+      mic?.getAudioTracks().forEach((t) => (t.enabled = false));
+      for (const [, s] of sounds) s.el.pause?.();
+      ac?.suspend?.()?.catch?.(() => {});
+      nap = setTimeout(() => {
+        if (!mic) return;
+        mic.getTracks().forEach((t) => t.stop());
+        for (const id of sent)
+          try {
+            room.removeStream(mic, { target: id });
+          } catch {
+            /* gone already */
+          }
+        sent.clear();
+        mic = mine = null;
+        on('voice');
+      }, 4000);
+      return;
+    }
+    ac?.resume?.()?.catch?.(() => {});
+    for (const [, s] of sounds) if (s.on) s.el.play?.()?.catch?.(() => {});
+    if (spoke) {
+      spoke = false;
+      api.talk().catch(() => on('voice'));
+    }
+  };
+  if (globalThis.matchMedia?.('(pointer: coarse)').matches) document.addEventListener('visibilitychange', doze);
+
   room.onPeerJoin((p) => {
     if (!host) hi(idOf(p));
   });
@@ -270,7 +304,7 @@ export async function connect({ code, host, me, token, known = [], on }) {
     }
     on('msg', { from: 0, m });
   });
-  return {
+  const api = {
     // Somebody who was invited by name does not have to knock.
     expect(t) {
       if (host) friends.add(t);
@@ -355,6 +389,8 @@ export async function connect({ code, host, me, token, known = [], on }) {
     async close(bye) {
       if (bye) await (host ? this.all({ t: 'bye' }) : tell(boss, { t: 'bye' }));
       closed = true;
+      clearTimeout(nap);
+      globalThis.document?.removeEventListener?.('visibilitychange', doze);
       mic?.getTracks().forEach((t) => t.stop());
       for (const [, s] of sounds) s.el.srcObject = null;
       ac?.close?.();
@@ -362,4 +398,5 @@ export async function connect({ code, host, me, token, known = [], on }) {
       room.leave();
     },
   };
+  return api;
 }

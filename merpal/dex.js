@@ -1031,6 +1031,12 @@ export const MOODS = {
 export const ITEMS = {
   tea: { name: 'Bubble tea', use: { heal: 0.5 }, say: "Heals half of a pal's health in a fight." },
   pop: { name: 'Fizzy pop', use: { fizz: 5 }, say: "Fills up a pal's fizz in a fight, and washes off anything bad." },
+  chili: {
+    name: 'Chili kelp',
+    use: { up: { atk: 2, spd: 1 } },
+    say: 'In a fight, a pal is much stronger and a bit faster until it swaps.',
+  },
+  cake: { name: 'Layer cake', say: 'A pal that eats a slice goes up one whole level. Open its page to give it some.' },
   chip: { name: 'Kelp chips', n: 1.35, say: 'Offer them to a wild pal, and it likes you a bit better.' },
   honey: { name: 'Sea honey', n: 1.8, say: 'Offer it to a wild pal, and it likes you a lot better.' },
   shrimp: { name: 'Golden shrimp', n: 3, say: 'Offer it to a wild pal. Almost nobody says no to that.' },

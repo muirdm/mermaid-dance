@@ -156,21 +156,19 @@ export function company(area, zone, crew, side, more = 0, few = false) {
   n = Math.min(crew > 1 ? 5 : few ? 1 : 2, n);
   return Array.from({ length: n }, () => ({ ...wildOne(area, zone, side, more), odd: 0 }));
 }
-// lost: how often they have lost to this one. Every time, the pals there are a little more tired, but never by more than four levels.
 // teams: what everybody has with them, for somebody who has the same.
-export function foesFor(id, crew, first, again = false, lost = 0, teams = []) {
+export function foesFor(id, crew, first, again = false, teams = []) {
   const P = PIRATES[id],
     far = P.end !== 'tempest',
     up =
-      (again ? (far ? 6 : 13) : 0) -
-      Math.min(4, lost) +
+      (again ? (far ? 6 : 13) : 0) +
       (crew < 2 || id === 'roe1' ? 0 : id === 'mopps' ? 1 : id === 'krill' ? crew - 1 : far ? Math.ceil(crew / 2) : crew),
     one = ([k, lv, big]) => {
       const l = Math.min(TOP, lv + up);
       return make(
         k === 'rival' ? grown(RIVAL[first] || 'nook', l) : k,
         l,
-        big ? { big: (big + (crew - 1) * big * 0.45) * (1 - Math.min(3, lost) * 0.08) } : {},
+        big ? { big: P.bigs?.[crew - 1] || big + (crew - 1) * big * 0.45 } : {},
       );
     };
   if (P.copy)
@@ -179,7 +177,7 @@ export function foesFor(id, crew, first, again = false, lost = 0, teams = []) {
       .flatMap((t) => (crew > 1 ? t.slice(0, 4) : t))
       .map((p) => ({
         ...clean(p),
-        lv: Math.max(P.lv - 8, Math.min(TOP, p.lv + (again ? 2 : -1) - (crew > 1 ? 2 : 0) - Math.min(4, lost))),
+        lv: Math.max(P.lv - 8, Math.min(TOP, P.lv + (again ? 8 : 0), p.lv - 1 - (crew > 1 ? 2 : 0))),
         nick: 'Not ' + (p.nick || PALS[p.k].name),
       }));
   let out = P.team.map(one);
@@ -187,7 +185,7 @@ export function foesFor(id, crew, first, again = false, lost = 0, teams = []) {
   for (let c = 1; c < crew; c++) out = [...out.slice(0, -1), ...more.map(one), out.at(-1)];
   return out;
 }
-export const stormy = (crew, lost = 0) => [make('tempestra', 30, { big: (3.3 + crew * 1.9) * (1 - Math.min(3, lost) * 0.1) })];
+export const stormy = (crew) => [make('tempestra', 30, { big: 3.3 + crew * 1.9 })];
 const SPOT = { tide: (s) => (s.tide ? 'high' : 'low') },
   placeOf = (a, s) => SPOT[AREAS[a].fight]?.(s) || AREAS[a].fight;
 
@@ -211,7 +209,6 @@ export class World {
     this.outbox = [];
     this.away = {};
     this.blown = 0;
-    this.fails = {};
   }
   get night() {
     return this.clock >= DAY;
@@ -571,13 +568,7 @@ export class World {
       P = PIRATES[id],
       o = { kind: 'pirate', area: p.area, x: p.x, y: p.y, src: id, again };
     if (id === 'tempest')
-      return this.fight(who, stormy(who.length, this.fails.tempest || 0), {
-        ...o,
-        wit: 0.8,
-        place: 'storm',
-        name: 'Tempestra',
-        who: 'tempestra',
-      });
+      return this.fight(who, stormy(who.length), { ...o, wit: 0.8, place: 'storm', name: 'Tempestra', who: 'tempestra' });
     return this.fight(
       who,
       foesFor(
@@ -585,7 +576,6 @@ export class World {
         who.length,
         p.first || FIRST[0],
         again,
-        this.fails[id] || 0,
         who.map((o) => o.team),
       ),
       {
@@ -708,7 +698,6 @@ export class World {
       p.after = 1;
       p.safe = this.t + 6;
     }
-    if (!won && f.src) this.fails[f.src] = (this.fails[f.src] || 0) + 1;
     if (L) {
       if (won) L.wilds = L.wilds.filter((q) => !f.wilds.includes(q.id));
       else

@@ -15,7 +15,7 @@ export const fresh = () => ({
   own: [],
   been: ['camp'],
   book: {},
-  items: { tea: 3, pop: 1, chip: 2, honey: 0, shrimp: 0, cursed: 0, cone: 0 },
+  items: { tea: 3, pop: 1, chip: 2, honey: 0, shrimp: 0, cursed: 0, cone: 0, chili: 1, cake: 0 },
   combos: [],
   side: Math.random() < 0.5 ? 'moon' : 'sun',
   seed: 1 + Math.floor(Math.random() * 1e6),
@@ -86,7 +86,12 @@ export function learned(p, B, seat) {
   });
 }
 // Sometimes something is left lying around.
+const pick = (l, r) => l[Math.floor(r() * l.length)];
 export const finds = (kind, r = Math.random) =>
-  kind === 'pirate' ? ['tea', r() < 0.5 ? 'pop' : 'honey'] : r() < 0.34 ? [r() < 0.5 ? 'tea' : r() < 0.6 ? 'chip' : 'pop'] : [];
+  kind === 'pirate'
+    ? ['tea', pick(['pop', 'honey', 'chili'], r), ...(r() < 0.25 ? ['cake'] : [])]
+    : r() < 0.4
+      ? [r() < 0.06 ? 'cake' : pick(['tea', 'tea', 'tea', 'pop', 'pop', 'chip', 'chip', 'chili', 'chili'], r)]
+      : [];
 export const changes = (p, now) =>
   p.team.map((q) => ({ q, to: ready(q, { ...now, items: Object.keys(p.items).filter((k) => p.items[k] > 0) }) })).filter((o) => o.to);
