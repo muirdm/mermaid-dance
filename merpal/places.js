@@ -4,6 +4,7 @@ import { pal } from './pals.js';
 import { folk } from './folk.js';
 import { TYPES } from './dex.js';
 import { cell } from './region.js';
+import { BEHIND, FIELD2, GATE, LOOKS2, LUMP, THING2 } from './places2.js';
 const S = Math.sin,
   C = Math.cos,
   P2 = (s) => new Path2D(s);
@@ -118,6 +119,7 @@ export const LOOKS = {
     sea: 1,
   },
 };
+Object.assign(LOOKS, LOOKS2);
 const noise = (x, y, k = 0) => {
   let n = Math.imul(x + 31 + k * 17, 374761393) ^ Math.imul(y + 57, 668265263);
   n = Math.imul(n ^ (n >>> 13), 1274126177);
@@ -148,6 +150,14 @@ export function ground(a, k, tide) {
       g.fillRect(0, y + 47, W, 3);
       for (let x = ((y / 50) % 3) * 110; x < W; x += 330) g.fillRect(x, y, 3, 50);
     }
+  } else if (L.tile) {
+    each((x, y) => {
+      g.fillStyle = L.tile[(x + y) & 1];
+      g.fillRect(x * 100, y * 100, 100, 100);
+      g.fillStyle = '#ffffff14';
+      g.fillRect(x * 100 + 6, y * 100 + 6, 88, 5);
+    });
+    if (L.stars) for (let i = 0; i < 70; i++) star(g, rnd() * W, rnd() * H, 5 + rnd() * 6, '#ffe9a866', null, 5, 0.45);
   } else {
     for (let i = 0; i < a.w * a.h * 0.7; i++) {
       const x = rnd() * W,
@@ -167,7 +177,7 @@ export function ground(a, k, tide) {
       const x = rnd() * W,
         y = rnd() * H,
         z = rnd();
-      if (z < 0.35) dot(g, x, y, 3 + rnd() * 4, '#ffffff66');
+      if (z < 0.35 || L.lump) dot(g, x, y, 3 + rnd() * 4, z < 0.35 ? '#ffffff66' : '#00000018');
       else if (z < 0.5)
         at(
           g,
@@ -201,9 +211,60 @@ export function ground(a, k, tide) {
       g.fill();
     });
   };
+  if (L.cogs)
+    for (let i = 0; i < 9; i++) {
+      const R1 = 90 + rnd() * 150,
+        x = W * (0.15 + rnd() * 0.7),
+        y = H * (0.3 + rnd() * 0.6);
+      g.globalAlpha = 0.5;
+      cog(g, x, y, R1, L.cogs, null, rnd() * 3, 14);
+      dot(g, x, y, R1 * 0.62, L.tile[0]);
+      dot(g, x, y, R1 * 0.2, L.cogs);
+      g.globalAlpha = 1;
+    }
+  // A long carpet, from the door to whoever is waiting at the other end.
+  if (L.rug) {
+    const m = Math.floor(a.w / 2),
+      on = (x, y, q) => Math.abs(x - m) < 2 && q !== '#';
+    blob(on, 0, INK);
+    blob(on, -6, L.rug);
+    blob(on, -18, '#ffd23f');
+    blob(on, -23, L.rug);
+  }
+  // Rings in the sand, where the show is.
+  if (L.ring)
+    for (const [r, c] of [
+      [560, '#c0394f'],
+      [530, '#ffd23f'],
+      [505, L.floor],
+      [250, L.floor2],
+    ])
+      oval(g, W / 2, H * 0.44, r * 1.25, r * 0.86, c, r > 500 ? INK : null, 5);
+  const ice = (x, y, q) => q === '_' || q === '*';
+  if (L.ice) {
+    blob(ice, 7, '#7fb0dc');
+    blob(ice, 0, L.ice[0]);
+    g.save();
+    g.globalAlpha = 0.8;
+    each((x, y, q) => {
+      if (!ice(x, y, q)) return;
+      const n = noise(x, y);
+      if (n < 0.5) seg(g, x * 100 + 20 + n * 50, y * 100 + 70, x * 100 + 55 + n * 50, y * 100 + 30, L.ice[2], 7);
+      if (n > 0.7) seg(g, x * 100 + 30, y * 100 + 30 + n * 20, x * 100 + 62, y * 100 + 48 + n * 20, L.ice[1], 4);
+    });
+    g.restore();
+  }
   const deep = (x, y, q) => q === '~',
     chan = (x, y, q) => q === 'w' || q === 'b' || (q === 'x' && a.id === 'flats');
-  if (a.rows.some((r) => /[wb]/.test(r))) {
+  if (a.flip) {
+    // Iron bars in the floor, with a pipe under them. What color they are says which valve belongs to them.
+    each((x, y, q) => {
+      if (q !== 'w' && q !== 'b') return;
+      rr(g, x * 100 + 3, y * 100 + 3, 94, 94, 10, q === 'w' ? '#5fa8e0' : '#e8604f', INK, 5);
+      rr(g, x * 100 + 14, y * 100 + 14, 72, 72, 6, '#2a2030', INK, 4);
+      for (let i = 0; i < 4; i++) seg(g, x * 100 + 24 + i * 17, y * 100 + 18, x * 100 + 24 + i * 17, y * 100 + 82, '#8f9db0', 7);
+    });
+  } else if (a.rows.some((r) => /[wb]/.test(r))) {
     if (tide) {
       blob(chan, 4, L.foam);
       blob(chan, -8, L.deep);
@@ -248,6 +309,25 @@ export function ground(a, k, tide) {
     }
   });
   g.restore();
+  // What is left of the coaster: rails, wherever there are boards.
+  if (a.id === 'coaster')
+    each((x, y, q) => {
+      if (q !== '=') return;
+      const X = x * 100 + 50,
+        Y = y * 100 + 50;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        if (at1(x + dx, y + dy) !== '=') continue;
+        for (const d of [-20, 20]) {
+          seg(g, X + dy * d, Y + dx * d, X + dx * 50 + dy * d, Y + dy * 50 + dx * d, INK, 13);
+          seg(g, X + dy * d, Y + dx * d, X + dx * 50 + dy * d, Y + dy * 50 + dx * d, '#ffd23f', 6);
+        }
+      }
+    });
   if (a.theme === 'storm') {
     g.save();
     g.globalAlpha = 0.5;
@@ -303,7 +383,20 @@ export function ground(a, k, tide) {
       seg(g, X + 20 + n * 30, Y + 74, X + 16 + n * 30, Y + 92, '#0004', 5);
       g.globalAlpha = 1;
     }
-    if (n > 0.86) {
+    if (L.bulbs && !b)
+      for (let i = 0; i < 3; i++) {
+        const c3 = ['#fff3a8', '#ff9fc0', '#8fe6ff'][(x + i) % 3];
+        glow(g, X + 20 + i * 30, Y + 72 + (i % 2) * 7, 26, c3, 0.8);
+        dot(g, X + 20 + i * 30, Y + 72 + (i % 2) * 7, 6, c3, INK, 2.5);
+      }
+    if (L.bricks && !b)
+      for (const [u, v, w] of [
+        [8, 72, 34],
+        [50, 72, 40],
+        [26, 84, 44],
+      ])
+        rr(g, X + u, Y + v, w, 9, 3, L.rim + '99');
+    if (n > 0.86 && !L.lump) {
       const c2 = a.theme === 'dim' ? '#7fffe0' : pick(['#ff8fa8', '#ffc04a', '#8fe0c0'], n * 100);
       for (let i = 0; i < 3; i++) {
         const u = X + 34 + i * 16,
@@ -337,7 +430,7 @@ export function ground(a, k, tide) {
     });
   }
   each((x, y, q) => {
-    if (q === 'b') {
+    if (q === 'b' && !a.flip) {
       const X = x * 100,
         Y = y * 100;
       for (let i = 0; i < 4; i++) rr(g, X + 6, Y + 6 + i * 23, 88, 20, 9, '#d39a5c', INK, 4);
@@ -450,7 +543,8 @@ export class Plants {
       }),
     );
     this.lump = [0, 1].map((i) =>
-      one(130, 130, (g) => {
+      one(130, L.lump ? 172 : 130, (g) => {
+        if (L.lump) return LUMP[L.lump](g, i);
         oval(g, 0, -8, 46, 14, '#0003');
         if (theme === 'fort' || theme === 'ship') {
           shape(g, 'M-36-86C-50-50-50-34-36-6C-20 2 20 2 36-6C50-34 50-50 36-86Z', '#a8703a', INK, 5);
@@ -714,6 +808,7 @@ export const THING = {
   },
   gate(g, q, s) {
     const t = s.t;
+    if (q.look) return GATE[q.look](g, q, s);
     if (q.need) {
       rr(g, -58, -140, 116, 140, 8, '#6b4a3a', INK, 6);
       for (const x of [-34, 0, 34]) seg(g, x, -134, x, -6, '#4a3028', 5);
@@ -786,8 +881,11 @@ export const THING = {
   },
 };
 
+Object.assign(THING, THING2);
+
 /* ---------- behind a fight ---------- */
 const FIELD = {
+  ...FIELD2,
   beach: ['#8fdcec', '#d9f3ea', '#f5dda6', '#e2bf7a', '#7fb8c9'],
   kelp: ['#3f8f7a', '#a5cf8a', '#a8b868', '#7f9448', '#2f6f58'],
   low: ['#ffd0b0', '#fff0d0', '#f2dcae', '#d9b67a', '#d98f7a'],
@@ -818,7 +916,8 @@ export function field(place, W, H, k, night) {
       g.lineTo(W, y);
       g.fill();
     };
-  if (place === 'beach' || place === 'low') {
+  if (BEHIND[place]) BEHIND[place](g, W, hz, u, hill, r);
+  else if (place === 'beach' || place === 'low') {
     dot(g, W * 0.78, hz * 0.34, u * 6, '#fff6c8');
     glow(g, W * 0.78, hz * 0.34, u * 20, '#fff3b0', 0.8);
     g.globalAlpha = 0.5;
@@ -920,7 +1019,7 @@ export function field(place, W, H, k, night) {
       oval(g, W * r(), hz + (H - hz) * (0.1 + r() * 0.85), u * (3 + r() * 6), u * (0.6 + r() * 1.1), i % 2 ? '#ffffff66' : f1);
       g.globalAlpha = 1;
     }
-  if (night && !['dark', 'storm'].includes(place)) {
+  if (night && !['dark', 'storm', 'tent', 'court', 'clock', 'forge', 'lava', 'park'].includes(place)) {
     g.save();
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = '#6a6fb8';

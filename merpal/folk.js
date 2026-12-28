@@ -1,9 +1,10 @@
 // Everybody who can talk. They stand on 0, 0 and are about as tall as a mermaid, except for the ones who are not.
 import { INK, PI, TAU, rr, dot, oval, shape, poly, seg, glow, at, star, eyes, smile } from '../two/look.js';
+import { FACES2, TALL2 } from './folk2.js';
 const S = Math.sin,
   C = Math.cos,
   P2 = (s) => new Path2D(s);
-const hat = (g, x, y, k, c = '#2f2a50', skull = true, rot = 0) =>
+export const hat = (g, x, y, k, c = '#2f2a50', skull = true, rot = 0) =>
   at(
     g,
     x,
@@ -20,7 +21,7 @@ const hat = (g, x, y, k, c = '#2f2a50', skull = true, rot = 0) =>
     rot,
     k,
   );
-const band = (g, x, y, w, c) => {
+export const band = (g, x, y, w, c) => {
   shape(
     g,
     P2(
@@ -38,7 +39,7 @@ const band = (g, x, y, w, c) => {
   ])
     dot(g, x + a * w, y + b * w, 2.8, '#fff');
 };
-const shirt = (g, w, y0, y1, c, stripe) => {
+export const shirt = (g, w, y0, y1, c, stripe) => {
   const P = P2(`M${-w} ${y1}C${-w - 4} ${(y0 + y1) / 2} ${-w * 0.7} ${y0} 0 ${y0}C${w * 0.7} ${y0} ${w + 4} ${(y0 + y1) / 2} ${w} ${y1}Z`);
   g.fillStyle = c;
   g.fill(P);
@@ -55,17 +56,17 @@ const shirt = (g, w, y0, y1, c, stripe) => {
   g.lineWidth = 4.5;
   g.stroke(P);
 };
-const arm = (g, x0, y0, x1, y1, c, w = 9) => {
+export const arm = (g, x0, y0, x1, y1, c, w = 9) => {
   seg(g, x0, y0, x1, y1, INK, w + 6);
   seg(g, x0, y0, x1, y1, c, w);
   dot(g, x1, y1, w * 0.75, c, INK, 3);
 };
-const face = (g, x, y, r, gap, m, t) => eyes(g, x, y, r, gap, m, 0, 0.3, t);
-const mouth = (g, x, y, w, m) =>
+export const face = (g, x, y, r, gap, m, t) => eyes(g, x, y, r, gap, m, 0, 0.3, t);
+export const mouth = (g, x, y, w, m) =>
   m === 'wow'
     ? oval(g, x, y + 3, w * 0.45, w * 0.6, '#7a2f3f', INK, 3)
     : smile(g, x, y, w, m === 'sad' ? -0.6 : m === 'cross' ? -0.3 : 1, 3.5);
-const feet = (g, w, c = '#5a3a24') => {
+export const feet = (g, w, c = '#5a3a24') => {
   for (const d of [-1, 1]) oval(g, d * w, -4, 13, 7, c, INK, 4);
 };
 export const FACES = {
@@ -476,7 +477,8 @@ export const FACES = {
     g.restore();
   },
 };
-export const TALL = { limpet: 230, grubb: 190, ma: 220, krill: 130, roe: 140, twins: 125, barry: 145, mossy: 100 };
+Object.assign(FACES, FACES2);
+export const TALL = { limpet: 230, grubb: 190, ma: 220, krill: 130, roe: 140, twins: 125, barry: 145, mossy: 100, ...TALL2 };
 export function folk(g, k, x, y, size, t, mood = 'ok', face1 = 1) {
   const f = FACES[k];
   if (!f) return;

@@ -4,6 +4,7 @@ import { mermaid } from '../action/art.js';
 import { pal, boxOf, SIZE, HIGH } from './pals.js';
 import { folk } from './folk.js';
 import { REEF, coral, ground, mouth, Plants, growing, ripple, THING, LOOKS } from './places.js';
+import { jet, mirror, stall } from './places2.js';
 import { AREAS, PIRATES } from './region.js';
 import { there, isPirate } from './world.js';
 import { TYPES } from './dex.js';
@@ -197,7 +198,7 @@ export class View {
   }
   // The ground and the plants of one place. Only made again when she goes somewhere else, or the tide changes.
   bake(a, tide) {
-    const key = `${a.id}|${/[wb]/.test(a.map) ? tide : 0}|${this.k}`;
+    const key = `${a.id}|${/[wb]/.test(a.map) && !a.flip ? tide : 0}|${this.k}`;
     if (this.at === key) return;
     const same = this.at?.split('|')[0] === a.id;
     this.at = key;
@@ -241,7 +242,7 @@ export class View {
       g = this.g,
       k = this.k;
     this.bake(a, s.tide);
-    this.look(a, s.me.x, s.me.y, dt);
+    this.look(a, ...(s.gaze || [s.me.x, s.me.y]), s.gaze ? dt * 0.35 : dt);
     this.sprites.budget = 2;
     const cw = this.cv.width,
       ch = this.cv.height;
@@ -258,7 +259,7 @@ export class View {
     g.drawImage(this.ground, 0, 0, a.w * 100, a.h * 100);
     const list = [],
       put = (y, f) => list.push({ y, f }),
-      S1 = { flags: s.flags, tide: s.tide, side: s.side, away: s.away, first: s.first };
+      S1 = { flags: s.flags, tide: s.tide, steam: s.steam, side: s.side, away: s.away, first: s.first };
     for (const p of this.grow) {
       if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
       const lean = p.w ? S(t * 1.5 + p.x * 0.011 + p.y * 0.007) * 0.05 * p.w : 0;
@@ -273,24 +274,30 @@ export class View {
     for (const q of a.things) {
       const x = q.cx * 100 + 50,
         y = q.cy * 100 + 92;
-      if (q.t === 'exit') {
-        mouth(g, a, q, t, a.shut?.[q.c] && !s.flags.has(a.shut[q.c].flag));
+      if (q.mirror) {
+        put(y, () => mirror(g, q, t));
         continue;
       }
-      if (x < x0 - 200 || x > x1 + 200 || y < y0 || y > y1 + 60 || !there(q, S1)) continue;
+      if (q.t === 'exit') {
+        const shut = a.shut?.[q.c] && !s.flags.has(a.shut[q.c].flag);
+        if (!(shut && q.quiet)) mouth(g, a, q, t, shut);
+        continue;
+      }
+      if (x < x0 - 200 || x > x1 + 200 || y < y0 || y > y1 + 240 || !there(q, S1)) continue;
       const o = {
         t,
         night: s.night,
         tide: s.tide,
+        steam: s.steam,
         flags: s.flags,
         open: s.own.has(q.key) || (q.t === 'cages' && s.flags.has(q.id === 'k1' ? 'ma' : 'grubb')),
         blown: s.blown?.key === q.key && t - s.blown.t < 1,
         breathing: s.breathing === q.key,
       };
-      if (q.t === 'floor') {
+      if (q.t === 'floor' || q.t === 'still') {
         g.save();
         g.translate(x, y);
-        THING.floor(g, q, o);
+        THING[q.t](g, q, o);
         g.restore();
         continue;
       }
@@ -301,11 +308,20 @@ export class View {
           continue;
         }
         const face = s.me.x * 100 < x ? -1 : 1,
-          big = ['grubb', 'ma', 'krill'].includes(who) ? 0.92 : 0.78;
+          big = ['grubb', 'ma', 'krill', 'rime', 'garibaldi', 'king', 'tock', 'glass'].includes(who) ? 0.92 : 0.78;
+        if (q.stall) put(y - 30, () => stall(g, x, y - 26, q.stall, t));
         put(y, () => {
           oval(g, x, y - 2, 34, 9, '#00000026');
-          folk(g, who, x, y, big, t + q.cx, 'ok', who === 'pete' || who === 'mopps' ? 1 : face);
-          if (isPirate(q) && !s.flags.has(q.id)) at(g, x + 34 * face, y - 150 * big - 10 + S(t * 4) * 3, () => skull(g), 0, 0.8);
+          folk(g, who, x, y, big, t + q.cx, 'ok', ['pete', 'mopps', 'glass', 'grandfather', 'mimi'].includes(who) ? 1 : face);
+          if (isPirate(q) && !s.flags.has(q.id))
+            at(
+              g,
+              x + 34 * face,
+              y - Math.max(150, (q.h || 150) + 24) * big - 10 + S(t * 4) * 3,
+              () => (a.world > 1 ? swords(g) : skull(g)),
+              0,
+              0.8,
+            );
         });
         continue;
       }
@@ -317,6 +333,16 @@ export class View {
           g.restore();
         });
     }
+    // Steam comes out wherever nobody can go right now.
+    if (a.flip)
+      a.rows.forEach((r, cy) =>
+        [...r].forEach((c, cx) => {
+          if (c !== (s[a.flip] ? 'w' : 'b')) return;
+          const x = cx * 100 + 50,
+            y = cy * 100 + 80;
+          if (x > x0 && x < x1 && y > y0 && y < y1) put(y, () => jet(g, x, y, t));
+        }),
+      );
     for (const w of s.wilds) {
       const x = w.x * 100,
         y = w.y * 100 + 26,
@@ -427,7 +453,7 @@ export class View {
   // Darkness, with holes in it where somebody carries a light. Drawn small, because light has no edges.
   light(s, a, ox, oy, k, dt) {
     const g = this.g,
-      dark = a.dark ? 0.87 : s.night && a.theme !== 'storm' ? 0.44 : 0;
+      dark = a.dark ? 0.87 : a.fog ? 0.9 : s.night && a.theme !== 'storm' ? 0.44 : 0;
     this.dim = (this.dim ?? dark) + (dark - (this.dim ?? dark)) * Math.min(1, dt * 2.5);
     if (a.theme === 'storm') {
       g.setTransform(k, 0, 0, k, ox, oy);
@@ -455,7 +481,7 @@ export class View {
     const q = this.shade.getContext('2d');
     q.globalCompositeOperation = 'source-over';
     q.clearRect(0, 0, w, h);
-    q.fillStyle = a.dark ? '#0a0a24' : '#20246a';
+    q.fillStyle = a.fog ? (s.night ? '#a8b4d5' : '#f0f6fc') : a.dark ? '#0a0a24' : '#20246a';
     q.globalAlpha = this.dim;
     q.fillRect(0, 0, w, h);
     q.globalAlpha = 1;
@@ -470,11 +496,13 @@ export class View {
       q.fillStyle = c;
       q.fillRect(X - R, Y - R, R * 2, R * 2);
     };
-    for (const o of s.folks) hole(o.x * 100, o.y * 100 - 40, (a.dark ? 330 : 210) * (o.glows ? 1.7 : 1) + S(s.t * 2) * 6, 0.98);
+    for (const o of s.folks) hole(o.x * 100, o.y * 100 - 40, (a.dark || a.fog ? 330 : 210) * (o.glows ? 1.7 : 1) + S(s.t * 2) * 6, 0.98);
     for (const o of s.wilds) if (/glow/.test(o.ty || '')) hole(o.x * 100, o.y * 100 - 20, 150, 0.8);
     for (const o of a.things)
       if (['folk', 'pirate', 'tempestra'].includes(o.t))
         hole(o.id === 'limpet' ? 820 : o.cx * 100 + 50, o.cy * 100 - 10, o.id === 'limpet' ? 420 : 170, 0.85);
+      else if ((o.t === 'fire' && s.flags.has(o.id)) || o.t === 'nest' || (o.t === 'still' && s.night))
+        hole(o.cx * 100 + 50, o.cy * 100 + 20, 300, 0.9);
       else if (o.t === 'floor' && s.night) hole(o.cx * 100 + 50, o.cy * 100 + 40, 230, 0.9);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = true;

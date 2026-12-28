@@ -1,20 +1,21 @@
 // What every pal looks like. They stand on 0, 0 (or float a bit above it) and look to the right. c: its colors, so that a rare one can wear others. q: t (time), mood.
 import { INK, PI, TAU, rr, dot, oval, shape, poly, seg, glow, at, star, eyes, smile } from '../two/look.js';
+import { BOX2, COLORS2, D2, HIGH2, MID2, SIZE2 } from './pals2.js';
 const S = Math.sin,
   C = Math.cos,
   P2 = (s) => new Path2D(s);
-const fc = (g, q, x, y, r, gap, m, lx = 1, ly = 0.1) => eyes(g, x, y, r, gap, m || q.mood || 'ok', lx, ly, q.t);
-const grin = (g, x, y, w, q) =>
+export const fc = (g, q, x, y, r, gap, m, lx = 1, ly = 0.1) => eyes(g, x, y, r, gap, m || q.mood || 'ok', lx, ly, q.t);
+export const grin = (g, x, y, w, q) =>
   q.mood === 'wow'
     ? oval(g, x, y + 2, w * 0.45, w * 0.6, '#7a2f3f', INK, 3)
     : q.mood === 'sad' || q.mood === 'dizzy'
       ? smile(g, x, y + 4, w * 0.8, -0.6, 3.5)
       : smile(g, x, y, w, 1, 3.5);
-const cheeks = (g, x, y, gap, c = '#ff9f9f') => {
+export const cheeks = (g, x, y, gap, c = '#ff9f9f') => {
   for (const d of [-1, 1]) oval(g, x + d * gap, y, 7, 4.5, c);
 };
 // A long body that waves: points from the tail to the head.
-const snake = (g, q, L, w, c, line = 5) => {
+export const snake = (g, q, L, w, c, line = 5) => {
   const P = new Path2D();
   L.forEach(([x, y], i) => {
     if (!i) return P.moveTo(x, y);
@@ -26,7 +27,7 @@ const snake = (g, q, L, w, c, line = 5) => {
   shape(g, P, null, c, w);
   return P;
 };
-const legs = (g, q, xs, y, len, c, w = 9) => {
+export const legs = (g, q, xs, y, len, c, w = 9) => {
   xs.forEach((x, i) => {
     const d = Math.sign(x) || 1,
       k = S(q.t * 7 + i * 1.9) * 3;
@@ -34,7 +35,7 @@ const legs = (g, q, xs, y, len, c, w = 9) => {
     poly(g, [x, y, x + d * 14, y + len * 0.3 + k, x + d * 17, y + len], null, c, w, true);
   });
 };
-const claw = (g, x, y, k, c, rot = 0, open = 0.25) =>
+export const claw = (g, x, y, k, c, rot = 0, open = 0.25) =>
   at(
     g,
     x,
@@ -46,11 +47,11 @@ const claw = (g, x, y, k, c, rot = 0, open = 0.25) =>
     rot,
     k,
   );
-const wave = (g, x, y, w, c) => {
+export const wave = (g, x, y, w, c) => {
   for (let i = 0; i < 3; i++) shape(g, P2(`M${x + i * w} ${y}q${w / 2} ${-w * 0.6} ${w} 0`), null, c, 4);
 };
-const spark = (g, x, y, k, c, rot = 0) => at(g, x, y, () => shape(g, 'M4-20L-9 3H-1L-5 20L10-4H2Z', c, INK, 3 / k), rot, k);
-const leaf = (g, x, y, k, c, rot = 0) =>
+export const spark = (g, x, y, k, c, rot = 0) => at(g, x, y, () => shape(g, 'M4-20L-9 3H-1L-5 20L10-4H2Z', c, INK, 3 / k), rot, k);
+export const leaf = (g, x, y, k, c, rot = 0) =>
   at(
     g,
     x,
@@ -62,9 +63,9 @@ const leaf = (g, x, y, k, c, rot = 0) =>
     rot,
     k,
   );
-const fin = (g, x, y, k, c, rot = 0, sx = 1) =>
+export const fin = (g, x, y, k, c, rot = 0, sx = 1) =>
   at(g, x, y, () => shape(g, 'M0 0C-20-6-38-24-36-42C-16-40 2-24 8-4Z', c, INK, 4 / k), rot, k * sx, k);
-const body = (g, d, c, w = 5) => shape(g, d, c, INK, w);
+export const body = (g, d, c, w = 5) => shape(g, d, c, INK, w);
 
 // [main, light, extra, dark], and the rare colors.
 export const COLORS = {
@@ -2035,6 +2036,7 @@ export function fitted(g, k, x, y, px, q = {}) {
         tempestra: -14,
         verdragoon: -4,
         thundereel: -10,
+        ...MID2,
       }[k] || 0) *
         z,
     y,
@@ -2101,3 +2103,8 @@ export const HIGH = {
   jukebass: 186,
   tempestra: 304,
 };
+Object.assign(D, D2);
+Object.assign(COLORS, COLORS2);
+Object.assign(SIZE, SIZE2);
+Object.assign(BOX, BOX2);
+Object.assign(HIGH, HIGH2);

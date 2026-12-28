@@ -12,7 +12,27 @@ import * as audio from '../js/audio.js';
 import * as music from '../js/music.js';
 import { play } from '../action/sfx.js';
 import { AREAS, PIRATES, RIVAL, ROCKS, grown, cell } from './region.js';
-import { World, free, walk, near as spot, there, shutBy, isPirate, foesFor, SPEED } from './world.js';
+import { PIECES } from './far.js';
+import { PIECE } from './places2.js';
+import { RULES } from './battle.js';
+import { FROZEN } from './story2.js';
+import {
+  World,
+  free,
+  walk,
+  near as spot,
+  there,
+  shutBy,
+  isPirate,
+  foesFor,
+  rematch,
+  tickets,
+  canOpen,
+  bed,
+  slide,
+  icy,
+  SPEED,
+} from './world.js';
 import { PALS, FIRST, ITEMS, TYPES, KINDS } from './dex.js';
 import { make, clean, become, nameOf, stats } from './grow.js';
 import { KEY, load, note, add, had, learned, changes, finds, TEAM } from './save.js';
@@ -42,7 +62,7 @@ const sfx = (e, o = {}) => {
 let P = null,
   W = null,
   mode = 'title',
-  st = { flags: new Set(), tide: 0, night: 0, side: 'moon', away: [], seed: 1 },
+  st = { flags: new Set(), tide: 0, steam: 0, night: 0, side: 'moon', away: [], seed: 1 },
   pos = { ...prog.at, f: 1, m: 0 },
   folks = new Map(),
   wilds = new Map(),
@@ -244,14 +264,23 @@ function hold1(id) {
 function got(m) {
   switch (m.t) {
     case 'w': {
-      const tide = st.tide;
-      st = { flags: new Set(m.flags), tide: m.tide, night: m.night, side: m.side, away: m.away || [], seed: m.seed, clock: m.clock };
-      if (W) (Object.assign(prog, { flags: [...m.flags], tide: m.tide, clock: m.clock }), keep());
+      const { tide, steam } = st;
+      st = {
+        flags: new Set(m.flags),
+        tide: m.tide,
+        steam: m.steam || 0,
+        night: m.night,
+        side: m.side,
+        away: m.away || [],
+        seed: m.seed,
+        clock: m.clock,
+      };
+      if (W) (Object.assign(prog, { flags: [...m.flags], tide: m.tide, steam: m.steam, clock: m.clock }), keep());
       if (m.at && AREAS[m.at.a]) {
         pos = { ...spot(AREAS[m.at.a], m.at.x, m.at.y, st), a: m.at.a, f: 1, m: 0 };
         arrive(1);
         begin();
-      } else if (tide !== m.tide) Object.assign(pos, spot(area(), pos.x, pos.y, st));
+      } else if (tide !== m.tide || steam !== st.steam) Object.assign(pos, spot(area(), pos.x, pos.y, st));
       return;
     }
     case 's': {
@@ -307,6 +336,13 @@ function got(m) {
       sfx('lever');
       setTimeout(() => sfx('splash', { big: 1 }), 200);
       return toast(m.tide ? 'High tide' : 'Low tide', 2200);
+    case 'steamed':
+      sfx('lever');
+      return void setTimeout(() => sfx('poof'), 200);
+    case 'ticket':
+      audio.done();
+      learnFlag(m.id);
+      return toast(`A ticket! You have ${m.n} now.`, 3000);
     case 'slept':
       audio.shimmer();
       return toast(m.night ? 'Good evening' : 'Good morning', 2400);
@@ -432,6 +468,7 @@ const stow = () => {
   if (W) {
     prog.clock = Math.round(W.clock);
     prog.tide = W.tide;
+    prog.steam = W.steam;
   }
   prog.live = Date.now();
   keep();
@@ -450,6 +487,24 @@ function swimmers() {
     pets.push({ id: q.id, k: q.k, odd: q.odd, x, y, hx: x, hy: y, gx: x, gy: y, f: x > 18 ? -1 : 1, w: Math.random() * 3 });
   }
 }
+// Something to say as soon as nobody is busy: once for each of these.
+const GAZE = { at_court: [12.5, 2.4], king: [9.5, 3] };
+let waiting = 0;
+function soon(k, then) {
+  if (prog.told.includes(k)) return;
+  clearInterval(waiting);
+  const a = pos.a;
+  waiting = setInterval(() => {
+    if (pos.a !== a || prog.told.includes(k)) return clearInterval(waiting);
+    if (!free1()) return;
+    clearInterval(waiting);
+    prog.told.push(k);
+    keep();
+    talk(SCENES[k], then, GAZE[k]);
+  }, 900);
+}
+// The storm is over, and there is mail.
+const news = () => st.flags.has('tempest') && prog.told.includes('tempestwon') && soon('letter');
 // She is somewhere new.
 function arrive(quiet) {
   const a = area();
@@ -459,6 +514,8 @@ function arrive(quiet) {
     prog.been.push(pos.a);
     keep();
   }
+  if (a.scene) soon(`at_${a.scene}`);
+  if (pos.a === 'camp') news();
   music.at(a.song);
   placeName.textContent = a.name;
   placeName.classList.remove('seen');
@@ -478,30 +535,33 @@ const saying = h('div', { id: 'mp-say', hidden: true }),
 const words1 = () => ({
   me: me().name,
   pal: prog.team[0] ? nameOf(prog.team[0]) : '',
-  rival: PALS[grown(RIVAL[prog.first] || 'nook', st.flags.has('roe2') ? 16 : 5)].name,
+  rival: PALS[grown(RIVAL[prog.first] || 'nook', st.flags.has('tempest') ? 40 : st.flags.has('roe2') ? 16 : 5)].name,
 });
-function talk(list, then) {
+// gaze: what the camera looks at in the meantime.
+function talk(list, then, gaze) {
   letGo();
-  lines = { list, i: 0, then };
+  lines = { list, i: 0, then, gaze };
   send(1);
   line();
 }
 function line() {
   const [who, text, m] = lines.list[lines.i],
     t = fill(text, words1()),
-    k = { roe2: 'roe', voice: null, tempestra: null }[who] ?? who;
+    k = { roe2: 'roe' }[who] ?? who,
+    P0 = PALS[who] ? who : null;
   saying.replaceChildren(
-    who === 'tempestra'
-      ? portrait('tempestra', 108)
-      : k && FOLK[who] && who !== 'voice'
-        ? mug(k, 108, m || 'ok')
-        : h('span', { class: 'nobody' }),
+    P0 ? portrait(P0, 108) : k && FOLK[who] && !['voice', 'behind'].includes(who) ? mug(k, 108, m || 'ok') : h('span', { class: 'nobody' }),
     h('div', {}, FOLK[who] || FOLK[k] ? h('b', {}, FOLK[who] || FOLK[k]) : null, h('p', { 'aria-live': 'polite' }, t)),
     arrow(),
     ...(lines.list.length > 2 ? [skipper(() => done())] : []),
   );
   saying.hidden = false;
-  audio.speak(t, { limpet: 'queen', krill: 'pinch', grubb: 'kevin' }[who] || who);
+  audio.speak(
+    t,
+    { king: 'norman', rime: 'queen', garibaldi: 'pinch', tock: 'norman', flint: 'moss', limpet: 'queen', krill: 'pinch', grubb: 'kevin' }[
+      who
+    ] || who,
+  );
 }
 function next() {
   if (!lines) return;
@@ -564,7 +624,7 @@ function enter(m) {
     go = () => {
       busy = 1;
       const boss = m.src === 'tempest' || P1?.song || P1?.boss;
-      music.at(boss ? 'mpcaptain' : m.B.kind === 'pirate' ? 'mppirates' : 'mpfight');
+      music.at(boss ? P1?.song || 'mpcaptain' : m.B.kind === 'pirate' ? 'mppirates' : 'mpfight');
       game.classList.add('fighting');
       for (const u of [...m.B.field[0], ...m.B.field[1]]) if (u.owner < 0) note(prog, u.k, 1);
       fight.begin(m);
@@ -600,6 +660,8 @@ const step1 = () => {
   send(1);
   if (st.flags.has('roe1') || !prog.first) return;
 };
+// Whatever somebody's trick was, she knows it the next time.
+const remember = (id) => !prog.told.includes(`trick:${id}`) && prog.told.push(`trick:${id}`);
 function over(B) {
   for (const k of B.seen) note(prog, k, 1);
   const src = source,
@@ -650,6 +712,7 @@ function over(B) {
   for (const c of B.combos || []) if (!prog.combos.includes(c)) prog.combos.push(c);
   count1('mercombos', prog.combos.length);
   if (!won) {
+    if (PIRATES[src]?.trick) remember(src);
     /* even a lost fight teaches something */ const L0 = learned(prog, { ...B, got: [] }, seat()).filter((o) => o.xp >= 1 || o.up);
     for (const o of L0) for (const m of o.learn) later.push(() => learnt(o.p, m));
     keep();
@@ -662,24 +725,35 @@ function over(B) {
       }
       fade(() => {
         out();
-        pos = { a: 'camp', x: 6.6, y: 9.4, f: 1, m: 0 };
+        const B1 = bed(pos.a);
+        pos = { a: B1.rest, ...spot(AREAS[B1.rest], ...B1.at, st), f: 1, m: 0 };
         arrive(1);
         talk(
           [
-            [
-              'limpet',
-              pickOf([
-                'There, there. Everybody had a nap, and now there is soup.',
-                'You are safe, dear. Some fights are like that. Your pals want another go already.',
-                'I found you floating past. Again. Have a cookie.',
-              ]),
-            ],
+            B1.id > 1
+              ? [
+                  'roe',
+                  pickOf([
+                    'I dragged you all the way back here. You are heavy. Have some soup.',
+                    'You nearly had them! I was watching. From very far away.',
+                    'Your pals are awake again. They are already arguing about what to do next time.',
+                  ]),
+                ]
+              : [
+                  'limpet',
+                  pickOf([
+                    'There, there. Everybody had a nap, and now there is soup.',
+                    'You are safe, dear. Some fights are like that. Your pals want another go already.',
+                    'I found you floating past. Again. Have a cookie.',
+                  ]),
+                ],
           ],
           step1,
         );
       });
     });
   }
+  if (PIRATES[src]?.trick) remember(src);
   const P1 = PIRATES[src],
     got1 = [...B.got.map((g) => make(g.k, g.lv, { odd: g.odd }))];
   if (P1 && !again1) {
@@ -698,6 +772,10 @@ function over(B) {
   count1('merpirates', flags);
   if (src === 'krill') count1('merkrill', 1);
   if (src === 'tempest') count1('mertempest', 1);
+  if (src === 'rime') count1('merrime', 1);
+  if (src === 'tock') count1('mertock', 1);
+  if (src === 'garibaldi') count1('mergaribaldi', 1);
+  if (src === 'king') count1('merking', 1);
   const found = finds(B.kind);
   for (const k of found) prog.items[k] = (prog.items[k] || 0) + 1;
   for (const q of got1) later.push(() => friend(q));
@@ -707,7 +785,17 @@ function over(B) {
     for (const e of E.reverse()) later.unshift(() => evolve(e.q, e.to));
     step1();
   });
-  const S = SCENES[`${src === 'tempest' ? 'tempestra' : src}won`];
+  // What the clock needs.
+  if (PIECES[src] && !again1) later.push(() => found1(src));
+  if (P1?.tickets && !again1)
+    later.push(() => {
+      hide();
+      audio.done();
+      toast(`${P1.tickets} tickets! You have ${tickets(st.flags.has(src) ? st.flags : [...st.flags, src])} now.`, 3600);
+      step1();
+    });
+  const S = SCENES[`${src === 'tempest' ? 'tempestra' : src}won`],
+    tail1 = later.splice(0);
   if (!again1 && S && !prog.told.includes(`${src}won`)) {
     prog.told.push(`${src}won`);
     later.push(() => {
@@ -720,6 +808,10 @@ function over(B) {
       hide();
       talk(split([P1.look, TAUNT[P1.look][1]]), step1);
     });
+  // First they talk, and then there are presents. Only the first world does it the other way around.
+  if (P1 && P1.end !== 'tempest') later.push(...tail1);
+  else later.unshift(...tail1);
+  if (src === 'king' && !again1) later.push(() => (hide(), talk(SCENES.end, step1)));
   if (P1 && !again1 && ['mopps', 'gristle', 'barry', 'quill'].includes(src))
     later.push(() => {
       hide();
@@ -733,6 +825,26 @@ function over(B) {
     out();
     step1();
   });
+}
+// One of the three things for the clock.
+function found1(k) {
+  const c = h('canvas', { width: 420, height: 420, style: 'width:210px;height:210px' }),
+    g = c.getContext('2d'),
+    n = Object.keys(PIECES).filter((f) => prog.flags.includes(f)).length;
+  g.translate(210, k === 'garibaldi' ? 200 : 290);
+  PIECE[k](g, 0, 3.2);
+  audio.fanfare();
+  show(
+    panel(
+      'small mp-new',
+      h('h1', {}, `${PIECES[k].name}!`),
+      h('div', { class: 'mp-shine' }, c),
+      h('p', {}, PIECES[k].say),
+      h('p', { class: 'mp-hint' }, n > 2 ? 'That was the last piece. Back to the clock!' : `${n} of 3 pieces`),
+      h('div', { class: 'row mid' }, first(btn('Take it', step1))),
+    ),
+    { esc: step1 },
+  );
 }
 const pickOf = (l) => l[Math.floor(Math.random() * l.length)];
 const curtain = h('div', { id: 'mp-dark' });
@@ -833,7 +945,11 @@ function evolve(p, to) {
       setTimeout(() => {
         const was = p.k,
           r = become(p, to);
-        if (to === 'shipwraith') prog.items.cursed = Math.max(0, prog.items.cursed - 1);
+        for (const [k, i1] of [
+          ['shipwraith', 'cursed'],
+          ['krakone', 'cone'],
+        ])
+          if (to === k) prog.items[i1] = Math.max(0, prog.items[i1] - 1);
         note(prog, to, p.odd ? 3 : 2);
         count1('merpals', had(prog));
         prog.evo = (prog.evo || 0) + 1;
@@ -902,6 +1018,12 @@ const HOW = {
   floor: ['Dance', 100],
   mimic: ['Open', 90],
   tempestra: ['Challenge', 230],
+  tent: ['Tent', 150],
+  fire: ['Light', 168],
+  valve: ['Turn', 128],
+  ticket: ['Take', 80],
+  frozen: ['Look', 160],
+  nest: ['Look', 84],
 };
 function nearest() {
   let best = null,
@@ -913,6 +1035,7 @@ function nearest() {
       !H ||
       !there(q, s1) ||
       (['chest', 'lost'].includes(q.t) && prog.own.includes(q.key)) ||
+      (q.t === 'fire' && st.flags.has(q.id)) ||
       (q.t === 'mimic' && (prog.own.includes(q.key) || st.away.includes('mimiclam')))
     )
       continue;
@@ -922,8 +1045,8 @@ function nearest() {
       bd = d;
       best = {
         ...q,
-        icon: isPirate(q) && (st.flags.has('tempest') || !st.flags.has(q.id)) ? 'Challenge' : H[0],
-        h: H[1] * (['grubb', 'ma'].includes(q.id) ? 1.25 : 1),
+        icon: isPirate(q) && (rematch(q.id, st.flags) || !st.flags.has(q.id)) ? 'Challenge' : q.to && st.flags.has(q.id) ? 'Go in' : H[0],
+        h: (q.h || H[1]) * (['grubb', 'ma', 'garibaldi', 'king', 'rime', 'tock'].includes(q.id) ? 1.3 : 1),
         ...(q.id === 'limpet' ? { at: [640, 660] } : q.t === 'camp' ? { at: [815, 560] } : {}),
       };
     }
@@ -962,7 +1085,7 @@ function act() {
       const id = q.id,
         look = PIRATES[id]?.look || id;
       if (isPirate(q)) {
-        if (st.flags.has('tempest') || !st.flags.has(id)) return challenge(q, go);
+        if (rematch(id, st.flags) || !st.flags.has(id)) return challenge(q, go);
         const C1 = CHAT[id]?.find((c) => !c.if || st.flags.has(c.if));
         return talk(C1 ? [[look, pickOf(C1.say)]] : split([look, TAUNT[look]?.[1] || '...']));
       }
@@ -1000,16 +1123,32 @@ function act() {
     case 'home':
       return menus.open('team');
     case 'camp':
+    case 'tent':
       return camp();
+    case 'frozen':
+      return talk([['', FROZEN[(q.cx + q.cy) % FROZEN.length]]]);
+    case 'fire': {
+      if (!st.flags.has(q.guard)) return talk([[q.guard, TAUNT[q.guard][0].split(' / ')[0]]]);
+      const p = prog.team.find((x) => ['spark', 'glow'].includes(PALS[x.k].t));
+      if (!p) return talk([['', 'A big lantern, and it is ice cold. Somebody who sparks or glows could light it.']]);
+      toast(`${nameOf(p)} lights the big lantern.`, 3600, portrait(p.k, 40, { odd: p.odd }));
+      return go({ has: [PALS[p.k].t] });
+    }
+    case 'nest': {
+      const has = [...new Set(prog.team.map((x) => PALS[x.k].t))];
+      if (['spark', 'glow', 'current'].every((x) => has.includes(x))) return go({ has });
+      return talk([['', 'A heap of warm ash. Something in there is snoring, and it does not want to wake up.']]);
+    }
+    case 'valve':
+    case 'ticket':
     case 'tide':
       return go({});
     case 'conch':
       return go({});
     case 'gate': {
-      if (q.need) {
-        const n = q.need.filter((f) => st.flags.has(f)).length;
-        return n >= q.many ? go({}) : talk([['', q.say]]);
-      }
+      if (q.to && st.flags.has(q.id)) return enterAt(...q.to);
+      if (q.tickets && !canOpen(q, st.flags)) return talk([['', `${q.say} You have ${tickets(st.flags)}.`]]);
+      if (q.need || q.tickets) return canOpen(q, st.flags) ? go({}) : talk([['', q.say]]);
       const p = prog.team.find((x) => PALS[x.k].t === q.type);
       if (!p) return talk([['', ROCKS[q.type][0]]]);
       toast(`${nameOf(p)} ${ROCKS[q.type][1]}.`, 3600, portrait(p.k, 40, { odd: p.odd }));
@@ -1043,7 +1182,10 @@ function challenge(q, go) {
   const id = q.id || 'tempest',
     P1 = PIRATES[id],
     again = st.flags.has(id),
-    L = id === 'tempest' ? [] : foesFor(id, Math.max(1, [...folks.values()].filter((o) => o.a === pos.a).length + 1), prog.first, again),
+    L =
+      id === 'tempest'
+        ? []
+        : foesFor(id, Math.max(1, [...folks.values()].filter((o) => o.a === pos.a).length + 1), prog.first, again, 0, [prog.team]),
     lv = (l) => {
       const a = l.map((p) => p.lv),
         x = Math.min(...a),
@@ -1067,11 +1209,12 @@ function challenge(q, go) {
           h('p', {}, foes ? `${foes.length} ${foes.length === 1 ? 'pal' : 'pals'}, ${lv(foes)}` : 'Enormous. Upset. Very wet.'),
           h('p', {}, `Your team: ${lv(mine)}`),
           hard ? h('p', { class: 'mp-hint' }, 'This will be hard. It might be good to train a bit first.') : null,
+          P1?.trick && prog.told.includes(`trick:${id}`) ? h('p', { class: 'mp-hint' }, `You remember: ${RULES[P1.trick]}`) : null,
         ),
       ),
       h(
         'div',
-        { class: 'ways' },
+        { class: 'ways mp-ways' },
         btn(id === 'tempest' ? 'Go closer' : 'Fight!', () => {
           hide();
           go({ do: again ? 'again' : 'battle' });
@@ -1158,12 +1301,14 @@ function camp() {
                   hide();
                   fade(() => {
                     const x =
-                        AREAS[a].things.find((q) => q.t === 'exit' && q.to !== 'ship' && q.to !== 'eye') ||
+                        AREAS[a].things.find((q) => q.t === 'exit' && !q.mirror && q.to !== 'ship' && q.to !== 'eye') ||
                         AREAS[a].things.find((q) => q.t === 'exit'),
                       c = AREAS[a],
                       dx = x.cx === 0 ? 1.2 : x.cx >= c.w - 1 ? -1.2 : 0,
                       dy = dx ? 0 : x.cy === 0 ? 1.2 : -1.2;
+                    const T = AREAS[a].things.find((q) => q.t === 'tent');
                     if (a === 'camp') pos = { a, x: 10.5, y: 9.5, f: 1, m: 0 };
+                    else if (T) pos = { a, ...spot(c, T.cx + 1.5, T.cy + 0.9, st), f: 1, m: 0 };
                     else pos = { a, ...spot(c, x.cx + 0.5 + dx, x.cy + 0.5 + dy, st), f: 1, m: 0 };
                     arrive();
                   });
@@ -1632,6 +1777,7 @@ function beat() {
   }
 }
 setInterval(beat, 100);
+let glide = null;
 function move(dt) {
   const s1 = { ...st, first: prog.first },
     a = area();
@@ -1640,6 +1786,31 @@ function move(dt) {
     return;
   }
   let [x, y] = input();
+  // On the ice, she cannot steer. She slides until something stops her.
+  if (icy(a, pos)) {
+    if (!glide) {
+      if (!x && !y && goal) {
+        const g = goal.way.at(-1);
+        x = g.x - pos.x;
+        y = g.y - pos.y;
+      }
+      goal = null;
+      if (Math.hypot(x, y) < 0.2) return void (idle += dt);
+      glide = Math.abs(x) > Math.abs(y) ? [Math.sign(x), 0] : [0, Math.sign(y)];
+    }
+    const x0 = pos.x,
+      y0 = pos.y,
+      on = slide(a, pos, glide, SPEED * 1.75 * dt, s1),
+      far = Math.hypot(pos.x - x0, pos.y - y0) > 0.004;
+    idle = 0;
+    pose = null;
+    if (glide[0]) pos.f = glide[0];
+    pos.m = far ? 1 : 0;
+    if (far && Math.random() < dt * 14) view.puff(pos.x, pos.y + 0.25, '#ffffffcc', 1);
+    if (!on) glide = null;
+    return;
+  }
+  glide = null;
   if (x || y) goal = null;
   else if (goal) {
     const g = goal.way[0],
@@ -1663,6 +1834,11 @@ function move(dt) {
     if (Math.abs(x) > 0.15) pos.f = x < 0 ? -1 : 1;
     pos.m = n > v * 0.15 ? 1 : 0;
     if (pos.m && Math.random() < dt * 5) view.puff(pos.x, pos.y + 0.25, '#ffffff88', 1);
+    if (icy(a, pos)) {
+      glide = Math.abs(x) > Math.abs(y) ? [Math.sign(x), 0] : [0, Math.sign(y)];
+      goal = null;
+      sfx('zip');
+    }
     const c = cell(a, Math.floor(pos.x), Math.floor(pos.y)),
       q = a.has[c];
     if (q?.t === 'exit' && c !== c0) leave(q, c, x, y);
@@ -1685,8 +1861,23 @@ function leave(q, c, x, y) {
     bumped = now();
     return;
   }
-  const to = q.to;
-  pos = { a: to, ...spot(AREAS[to], q.x + 0.5, q.y + 0.5, st), f: pos.f, m: 0 };
+  if (q.mirror) {
+    const m = area().things.find((o) => o.mirror && o.cx === Math.floor(pos.x) && o.cy === Math.floor(pos.y));
+    if (!m) return;
+    view.puff(pos.x, pos.y, q.mirror, 10);
+    Object.assign(pos, { x: m.x + 0.5, y: m.y + 0.5, tail: null });
+    tail.length = 0;
+    goal = null;
+    letGo();
+    view.puff(pos.x, pos.y, q.mirror, 10);
+    sfx('sky');
+    send(1);
+    return up({ t: 'do', do: 'mirror', key: m.key });
+  }
+  enterAt(q.to, q.x, q.y);
+}
+function enterAt(to, x, y) {
+  pos = { a: to, ...spot(AREAS[to], x + 0.5, y + 0.5, st), f: pos.f, m: 0 };
   arrive();
   stow();
 }
@@ -1815,6 +2006,7 @@ function frame(ms) {
       wilds: L,
       flags: st.flags,
       tide: st.tide,
+      steam: st.steam,
       night: st.night,
       side: st.side,
       away: st.away,
@@ -1822,6 +2014,7 @@ function frame(ms) {
       own: own(),
       marks: busy ? [] : marks.filter((q) => q[1] === pos.a),
       near: close1,
+      gaze: lines?.gaze,
       pets,
       blown: blown && now() - blown.t < 1 ? { key: blown.key, t: t } : null,
       breathing: M.length && !st.away.includes('mimiclam') ? M[st.seed % M.length].key : null,
@@ -1909,7 +2102,7 @@ function settings(done) {
       h(
         'p',
         {},
-        'An adventure with 55 creatures to befriend, alone or for up to four. Nobody gets hurt: tired creatures go home, and a tired team wakes up at the camp. In a party, the story of whoever invited the others is played, and everybody keeps what they find.',
+        `An adventure with ${KINDS.length} creatures to befriend, alone or for up to four. Nobody gets hurt: tired creatures go home, and a tired team wakes up at the camp. In a party, the story of whoever invited the others is played, and everybody keeps what they find.`,
       ),
       h('h2', {}, 'Keys'),
       h(

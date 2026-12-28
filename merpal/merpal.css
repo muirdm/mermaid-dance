@@ -1744,3 +1744,16 @@ button.mp-pl:hover {
 #mp-pals[hidden] {
   display: none;
 }
+/* On a phone held sideways, the two answers stand next to each other. */
+@media (max-height: 430px) {
+  .mp-ways {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+  }
+  .mp-ways button {
+    flex: 1 1 0;
+    max-width: 240px;
+  }
+}

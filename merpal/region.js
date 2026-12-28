@@ -1,5 +1,6 @@
 // The first region, place by place. Every letter in a map stands for a square of two by two steps, so there is always room for more than one mermaid.
 // # rock  T tall kelp  ~ too deep  o coral  . sand  , wild grass  ; darker grass, with rarer company  = planks  w a channel (only at low tide)  b a raft (only at high tide)  Z somebody's shell. digits: ways out. All other letters are in `has`.
+import { FAR, FARFOES, WORLDS } from './far.js';
 const go = (to, x, y) => ({ t: 'exit', to, x, y });
 export const AREAS = {
   camp: {
@@ -334,7 +335,7 @@ export const AREAS = {
     theme: 'storm',
     n: 0,
     map: `
-~~~~~~~~~~~~~~~~~
+~~~~~~~~N~~~~~~~~
 ~~~~~.......~~~~~
 ~~~...........~~~
 ~~.............~~
@@ -347,23 +348,43 @@ export const AREAS = {
 ~~~~~~~...~~~~~~~
 ~~~~~~~...~~~~~~~
 ~~~~~~~~0~~~~~~~~`,
-    has: { 0: go('ship', 10, 1), X: { t: 'tempestra' } },
+    has: { 0: go('ship', 10, 1), N: { ...go('court', 14, 11), quiet: 1 }, X: { t: 'tempestra' } },
+    shut: { N: { flag: 'tempest', say: 'The storm is in the way.' } },
   },
 };
+for (const a of Object.values(AREAS)) a.world = 1;
+Object.assign(AREAS, FAR);
 export const HARD = new Set(['#', 'T', '~', 'o', 'Z']);
 for (const [id, a] of Object.entries(AREAS)) {
+  a.end = WORLDS[a.world - 1].end;
   a.id = id;
   a.rows = a.map.replace(/^\n/, '').split('\n');
   a.h = a.rows.length;
   a.w = Math.max(...a.rows.map((r) => r.length));
   a.things = [];
+  const twice = (c) => a.world > 1 && a.map.split(c).length > 2;
   a.rows.forEach((r, y) =>
     [...r].forEach((c, x) => {
       const q = a.has[c];
-      if (q) a.things.push({ ...q, c, cx: x, cy: y, key: `${id}.${c}${q.t === 'mimic' || q.t === 'cages' ? x : ''}` });
+      if (q)
+        a.things.push({ ...q, c, cx: x, cy: y, key: `${id}.${c}${q.t === 'mimic' || q.t === 'cages' ? x : twice(c) ? `${x}_${y}` : ''}` });
     }),
   );
 }
+// Mirrors: where she comes out is in front of the other one of the same color.
+for (const q of AREAS.mirrors.things)
+  if (q.mirror) {
+    const a = AREAS.mirrors,
+      o = a.things.find((p) => p.c === q.c && p !== q),
+      [dx, dy] = [
+        [0, 1],
+        [0, -1],
+        [1, 0],
+        [-1, 0],
+      ].find(([x, y]) => '.,'.includes(a.rows[o.cy + y]?.[o.cx + x] || '#'));
+    q.x = o.cx + dx;
+    q.y = o.cy + dy;
+  }
 export const cell = (a, x, y) => a.rows[y]?.[x] ?? '#';
 
 /* ---------- pirates ---------- */
@@ -526,6 +547,10 @@ export const PIRATES = {
     song: 'mpcaptain',
   },
 };
+Object.assign(PIRATES, FARFOES);
+// Which world somebody belongs to, and whether they are up for another fight: that is, once its story is over.
+for (const a of Object.values(AREAS)) for (const q of a.things) if (PIRATES[q.id]) PIRATES[q.id].end = a.end;
+PIRATES.roe1.end = 'tempest';
 // What Roe grabbed: whatever is strong against the first friend, and it grows up with her.
 export const RIVAL = { fizzle: 'nook', swizzle: 'fizzle', nook: 'swizzle' },
   grown = (k, lv) =>

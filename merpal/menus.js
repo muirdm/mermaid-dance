@@ -9,6 +9,9 @@ import { snackEl } from './fight.js';
 import { ground } from './places.js';
 import { AREAS } from './region.js';
 import { had, TEAM } from './save.js';
+import { PIECES, WORLDS } from './far.js';
+import { PIECE } from './places2.js';
+import { tickets } from './world.js';
 const TAB = {
   team: '<svg viewBox="0 0 40 40"><path d="M4 22C10 10 24 9 31 19L37 12V31L31 25C24 34 10 33 4 22Z" fill="currentColor"/><circle cx="13" cy="20" r="2.600" fill="#fff6f0"/></svg>',
   book: '<svg viewBox="0 0 40 40"><path d="M20 10C15 6.500 9 6 4.500 7V31.500C9 30.500 15 31 20 34.500C25 31 31 30.500 35.500 31.500V7C31 6 25 6.500 20 10Z" fill="currentColor"/><path d="M20 11V33" stroke="#fff6f0" stroke-width="2.500"/></svg>',
@@ -52,6 +55,8 @@ export class Menus {
       ),
       h('div', { class: 'mp-body' }, body),
     );
+    // The map begins with the world that she is in.
+    if (tab === 'map') document.querySelector('.mp-book h2.here')?.scrollIntoView({ block: 'start' });
   }
   page(...k) {
     this.show(
@@ -94,7 +99,17 @@ export class Menus {
     );
   }
   team(P) {
-    const snacks = Object.entries(P.items).filter(([, n]) => n > 0);
+    const snacks = Object.entries(P.items).filter(([, n]) => n > 0),
+      // Things that belong to the story: what the clock needs, until it goes, and tickets, until they are used.
+      own = P.flags.includes('clock') ? [] : Object.keys(PIECES).filter((k) => P.flags.includes(k)),
+      n1 = P.flags.includes('top') ? 0 : tickets(P.flags),
+      piece = (k) => {
+        const c = h('canvas', { width: 88, height: 88, style: 'width:44px;height:44px' }),
+          g = c.getContext('2d');
+        g.translate(44, k === 'garibaldi' ? 42 : 64);
+        PIECE[k](g, 0, 0.72);
+        return c;
+      };
     return [
       h(
         'div',
@@ -102,12 +117,21 @@ export class Menus {
         P.team.map((p) => this.card(p, () => this.one(p))),
         Array.from({ length: TEAM - P.team.length }, () => h('span', { class: 'mp-card none' })),
       ),
-      snacks.length
+      snacks.length || own.length || n1
         ? [
             h('h2', {}, 'In your bag'),
             h(
               'div',
               { class: 'mp-bag' },
+              own.map((k) => h('div', {}, piece(k), h('span', {}, h('b', {}, PIECES[k].name), h('small', {}, PIECES[k].say)))),
+              n1
+                ? h(
+                    'div',
+                    {},
+                    snackEl('ticket', 44),
+                    h('span', {}, h('b', {}, `Tickets × ${n1}`), h('small', {}, 'Twelve of them get you into the Big Top.')),
+                  )
+                : null,
               snacks.map(([k, n]) =>
                 h('div', {}, snackEl(k, 44), h('span', {}, h('b', {}, `${ITEMS[k].name} × ${n}`), h('small', {}, ITEMS[k].say))),
               ),
@@ -407,12 +431,25 @@ export class Menus {
   }
   // go: at the tent, she can ride a current to any place that she has been to.
   map(P, go = null) {
-    const O = ['camp', 'tangle', 'flats', 'bilge', 'wrecks', 'dim', 'plunder', 'ship', 'eye'],
-      here = this.where();
+    // One world after the other. A world where she has never been is only a name with a question mark.
+    const O = Object.values(AREAS),
+      here = this.where(),
+      known = WORLDS.filter((w) => w.id === 1 || O.some((a) => a.world === w.id && P.been.includes(a.id)));
+    return known.map((w) => [
+      known.length > 1 ? h('h2', { class: here.some((q) => AREAS[q.a]?.world === w.id) ? 'here' : '' }, w.name) : null,
+      this.maps(
+        P,
+        O.filter((a) => a.world === w.id).map((a) => a.id),
+        here,
+        go,
+      ),
+    ]);
+  }
+  maps(P, ids, here, go) {
     return h(
       'div',
       { class: 'mp-map' },
-      O.map((id) => {
+      ids.map((id) => {
         const been = P.been.includes(id),
           a = AREAS[id],
           c = h('canvas', { class: 'mp-mapc' });

@@ -2,6 +2,7 @@
 import { Desk } from './synth.js';
 import { CH, ROOT, notes, root, fifth, each } from './chords.js';
 import { MERPAL } from './merpal.js';
+import { MERPAL2 } from './merpal2.js';
 void CH;
 void ROOT;
 
@@ -327,6 +328,7 @@ export const TRACKS = [
     },
   },
   ...MERPAL,
+  ...MERPAL2,
 ];
 // What plays where, until she picks a favorite.
 export const PLACE = {
@@ -350,6 +352,13 @@ export const PLACE = {
   mpfight: 'splash',
   mppirates: 'finders',
   mpcaptain: 'hands',
+  mpice: 'coldfeet',
+  mpwaltz: 'teapot',
+  mpforge: 'cogs',
+  mppark: 'saturday',
+  mpring: 'hands',
+  mpcastle: 'minute',
+  mpking: 'twelve',
 };
 export function render(id) {
   const [k, o] = TRACKS.find((t) => t.id === id).make();

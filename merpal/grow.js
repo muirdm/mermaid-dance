@@ -1,13 +1,14 @@
 // One pal of your own: how strong it is, what it knows, and when it is ready to become something else.
 import { PALS, MOVES, root } from './dex.js';
-export const TOP = 40,
+export const TOP = 70,
+  LATE = 34, // from here on there is something big to learn, also for whoever is above it already
   need = (lv) => 14 * lv + 12;
 let n = 0;
 const id = () => `${Date.now().toString(36)}${(n++).toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 // k which one, lv level, xp, mv what it knows (4 at most), odd a rare color, did how often it attacked and helped, met who fought next to it.
 export const make = (k, lv, o = {}) => {
   const all = PALS[k].m.filter(([l]) => l <= lv).map(([, m]) => m);
-  return { id: id(), k, lv, xp: 0, mv: pick4(k, all), odd: 0, atk: 0, def: 0, met: [], ...o };
+  return { id: id(), k, lv, xp: 0, mv: pick4(k, all), odd: 0, atk: 0, def: 0, met: [], lt: 1, ...o };
 };
 // The four that make sense together: something for free, the strongest ones, and one that helps.
 function pick4(k, all) {
@@ -31,14 +32,16 @@ export const nameOf = (p) => p.nick || PALS[p.k].name;
 export const learns = (k, from, to) => PALS[k].m.filter(([l]) => l > from && l <= to).map(([, m]) => m);
 // Experience. Returns what happened: { up: levels, learn: moves that it could know now }.
 export function gain(p, xp) {
-  const from = p.lv;
+  const from = p.lv,
+    known = p.lt ? from : Math.min(from, LATE - 1);
   p.xp += Math.round(xp);
   while (p.lv < TOP && p.xp >= need(p.lv)) {
     p.xp -= need(p.lv);
     p.lv++;
   }
   if (p.lv >= TOP) p.xp = 0;
-  const learn = learns(p.k, from, p.lv).filter((m) => !p.mv.includes(m));
+  if (p.lv >= LATE) p.lt = 1;
+  const learn = learns(p.k, known, p.lv).filter((m) => !p.mv.includes(m));
   const got = [];
   while (p.mv.length < 4 && learn.length) {
     const m = learn.shift();
@@ -60,6 +63,7 @@ export function ready(p, now = {}) {
     if (h.item && !now.items?.includes(h.item)) continue;
     if (h.feat && !(p.feats || []).includes(h.feat)) continue;
     if (h.beside && !(p.met || []).includes(h.beside)) continue;
+    if (h.moves && (p.atk || 0) + (p.def || 0) < h.moves) continue;
     if (h.more === 'atk' && !(p.atk > p.def * 1.6)) continue;
     if (h.more === 'def' && p.atk > p.def * 1.6) continue;
     return to;
@@ -101,6 +105,7 @@ export function clean(p) {
     xp: Math.max(0, Math.min(need(lv) - 1, p.xp | 0)),
     mv: mv.length ? mv : q.mv,
     odd: p.odd ? 1 : 0,
+    lt: p.lt ? 1 : 0,
     atk: Math.max(0, p.atk | 0),
     def: Math.max(0, p.def | 0),
     met: (Array.isArray(p.met) ? p.met : []).filter((k) => PALS[k]).slice(0, 8),

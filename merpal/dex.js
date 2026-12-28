@@ -1,4 +1,5 @@
 // Every pal there is: what it is, what it can do, and what it might become.
+import { ITEMS2, MOVES2, PALS2, lateMoves } from './dex2.js';
 /* ---------- types ---------- */
 // Six of them, in three pairs. Each pair beats the next one, all the way around: sparks and plants beat water and light, those beat rock and ink, and those beat sparks and plants.
 export const TYPES = {
@@ -100,7 +101,7 @@ export const MOVES = {
 
 /* ---------- the pals ---------- */
 // t type, s [health, attack, defense, speed], m [level, move], be: what it becomes [who, how, hint]. rare: 1 common, 2 uncommon, 3 rare, 4 legendary, 5 the first three.
-// how: { lv } and any of: at (place), night, day, item, feat, beside (who fought next to it), more ('atk' or 'def': what it did more often), odd things are all in `ready` in grow.js.
+// how: { lv } and any of: at (place), night, day, item, feat, beside (who fought next to it), more ('atk' or 'def': what it did more often), moves (how much it has done with her), odd things are all in `ready` in grow.js.
 const P = (name, t, rare, s, m, about, o = {}) => ({ name, t, rare, s, m, about, ...o });
 export const PALS = {
   fizzle: P(
@@ -1013,6 +1014,9 @@ export const PALS = {
     { mood: 'proud' },
   ),
 };
+Object.assign(MOVES, MOVES2);
+Object.assign(PALS, PALS2);
+lateMoves(PALS);
 export const KINDS = Object.keys(PALS),
   FIRST = ['fizzle', 'swizzle', 'nook'];
 export const RARE = ['', 'Common', 'Uncommon', 'Rare', 'Legendary', 'First friend'];
@@ -1031,6 +1035,7 @@ export const ITEMS = {
   honey: { name: 'Sea honey', n: 1.8, say: 'Offer it to a wild pal, and it likes you a lot better.' },
   shrimp: { name: 'Golden shrimp', n: 3, say: 'Offer it to a wild pal. Almost nobody says no to that.' },
   cursed: { name: 'Cursed doubloon', say: 'It is cold, and it whispers. Some pals like that.' },
+  ...ITEMS2,
 };
 export const root = (k) => {
   while (PALS[k].from) k = PALS[k].from;

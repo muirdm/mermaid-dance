@@ -1263,11 +1263,51 @@ export const THINGS = {
         'SIDE',
       ),
   },
+  iciclecrown: {
+    slot: 'hat',
+    name: 'A crown of icicles',
+    perk: 'Please do not wear it near the oven',
+    where: 'In Merpal, dance with the Countess, and win.',
+    feat: ['merrime', 1],
+    box: '-78 -186 156 132',
+    art: () =>
+      `<path d="M-60 -70 L-66 -112 L-46 -96 L-38 -148 L-20 -104 L0 -178 L20 -104 L38 -148 L46 -96 L66 -112 L60 -70 C30 -86 -30 -86 -60 -70Z" fill="#cfeeff"/><path d="M-36 -128 L-28 -98 M4 -156 L10 -104 M42 -128 L38 -100" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="0" cy="-88" r="8" fill="#7f9fe0"/><circle cx="-34" cy="-84" r="6" fill="#ff9fd0"/><circle cx="34" cy="-84" r="6" fill="#ff9fd0"/>`,
+  },
+  forgegoggles: {
+    slot: 'hat',
+    name: 'Goggles from the forge',
+    perk: 'For looking at very small wheels',
+    where: 'In Merpal, stop all of the clockwork.',
+    feat: ['mertock', 1],
+    box: '-74 -128 148 74',
+    art: () =>
+      `<path d="M-64 -78 C-30 -108 30 -108 64 -78 L62 -64 C30 -90 -30 -90 -62 -64Z" fill="#8a5a34"/><circle cx="-24" cy="-94" r="24" fill="#d9a83f"/><circle cx="24" cy="-94" r="24" fill="#d9a83f"/><circle cx="-24" cy="-94" r="15" fill="#8fe0ff"/><circle cx="24" cy="-94" r="15" fill="#8fe0ff"/><path d="M-32 -92 L-24 -104 M16 -92 L24 -104" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M-3 -94 H3" stroke="#d9a83f" stroke-width="7"/>`,
+  },
+  grandmoustache: {
+    slot: 'face',
+    name: 'A magnificent moustache',
+    perk: 'Ladies! Gentlemen! Fish of all sizes!',
+    where: 'In Merpal, give the biggest show of all an ending.',
+    feat: ['mergaribaldi', 1],
+    box: '-62 -44 124 50',
+    art: () =>
+      '<path d="M0 -15 C-10 -26 -30 -22 -36 -14 C-42 -8 -50 -12 -50 -26 C-62 -10 -50 6 -32 4 C-18 3 -8 -2 0 -7 C8 -2 18 3 32 4 C50 6 62 -10 50 -26 C50 -12 42 -8 36 -14 C30 -22 10 -26 0 -15Z" fill="#2a1838"/>',
+  },
+  windingkey: {
+    slot: 'back',
+    name: 'A winding key',
+    perk: 'It turns when nobody is looking',
+    where: 'In Merpal, let the big clock strike twelve.',
+    feat: ['merking', 1],
+    box: '-138 -116 130 116',
+    art: () =>
+      '<path d="M-14 -50 H-66" stroke="#e8b42c" stroke-width="13" stroke-linecap="round"/><ellipse cx="-90" cy="-76" rx="30" ry="25" fill="#ffd23f"/><ellipse cx="-90" cy="-24" rx="30" ry="25" fill="#ffd23f"/><ellipse cx="-90" cy="-76" rx="12" ry="10" fill="#b8822c"/><ellipse cx="-90" cy="-24" rx="12" ry="10" fill="#b8822c"/>',
+  },
   raincloud: {
     slot: 'back',
     name: 'A small rain cloud',
     perk: 'It follows her everywhere. Everywhere',
-    where: 'In Merpal, make friends with all four of the rare ones.',
+    where: 'In Merpal, make friends with four of the rare ones.',
     feat: ['merrare', 4],
     box: '-150 -170 160 172',
     art: () =>

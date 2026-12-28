@@ -632,9 +632,10 @@ export class Fight {
         }
         return this.wait(0.9);
       case 'trick':
+        if (e.soft) return;
         this.actor = null;
         await this.wait(0.35);
-        this.banner = { text: TRICKS[e.t], t: 0, d: 1.7, pirate: 1 };
+        this.banner = { text: e.text || TRICKS[e.t], t: 0, d: 1.7, pirate: 1 };
         sfx(
           {
             bomb: 'smash',
@@ -646,8 +647,21 @@ export class Fight {
             fuse: 'tick',
             snack: 'chomp',
             rage: 'boss',
+            chill: 'zip',
+            heat: 'rumble',
+            crescendo: 'honk',
+            wind: 'clonk',
+            door: 'lever',
+            mirror: 'sky',
+            thorns: 'huh',
+            quiet: 'huh',
+            wheel: 'honk',
+            rewind: 'sky',
+            tick: 'tick',
+            bong: 'boss',
           }[e.t] || 'huh',
         );
+        if (e.t === 'bong') this.shake = 1.8;
         if (e.t === 'bomb') {
           this.shake = 1.6;
           for (const x of this.slots[0]) if (x) this.burst(x, '#ff9f43', 12);
@@ -1549,6 +1563,19 @@ export const snack = (g, k) => {
     dot(g, 8, -10, 2.2, INK);
     shape(g, 'M12-14C16-20 20-20 22-16M9 11L18 9L15 17Z', '#ffd21f', INK, 2.5);
     star(g, -16, -14, 5, '#fff', INK, 4, 0.35);
+  } else if (k === 'cone') {
+    poly(g, [-13, -8, 13, -8, 0, 18], '#e0a55c', INK, 3.5);
+    for (const [a, b, c, d] of [
+      [-8, -6, 3, 11],
+      [0, -6, 6, 5],
+      [8, -6, -3, 11],
+      [0, -6, -6, 5],
+    ])
+      seg(g, a, b, c, d, '#a8703a', 2);
+    rr(g, -16, -14, 32, 8, 3.5, '#e0a55c', INK, 3.5);
+  } else if (k === 'ticket') {
+    shape(g, 'M-17-10H17V-4A4 4 0 0 0 17 4V10H-17V4A4 4 0 0 0-17-4Z', '#ffd23f', INK, 3.5);
+    star(g, 0, 0, 7, '#e8304a', INK, 5, 0.5);
   } else {
     dot(g, 0, 0, 16, '#6fd8b0', INK, 3.5);
     dot(g, 0, 0, 11, null, '#2f8f70', 2.5);

@@ -20,6 +20,14 @@ export const PLACES = {
   storm: { name: 'Thunderstorm', up: ['spark', 'current'] },
   deck: { name: 'A rocking deck', up: [], rock: 1 },
   wreck: { name: 'The wrecks', up: ['ink', 'shell'] },
+  ice: { name: 'On thin ice', up: ['current'] },
+  snow: { name: 'In the whiteout', up: ['glow'] },
+  forge: { name: 'The hot floor', up: ['spark'] },
+  lava: { name: 'Next to the lava', up: ['shell', 'kelp'] },
+  park: { name: 'A hundred thousand lights', up: ['glow', 'spark'] },
+  tent: { name: 'In the ring', up: ['ink'] },
+  court: { name: 'Where nothing moves', up: [] },
+  clock: { name: 'Between the wheels', up: ['shell'] },
 };
 export const TRICKS = {
   smoke: 'Smoke bomb! The next hit on each of their pals misses.',
@@ -31,6 +39,40 @@ export const TRICKS = {
   bomb: 'BOOM!',
   fuse: 'Somebody has lit a fuse...',
   rage: 'Now it is personal!',
+  chill: 'Brrr! Your fizz freezes.',
+  heat: 'The floor is getting hot!',
+  crescendo: 'Louder! Louder!',
+  wind: 'Somebody winds it up again!',
+  door: 'The door turns! Somebody else, please.',
+  mirror: 'Whatever you can do, they can do, too.',
+  thorns: 'Careful! Pins everywhere!',
+  quiet: 'SHHH! That was much too loud!',
+  wheel: 'Round and round it goes...',
+  rewind: 'The clock turns back!',
+  tick: 'Tick... tock... tick... Hold on to something!',
+  bong: 'BONG!',
+};
+// What she remembers about somebody's trick, once she has seen it.
+export const RULES = {
+  smoke: 'Now and then, the first hit on each of the pals here misses.',
+  net: 'Every three turns, a net catches your strongest pal.',
+  steal: 'Fizz that you save up gets stolen.',
+  cage: 'Every pal here starts behind a shield.',
+  anchor: 'All your pals are slow here.',
+  snack: 'Tired pals get a sandwich here. Twice.',
+  bomb: 'One turn after the fuse is lit, it goes boom. Brace helps.',
+  rage: 'The last pal gets very angry.',
+  chill: 'Every other turn, each of your pals loses one fizz. Do not save it up.',
+  heat: 'Everybody on the field gets a bit weaker every turn, on both sides. Be quick.',
+  crescendo: 'Every three turns, they all hit harder. Do not take too long.',
+  wind: 'Every pal gets up again once.',
+  door: 'Every three turns, one of your pals has to swap with somebody else.',
+  mirror: 'If one of your pals gets stronger, so do all of theirs.',
+  thorns: 'Whoever hits them gets hurt a little, too. A few big hits are better than many small ones.',
+  quiet: 'Moves that cost three fizz or more hurt whoever uses them.',
+  wheel: 'Every three turns, the wheel decides what happens. It is not on anybody’s side.',
+  rewind: 'Every four turns, their pals are as healthy as they were two turns before. Finish somebody off before that.',
+  bong: 'Every four turns, the bell stuns everybody who does not brace or have a shield.',
 };
 
 function unit(B, p, owner, i, side) {
@@ -425,6 +467,12 @@ function move(B, u, p, say) {
   }
   let dealt = 0;
   for (const b of L) for (let k = 0; k < (q.times || 1) && b.hp > 0; k++) dealt += strike(B, u, b, q, say);
+  if (B.trick === 'quiet' && u.side === 0 && q.c > 2 && u.hp > 1) {
+    say('trick', { t: 'quiet', u: u.u });
+    hurt(B, u, Math.min(u.hp - 1, u.max * 0.14), say, { self: 1 });
+  }
+  if (B.trick === 'thorns' && u.side === 0 && dealt && u.hp > 1)
+    hurt(B, u, Math.min(u.hp - 1, u.max * 0.045 * (q.times || 1) * L.length), say, { self: 1 });
   if (q.drain) heal(u, dealt * q.drain, say);
   if (q.back && dealt) hurt(B, u, Math.min(u.hp - 1, dealt * q.back) || 1, say, { self: 1 });
   if (q.up) up(u, q.up, say);
@@ -563,6 +611,7 @@ function end(B, say) {
   check(B, say);
   say('ready', { fz: Object.fromEntries(all(B).map((u) => [u.u, u.fz])) });
 }
+const bench = (B, c) => c.team.map((_, i) => i).filter((i) => c.hp[i] > 0 && !B.field[c.side].some((u) => u.owner === c.seat && u.i === i));
 function trick(B, say) {
   const us = alive(B, 0),
     them = alive(B, 1),
@@ -613,6 +662,83 @@ function trick(B, say) {
       for (const u of us) hurt(B, u, u.max * (u.guard ? 0.05 : 0.15), say, { bomb: 1 });
     }
   }
+  if (t === 'thorns' && B.round === 1) go();
+  if (t === 'chill' && B.round % 2 === 1) {
+    go(B.round > 3 ? { soft: 1 } : {});
+    for (const u of us) {
+      u.fz = Math.max(0, u.fz - 1);
+      say('fizz', { u: u.u, fz: u.fz });
+    }
+  }
+  if (t === 'heat') {
+    if (B.round === 1) go();
+    else for (const u of [...us, ...them]) hurt(B, u, u.max * (u.big ? 0.02 : 0.045), say, { ache: 1 });
+  }
+  if (t === 'crescendo' && B.round % 3 === 0) {
+    go();
+    for (const u of them) up(u, { atk: 1 }, say);
+  }
+  if (t === 'door' && B.round % 3 === 0) {
+    const L = us.filter((u) => B.crew.some((c) => c.seat === u.owner && c.side === 0 && bench(B, c).length)),
+      u = L[Math.floor(rnd(B) * L.length)];
+    if (u) {
+      const c = B.crew.find((q) => q.seat === u.owner && q.side === 0),
+        l = bench(B, c);
+      go({ u: u.u });
+      swap(B, u, l[Math.floor(rnd(B) * l.length)], say);
+    }
+  }
+  if (t === 'mirror') {
+    const best = (k) => Math.max(0, ...us.map((u) => u.up[k])),
+      d = Object.fromEntries(['atk', 'def', 'spd'].map((k) => [k, best(k)]));
+    if (them.some((v) => Object.keys(d).some((k) => d[k] > v.up[k]))) {
+      go();
+      for (const v of them) up(v, Object.fromEntries(Object.keys(d).map((k) => [k, Math.max(0, d[k] - v.up[k])])), say);
+    }
+  }
+  if (t === 'wheel' && B.round % 3 === 2) {
+    const every = [...us, ...them],
+      n = Math.floor(rnd(B) * 5),
+      text = [
+        'Free cotton candy for everybody!',
+        'Everybody gets dizzy!',
+        'Fizzy drinks for all!',
+        'Fireworks! Duck!',
+        'Everybody feels very strong!',
+      ][n];
+    go({ text });
+    for (const u of every) {
+      if (n === 0) heal(u, u.max * (u.big ? 0.05 : 0.22), say);
+      if (n === 1) {
+        u.dizzy = 2;
+        say('dizzy', { u: u.u });
+      }
+      if (n === 2) {
+        u.fz = FIZZ;
+        say('fizz', { u: u.u, fz: u.fz });
+      }
+      if (n === 3) hurt(B, u, u.max * (u.guard ? 0.05 : 0.14), say, { bomb: 1 });
+      if (n === 4) up(u, { atk: 1, spd: 1 }, say);
+    }
+  }
+  if (t === 'rewind') {
+    if (B.round % 4 === 0 && them.some((u) => (B.past?.[0]?.[u.u] || 0) > u.hp)) {
+      go();
+      for (const u of them) heal(u, Math.min((B.past[0][u.u] || 0) - u.hp, u.max * (u.big ? 0.08 : 0.35)), say);
+    }
+    B.past = [...(B.past || []), Object.fromEntries(them.map((u) => [u.u, u.hp]))].slice(-2);
+  }
+  if (t === 'bong') {
+    if (B.round % 4 === 2) say('trick', { t: 'tick' });
+    if (B.round % 4 === 3) {
+      go();
+      for (const u of us)
+        if (!u.guard && !u.shield && !u.stun) {
+          u.stun = 1;
+          say('stun', { u: u.u });
+        }
+    }
+  }
   if (t === 'rage' && !B.tricked && !B.foes.length && them.length === 1) {
     B.tricked = 1;
     go({ u: them[0].u });
@@ -625,6 +751,13 @@ function check(B, say) {
   for (const s of [0, 1])
     for (const u of B.field[s].filter((q) => q.hp <= 0)) {
       B.field[s] = B.field[s].filter((q) => q !== u);
+      if (B.trick === 'wind' && u.owner < 0 && !u.wound) {
+        const v = { ...u, u: B.next++, wound: 1, hp: Math.round(u.max * 0.3), stun: 0, dizzy: 0, ache: 0, weak: 0, mark: null, fz: 2 };
+        B.field[s].push(v);
+        say('trick', { t: 'wind', soft: B.tricked++ > 2 ? 1 : 0 });
+        say('in', { unit: snap(v) });
+        continue;
+      }
       if (u.owner >= 0) {
         rest(B, u);
         const c = B.crew.find((q) => q.seat === u.owner && q.side === s),

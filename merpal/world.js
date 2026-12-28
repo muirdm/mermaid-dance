@@ -3,6 +3,7 @@ import { PALS, FIRST } from './dex.js';
 import { make, TOP, clean } from './grow.js';
 import { begin, turn, join, think, alive, all } from './battle.js';
 import { AREAS, HARD, PIRATES, RIVAL, grown, ROCKS, cell } from './region.js';
+import { WORLDS } from './far.js';
 export const DAY = 330,
   NIGHT = 210,
   SPEED = 3.3,
@@ -27,12 +28,24 @@ const BODY = new Set([
   'home',
   'lost',
   'cages',
+  'tent',
+  'fire',
+  'valve',
+  'frozen',
+  'nest',
+  'robot',
+  'sleeper',
 ]);
 export const isPirate = (q) => q.t === 'pirate' || (q.t === 'folk' && !!PIRATES[q.id]);
 // Is it there at all? s: { flags, tide, side }.
 export function there(q, s) {
   const f = s.flags;
-  if (q.t === 'gate') return !f.has(q.id);
+  if (q.until && f.has(q.until)) return false;
+  if (q.from && !f.has(q.from)) return false;
+  if (q.t === 'gate') return !f.has(q.id) || !!q.to;
+  if (q.t === 'ticket') return !f.has(q.id);
+  if (q.t === 'frozen') return !f.has('rime');
+  if (q.t === 'nest') return !s.away?.includes(q.id);
   if (q.id === 'roe2') return !f.has('roe3');
   if (q.id === 'roe3') return !f.has('krill');
   if (q.id === 'roe4') return f.has('grubb');
@@ -49,8 +62,9 @@ export const shutBy = (a, c, flags) => {
 const okCell = (a, x, y, s, wild) => {
   const c = cell(a, x, y);
   if (HARD.has(c)) return false;
-  if (c === 'w' || (c === 'x' && a.id === 'flats')) return !wild && !s.tide;
-  if (c === 'b') return !wild && !!s.tide;
+  if (c === 'w' || (c === 'x' && a.id === 'flats')) return !wild && !s[a.flip || 'tide'];
+  if (c === 'b') return !wild && !!s[a.flip || 'tide'];
+  if (c === '_' && wild) return false;
   if (wild && a.has[c]?.t === 'exit') return false;
   const q = a.has[c];
   return !(q && BODY.has(q.t) && there({ ...q, id: q.id }, s));
@@ -84,6 +98,21 @@ export function walk(a, p, dx, dy, s, wild = false) {
     }
   return Math.hypot(p.x - x0, p.y - y0);
 }
+// On ice she only goes straight on, along the middle of the row or the column, until something is in the way. d: [x, y], one of the four directions. Returns whether she still slides.
+export function slide(a, p, d, n, s) {
+  const [dx, dy] = d,
+    cx = Math.floor(p.x) + 0.5,
+    cy = Math.floor(p.y) + 0.5;
+  if (dx) p.y += Math.max(-n, Math.min(n, cy - p.y));
+  else p.x += Math.max(-n, Math.min(n, cx - p.x));
+  const to = okCell(a, Math.floor(p.x) + dx, Math.floor(p.y) + dy, s),
+    left = dx ? (cx - p.x) * dx : (cy - p.y) * dy,
+    go = to ? n : Math.min(n, Math.max(0, left));
+  p.x += dx * go;
+  p.y += dy * go;
+  return (to || left > n) && cell(a, Math.floor(p.x), Math.floor(p.y)) === '_';
+}
+export const icy = (a, p) => cell(a, Math.floor(p.x), Math.floor(p.y)) === '_';
 // The nearest place where she can stand, for when the tide comes in while she is in a channel.
 export function near(a, x, y, s) {
   if (free(a, x, y, s)) return { x, y };
@@ -101,8 +130,13 @@ export function near(a, x, y, s) {
 }
 
 /* ---------- who somebody meets ---------- */
-// How much stronger everything is once the storm is over.
-const extra = (flags) => (flags.has('tempest') ? 11 : 0);
+// How much stronger everything is around the camp once the storm is over.
+const extra = (flags, a) => (AREAS[a].world === 1 && flags.has('tempest') ? 11 : 0);
+// Somebody who has lost would like another fight once the story of their world is over.
+export const rematch = (id, flags) => flags.has(PIRATES[id]?.end) && flags.has(id);
+// Tickets for the Big Top: a few from everybody who has lost, and one for each that was lying around.
+export const tickets = (flags) => [...flags].reduce((n, f) => n + (PIRATES[f]?.tickets || (/^tk\d$/.test(f) ? 1 : 0)), 0);
+export const canOpen = (q, flags) => (q.tickets ? tickets(flags) >= q.tickets : q.need.filter((f) => flags.has(f)).length >= q.many);
 export function wildOne(area, zone, side, more = 0) {
   const L = AREAS[area].wild[zone].filter((q) => !q[4] || q[4] === side),
     s = L.reduce((a, q) => a + q[1], 0);
@@ -122,16 +156,34 @@ export function company(area, zone, crew, side, more = 0, few = false) {
   n = Math.min(crew > 1 ? 5 : few ? 1 : 2, n);
   return Array.from({ length: n }, () => ({ ...wildOne(area, zone, side, more), odd: 0 }));
 }
-// lost: how often they have lost to this one. It gets a little tired.
-export function foesFor(id, crew, first, again = false, lost = 0) {
+// lost: how often they have lost to this one. Every time, the pals there are a little more tired, but never by more than four levels.
+// teams: what everybody has with them, for somebody who has the same.
+export function foesFor(id, crew, first, again = false, lost = 0, teams = []) {
   const P = PIRATES[id],
-    up = (again ? 13 : 0) - Math.min(2, lost) + (crew < 2 || id === 'roe1' ? 0 : id === 'mopps' ? 1 : id === 'krill' ? crew - 1 : crew),
-    one = ([k, lv]) => {
+    far = P.end !== 'tempest',
+    up =
+      (again ? (far ? 6 : 13) : 0) -
+      Math.min(4, lost) +
+      (crew < 2 || id === 'roe1' ? 0 : id === 'mopps' ? 1 : id === 'krill' ? crew - 1 : far ? Math.ceil(crew / 2) : crew),
+    one = ([k, lv, big]) => {
       const l = Math.min(TOP, lv + up);
-      return make(k === 'rival' ? grown(RIVAL[first] || 'nook', l) : k, l);
+      return make(
+        k === 'rival' ? grown(RIVAL[first] || 'nook', l) : k,
+        l,
+        big ? { big: (big + (crew - 1) * big * 0.45) * (1 - Math.min(3, lost) * 0.08) } : {},
+      );
     };
+  if (P.copy)
+    // In a party, not everybody fits into the mirror.
+    return teams
+      .flatMap((t) => (crew > 1 ? t.slice(0, 4) : t))
+      .map((p) => ({
+        ...clean(p),
+        lv: Math.max(P.lv - 8, Math.min(TOP, p.lv + (again ? 2 : -1) - (crew > 1 ? 2 : 0) - Math.min(4, lost))),
+        nick: 'Not ' + (p.nick || PALS[p.k].name),
+      }));
   let out = P.team.map(one);
-  const more = P.team.slice(0, Math.ceil(P.team.length * (id === 'krill' ? 0.4 : 0.6)));
+  const more = P.team.slice(0, Math.ceil(P.team.length * (id === 'krill' ? 0.4 : P.boss && far ? 0.34 : far ? 0.45 : 0.6)));
   for (let c = 1; c < crew; c++) out = [...out.slice(0, -1), ...more.map(one), out.at(-1)];
   return out;
 }
@@ -147,6 +199,7 @@ export class World {
   constructor(prog) {
     this.flags = new Set(prog.flags || []);
     this.tide = prog.tide ? 1 : 0;
+    this.steam = prog.steam ? 1 : 0;
     this.clock = prog.clock || 40;
     this.side = prog.side || 'moon';
     this.seed = prog.seed || 1;
@@ -164,7 +217,13 @@ export class World {
     return this.clock >= DAY;
   }
   get s() {
-    return { flags: this.flags, tide: this.tide, side: this.side, away: Object.keys(this.away).filter((k) => this.away[k] > this.t) };
+    return {
+      flags: this.flags,
+      tide: this.tide,
+      steam: this.steam,
+      side: this.side,
+      away: Object.keys(this.away).filter((k) => this.away[k] > this.t),
+    };
   }
   tell(m, to = null) {
     this.outbox.push({ m, to });
@@ -174,6 +233,7 @@ export class World {
       t: 'w',
       flags: [...this.flags],
       tide: this.tide,
+      steam: this.steam,
       clock: Math.round(this.clock),
       night: this.night ? 1 : 0,
       side: this.side,
@@ -285,7 +345,7 @@ export class World {
         if (here.some((q) => dist(q, p) < (L.new ? 3 : 5)) || L.wilds.some((q) => dist(q, p) < 1.3)) continue;
         L.wilds.push({
           id: this.n++,
-          ...wildOne(id, z, this.side, extra(this.flags)),
+          ...wildOne(id, z, this.side, extra(this.flags, id)),
           ...p,
           z,
           hx: p.x,
@@ -411,6 +471,16 @@ export class World {
           }
         } else p.quiet = 0;
       }
+      // The lights only come down at night, to somebody who does not move at all.
+      if (q.t === 'still' && this.night && !(this.away[q.id] > this.t) && this.ready(p)) {
+        if (d < 1.6 && this.t - (p.moved ?? -9) > 0.5) {
+          p.quiet = (p.quiet || 0) + dt;
+          if (p.quiet > 6) {
+            p.quiet = 0;
+            this.special(q.id, p, q.lv);
+          }
+        } else p.quiet = 0;
+      }
     }
   }
 
@@ -465,7 +535,7 @@ export class World {
     const L = this.land[area],
       who = this.crew(p, 6.5),
       near1 = L.wilds.filter((o) => o !== q && !o.held && dist(o, q) < 2.6),
-      extra1 = company(area, q.z, who.length, this.side, extra(this.flags), who.length < 2 && p.team.length < 3),
+      extra1 = company(area, q.z, who.length, this.side, extra(this.flags, area), who.length < 2 && p.team.length < 3),
       wilds = [q];
     q.held = 1;
     const foes = [
@@ -489,15 +559,11 @@ export class World {
   special(k, p, lv, o = {}) {
     this.away[k] = this.t + 300;
     const who = this.crew(p, 7);
-    this.fight(who, [make(k, Math.min(TOP - 2, lv + extra(this.flags)), { odd: R0() < 1 / 40 ? 1 : 0, big: 1.5 + who.length * 0.35 })], {
-      kind: 'wild',
-      area: p.area,
-      x: p.x,
-      y: p.y,
-      wit: 0.7,
-      src: k,
-      ...o,
-    });
+    this.fight(
+      who,
+      [make(k, Math.min(TOP - 2, lv + extra(this.flags, p.area)), { odd: R0() < 1 / 40 ? 1 : 0, big: 1.5 + who.length * 0.35 })],
+      { kind: 'wild', area: p.area, x: p.x, y: p.y, wit: 0.7, src: k, ...o },
+    );
     this.share();
   }
   pirate(id, p, again = false) {
@@ -512,15 +578,26 @@ export class World {
         name: 'Tempestra',
         who: 'tempestra',
       });
-    return this.fight(who, foesFor(id, who.length, p.first || FIRST[0], again, this.fails[id] || 0), {
-      ...o,
-      trick: P.trick || null,
-      wit: Math.min(1, P.wit + (again ? 0.15 : 0)),
-      name: P.name,
-      who: P.look,
-      lose: P.lose !== false,
-      ...(P.place ? { place: P.place } : {}),
-    });
+    return this.fight(
+      who,
+      foesFor(
+        id,
+        who.length,
+        p.first || FIRST[0],
+        again,
+        this.fails[id] || 0,
+        who.map((o) => o.team),
+      ),
+      {
+        ...o,
+        trick: P.trick || null,
+        wit: Math.min(1, P.wit + (again ? 0.15 : 0)),
+        name: P.name,
+        who: P.look,
+        lose: P.lose !== false,
+        ...(P.place ? { place: P.place } : {}),
+      },
+    );
   }
   duel(a, b) {
     if (!this.ready(a) || !b || b.fight || !b.team.length) return;
@@ -658,7 +735,18 @@ export class World {
     if (p.fight) return;
     const a = AREAS[p.area],
       q = a.things.find((o) => o.key === m.key);
-    if (m.do === 'sleep' && p.area === 'camp') {
+    if (m.do === 'mirror') {
+      // In and out of the same mirror, three times in a row. The third time, somebody else comes out.
+      const c = a.things.find((o) => o.key === m.key && o.mirror)?.c;
+      if (!c) return;
+      p.glass = p.glass?.c === c ? { c, n: p.glass.n + 1 } : { c, n: 1 };
+      if (p.glass.n > 2 && !(this.away.kaleidoscallop > this.t) && this.ready({ ...p, busy: 0 })) {
+        p.glass = null;
+        this.special('kaleidoscallop', p, 50);
+      }
+      return;
+    }
+    if (m.do === 'sleep' && a.things.some((o) => o.t === 'tent' || o.t === 'camp')) {
       this.clock = this.night ? 0 : DAY;
       this.share();
       this.tell({ t: 'slept', night: this.night ? 1 : 0 });
@@ -671,9 +759,29 @@ export class World {
       this.share();
       return this.tell({ t: 'tided', tide: this.tide });
     }
+    if (q.t === 'valve') {
+      this.steam ^= 1;
+      this.share();
+      return this.tell({ t: 'steamed', steam: this.steam });
+    }
+    if (q.t === 'ticket') {
+      if (this.flags.has(q.id)) return;
+      this.flag(q.id);
+      return this.tell({ t: 'ticket', n: tickets(this.flags), by: seat, id: q.id });
+    }
+    if (q.t === 'fire') {
+      if (this.flags.has(q.id) || !this.flags.has(q.guard) || !(m.has || []).some((x) => x === 'spark' || x === 'glow')) return;
+      this.flag(q.id);
+      return this.tell({ t: 'opened', key: q.key, by: seat, type: 'glow' });
+    }
+    if (q.t === 'nest') {
+      if (['spark', 'glow', 'current'].every((x) => (m.has || []).includes(x)) && this.ready({ ...p, busy: 0 }))
+        this.special(q.id, p, q.lv);
+      return;
+    }
     if (q.t === 'gate') {
       if (this.flags.has(q.id)) return;
-      if (q.need ? q.need.filter((f) => this.flags.has(f)).length >= q.many : (m.has || []).includes(q.type)) {
+      if (q.need || q.tickets ? canOpen(q, this.flags) : (m.has || []).includes(q.type)) {
         this.flag(q.id);
         this.tell({ t: 'opened', key: q.key, by: seat, type: q.type || null });
       }
@@ -706,8 +814,7 @@ export class World {
       !this.flags.has(q.id || 'tempest')
     )
       return this.pirate(q.id || 'tempest', p);
-    if (isPirate(q) && this.flags.has('tempest') && this.flags.has(q.id) && this.ready({ ...p, busy: 0 }))
-      return this.pirate(q.id, p, true);
+    if (isPirate(q) && rematch(q.id, this.flags) && this.ready({ ...p, busy: 0 })) return this.pirate(q.id, p, true);
   }
   // Everybody has a friend now, and somebody is not happy about it.
   start(seat) {
@@ -719,4 +826,6 @@ export class World {
     if (p) this.pirate('roe1', p);
   }
 }
+// Where she wakes up after a lost fight.
+export const bed = (area) => WORLDS[AREAS[area].world - 1];
 export { ROCKS };

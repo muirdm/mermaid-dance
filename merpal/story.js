@@ -1,4 +1,5 @@
 // What everybody says. {me} is the player's name, {pal} her first friend, {rival} what Roe has. Every scene is a list of [who, what they say, how they look].
+import { CHAT2, FOLK2, SCENES2, TAUNT2 } from './story2.js';
 export const FOLK = {
   limpet: 'Grandma Limpet',
   roe: 'Roe',
@@ -214,4 +215,8 @@ export const TAUNT = {
   ma: ['I am only here for the exercise, dear.', 'Eat more vegetables. Both of you.'],
   roe: ['This time! This time for SURE!', 'Next time, then. I had fun. Do not tell anybody.'],
 };
+Object.assign(FOLK, FOLK2);
+Object.assign(SCENES, SCENES2);
+Object.assign(TAUNT, TAUNT2);
+for (const [k, l] of Object.entries(CHAT2)) CHAT[k] = [...l, ...(CHAT[k] || []).filter((c) => c.if !== 'tempest')];
 export const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');

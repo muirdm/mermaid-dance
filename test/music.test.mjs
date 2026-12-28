@@ -21,7 +21,7 @@ for (const t of TRACKS) {
   say(Math.abs(L[0] - L[n - 1]) <= jump, `${t.id}: clicks at the loop`);
   levels.push(10 * Math.log10(sum / n));
   const out = new Set(desk.played.filter((p) => ![0, 2, 4, 5, 7, 9, 11].includes(p.m % 12)).map((p) => p.m % 12));
-  say(['tiptoe', 'finders', 'hands'].includes(t.id) || !out.size, `${t.id}: notes outside C major`);
+  say(['tiptoe', 'finders', 'hands', 'cogs', 'minute', 'twelve'].includes(t.id) || !out.size, `${t.id}: notes outside C major`);
   say(
     desk.played.every((p) => p.beat < desk.per * desk.bars),
     `${t.id}: a note after the end`,

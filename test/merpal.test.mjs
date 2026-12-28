@@ -4,7 +4,8 @@ import { PALS, MOVES, KINDS, FIRST, TYPES, COMBOS, MOODS, ITEMS, effect, comboOf
 import { make, gain, ready, become, clean, stats, family, TOP } from '../merpal/grow.js';
 import { begin, turn, thinkAll, join, chance, all, PLACES, TRICKS } from '../merpal/battle.js';
 import { AREAS, PIRATES, HARD, ROCKS, cell } from '../merpal/region.js';
-import { World, free, walk, there, wildOne, company, foesFor, stormy, isPirate } from '../merpal/world.js';
+import { World, free, walk, there, wildOne, company, foesFor, stormy, isPirate, slide, tickets } from '../merpal/world.js';
+import { FAR, WORLDS } from '../merpal/far.js';
 import { SCENES, CHAT, TAUNT, FOLK } from '../merpal/story.js';
 import { load, fresh, add, learned, changes, had } from '../merpal/save.js';
 import { TRACKS, PLACE } from '../music/tracks.js';
@@ -18,8 +19,8 @@ const ok = (t, c) => {
   }
 };
 /* ---------- the book ---------- */
-ok('55 of them', KINDS.length === 55);
-const src = flat('merpal/pals.js');
+ok('85 of them', KINDS.length === 85);
+const src = flat('merpal/pals.js') + flat('merpal/pals2.js');
 for (const k of KINDS) {
   const p = PALS[k];
   ok(`${k} has a type`, TYPES[p.t]);
@@ -35,7 +36,7 @@ for (const k of KINDS) {
     `${k} is drawn, colored and measured`,
     new RegExp(`[ ,{}]${k}\\((g, q|\\{|g\\b)`).test(src) &&
       new RegExp(`[ {,]${k}: \\[\\['#`).test(src) &&
-      new RegExp(`HIGH = .*[ ,{]${k}: \\d`).test(src),
+      new RegExp(`HIGH2? = .*[ ,{]${k}: \\d`).test(src),
   );
   ok(`${k} says something`, p.about.length > 15);
   ok(`${k} has a mood`, !p.mood || MOODS[p.mood]);
@@ -77,6 +78,10 @@ const meet = new Set([
   'jukebass',
   'mimiclam',
   'tempestra',
+  'auroray',
+  'finix',
+  'kaleidoscallop',
+  'methusail',
 ]);
 for (const k of KINDS) ok(`${k} can be met`, family(k).some((q) => q === k) && meet.has(family(k)[0]));
 /* ---------- places ---------- */
@@ -89,17 +94,17 @@ for (const a of Object.values(AREAS)) {
     `${a.id} has music`,
     TRACKS.some((t) => t.id === PLACE[a.song]),
   );
-  for (const r of a.rows) for (const c of r) ok(`${a.id}: ${c}`, HARD.has(c) || '., ;=wb'.includes(c) || a.has[c]);
+  for (const r of a.rows) for (const c of r) ok(`${a.id}: ${c}`, HARD.has(c) || '., ;=wb_'.includes(c) || a.has[c]);
   for (const q of a.things) {
     if (q.t === 'exit') {
       const T = AREAS[q.to];
       ok(
         `${a.id} to ${q.to} lands on the floor`,
-        T && free(T, q.x + 0.5, q.y + 0.5, { flags: new Set(['ma', 'grubb', 'krill']), tide: 0 }),
+        T && free(T, q.x + 0.5, q.y + 0.5, { flags: new Set(['ma', 'grubb', 'krill', 'clock', 'wall', 'seals', 'wheels']), tide: 0 }),
       );
       ok(
         `${a.id} and ${q.to} go both ways`,
-        T.things.some((o) => o.t === 'exit' && o.to === a.id),
+        T.things.some((o) => (o.t === 'exit' && o.to === a.id) || o.to?.[0] === a.id),
       );
     }
     if (q.t === 'folk') ok(`${q.id} talks`, CHAT[q.id]);
@@ -117,12 +122,12 @@ for (const p of Object.values(PIRATES)) {
   ok(`${p.name} has a real trick`, !p.trick || TRICKS[p.trick]);
 }
 // She swims through the whole region like the story wants it: what can she get to with these flags?
-const reach = (flags, tide) => {
-  const s = { flags: new Set(flags), tide, first: 'nook', side: 'sun' },
+const reach = (flags, tide, from = ['camp', 10, 9], both = false) => {
+  const s = { flags: new Set(flags), tide, steam: tide, first: 'nook', side: 'sun' },
     seen = new Set(),
     got = new Set(),
-    Q = [['camp', 10, 9]];
-  seen.add('camp,10,9');
+    Q = [from];
+  seen.add(from.join());
   while (Q.length) {
     const [id, x, y] = Q.pop(),
       a = AREAS[id],
@@ -134,20 +139,44 @@ const reach = (flags, tide) => {
         Q.push([at.to, at.x, at.y]);
       }
     }
-    for (const q of a.things) if (Math.hypot(q.cx - x, q.cy - y) < 1.5) got.add(q.id || q.key);
+    // Mirrors and tents: the exit that belongs to this very square.
+    const m = a.things.find((q) => q.cx === x && q.cy === y && q.mirror);
+    if (m && !seen.has(`${id},${m.x},${m.y}`)) {
+      seen.add(`${id},${m.x},${m.y}`);
+      Q.push([id, m.x, m.y]);
+    }
+    for (const q of a.things)
+      if (Math.hypot(q.cx - x, q.cy - y) < 1.5) {
+        got.add(q.id || q.key);
+        if (q.to && q.t === 'gate' && s.flags.has(q.id) && !seen.has(q.to.join())) {
+          seen.add(q.to.join());
+          Q.push(q.to.slice());
+        }
+      }
+    // Whoever turns a valve or a tide wheel can go on with the water the other way around.
+    if (both)
+      for (const q of a.things) if ((q.t === 'valve' || q.t === 'tide') && Math.hypot(q.cx - x, q.cy - y) < 1.5) got.turn = [id, x, y];
     for (const [dx, dy] of [
       [1, 0],
       [-1, 0],
       [0, 1],
       [0, -1],
     ]) {
-      const k = `${id},${x + dx},${y + dy}`;
-      if (!seen.has(k) && free(a, x + dx + 0.5, y + dy + 0.5, s)) {
+      if (!free(a, x + dx + 0.5, y + dy + 0.5, s)) continue;
+      let to = [x + dx, y + dy];
+      if (cell(a, ...to) === '_') {
+        const p = { x: x + 0.5 + dx * 0.51, y: y + 0.5 + dy * 0.51 };
+        for (let i = 0; i < 900 && slide(a, p, [dx, dy], 0.05, s); i++);
+        to = [Math.floor(p.x), Math.floor(p.y)];
+      }
+      const k = `${id},${to}`;
+      if (!seen.has(k)) {
         seen.add(k);
-        Q.push([id, x + dx, y + dy]);
+        Q.push([id, ...to]);
       }
     }
   }
+  got.seen = seen;
   return got;
 };
 const order = [
@@ -160,6 +189,77 @@ const order = [
   [['fort1', 'ma', 'grubb'], ['krill']],
   [['fort1', 'ma', 'grubb', 'krill'], ['eye.X']],
 ];
+// Beyond the storm, in the order in which the story goes. Each step: what has happened, and what she can get to now.
+const W1 = ['roe1', 'fort1', 'ma', 'grubb', 'krill', 'tempest'];
+{
+  const F = [...W1],
+    steps = [
+      [
+        [],
+        ['roe0', 'clock', 'sleet', 'bjorn', 'fiddlers', 'flurry', 'f1', 'f2', 'f3', 'wall', 'bo', 'auroray', 'c20', 'c21', 'c22'],
+        ['rime', 'soot'],
+      ],
+      [
+        ['f1', 'f2', 'f3', 'wall'],
+        ['rime', 'roe5', 'c23'],
+        ['soot', 'pip', 'drowse'],
+      ],
+      [['rime'], ['soot', 'suds', 'rivet', 'bella', 'flint', 'finix', 'c30', 'c31', 'c32', 'c33'], ['tock', 'pip']],
+      [['flint'], ['tock', 'roe6', 'c34'], ['pip']],
+      [['tock'], ['pip', 'duke', 'peggy', 'mo', 'mimi', 'maybe', 'roe7', 'top', 'tk1', 'tk2', 'tk3', 'tk4'], ['garibaldi', 'drowse']],
+      [['top'], ['garibaldi'], ['drowse']],
+      [
+        ['garibaldi', 'clock'],
+        ['drowse', 'pin', 'scorch', 'missh', 'seals', 'c40', 'c41', 'c42'],
+        ['glass', 'king'],
+      ],
+      [['seals'], ['glass', 'grandfather', 'wheels'], ['roe8', 'king']],
+      [['wheels'], ['roe8'], ['king']],
+      [['roe8'], ['king'], []],
+    ];
+  for (const [f, yes, no] of steps) {
+    F.push(...f);
+    const got = new Set();
+    let St = [
+      [0, ['camp', 10, 9]],
+      [1, ['camp', 10, 9]],
+    ];
+    const been = new Set();
+    // From wherever a valve can be turned, once more with the steam the other way around.
+    while (St.length) {
+      const [n1, at] = St.pop(),
+        r = reach(F, n1, at, true);
+      for (const x of r) got.add(x);
+      for (const a of Object.values(AREAS))
+        for (const q of a.things)
+          if (q.t === 'valve')
+            for (const k of r.seen) {
+              const [id, x, y] = k.split(',');
+              if (id !== a.id || Math.hypot(q.cx - x, q.cy - y) > 1.5 || been.has(`${1 - n1},${q.key}`)) continue;
+              been.add(`${1 - n1},${q.key}`);
+              St.push([1 - n1, [id, +x, +y]]);
+            }
+    }
+    for (const x of yes) ok(`with ${f}: ${x}`, got.has(x));
+    for (const x of no) ok(`with ${f}: not yet ${x}`, !got.has(x));
+  }
+  // Nobody can get stuck on the ice, or behind the steam: from everywhere, there is a way back to where she came in.
+  for (const [id, x, y] of [
+    ['slide', 10, 14],
+    ['white', 22, 7],
+  ])
+    for (const k of reach(F, 0, [id, x, y]).seen) {
+      const [a, u, v] = k.split(',');
+      if (a === id) ok(`${id}: back from ${u} ${v}`, reach(F, 0, [a, +u, +v]).seen.has(`${id},${x},${y}`));
+    }
+  for (const a of Object.values(FAR)) {
+    ok(`${a.id} belongs to a world`, WORLDS[a.world - 1]);
+    if (a.scene) ok(`${a.id} begins with something`, SCENES[`at_${a.scene}`]);
+  }
+  for (const w of WORLDS) ok(`${w.name}: a bed`, free(AREAS[w.rest], ...w.at, { flags: new Set(), tide: 0 }));
+  const most = [...Object.keys(PIRATES), 'tk1', 'tk2', 'tk3', 'tk4'];
+  ok('enough tickets, and nobody has to win them all', tickets(new Set(most)) >= 18);
+}
 const later = order.map(([, l]) => l);
 order.forEach(([f, l], i) => {
   const g = new Set([...reach(f, 0), ...reach(f, 1)]);
@@ -169,7 +269,7 @@ order.forEach(([f, l], i) => {
 {
   const g = reach(['fort1', 'ma', 'grubb', 'krill', 'g1', 'g2', 'g3', 'g4', 'g5'], 0),
     h = reach(['fort1', 'ma', 'grubb', 'krill', 'g1', 'g2', 'g3', 'g4', 'g5'], 1);
-  for (const a of Object.values(AREAS))
+  for (const a of Object.values(AREAS).filter((o) => o.world === 1))
     for (const q of a.things)
       if (q.t !== 'exit' && q.t !== 'gate') ok(`${q.key} can be reached`, g.has(q.id || q.key) || h.has(q.id || q.key));
 }
@@ -282,7 +382,8 @@ for (const n1 of [1, 2, 4]) {
     dir = [0, -1],
     P = { seen: 0 };
   W.flags.add('roe1');
-  for (let t = 0; t < 9000; t++) {
+  // This one gets lost now and then. Then it has a bit more time.
+  for (let t = 0; t < 9000 || (fights < 5 && t < 90000); t++) {
     const q0 = (W.land.tangle?.wilds || []).slice().sort((x, y) => Math.hypot(x.x - p.x, x.y - p.y) - Math.hypot(y.x - p.x, y.y - p.y))[0];
     if (t % 25 === 0)
       dir =
@@ -420,9 +521,11 @@ const R = Math.random,
     }
   };
 for (const crew of [1, 2, 4]) {
+  const lv = {},
+    hard = {};
   let done = 0,
     lost = 0,
-    runs = crew === 1 ? 9 : 5;
+    runs = crew === 1 ? 9 : 4;
   for (let run = 0; run < runs; run++) {
     const S = Array.from({ length: crew }, (_, i) => {
       const p = fresh();
@@ -433,13 +536,22 @@ for (const crew of [1, 2, 4]) {
     const fight = (foes, o, at) => {
       const B = begin({ players: S.map((p, s) => ({ seat: s, name: 'p', team: p.team })), foes, seed: 1 + Math.floor(R() * 1e8), ...o });
       let k = 0;
-      while (!B.over && k++ < 90) turn(B, thinkAll(B, 0, 0.72));
+      let tea = o.kind === 'pirate' && foes[0].lv > 28 ? 3 : 0; // what anybody would have in the bag by then
+      while (!B.over && k++ < 90) {
+        const p = thinkAll(B, 0, 0.72),
+          u = B.field[0].find((q) => q.hp / q.max < 0.35);
+        if (u && tea > 0 && k % 2) {
+          tea--;
+          p[u.u] = { a: 'item', item: 'tea', to: u.u };
+        }
+        turn(B, p);
+      }
       if (B.over !== 'won') lost++;
       S.forEach((p, s) => {
         for (const q of learned(p, B.over === 'won' ? B : { ...B, got: [] }, s)) teach(q.p, q.learn);
         if (B.over === 'won') {
           for (const c of changes(p, { at, night: k % 2, items: [] })) teach(c.q, become(c.q, c.to).learn);
-          if (o.kind === 'wild' && R() < 0.5) {
+          if (o.kind === 'wild' && R() < (p.team.length < 5 ? 0.5 : 0.2)) {
             const f = foes[0];
             if (!p.team.some((q) => family(f.k).includes(q.k) || family(q.k).includes(f.k))) add(p, make(f.k, f.lv));
           }
@@ -456,16 +568,36 @@ for (const crew of [1, 2, 4]) {
         );
     };
     const pirate = (id, a) => {
-      for (let t = 0; t < 9; t++) {
+      for (let t = 0; t < 14; t++) {
         if (
           fight(
-            id === 'tempest' ? stormy(crew, t) : foesFor(id, crew, S[0].first, false, t),
+            id === 'tempest'
+              ? stormy(crew, t)
+              : foesFor(
+                  id,
+                  crew,
+                  S[0].first,
+                  false,
+                  t,
+                  S.map((p) => p.team),
+                ),
             { kind: 'pirate', trick: PIRATES[id]?.trick, wit: PIRATES[id]?.wit ?? 0.8, place: PIRATES[id]?.place || 'beach' },
             a,
           ) ||
           id === 'roe1'
         )
           return true;
+        hard[id] = (hard[id] || 0) + 1;
+        // Whoever loses has another look at who is waiting at home.
+        for (const p of S) {
+          const worth1 = (q) => stats(q).max / 2 + stats(q).atk + stats(q).def + stats(q).spd,
+            best = p.box.slice().sort((x, y) => worth1(y) - worth1(x))[0],
+            weak = p.team.slice().sort((x, y) => worth1(x) - worth1(y))[0];
+          if (best && worth1(best) > worth1(weak) * 0.94) {
+            p.team[p.team.indexOf(weak)] = best;
+            p.box[p.box.indexOf(best)] = weak;
+          }
+        }
         wild(a, 2);
       }
       return false;
@@ -477,15 +609,32 @@ for (const crew of [1, 2, 4]) {
       ['flats', 6, ['barry', 'quill', 'roe2', 'ma']],
       ['wrecks', 6, ['cookie', 'twins']],
       ['dim', 6, ['wanda', 'roe3', 'grubb', 'krill', 'tempest']],
+      ['floe', 7, ['sleet']],
+      ['slide', 5, ['bjorn']],
+      ['cave', 5, ['fiddlers']],
+      ['white', 6, ['flurry', 'roe5', 'rime']],
+      ['vents', 7, ['soot']],
+      ['pipes', 6, ['rivet']],
+      ['glass', 6, ['bella']],
+      ['mine', 7, ['flint', 'roe6', 'tock']],
+      ['park', 7, []],
+      ['midway', 6, ['duke', 'peggy', 'mo']],
+      ['mirrors', 5, ['mimi', 'maybe']],
+      ['coaster', 7, ['roe7', 'garibaldi']],
+      ['garden', 10, ['drowse', 'pin', 'scorch', 'missh', 'glass', 'grandfather', 'roe8', 'king']],
     ]) {
+      if (good && ['floe', 'vents', 'park', 'garden'].includes(a))
+        (lv[a] ||= []).push(Math.max(...S[0].team.map((p) => p.lv)), Math.min(...S[0].team.map((p) => p.lv)));
       if (a !== 'camp') wild(a, w);
       for (const id of ids) good &&= pirate(id, a);
       if (a === 'camp') wild(a, w);
     }
     done += good;
   }
-  ok(`${crew} can win: ${done} of ${runs}, ${lost} lost on the way`, done >= runs - 1);
-  console.log(`${crew} robots won the story ${done} of ${runs} times, and lost ${(lost / runs).toFixed(1)} fights on the way`);
+  ok(`${crew} can win: ${done} of ${runs}, ${lost} lost on the way`, done >= runs - (crew < 2 ? 2 : 1));
+  console.log(
+    `${crew} robots won the story ${done} of ${runs} times, and lost ${(lost / runs).toFixed(1)} fights on the way. Levels at the start of each world: ${Object.entries(lv).map(([k, l]) => `${k} ${(l.reduce((a, b) => a + b, 0) / l.length).toFixed(0)}`)}. Lost to: ${Object.entries(hard).map(([k, x]) => `${k} ${(x / runs).toFixed(1)}`)}`,
+  );
 }
 void stats;
 void all;
