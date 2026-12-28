@@ -205,19 +205,23 @@ const POSES = {
   swim: [8, (t) => { const s = S(t * 2 * PI), c = S(t * 2 * PI - 1.3); return { fx: -120 + s * 6, fy: -70 + c * 30, foot: 88 + s * 30, spread: 34, hx: -4, hy: -98 + s * 3, lean: 44, head: -34, hair: 58 + c * 8, aL: 60 + s * 44, fL: 96 + s * 30, hL: 70, aR: 100 - s * 34, fR: 120, hR: 90, curl: 0 }; }],
   cheer: [8, (t) => { const s = S(t * 2 * PI); return { fx: -30, fy: -4 - Math.abs(s) * 16, foot: 60, spread: 50, hx: 2, hy: -106 - Math.abs(s) * 16, lean: s * 5, head: s * 6, hair: -s * 6, aL: 140 + s * 14, fL: 160, hL: 160, aR: 140 - s * 14, fR: 160, hR: 160, curl: 1 }; }],
 };
+// Hello! Only for start screens.
+const HELLO = (t) => { const s = S(t * 2 * PI); return { fx: -30, fy: -4, foot: 61 + s * 4, spread: 48, hx: 2, hy: -107 - s * 4, lean: s * 4, head: 3 + s * 5, hair: -s * 7, aR: 28 + s * 5, fR: 38 + s * 6, hR: 44, aL: 112 + s * 6, fL: 146 + s * 20, hL: 148 + s * 26, curl: 1 }; };
 // Her calmer moves get many more pictures, so that they are smooth. They are drawn a little later, when nobody is waiting.
 // swing: goes back and forth between two ends, so one way is enough. dance: the same dance as in every other game.
 const MORE = { run: [20], idle: [18, true], swim: [18], dance: [26], cheer: [12, true], float: [10, true] };
 const DANCE = [1, (t) => { const o = Merfolk.prototype.pose.call({ mode: 'dance', phase: 0 }, (t * 2) / 2.1); return { ...o, hy: o.hy + 24 }; }];
-const MOOD = { dance: 'happy', hurt: 'oh', float: 'oh', cheer: 'happy', spin: 'happy', up: 'happy' };
+const MOOD = { dance: 'happy', hurt: 'oh', float: 'oh', cheer: 'happy', hello: 'happy', spin: 'happy', up: 'happy' };
 export const HER = 0.335; // how big she is drawn: pixels in the world for each unit of the puppet
-export async function mermaid(look, k) {
+// hello: only this many pictures of her waving, from one end to the other. They come one by one, and `ready` is when the last one came.
+export async function mermaid(look, k, hello) {
   const up = tall(look?.hat) ? 490 : 420, out = {}, rig = new Merfolk(playerLook(look)), jobs = []; rig.phase = 1.2; rig.awake = true; rig.svg.setAttribute('viewBox', `-200 -${up} 400 ${up + 120}`); const W = 400 * HER * k, H = (up + 120) * HER * k; rig.svg.setAttribute('width', W); rig.svg.setAttribute('height', H); rig.p.shadow.remove(); rig.p.shadow = { setAttribute() {} };
   // Her head is bigger here, and so is her hair. Wings and tails go in front of it, and grow along, or nobody would ever see them.
   rig.p.back.before(rig.p.hb);
   // look the way she is going
   for (const e of rig.eyes) { const g = e.parentNode; g.setAttribute('transform', g.getAttribute('transform').replace(/translate\(([-\d.]+)/, (_, x) => `translate(${+x + 6}`)); } rig.p.mouth.setAttribute('transform', 'translate(7 0)'); rig.p.brow.setAttribute('transform', 'translate(6 0)'); rig.p.brow.setAttribute('stroke-width', '4'); rig.p.extra.setAttribute('transform', 'translate(6 0)'); const loose = [rig.p.hb.innerHTML, rig.p.hf.innerHTML];
   const paint = (name, f, t) => { rig.pose = () => f(t); rig.setMood(MOOD[name] || 'smile'); rig.update(1); const o = rig.pose(), at = rig.p.head.getAttribute('transform') + ' scale(1.46)'; for (const q of ['head', 'hb']) rig.p[q].setAttribute('transform', at); for (const q of ['back', 'waist']) rig.p[q].setAttribute('transform', `${rig.p[q].getAttribute('transform') || ''} scale(1.42)`); rig.p.hb.innerHTML = loose[0]; rig.p.hf.innerHTML = loose[1]; comb(rig.p.hb, o.hair, o.lift || 0); comb(rig.p.hf, o.hair * 0.4, (o.lift || 0) * 0.5); return load(new XMLSerializer().serializeToString(rig.svg)).then((img) => { const c = canvas(W, H); c.getContext('2d').drawImage(img, 0, 0, W, H); return fixed(c); }); };
+  if (hello) { const list = [], m = { list, w: 400 * HER, h: (up + 120) * HER, ox: 200 * HER, oy: up * HER, drop() { gone = true; m.ready = 0; for (const c of list.splice(0)) c.close?.(); } }; let gone = false; (async () => { for (let i = 0; i < hello; i++) { const c = await await paint('hello', HELLO, Math.asin(-1 + (2 * i) / (hello - 1)) / (2 * PI)); if (gone) return c.close?.(); list.push(c); if (i % 3 === 2) await new Promise((r) => setTimeout(r)); } m.ready = performance.now() / 1000; })().catch(() => {}); return m; }
   for (const [name, [n, f]] of Object.entries(POSES)) { out[name] = []; for (let i = 0; i < n; i++) jobs.push(paint(name, f, n > 1 ? i / n : 0).then((c) => (out[name][i] = c))); }
   let busy = false, gone = false; const smooth = async () => { if (busy) return; busy = true; for (const [name, [n, swing]] of Object.entries(MORE)) { const f = (POSES[name] || DANCE)[1], list = []; for (let i = 0; i < n && !gone; i++) { list.push(await paint(name, f, swing ? Math.asin(-1 + (2 * i) / (n - 1)) / (2 * PI) : i / n)); await new Promise((r) => setTimeout(r, document.hidden ? 400 : 45)); } if (gone) return; list.swing = swing; out[name] = list; } };
   await Promise.all(jobs); return { smooth, drop: () => (gone = true), frames: out, w: 400 * HER, h: (up + 120) * HER, ox: 200 * HER, oy: up * HER };

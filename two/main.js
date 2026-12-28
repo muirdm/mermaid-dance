@@ -15,7 +15,7 @@ import { Host, Guest } from './net.js';
 import { Art, icon, WHO } from './draw.js';
 import { HOW } from './props.js';
 import { STORY, TALK, CAST } from './say.js';
-import { paint } from './scene.js';
+import { paint, helloSize } from './scene.js';
 import { sound } from './sound.js';
 
 const ov = $('#overlay'), game = $('#game'), cv = $('#world'), host = $('#stage'), art = new Art(cv), KEY = 'mermaid-two/v1'; let prog = { v: 1, done: [], tix: [], wins: [], worlds: [], n: 0 }; try { prog = { ...prog, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* the first time */ } const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch { /* only for today */ } };
@@ -96,7 +96,7 @@ function abilities() { const w = sim?.w; if (!w) return; if (G.c) { game.classLi
 let howT = 0; function how(list) { clearTimeout(howT); if (!list) { howBox.hidden = true; return; } howBox.replaceChildren(...list.filter(Boolean)); howBox.hidden = !howBox.childElementCount; howT = setTimeout(() => (howBox.hidden = true), G?.ph === 'room' && ROOMS[G.i]?.ri > 0 ? 7000 : 12000); }
 const bulb = h('button', { type: 'button', id: 'tw-bulb', 'aria-label': 'A hint', title: 'A hint', html: '<svg viewBox="0 0 40 40"><path d="M20 4A12 12 0 0 1 27 25.500V29H13V25.500A12 12 0 0 1 20 4Z" fill="#ffe45e" stroke="#2a1838" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 33H26M16.500 36.500H23.500" stroke="#2a1838" stroke-width="2.800" stroke-linecap="round"/></svg>', onclick: () => { const t = sim?.w.L.hint; if (!t) return; audio.wake(); bulb.classList.remove('new'); toast(t, 9000); if (young()) tell(t); else audio.speak(t); } });
 // The two of them, dressed the way they are today, in the order of the picture.
-async function dress() { const a = people(), s = swap(), L = [a[s], a[1 - s]].map((q) => q.look); art.size(); await art.looks(L).catch(() => {}); }
+async function dress() { const a = people(), s = swap(), L = [a[s], a[1 - s]].map((q) => q.look); art.size(); if (mode === 'title') await art.greet(L, helloSize(cv)).catch(() => {}); else art.parted(); await art.looks(L).catch(() => {}); }
 addEventListener('resize', () => { art.size(); dress(); });
 
 /* ---------- keys, thumbs, controllers ---------- */
@@ -122,7 +122,7 @@ function tick() {
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; if (document.hidden) return;
   if (G?.ph === 'room' && sim) { acc += dt; let n = 0; while (acc >= DT && n++ < 6 && sim) { acc -= DT; tick(); } if (!sim) return; const w = sim.w, i = seat(), s = swap(), a = people(), names = [a[s].name, a[1 - s].name], side = both && w.L.g2; if (side) { art.frame(w, { me: 0, plane: 0, box: [0, Math.floor(cv.width / 2) - 3], names, you: false }); art.frame(w, { me: 1, plane: 1, box: [Math.floor(cv.width / 2) + 3, Math.floor(cv.width / 2) - 3], names, you: false }); } else art.frame(w, { me: i, off: sim.off, names }); if (stroke) { const L = trim(w, stroke.p, (w.L.ink ?? 10) * T); art.sketch(L, 1); } return; }
-  if (view?.w) return art.frame(view.w, {}); if (view && now - shown > 30) { shown = now; art.size(); const s = 0; paint(cv, view, now / 1000, view.who || (mode === 'title' ? 'title' : ''), G?.ph === 'map' || mode === 'lobby' ? [] : [art.her[s], art.her[1 - s]]); }
+  if (view?.w) return art.frame(view.w, {}); if (view && now - shown > (mode === 'title' ? 12 : 30)) { shown = now; art.size(); const s = 0; paint(cv, view, now / 1000, view.who || (mode === 'title' ? 'title' : ''), G?.ph === 'map' || mode === 'lobby' ? [] : mode === 'title' ? art.hi || [] : [art.her[s], art.her[1 - s]]); }
 }
 requestAnimationFrame(frame);
 

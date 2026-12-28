@@ -1,4 +1,5 @@
 // The Machine Below: put the old parts back, press go, and get the crabs out.
+import { spot } from '../js/spot.js';
 import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
 import { ROOMS as BIG, NOTE, HALLS as BIGHALLS } from './levels.js';
 import { LITTLE } from './little.js';
@@ -117,7 +118,7 @@ class View {
   puff(x, y, n, c, far = 40) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + x, r = far * (0.6 + 0.4 * Math.sin(i * 7.3) ** 2), q = el('circle', { cx: x * U, cy: y * U, r: 4 + (i % 3) * 2, fill: c[i % c.length] }); this.fx.append(q); q.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`, opacity: 0 }], { duration: 480 + (i % 4) * 90, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => q.remove(); } }
   word(x, y, s, cls = '') { const q = el('text', { x: x * U, y: y * U, class: 'mk-word ' + cls, 'text-anchor': 'middle' }); q.textContent = s; this.fx.append(q); q.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.15 }, { transform: 'translateY(-34px)', opacity: 0 }], { duration: 1500, easing: 'ease-out' }).onfinish = () => q.remove(); }
   rubble() { const x = 40 + Math.random() * 880, q = el('circle', { cx: x, cy: -6, r: 3 + Math.random() * 6, fill: ['#9a86a0', '#7a6782', '#5b4a63'][Math.floor(Math.random() * 3)] }); this.fx.append(q); q.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${380 + Math.random() * 180}px)`, opacity: 0.2 }], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.5,0,.9,.6)' }).onfinish = () => q.remove(); }
-  cell(e) { const p = this.svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(this.svg.getScreenCTM().inverse()); return [q.x / U, q.y / U]; }
+  cell(e) { const [x, y] = spot(this.svg, e.clientX, e.clientY); return [x / U, y / U]; }
 }
 
 /* ---------- a room ---------- */
