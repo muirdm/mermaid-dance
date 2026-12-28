@@ -1,0 +1,8 @@
+vendor
+voice
+fonts
+index.html
+**/index.html
+story/hanzi-writer.js
+*.md
+*.json

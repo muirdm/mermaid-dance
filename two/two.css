@@ -1,19 +1,411 @@
 /* The Two of Us. Names here start with tw-. */
-html:has(#game.two) { --edge: #1b1748; } #game.two #stage { background: #1b1748; } .two #menuBtn { top: calc(10px + var(--st)); right: calc(12px + var(--sr)); z-index: 8; } .two:not(.on) #menuBtn, .two:not(.on) #pad { display: none !important; } .two #world { touch-action: none; }
-.two #toast { top: calc(66px + var(--st)); max-width: min(620px, 88%); z-index: 30; }
-.two .tb.shot { display: none; } .two .tb.spin { right: 128px !important; bottom: 34px !important; width: 84px !important; height: 84px !important; display: grid !important; place-items: center; } .two .tb.spin canvas { pointer-events: none; } .two.noact .tb.spin { display: none !important; } .two.drawing .stick { width: 190px; height: 170px; } .two.drawing .stick .base { left: 20px; }
-#tw-hud { position: absolute; z-index: 6; top: calc(12px + var(--st)); left: calc(14px + var(--sl)); display: flex; align-items: center; gap: 12px; } .tw-pips { display: flex; gap: 7px; padding: 6px 9px; border-radius: 99px; background: #2a183855; } .tw-pips i { width: 11px; height: 11px; border-radius: 50%; background: #ffffff66; } .tw-pips .was { background: #7fe0a0; } .tw-pips .now { background: #ffe45e; scale: 1.35; }
-#tw-bulb { width: 46px; height: 46px; border: 0; border-radius: 50%; background: #fff6f0; padding: 5px; box-shadow: 0 4px 0 #2a183840; } #tw-bulb svg { display: block; width: 100%; height: 100%; } #tw-bulb.new { animation: tw-pop .5s cubic-bezier(.3, 1.8, .5, 1); } @keyframes tw-pop { from { transform: scale(0); } }
-#tw-how { position: absolute; z-index: 6; left: 50%; top: calc(12px + var(--st)); translate: -50% 0; display: flex; gap: 14px; pointer-events: none; width: max-content; max-width: min(calc(100% - 220px), 1100px); } #tw-how[hidden], #tw-say[hidden] { display: none; } .tw-chip { display: flex; align-items: center; gap: 11px; background: #fff8f0f2; color: var(--ink); border-radius: 22px 25px 20px 26px; padding: 7px 18px 8px 9px; box-shadow: 0 0 0 4px var(--c), 0 9px 0 -1px #2a183844; font: 600 18px/1.35 var(--read); animation: tw-up .3s; } @keyframes tw-up { from { translate: 0 -40px; opacity: 0; } } .tw-chip p { margin: 0; max-width: 27em; } .tw-chip kbd { font: 700 .88em/1 var(--read); background: #fff; border-radius: 7px; padding: 3px 7px 4px; box-shadow: 0 2px 0 #dba965; white-space: nowrap; } .tw-chip p canvas { vertical-align: -7px; } .tw-chip > canvas { flex: none; }
-.thumbs #tw-how { max-width: calc(100% - 190px); } .thumbs .tw-chip { font-size: 16px; padding: 5px 14px 6px 7px; } .thumbs .two #toast { top: calc(14px + var(--st)); }
-#tw-say { position: absolute; z-index: 7; left: 50%; bottom: calc(18px + var(--sb)); translate: -50% 0; width: min(820px, calc(100% - 28px)); background: #fff8f0; color: var(--ink); border-radius: 28px 32px 26px 34px; padding: 14px 74px 18px 24px; box-shadow: 0 7px 0 #2a183855; min-height: 104px; cursor: pointer; } #tw-say b { font: 800 21px/1.2 var(--display); color: var(--plum); } #tw-say p { margin: 3px 0 0; font: 400 clamp(18px, 2.5vh, 23px)/1.4 var(--read); text-wrap: pretty; } #tw-say .go1 { position: absolute; right: 20px; bottom: 15px; width: 34px; height: 34px; color: var(--plum); animation: tw-go 1s infinite alternate ease-in-out; } @keyframes tw-go { to { translate: 6px 0; } } #tw-say .skip1 { position: absolute; right: 16px; top: -23px; width: 46px; height: 46px; padding: 9px; border: 0; border-radius: 50%; background: #fff8f0; color: var(--plum); box-shadow: 0 4px 0 #2a183855; } #tw-say svg { display: block; width: 100%; height: 100%; }
-.tw-title { background: linear-gradient(#1b174800 30%, #1b174888); } .tw-title .sub { color: #fff; } .tw-title .wordmark { color: #fff6f0; text-shadow: 0 5px 0 #6b2d73, 0 0 26px #1b1748; }
-.tw-icons { display: inline-flex; gap: 2px; }
-.panel.tw-map { text-align: center; } .tw-worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 2px 0 10px; } .tw-world { position: relative; border: 0; padding: 0 0 10px; border-radius: 22px 25px 20px 26px; overflow: hidden; background: #fff; color: var(--plum); font: 700 20px/1.2 var(--display); box-shadow: 0 5px 0 #d9b6c4; } .tw-world canvas { display: block; width: 100%; height: auto; margin-bottom: 8px; } .tw-world.next, .tw-floor.next { box-shadow: 0 0 0 5px #ffc93d, 0 9px 0 1px #d9b6c4; } .tw-world .star1 { position: absolute; top: 7px; right: 9px; width: 38px; height: 38px; border-radius: 50%; background: #ffc93d; color: #fff; font: 700 24px/36px var(--read); font-style: normal; }
-.tw-floors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 46%), 1fr)); gap: 13px; margin: 2px 0 14px; } .tw-floor { border: 0; border-radius: 22px 25px 20px 26px; background: #fff; color: var(--plum); box-shadow: 0 5px 0 #d9b6c4; padding: 9px 10px 12px; display: grid; justify-items: center; gap: 3px; font: 700 19px/1.2 var(--display); } .tw-floor:disabled { opacity: .45; } .tw-floor:disabled .tw-icons { filter: grayscale(1) brightness(.5) opacity(.5); } .tw-floor .pips { display: flex; gap: 6px; margin-top: 4px; } .tw-floor .pips i { width: 11px; height: 11px; border-radius: 50%; background: #ead3dd; } .tw-floor .pips .on { background: #2f9d73; }
-.tw-tixrow { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; } .tw-tk { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 99px; padding: 6px 18px 7px 10px; background: #ffe9a8; color: var(--plum); font: 700 17px/1.2 var(--read); } .tw-tk .tix svg { display: block; width: 44px; } .tw-tk:disabled { background: #efe2e8; opacity: .65; } .tw-tk:disabled svg { filter: grayscale(1); }
-.tw-tix svg { width: 104px; display: block; margin: -4px auto 4px; animation: tw-pop .5s cubic-bezier(.3, 1.8, .5, 1); } .panel.tw-card { text-align: center; } .tw-card .w0 > span { box-shadow: 0 0 0 4px #ff7f5c; } .tw-card .w1 > span { box-shadow: 0 0 0 4px #2fb8ad; } .tw-card figure.ready > span { box-shadow: 0 0 0 5px #7fe0a0; } .tw-card .pts { display: block; font: 800 34px/1.1 var(--display); color: var(--plum); }
-@media (min-width: 860px) and (min-aspect-ratio: 5/4) { .tw-worlds { grid-template-columns: repeat(4, 1fr); } }
-@media (max-height: 520px) { .tw-worlds { grid-template-columns: repeat(4, 1fr); } .tw-world { font-size: 16px; } .tw-floors { grid-template-columns: repeat(6, 1fr); gap: 9px; } .tw-floor { font-size: 15px; padding: 6px 4px 9px; } .tw-map h1 { margin-bottom: 6px; } #tw-say { min-height: 78px; padding: 9px 66px 12px 20px; } }
-@media (max-aspect-ratio: 1/1) { #tw-how, .thumbs #tw-how { top: calc(74px + var(--st)); max-width: calc(100% - 20px); } }
-@media (prefers-reduced-motion: reduce) { .tw-chip, #tw-bulb.new, .tw-tix svg, #tw-say .go1 { animation: none; } }
+html:has(#game.two) {
+  --edge: #1b1748;
+}
+#game.two #stage {
+  background: #1b1748;
+}
+.two #menuBtn {
+  top: calc(10px + var(--st));
+  right: calc(12px + var(--sr));
+  z-index: 8;
+}
+.two:not(.on) #menuBtn,
+.two:not(.on) #pad {
+  display: none !important;
+}
+.two #world {
+  touch-action: none;
+}
+.two #toast {
+  top: calc(66px + var(--st));
+  max-width: min(620px, 88%);
+  z-index: 30;
+}
+.two .tb.shot {
+  display: none;
+}
+.two .tb.spin {
+  right: 128px !important;
+  bottom: 34px !important;
+  width: 84px !important;
+  height: 84px !important;
+  display: grid !important;
+  place-items: center;
+}
+.two .tb.spin canvas {
+  pointer-events: none;
+}
+.two.noact .tb.spin {
+  display: none !important;
+}
+.two.drawing .stick {
+  width: 190px;
+  height: 170px;
+}
+.two.drawing .stick .base {
+  left: 20px;
+}
+#tw-hud {
+  position: absolute;
+  z-index: 6;
+  top: calc(12px + var(--st));
+  left: calc(14px + var(--sl));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tw-pips {
+  display: flex;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 99px;
+  background: #2a183855;
+}
+.tw-pips i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff66;
+}
+.tw-pips .was {
+  background: #7fe0a0;
+}
+.tw-pips .now {
+  background: #ffe45e;
+  scale: 1.35;
+}
+#tw-bulb {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff6f0;
+  padding: 5px;
+  box-shadow: 0 4px 0 #2a183840;
+}
+#tw-bulb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#tw-bulb.new {
+  animation: tw-pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes tw-pop {
+  from {
+    transform: scale(0);
+  }
+}
+#tw-how {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: calc(12px + var(--st));
+  translate: -50% 0;
+  display: flex;
+  gap: 14px;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(calc(100% - 220px), 1100px);
+}
+#tw-how[hidden],
+#tw-say[hidden] {
+  display: none;
+}
+.tw-chip {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #fff8f0f2;
+  color: var(--ink);
+  border-radius: 22px 25px 20px 26px;
+  padding: 7px 18px 8px 9px;
+  box-shadow:
+    0 0 0 4px var(--c),
+    0 9px 0 -1px #2a183844;
+  font: 600 18px/1.35 var(--read);
+  animation: tw-up 0.3s;
+}
+@keyframes tw-up {
+  from {
+    translate: 0 -40px;
+    opacity: 0;
+  }
+}
+.tw-chip p {
+  margin: 0;
+  max-width: 27em;
+}
+.tw-chip kbd {
+  font: 700 0.88em/1 var(--read);
+  background: #fff;
+  border-radius: 7px;
+  padding: 3px 7px 4px;
+  box-shadow: 0 2px 0 #dba965;
+  white-space: nowrap;
+}
+.tw-chip p canvas {
+  vertical-align: -7px;
+}
+.tw-chip > canvas {
+  flex: none;
+}
+.thumbs #tw-how {
+  max-width: calc(100% - 190px);
+}
+.thumbs .tw-chip {
+  font-size: 16px;
+  padding: 5px 14px 6px 7px;
+}
+.thumbs .two #toast {
+  top: calc(14px + var(--st));
+}
+#tw-say {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: calc(18px + var(--sb));
+  translate: -50% 0;
+  width: min(820px, calc(100% - 28px));
+  background: #fff8f0;
+  color: var(--ink);
+  border-radius: 28px 32px 26px 34px;
+  padding: 14px 74px 18px 24px;
+  box-shadow: 0 7px 0 #2a183855;
+  min-height: 104px;
+  cursor: pointer;
+}
+#tw-say b {
+  font: 800 21px/1.2 var(--display);
+  color: var(--plum);
+}
+#tw-say p {
+  margin: 3px 0 0;
+  font: 400 clamp(18px, 2.5vh, 23px)/1.4 var(--read);
+  text-wrap: pretty;
+}
+#tw-say .go1 {
+  position: absolute;
+  right: 20px;
+  bottom: 15px;
+  width: 34px;
+  height: 34px;
+  color: var(--plum);
+  animation: tw-go 1s infinite alternate ease-in-out;
+}
+@keyframes tw-go {
+  to {
+    translate: 6px 0;
+  }
+}
+#tw-say .skip1 {
+  position: absolute;
+  right: 16px;
+  top: -23px;
+  width: 46px;
+  height: 46px;
+  padding: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff8f0;
+  color: var(--plum);
+  box-shadow: 0 4px 0 #2a183855;
+}
+#tw-say svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tw-title {
+  background: linear-gradient(#1b174800 30%, #1b174888);
+}
+.tw-title .sub {
+  color: #fff;
+}
+.tw-title .wordmark {
+  color: #fff6f0;
+  text-shadow:
+    0 5px 0 #6b2d73,
+    0 0 26px #1b1748;
+}
+.tw-icons {
+  display: inline-flex;
+  gap: 2px;
+}
+.panel.tw-map {
+  text-align: center;
+}
+.tw-worlds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 2px 0 10px;
+}
+.tw-world {
+  position: relative;
+  border: 0;
+  padding: 0 0 10px;
+  border-radius: 22px 25px 20px 26px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--plum);
+  font: 700 20px/1.2 var(--display);
+  box-shadow: 0 5px 0 #d9b6c4;
+}
+.tw-world canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+}
+.tw-world.next,
+.tw-floor.next {
+  box-shadow:
+    0 0 0 5px #ffc93d,
+    0 9px 0 1px #d9b6c4;
+}
+.tw-world .star1 {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffc93d;
+  color: #fff;
+  font: 700 24px/36px var(--read);
+  font-style: normal;
+}
+.tw-floors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 46%), 1fr));
+  gap: 13px;
+  margin: 2px 0 14px;
+}
+.tw-floor {
+  border: 0;
+  border-radius: 22px 25px 20px 26px;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: 0 5px 0 #d9b6c4;
+  padding: 9px 10px 12px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font: 700 19px/1.2 var(--display);
+}
+.tw-floor:disabled {
+  opacity: 0.45;
+}
+.tw-floor:disabled .tw-icons {
+  filter: grayscale(1) brightness(0.5) opacity(0.5);
+}
+.tw-floor .pips {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.tw-floor .pips i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ead3dd;
+}
+.tw-floor .pips .on {
+  background: #2f9d73;
+}
+.tw-tixrow {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tw-tk {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 18px 7px 10px;
+  background: #ffe9a8;
+  color: var(--plum);
+  font: 700 17px/1.2 var(--read);
+}
+.tw-tk .tix svg {
+  display: block;
+  width: 44px;
+}
+.tw-tk:disabled {
+  background: #efe2e8;
+  opacity: 0.65;
+}
+.tw-tk:disabled svg {
+  filter: grayscale(1);
+}
+.tw-tix svg {
+  width: 104px;
+  display: block;
+  margin: -4px auto 4px;
+  animation: tw-pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.panel.tw-card {
+  text-align: center;
+}
+.tw-card .w0 > span {
+  box-shadow: 0 0 0 4px #ff7f5c;
+}
+.tw-card .w1 > span {
+  box-shadow: 0 0 0 4px #2fb8ad;
+}
+.tw-card figure.ready > span {
+  box-shadow: 0 0 0 5px #7fe0a0;
+}
+.tw-card .pts {
+  display: block;
+  font: 800 34px/1.1 var(--display);
+  color: var(--plum);
+}
+@media (min-width: 860px) and (min-aspect-ratio: 5/4) {
+  .tw-worlds {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-height: 520px) {
+  .tw-worlds {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .tw-world {
+    font-size: 16px;
+  }
+  .tw-floors {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 9px;
+  }
+  .tw-floor {
+    font-size: 15px;
+    padding: 6px 4px 9px;
+  }
+  .tw-map h1 {
+    margin-bottom: 6px;
+  }
+  #tw-say {
+    min-height: 78px;
+    padding: 9px 66px 12px 20px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #tw-how,
+  .thumbs #tw-how {
+    top: calc(74px + var(--st));
+    max-width: calc(100% - 20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-chip,
+  #tw-bulb.new,
+  .tw-tix svg,
+  #tw-say .go1 {
+    animation: none;
+  }
+}

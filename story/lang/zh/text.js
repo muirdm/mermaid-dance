@@ -231,81 +231,160 @@ export const WORDS = `
 `;
 // {who} and the others stand for whatever she picked. ta: he, she or it. They all sound the same.
 export const PLAYS = {
-  cake: { title: '生日 蛋糕', lines: {
-    who: '今天 是 {who} 的 生日 。',
-    adj: '大家 做 了 一个 很 {adj} 的 蛋糕 。',
-    in: '蛋糕 里 有 {in} ！',
-    react: '{who} 吃 了 一 口 ， 然后 {react} 。',
-    place: '蛋糕 生气 了 ， 飞 到 了 {place} 。',
-    best: '大家 都 说 ： “ 这 是 最 {best} 的 生日 ！ ”' },
-  opts: {
-    who: { king: '国王', grandma: '奶奶', pig: '小猪', dino: '恐龙', teacher: '老师', princess: '公主' },
-    adj: { big: '大', small: '小', stinky: '臭', yummy: '香', tall: '高', ugly: '丑' },
-    in: { sock: '一 只 臭 袜子', poop: '一 坨 大便', booger: '很 多 鼻屎', fish: '一 条 鱼', undies: '国王 的 内裤', dentures: '奶奶 的 假牙' },
-    react: { fart: '放 了 一个 大 屁', runs: '拉肚子 了', cry: '哭 了', fly: '飞 走 了', poop: '变成 了 一 坨 大便', dance: '开始 跳舞' },
-    place: { moon: '月亮 上', toilet: '厕所 里', school: '学校 里', gramhead: '奶奶 的 头 上', sea: '海 里', bed: '国王 的 床 上' },
-    best: { good: '好', stinky: '臭', funny: '好笑', weird: '奇怪', gross: '恶心', happy: '快乐' } },
-  asks: [
-    ['我 要 看 小猪 过 生日 。', '蛋糕 要 很 臭 ！'],
-    ['过 生日 的 不是 人 。', '蛋糕 里 的 东西 可以 穿 。', '最后 ， 蛋糕 在 水 里 。'],
-    ['我 要 看 老人 跳舞 。', '我 不 喜欢 大便 。', '蛋糕 不 要 去 奶奶 那里 。', '最后 ， 大家 都 要 笑 ！']] },
-  loo: { title: '马桶 里 有 东西', lines: {
-    who: '晚上 ， {who} 想 上 厕所 。',
-    what: '可是 ， 马桶 里 有 {what} ！',
-    eat: '{what:short} 说 ： “ 我 要 吃 {eat} ！ ”',
-    act: '{who} 很 害怕 ， 就 {act} 。',
-    turn: '砰 ！ 马桶 变成 了 {turn} ！',
-    place: '从 那天 起 ， {who} 每天 都 在 {place} 上 厕所 。' },
-  opts: {
-    who: { baby: '宝宝', king: '国王', pirate: '海盗', teacher: '老师', grandma: '奶奶', pig: '小猪' },
-    what: { octopus: '一 只 章鱼', dino: '一 只 恐龙', robot: '一个 机器人', elephant: '一 头 大象', princess: '一个 公主', poop: '一 坨 大便' },
-    eat: { paper: '卫生纸', butt: '你 的 屁股', sock: '臭 袜子', diaper: '尿布', cake: '蛋糕', booger: '鼻屎' },
-    act: { fart: '放 了 一个 大 屁', sing: '大声 唱歌', poop: '开始 拉屎', tea: '请 它 喝 茶', flush: '冲 了 马桶', tofu: '扔 了 一 块 臭豆腐' },
-    turn: { volcano: '一 座 火山', plane: '一 架 飞机', cake: '一个 大 蛋糕', car: '一 辆 汽车', rocket: '一个 火箭', dragon: '一 条 龙' },
-    place: { moon: '月亮 上', school: '学校 里', sea: '海 里', tree: '树 上', train: '火车 上', car: '老师 的 车 里' } },
-  short: { what: { octopus: '章鱼', dino: '恐龙', robot: '机器人', elephant: '大象', princess: '公主', poop: '大便' } },
-  asks: [
-    ['上 厕所 的 人 很 小 。', '马桶 里 的 东西 有 很 多 脚 。'],
-    ['马桶 里 的 动物 很 大 。', '它 要 吃 甜 的 东西 。', '没有 人 放 屁 。'],
-    ['国王 不 在 家 。', '马桶 里 有 一个 人 。', '她 要 吃 纸 。', '最后 ， 马桶 会 飞 。', '以后 ， 大家 在 学校 上 厕所 。']] },
-  lava: { title: '火山 屁股', lines: {
-    food: '{who} 吃 了 {food} 。',
-    adj: '{ta} 的 屁股 变 得 很 {adj} 。',
-    out: '突然 ， 屁股 里 飞 出 了 {out} ！',
-    place: '砰 ！ 大 屁 把 海盗 吹 到 了 {place} 。',
-    wear: '医生 说 ： “ 快 穿上 {wear} ！ ”',
-    use: '从此 ， 大家 用 {who} 的 屁股 {use} 。' },
-  opts: {
-    who: { king: '国王', dino: '恐龙', grandma: '奶奶', teacher: '老师', princess: '公主', robot: '机器人' },
-    food: { chili: '一百 个 辣椒', bun: '一百 个 包子', melon: '一百 个 西瓜', tofu: '一百 块 臭豆腐', noodles: '一百 碗 面条', booger: '一百 个 鼻屎' },
-    adj: { hot: '热', big: '大', red: '红', stinky: '臭', bright: '亮', itchy: '痒' },
-    out: { lava: '岩浆', chicken: '一 只 鸡', rainbow: '一 道 彩虹', buns: '一百 个 包子', plane: '一 架 飞机', bubbles: '很 多 泡泡' },
-    place: { moon: '月亮 上', toilet: '马桶 里', tree: '树 上', sea: '海 里', school: '学校 里', hill: '山 上' },
-    wear: { diaper: '尿布', undies: '三 条 内裤', skirt: '裙子', ice: '冰 裤子', raincoat: '雨衣', robe: '国王 的 衣服' },
-    use: { bread: '烤 面包', noodles: '煮 面条', fireworks: '放 烟花', bath: '洗澡', read: '看 书', rocket: '放 火箭' } },
-  asks: [
-    ['这 是 老师 的 故事 。', '她 喜欢 吃 水果 。', '海盗 去 了 月亮 上 。'],
-    ['屁股 里 飞 出 了 可以 吃 的 东西 。', '海盗 身上 很 湿 。', '医生 不 喜欢 裤子 。'],
-    ['吃 东西 的 不是 人 ， 也 不是 动物 。', '屁股 像 晚上 的 灯 。', '飞 出 的 东西 有 七 种 颜色 。', '衣服 很 冷 。', '最后 ， 大家 有 面包 吃 。']] },
-  hunt: { title: '海盗 的 宝贝', lines: {
-    ride: '{who} 坐 着 {ride} 去 找 宝贝 。',
-    rain: '路 上 下雨 了 ， 下 的 是 {rain} ！',
-    smell: '海盗 来 了 ， 他 闻起来 像 {smell} 。',
-    task: '海盗 说 ： “ 想要 宝贝 ， 就 {task} ！ ”',
-    loot: '宝箱 里 有 {loot} ！',
-    keep: '{who} 很 高兴 ， 把 它 {keep} 。' },
-  opts: {
-    who: { mermaid: '美人鱼', pig: '小猪', grandma: '奶奶', baby: '宝宝', elephant: '大象', octopus: '章鱼' },
-    ride: { toilet: '马桶', poop: '一 坨 大便', plane: '飞机', cake: '一个 大 蛋糕', chicken: '一 只 鸡', rocket: '火箭' },
-    rain: { snot: '鼻涕', drool: '口水', pee: '尿', noodles: '面条', sock: '臭 袜子', fish: '鱼' },
-    smell: { flower: '花', tofu: '臭豆腐', diaper: '尿布', feet: '奶奶 的 脚', fish: '鱼', dinofart: '恐龙 的 屁' },
-    task: { booger: '吃 我 的 鼻屎', kiss: '亲 我 的 屁股', undies: '洗 我 的 内裤', sing: '给 我 唱歌', nails: '剪 我 的 指甲', dance: '跟 我 跳舞' },
-    loot: { goldloo: '一个 金 马桶', farts: '一百 个 屁', dentures: '国王 的 假牙', dino: '一 只 恐龙', money: '很 多 钱', booger: '一 坨 大 鼻屎' },
-    keep: { head: '放 在 头 上', ate: '吃 了', mom: '送 给 妈妈', school: '带 到 学校', bed: '放 在 床 上', wear: '穿 在 身上' } },
-  asks: [
-    ['找 宝贝 的 动物 鼻子 很 长 。', '下 的 雨 可以 吃 。'],
-    ['海盗 很 香 。', '海盗 喜欢 音乐 。', '宝贝 是 黄色 的 。'],
-    ['找 宝贝 的 人 没有 牙齿 。', '坐 的 东西 会 飞 。', '宝贝 看不见 ， 可是 闻得到 。', '最后 ， 妈妈 很 开心 。']] },
+  cake: {
+    title: '生日 蛋糕',
+    lines: {
+      who: '今天 是 {who} 的 生日 。',
+      adj: '大家 做 了 一个 很 {adj} 的 蛋糕 。',
+      in: '蛋糕 里 有 {in} ！',
+      react: '{who} 吃 了 一 口 ， 然后 {react} 。',
+      place: '蛋糕 生气 了 ， 飞 到 了 {place} 。',
+      best: '大家 都 说 ： “ 这 是 最 {best} 的 生日 ！ ”',
+    },
+    opts: {
+      who: { king: '国王', grandma: '奶奶', pig: '小猪', dino: '恐龙', teacher: '老师', princess: '公主' },
+      adj: { big: '大', small: '小', stinky: '臭', yummy: '香', tall: '高', ugly: '丑' },
+      in: {
+        sock: '一 只 臭 袜子',
+        poop: '一 坨 大便',
+        booger: '很 多 鼻屎',
+        fish: '一 条 鱼',
+        undies: '国王 的 内裤',
+        dentures: '奶奶 的 假牙',
+      },
+      react: { fart: '放 了 一个 大 屁', runs: '拉肚子 了', cry: '哭 了', fly: '飞 走 了', poop: '变成 了 一 坨 大便', dance: '开始 跳舞' },
+      place: { moon: '月亮 上', toilet: '厕所 里', school: '学校 里', gramhead: '奶奶 的 头 上', sea: '海 里', bed: '国王 的 床 上' },
+      best: { good: '好', stinky: '臭', funny: '好笑', weird: '奇怪', gross: '恶心', happy: '快乐' },
+    },
+    asks: [
+      ['我 要 看 小猪 过 生日 。', '蛋糕 要 很 臭 ！'],
+      ['过 生日 的 不是 人 。', '蛋糕 里 的 东西 可以 穿 。', '最后 ， 蛋糕 在 水 里 。'],
+      ['我 要 看 老人 跳舞 。', '我 不 喜欢 大便 。', '蛋糕 不 要 去 奶奶 那里 。', '最后 ， 大家 都 要 笑 ！'],
+    ],
+  },
+  loo: {
+    title: '马桶 里 有 东西',
+    lines: {
+      who: '晚上 ， {who} 想 上 厕所 。',
+      what: '可是 ， 马桶 里 有 {what} ！',
+      eat: '{what:short} 说 ： “ 我 要 吃 {eat} ！ ”',
+      act: '{who} 很 害怕 ， 就 {act} 。',
+      turn: '砰 ！ 马桶 变成 了 {turn} ！',
+      place: '从 那天 起 ， {who} 每天 都 在 {place} 上 厕所 。',
+    },
+    opts: {
+      who: { baby: '宝宝', king: '国王', pirate: '海盗', teacher: '老师', grandma: '奶奶', pig: '小猪' },
+      what: {
+        octopus: '一 只 章鱼',
+        dino: '一 只 恐龙',
+        robot: '一个 机器人',
+        elephant: '一 头 大象',
+        princess: '一个 公主',
+        poop: '一 坨 大便',
+      },
+      eat: { paper: '卫生纸', butt: '你 的 屁股', sock: '臭 袜子', diaper: '尿布', cake: '蛋糕', booger: '鼻屎' },
+      act: {
+        fart: '放 了 一个 大 屁',
+        sing: '大声 唱歌',
+        poop: '开始 拉屎',
+        tea: '请 它 喝 茶',
+        flush: '冲 了 马桶',
+        tofu: '扔 了 一 块 臭豆腐',
+      },
+      turn: {
+        volcano: '一 座 火山',
+        plane: '一 架 飞机',
+        cake: '一个 大 蛋糕',
+        car: '一 辆 汽车',
+        rocket: '一个 火箭',
+        dragon: '一 条 龙',
+      },
+      place: { moon: '月亮 上', school: '学校 里', sea: '海 里', tree: '树 上', train: '火车 上', car: '老师 的 车 里' },
+    },
+    short: { what: { octopus: '章鱼', dino: '恐龙', robot: '机器人', elephant: '大象', princess: '公主', poop: '大便' } },
+    asks: [
+      ['上 厕所 的 人 很 小 。', '马桶 里 的 东西 有 很 多 脚 。'],
+      ['马桶 里 的 动物 很 大 。', '它 要 吃 甜 的 东西 。', '没有 人 放 屁 。'],
+      ['国王 不 在 家 。', '马桶 里 有 一个 人 。', '她 要 吃 纸 。', '最后 ， 马桶 会 飞 。', '以后 ， 大家 在 学校 上 厕所 。'],
+    ],
+  },
+  lava: {
+    title: '火山 屁股',
+    lines: {
+      food: '{who} 吃 了 {food} 。',
+      adj: '{ta} 的 屁股 变 得 很 {adj} 。',
+      out: '突然 ， 屁股 里 飞 出 了 {out} ！',
+      place: '砰 ！ 大 屁 把 海盗 吹 到 了 {place} 。',
+      wear: '医生 说 ： “ 快 穿上 {wear} ！ ”',
+      use: '从此 ， 大家 用 {who} 的 屁股 {use} 。',
+    },
+    opts: {
+      who: { king: '国王', dino: '恐龙', grandma: '奶奶', teacher: '老师', princess: '公主', robot: '机器人' },
+      food: {
+        chili: '一百 个 辣椒',
+        bun: '一百 个 包子',
+        melon: '一百 个 西瓜',
+        tofu: '一百 块 臭豆腐',
+        noodles: '一百 碗 面条',
+        booger: '一百 个 鼻屎',
+      },
+      adj: { hot: '热', big: '大', red: '红', stinky: '臭', bright: '亮', itchy: '痒' },
+      out: { lava: '岩浆', chicken: '一 只 鸡', rainbow: '一 道 彩虹', buns: '一百 个 包子', plane: '一 架 飞机', bubbles: '很 多 泡泡' },
+      place: { moon: '月亮 上', toilet: '马桶 里', tree: '树 上', sea: '海 里', school: '学校 里', hill: '山 上' },
+      wear: { diaper: '尿布', undies: '三 条 内裤', skirt: '裙子', ice: '冰 裤子', raincoat: '雨衣', robe: '国王 的 衣服' },
+      use: { bread: '烤 面包', noodles: '煮 面条', fireworks: '放 烟花', bath: '洗澡', read: '看 书', rocket: '放 火箭' },
+    },
+    asks: [
+      ['这 是 老师 的 故事 。', '她 喜欢 吃 水果 。', '海盗 去 了 月亮 上 。'],
+      ['屁股 里 飞 出 了 可以 吃 的 东西 。', '海盗 身上 很 湿 。', '医生 不 喜欢 裤子 。'],
+      [
+        '吃 东西 的 不是 人 ， 也 不是 动物 。',
+        '屁股 像 晚上 的 灯 。',
+        '飞 出 的 东西 有 七 种 颜色 。',
+        '衣服 很 冷 。',
+        '最后 ， 大家 有 面包 吃 。',
+      ],
+    ],
+  },
+  hunt: {
+    title: '海盗 的 宝贝',
+    lines: {
+      ride: '{who} 坐 着 {ride} 去 找 宝贝 。',
+      rain: '路 上 下雨 了 ， 下 的 是 {rain} ！',
+      smell: '海盗 来 了 ， 他 闻起来 像 {smell} 。',
+      task: '海盗 说 ： “ 想要 宝贝 ， 就 {task} ！ ”',
+      loot: '宝箱 里 有 {loot} ！',
+      keep: '{who} 很 高兴 ， 把 它 {keep} 。',
+    },
+    opts: {
+      who: { mermaid: '美人鱼', pig: '小猪', grandma: '奶奶', baby: '宝宝', elephant: '大象', octopus: '章鱼' },
+      ride: { toilet: '马桶', poop: '一 坨 大便', plane: '飞机', cake: '一个 大 蛋糕', chicken: '一 只 鸡', rocket: '火箭' },
+      rain: { snot: '鼻涕', drool: '口水', pee: '尿', noodles: '面条', sock: '臭 袜子', fish: '鱼' },
+      smell: { flower: '花', tofu: '臭豆腐', diaper: '尿布', feet: '奶奶 的 脚', fish: '鱼', dinofart: '恐龙 的 屁' },
+      task: {
+        booger: '吃 我 的 鼻屎',
+        kiss: '亲 我 的 屁股',
+        undies: '洗 我 的 内裤',
+        sing: '给 我 唱歌',
+        nails: '剪 我 的 指甲',
+        dance: '跟 我 跳舞',
+      },
+      loot: {
+        goldloo: '一个 金 马桶',
+        farts: '一百 个 屁',
+        dentures: '国王 的 假牙',
+        dino: '一 只 恐龙',
+        money: '很 多 钱',
+        booger: '一 坨 大 鼻屎',
+      },
+      keep: { head: '放 在 头 上', ate: '吃 了', mom: '送 给 妈妈', school: '带 到 学校', bed: '放 在 床 上', wear: '穿 在 身上' },
+    },
+    asks: [
+      ['找 宝贝 的 动物 鼻子 很 长 。', '下 的 雨 可以 吃 。'],
+      ['海盗 很 香 。', '海盗 喜欢 音乐 。', '宝贝 是 黄色 的 。'],
+      ['找 宝贝 的 人 没有 牙齿 。', '坐 的 东西 会 飞 。', '宝贝 看不见 ， 可是 闻得到 。', '最后 ， 妈妈 很 开心 。'],
+    ],
+  },
 };
 // Which word for he, she or it goes with whom.
 export const TA = { king: '他', dino: '它', grandma: '她', teacher: '她', princess: '她', robot: '它' };
@@ -315,13 +394,41 @@ export const AUDITION = {
     ['小猪 在 吃 蛋糕 。', ['pig', 'cake', 'eat'], ['pig', 'fish', 'eat'], ['octopus', 'cake', 'eat']],
     ['老师 的 头 上 有 一 只 臭 袜子 。', ['teacher', 'sock', 'head'], ['teacher', 'undies', 'head'], ['king', 'sock', 'head']],
     ['恐龙 没有 坐 马桶 ， 马桶 坐在 恐龙 的 头 上 。', ['dino', 'toilet', 'head'], ['dino', 'toilet', 'under'], ['dino', 'toilet', 'eat']],
-    ['奶奶 本来 想 吃 鱼 ， 可是 鱼 把 奶奶 的 假牙 吃 掉 了 。', ['fish', 'dentures', 'eat'], ['grandma', 'fish', 'eat'], ['grandma', 'dentures', 'head']]],
-  words: [['包子', 'bun', 'cake', 'bread', 'noodles'], ['彩虹', 'rainbow', 'moon', 'fireworks', 'bubbles'], ['火山', 'volcano', 'hill', 'fire', 'rocket'], ['鼻涕', 'snot', 'drool', 'booger', 'pee']],
+    [
+      '奶奶 本来 想 吃 鱼 ， 可是 鱼 把 奶奶 的 假牙 吃 掉 了 。',
+      ['fish', 'dentures', 'eat'],
+      ['grandma', 'fish', 'eat'],
+      ['grandma', 'dentures', 'head'],
+    ],
+  ],
+  words: [
+    ['包子', 'bun', 'cake', 'bread', 'noodles'],
+    ['彩虹', 'rainbow', 'moon', 'fireworks', 'bubbles'],
+    ['火山', 'volcano', 'hill', 'fire', 'rocket'],
+    ['鼻涕', 'snot', 'drool', 'booger', 'pee'],
+  ],
   eyes: [
-    [['鱼', 'fish', 'hill', 'fire', 'flower'], ['火', 'fire', 'water', 'fish', 'moon'], ['山', 'hill', 'fire', 'flower', 'car']],
-    [['飞机', 'plane', 'train', 'car', 'rocket'], ['西瓜', 'melon', 'bun', 'bread', 'chili'], ['老师', 'teacher', 'doctor', 'princess', 'grandma']],
-    [['国王', 'king', 'princess', 'pirate', 'grandma'], ['袜子', 'sock', 'undies', 'skirt', 'raincoat'], ['恐龙', 'dino', 'elephant', 'dragon', 'chicken']],
-    [['尿布', 'diaper', 'undies', 'paper', 'sock'], ['章鱼', 'octopus', 'fish', 'elephant', 'dino'], ['厕所', 'toilet', 'school', 'bed', 'train']]],
+    [
+      ['鱼', 'fish', 'hill', 'fire', 'flower'],
+      ['火', 'fire', 'water', 'fish', 'moon'],
+      ['山', 'hill', 'fire', 'flower', 'car'],
+    ],
+    [
+      ['飞机', 'plane', 'train', 'car', 'rocket'],
+      ['西瓜', 'melon', 'bun', 'bread', 'chili'],
+      ['老师', 'teacher', 'doctor', 'princess', 'grandma'],
+    ],
+    [
+      ['国王', 'king', 'princess', 'pirate', 'grandma'],
+      ['袜子', 'sock', 'undies', 'skirt', 'raincoat'],
+      ['恐龙', 'dino', 'elephant', 'dragon', 'chicken'],
+    ],
+    [
+      ['尿布', 'diaper', 'undies', 'paper', 'sock'],
+      ['章鱼', 'octopus', 'fish', 'elephant', 'dino'],
+      ['厕所', 'toilet', 'school', 'bed', 'train'],
+    ],
+  ],
   type: '鸡',
 };
 // What the two storytellers say in between. The first letter is who says it: m Grandpa Turtle, f Auntie Crane.
@@ -333,4 +440,7 @@ export const SAY = {
   end: ['m', '最后 ， 大家 都 很 高兴 。', 'In the end, everybody was glad.'],
 };
 // The words she writes herself.
-export const WRITE = '国王 奶奶 小猪 恐龙 老师 公主 宝宝 海盗 机器人 大象 章鱼 美人鱼 大 小 臭 香 高 丑 袜子 大便 鼻屎 鱼 内裤 假牙 屁 拉肚子 哭 飞 跳舞 月亮 厕所 学校 海 床 好 好笑 奇怪 恶心 快乐 马桶 卫生纸 屁股 尿布 唱歌 拉屎 茶 臭豆腐 火山 飞机 蛋糕 汽车 火箭 龙 树 火车 车 辣椒 包子 西瓜 面条 热 红 亮 痒 岩浆 鸡 彩虹 泡泡 山 裙子 冰 裤子 雨衣 衣服 面包 烟花 洗澡 书 鼻涕 口水 尿 花 脚 指甲 金 钱 头 妈妈 身上'.split(' ');
+export const WRITE =
+  '国王 奶奶 小猪 恐龙 老师 公主 宝宝 海盗 机器人 大象 章鱼 美人鱼 大 小 臭 香 高 丑 袜子 大便 鼻屎 鱼 内裤 假牙 屁 拉肚子 哭 飞 跳舞 月亮 厕所 学校 海 床 好 好笑 奇怪 恶心 快乐 马桶 卫生纸 屁股 尿布 唱歌 拉屎 茶 臭豆腐 火山 飞机 蛋糕 汽车 火箭 龙 树 火车 车 辣椒 包子 西瓜 面条 热 红 亮 痒 岩浆 鸡 彩虹 泡泡 山 裙子 冰 裤子 雨衣 衣服 面包 烟花 洗澡 书 鼻涕 口水 尿 花 脚 指甲 金 钱 头 妈妈 身上'.split(
+    ' ',
+  );

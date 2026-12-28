@@ -9,55 +9,294 @@ import * as voices from './voices.js';
 import { save } from './store.js';
 const KEY = 'mermaid-place';
 // Inside of the page that keeps the sound (index.html), the edges of the screen are known only out there.
-const outside = (() => { try { return window.top !== window.self && window.top.__shell ? window.top : null; } catch { return null; } })(); if (outside) { const rule = document.head.appendChild(document.createElement('style')), edges = () => { const c = outside.getComputedStyle(outside.document.querySelector('#edge')), s = `:root { --st: ${c.paddingTop}; --sr: ${c.paddingRight}; --sb: ${c.paddingBottom}; --sl: ${c.paddingLeft}; }`; if (rule.textContent !== s) rule.textContent = s; }; edges(); for (const t of [300, 1200]) addEventListener('resize', () => setTimeout(edges, t)); }
+const outside = (() => {
+  try {
+    return window.top !== window.self && window.top.__shell ? window.top : null;
+  } catch {
+    return null;
+  }
+})();
+if (outside) {
+  const rule = document.head.appendChild(document.createElement('style')),
+    edges = () => {
+      const c = outside.getComputedStyle(outside.document.querySelector('#edge')),
+        s = `:root { --st: ${c.paddingTop}; --sr: ${c.paddingRight}; --sb: ${c.paddingBottom}; --sl: ${c.paddingLeft}; }`;
+      if (rule.textContent !== s) rule.textContent = s;
+    };
+  edges();
+  for (const t of [300, 1200]) addEventListener('resize', () => setTimeout(edges, t));
+}
 const PLACES = {
   typing: { html: TYPING, css: [], load: () => import('./main.js'), title: 'Mermaid Dance: typing' },
   code: { html: CODE, css: ['code/code.css'], quest: true, load: () => import('../code/main.js'), title: 'The Rainbow Pearl: coding' },
-  math: { html: ADVENTURE, css: ['css/adventure.css', 'math/math.css'], quest: true, load: () => import('../math/main.js'), title: "Opaline's Potion Shop: math" },
-  mystery: { html: ADVENTURE, css: ['css/adventure.css', 'mystery/mystery.css'], quest: true, load: () => import('../mystery/main.js'), title: 'The Crusty Detective Agency: mysteries' },
-  escape: { html: ADVENTURE, css: ['css/adventure.css', 'css/party.css', 'submarine/submarine.css'], quest: true, load: () => import('../submarine/main.js'), title: 'The Leaky Submarine: a game for two to four' },
-  story: { html: STORY, css: ['css/adventure.css', 'story/story.css'], quest: true, load: () => import('../story/main.js'), title: 'The Silly Story Theater' },
-  machine: { html: MACHINE, css: ['css/adventure.css', 'css/party.css', 'machine/machine.css'], quest: true, load: () => import('../machine/main.js'), title: 'The Machine Below' },
-  reef: { html: REEF, css: ['css/adventure.css', 'css/party.css', 'reef/reef.css'], quest: true, load: () => import('../reef/main.js'), title: 'The Reef Games: for two to four' },
-  two: { html: TWO, css: ['css/adventure.css', 'css/party.css', 'action/action.css', 'two/two.css'], quest: true, load: () => import('../two/main.js'), title: 'The Two of Us: a game for exactly two' },
-  merpal: { html: MERPAL, css: ['css/adventure.css', 'css/party.css', 'action/action.css', 'merpal/merpal.css'], quest: true, load: () => import('../merpal/main.js'), title: 'Merpal: an adventure for one to four' },
-  play: { html: ACTION, css: ['css/adventure.css', 'css/party.css', 'action/action.css'], quest: true, load: () => import('../action/main.js'), title: 'Mermaid Dance' },
+  math: {
+    html: ADVENTURE,
+    css: ['css/adventure.css', 'math/math.css'],
+    quest: true,
+    load: () => import('../math/main.js'),
+    title: "Opaline's Potion Shop: math",
+  },
+  mystery: {
+    html: ADVENTURE,
+    css: ['css/adventure.css', 'mystery/mystery.css'],
+    quest: true,
+    load: () => import('../mystery/main.js'),
+    title: 'The Crusty Detective Agency: mysteries',
+  },
+  escape: {
+    html: ADVENTURE,
+    css: ['css/adventure.css', 'css/party.css', 'submarine/submarine.css'],
+    quest: true,
+    load: () => import('../submarine/main.js'),
+    title: 'The Leaky Submarine: a game for two to four',
+  },
+  story: {
+    html: STORY,
+    css: ['css/adventure.css', 'story/story.css'],
+    quest: true,
+    load: () => import('../story/main.js'),
+    title: 'The Silly Story Theater',
+  },
+  machine: {
+    html: MACHINE,
+    css: ['css/adventure.css', 'css/party.css', 'machine/machine.css'],
+    quest: true,
+    load: () => import('../machine/main.js'),
+    title: 'The Machine Below',
+  },
+  reef: {
+    html: REEF,
+    css: ['css/adventure.css', 'css/party.css', 'reef/reef.css'],
+    quest: true,
+    load: () => import('../reef/main.js'),
+    title: 'The Reef Games: for two to four',
+  },
+  two: {
+    html: TWO,
+    css: ['css/adventure.css', 'css/party.css', 'action/action.css', 'two/two.css'],
+    quest: true,
+    load: () => import('../two/main.js'),
+    title: 'The Two of Us: a game for exactly two',
+  },
+  merpal: {
+    html: MERPAL,
+    css: ['css/adventure.css', 'css/party.css', 'action/action.css', 'merpal/merpal.css'],
+    quest: true,
+    load: () => import('../merpal/main.js'),
+    title: 'Merpal: an adventure for one to four',
+  },
+  play: {
+    html: ACTION,
+    css: ['css/adventure.css', 'css/party.css', 'action/action.css'],
+    quest: true,
+    load: () => import('../action/main.js'),
+    title: 'Mermaid Dance',
+  },
 };
 // The same doors, for somebody who does not read yet. A game that is not in here is not there for her at all.
 const FOR_YOUNG = {
-  typing: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/letters.js'), title: 'Mermaid Dance: letters' },
-  math: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/math.js'), title: 'Mermaid Dance: counting' },
-  story: { html: STORY, css: ['css/adventure.css', 'story/story.css', 'young/young.css'], quest: true, load: () => import('../young/story.js'), title: 'Mermaid Dance: silly stories' },
-  mystery: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/cases.js'), title: 'Mermaid Dance: mysteries' },
-  code: { html: YOUNG, css: ['css/adventure.css', 'young/young.css'], quest: true, load: () => import('../young/robot.js'), title: 'Mermaid Dance: robots' },
-  play: PLACES.play, escape: PLACES.escape, reef: PLACES.reef, two: PLACES.two, merpal: PLACES.merpal, machine: PLACES.machine, // only when somebody bigger takes her along
+  typing: {
+    html: YOUNG,
+    css: ['css/adventure.css', 'young/young.css'],
+    quest: true,
+    load: () => import('../young/letters.js'),
+    title: 'Mermaid Dance: letters',
+  },
+  math: {
+    html: YOUNG,
+    css: ['css/adventure.css', 'young/young.css'],
+    quest: true,
+    load: () => import('../young/math.js'),
+    title: 'Mermaid Dance: counting',
+  },
+  story: {
+    html: STORY,
+    css: ['css/adventure.css', 'story/story.css', 'young/young.css'],
+    quest: true,
+    load: () => import('../young/story.js'),
+    title: 'Mermaid Dance: silly stories',
+  },
+  mystery: {
+    html: YOUNG,
+    css: ['css/adventure.css', 'young/young.css'],
+    quest: true,
+    load: () => import('../young/cases.js'),
+    title: 'Mermaid Dance: mysteries',
+  },
+  code: {
+    html: YOUNG,
+    css: ['css/adventure.css', 'young/young.css'],
+    quest: true,
+    load: () => import('../young/robot.js'),
+    title: 'Mermaid Dance: robots',
+  },
+  play: PLACES.play,
+  escape: PLACES.escape,
+  reef: PLACES.reef,
+  two: PLACES.two,
+  merpal: PLACES.merpal,
+  machine: PLACES.machine, // only when somebody bigger takes her along
 };
 // Where she is. A phone may throw the page away while something else is open, and forget even that; so there is a second note, which counts for a while.
-const NOTE = 'md-last', jot = (p) => { try { if (p) localStorage.setItem(NOTE, JSON.stringify([p, Date.now()])); else localStorage.removeItem(NOTE); } catch { /* fine without it */ } };
-const remember = (p) => { try { if (p) sessionStorage.setItem(KEY, p); else sessionStorage.removeItem(KEY); } catch { /* fine without it */ } jot(p); };
-const where = () => { try { const p = sessionStorage.getItem(KEY); if (p) return p; if (sessionStorage.getItem('mermaid-from') !== null) return null; const [q, t] = JSON.parse(localStorage.getItem(NOTE)) || []; if (q && Object.hasOwn(PLACES, q) && Date.now() - t < 45 * 60000) { sessionStorage.setItem(KEY, q); return q; } } catch { /* home, then */ } return null; };
-for (const e of ['pagehide', 'visibilitychange']) addEventListener(e, () => { if (e === 'pagehide' || document.hidden) jot(sessionStorage.getItem(KEY)); }, true);
-const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = globalThis.__styles?.[href] ? `${href}?v=${globalThis.__styles[href]}` : href; l.onload = l.onerror = res; document.head.append(l); });
+const NOTE = 'md-last',
+  jot = (p) => {
+    try {
+      if (p) localStorage.setItem(NOTE, JSON.stringify([p, Date.now()]));
+      else localStorage.removeItem(NOTE);
+    } catch {
+      /* fine without it */
+    }
+  };
+const remember = (p) => {
+  try {
+    if (p) sessionStorage.setItem(KEY, p);
+    else sessionStorage.removeItem(KEY);
+  } catch {
+    /* fine without it */
+  }
+  jot(p);
+};
+const where = () => {
+  try {
+    const p = sessionStorage.getItem(KEY);
+    if (p) return p;
+    if (sessionStorage.getItem('mermaid-from') !== null) return null;
+    const [q, t] = JSON.parse(localStorage.getItem(NOTE)) || [];
+    if (q && Object.hasOwn(PLACES, q) && Date.now() - t < 45 * 60000) {
+      sessionStorage.setItem(KEY, q);
+      return q;
+    }
+  } catch {
+    /* home, then */
+  }
+  return null;
+};
+for (const e of ['pagehide', 'visibilitychange'])
+  addEventListener(
+    e,
+    () => {
+      if (e === 'pagehide' || document.hidden) jot(sessionStorage.getItem(KEY));
+    },
+    true,
+  );
+const css = (href) =>
+  new Promise((res) => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = globalThis.__styles?.[href] ? `${href}?v=${globalThis.__styles[href]}` : href;
+    l.onload = l.onerror = res;
+    document.head.append(l);
+  });
 
 async function open(place) {
-  const all = young() ? FOR_YOUNG : PLACES; if (!Object.hasOwn(all, place)) place = 'play'; const p = all[place]; document.title = p.title; try { if (outside) outside.document.title = p.title; } catch { /* only a name */ } if (p.quest) document.body.dataset.quest = '1'; document.body.dataset.place = place; await Promise.all(p.css.map(css)); document.querySelector('#root').innerHTML = p.html; music.at(place); await p.load(); outside?.__up?.();
+  const all = young() ? FOR_YOUNG : PLACES;
+  if (!Object.hasOwn(all, place)) place = 'play';
+  const p = all[place];
+  document.title = p.title;
+  try {
+    if (outside) outside.document.title = p.title;
+  } catch {
+    /* only a name */
+  }
+  if (p.quest) document.body.dataset.quest = '1';
+  document.body.dataset.place = place;
+  await Promise.all(p.css.map(css));
+  document.querySelector('#root').innerHTML = p.html;
+  music.at(place);
+  await p.load();
+  outside?.__up?.();
 }
 // Each game keeps its own clocks and drawings running, so every trip starts with a clean page. Same address, though.
-export function go(place) { remember(place); history.pushState({ place }, ''); location.reload(); }
+export function go(place) {
+  remember(place);
+  history.pushState({ place }, '');
+  location.reload();
+}
 // Back to the cove, right outside the door she went in by.
-export function home() { try { sessionStorage.setItem('mermaid-from', where() || ''); } catch { /* the middle will do */ } go(null); }
-window.addEventListener('popstate', (e) => { remember(e.state && e.state.place); location.reload(); });
+export function home() {
+  try {
+    sessionStorage.setItem('mermaid-from', where() || '');
+  } catch {
+    /* the middle will do */
+  }
+  go(null);
+}
+window.addEventListener('popstate', (e) => {
+  remember(e.state && e.state.place);
+  location.reload();
+});
 if (window.history.state === null) history.replaceState({ place: where() }, '');
 // One tap is one tap. An iPhone sometimes spends the first one on "hovering", and it loses a tap if the button was drawn again in the meantime. So a tap on a button counts as soon as the finger comes up.
-let finger = null, rolled = 0; addEventListener('scroll', () => (rolled = performance.now()), { capture: true, passive: true }); const said = (b) => b.getAttribute('aria-label') || b.textContent;
-addEventListener('touchstart', (e) => { const b = e.touches.length === 1 && e.target.closest?.('button'), t = performance.now(); finger = b && !b.closest('#pad') && t - rolled > 150 ? { b, t, name: said(b), x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { capture: true, passive: true });
-addEventListener('touchmove', (e) => { if (finger && Math.hypot(e.touches[0].clientX - finger.x, e.touches[0].clientY - finger.y) > 12) finger = null; }, { capture: true, passive: true }); addEventListener('touchcancel', () => (finger = null), { capture: true, passive: true });
-addEventListener('touchend', (e) => { const f = finger; finger = null; if (!f || e.defaultPrevented || !e.cancelable || performance.now() - f.t > 700) return; const at = document.elementFromPoint(f.x, f.y)?.closest('button'), b = at === f.b || (at && !f.b.isConnected && said(at) === f.name) ? at : null; if (!b || b.disabled) return; e.preventDefault(); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: f.x, clientY: f.y })); }, { passive: false });
+let finger = null,
+  rolled = 0;
+addEventListener('scroll', () => (rolled = performance.now()), { capture: true, passive: true });
+const said = (b) => b.getAttribute('aria-label') || b.textContent;
+addEventListener(
+  'touchstart',
+  (e) => {
+    const b = e.touches.length === 1 && e.target.closest?.('button'),
+      t = performance.now();
+    finger = b && !b.closest('#pad') && t - rolled > 150 ? { b, t, name: said(b), x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  },
+  { capture: true, passive: true },
+);
+addEventListener(
+  'touchmove',
+  (e) => {
+    if (finger && Math.hypot(e.touches[0].clientX - finger.x, e.touches[0].clientY - finger.y) > 12) finger = null;
+  },
+  { capture: true, passive: true },
+);
+addEventListener('touchcancel', () => (finger = null), { capture: true, passive: true });
+addEventListener(
+  'touchend',
+  (e) => {
+    const f = finger;
+    finger = null;
+    if (!f || e.defaultPrevented || !e.cancelable || performance.now() - f.t > 700) return;
+    const at = document.elementFromPoint(f.x, f.y)?.closest('button'),
+      b = at === f.b || (at && !f.b.isConnected && said(at) === f.name) ? at : null;
+    if (!b || b.disabled) return;
+    e.preventDefault();
+    b.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: f.x, clientY: f.y }),
+    );
+  },
+  { passive: false },
+);
 // A tap on the dark part around a menu closes it, the same as Escape.
-let began = null; addEventListener('pointerdown', (e) => (began = e.target), true);
-document.addEventListener('click', (e) => { const t = e.target; if (t !== began || !t.classList?.contains('panelwrap')) return; t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
-keepWorn(); watchScrolling(); music.begin(); hold(); open(where()).catch((e) => (globalThis.__heal ? globalThis.__heal(e) : console.error(e)));
+let began = null;
+addEventListener('pointerdown', (e) => (began = e.target), true);
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t !== began || !t.classList?.contains('panelwrap')) return;
+  t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+});
+keepWorn();
+watchScrolling();
+music.begin();
+hold();
+open(where()).catch((e) => (globalThis.__heal ? globalThis.__heal(e) : console.error(e)));
 // Friends who are there right now. Only if she has any.
-setTimeout(() => { try { if (JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length || ['play', 'escape', 'reef', 'two', 'merpal'].includes(document.body.dataset.place)) import('./online.js').then((m) => m.begin()); } catch { /* another time */ } }, 2500);
+setTimeout(() => {
+  try {
+    if (
+      JSON.parse(localStorage.getItem('mermaid-pals/v1'))?.list?.length ||
+      ['play', 'escape', 'reef', 'two', 'merpal'].includes(document.body.dataset.place)
+    )
+      import('./online.js').then((m) => m.begin());
+  } catch {
+    /* another time */
+  }
+}, 2500);
 // The voice for reading aloud gets ready while nothing else is going on, but only where something is read aloud.
-if (voices.on() && !save.settings.hush && (save.settings.speak || young())) setTimeout(() => document.body.dataset.place !== 'story' && voices.load().then(() => young() && voices.ahead(Array.from({ length: 20 }, (_, i) => String(i + 1))), () => {}), 1500);
+if (voices.on() && !save.settings.hush && (save.settings.speak || young()))
+  setTimeout(
+    () =>
+      document.body.dataset.place !== 'story' &&
+      voices.load().then(
+        () => young() && voices.ahead(Array.from({ length: 20 }, (_, i) => String(i + 1))),
+        () => {},
+      ),
+    1500,
+  );
