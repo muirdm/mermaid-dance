@@ -1,4 +1,5 @@
 // The sand strip: reads the keyboard, shows what to type, teaches the next key.
+import { onward } from './onward.js';
 import { Keyboard } from './keyboard.js';
 import { FCOL } from './keyboard.js';
 import { fingerOf, FINGER_NAMES, needsShift, isUpper } from './lessons.js';
@@ -137,7 +138,10 @@ const tipBox = () => {
   d.className = 'tip';
   return d;
 };
+let quit = null;
 export function clearStrip() {
+  quit?.();
+  quit = null;
   clearTimeout(guideTimer);
   kb.clear();
   strip.replaceChildren();
@@ -332,13 +336,12 @@ export function waitSpace(text = 'to go on') {
     const t0 = performance.now();
     const go = () => {
       if (performance.now() - t0 < 220) return;
-      stage.bubble.onclick = null;
       clearStrip();
       audio.pop();
       res();
     };
     b.onclick = go;
-    stage.bubble.onclick = go;
+    quit = onward(go, { at: stage.bubble, keys: false, wait: 220, when: () => document.querySelector('#overlay').hidden });
     handler = (k) => {
       if (k === ' ' || k === 'Enter') {
         kb.press(' ', true);

@@ -1,4 +1,5 @@
 // The Rainbow Pearl: story player, title, map, Kelp book and tide pool.
+import { onward } from '../js/onward.js';
 import { WHO } from '../js/story.js';
 import { QUEST, LEVELS, CUP, CAST, COLORS } from './quest.js';
 import { stage } from '../js/stage.js';
@@ -49,25 +50,21 @@ function drawBow() {
 /* ---------- story ---------- */
 function clearGo() {
   goon.replaceChildren();
+  go1?.();
   go1 = null;
-  stage.bubble.onclick = null;
 }
-function waitGo(label = 'to go on') {
+function waitGo(at = stage.bubble) {
   return new Promise((res) => {
-    const t0 = performance.now();
     clearGo();
-    const f = () => {
-      if (performance.now() - t0 < 200) return;
-      clearGo();
-      audio.pop();
-      res();
-    };
-    go1 = f;
-    stage.bubble.onclick = f;
-    const b = h('button', { class: 'spacebar', type: 'button', onclick: f, html: '<kbd>space</kbd>' });
-    b.append(label);
-    goon.append(b);
     document.body.dataset.want = 'space';
+    go1 = onward(
+      () => {
+        clearGo();
+        audio.pop();
+        res();
+      },
+      { at, when: () => ov.hidden },
+    );
   });
 }
 addEventListener('keydown', (e) => {
@@ -80,10 +77,6 @@ addEventListener('keydown', (e) => {
   if (goon.querySelector('.picks') && /^[1-3]$/.test(e.key)) {
     goon.querySelectorAll('.pickb')[+e.key - 1]?.click();
     return;
-  }
-  if (go1 && (e.key === ' ' || e.key === 'Enter')) {
-    e.preventDefault();
-    go1();
   }
 });
 
@@ -277,7 +270,7 @@ async function show1(svg, title, text) {
   stage.hush();
   audio.fanfare();
   stage.confetti();
-  await waitGo('to keep it');
+  await waitGo(d);
   d.remove();
 }
 function level(b, ch, where) {

@@ -2284,42 +2284,78 @@ html.framed.duo #game:not(.work, .puzzle) {
   paint-order: stroke fill;
   white-space: nowrap;
 }
-/* Ready for the next line. */
-.fmore {
+/* How a story goes on, in every game: js/onward.js */
+.onarrow {
   position: absolute;
   z-index: 3;
-  right: calc(26px + var(--sr));
-  bottom: calc(24px + var(--sb));
-  border: 17px solid transparent;
-  border-left: 27px solid #fff6f0;
-  border-right: 0;
-  filter: drop-shadow(0 4px 0 #0006);
+  right: -9px;
+  bottom: -15px;
+  width: 46px;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: #fff6f0;
+  box-shadow:
+    0 0 0 3.5px #fff6f0,
+    0 6px 0 3px #2a183855;
   pointer-events: none;
-  animation: fmore 0.7s ease-in-out infinite alternate;
+  animation: onarrow 0.8s ease-in-out infinite alternate;
 }
-@keyframes fmore {
+.onarrow[hidden] {
+  display: none;
+}
+@keyframes onarrow {
   to {
-    transform: translateX(9px);
+    translate: 6px 0;
   }
 }
-.fskip {
+.onskip {
   position: absolute;
   z-index: 3;
-  right: calc(14px + var(--sr));
-  top: calc(14px + var(--st));
-  width: 54px;
-  height: 54px;
+  right: 18px;
+  top: -26px;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
   border: 0;
-  border-radius: 18px 21px 17px 20px;
-  background: #fff6f0;
+  border-radius: 50%;
+  background: #fff8f0;
   color: var(--plum);
-  padding: 13px;
-  box-shadow: 0 4px 0 #0004;
+  box-shadow: 0 4px 0 #2a183855;
 }
-.fskip svg {
+.onarrow svg,
+.onskip svg {
   display: block;
   width: 100%;
   height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onarrow {
+    animation: none;
+  }
+}
+/* These sit at the lower edge already. */
+#mp-say > .onarrow,
+#tw-say > .onarrow {
+  right: 13px;
+  bottom: 15px;
+}
+/* Where the whole screen is telling the story. */
+#overlay.film > .onarrow,
+.present > .onarrow {
+  right: calc(30px + var(--sr));
+  bottom: calc(26px + var(--sb));
+  width: 60px;
+  height: 60px;
+  padding: 15px;
+}
+#overlay.film > .onskip {
+  right: calc(16px + var(--sr));
+  top: calc(16px + var(--st));
+  width: 54px;
+  height: 54px;
 }
 
 /* Everybody who moves is on a sheet of their own, so that moving one never means painting the others again. And behind a menu everybody holds still. */
@@ -2508,5 +2544,17 @@ body:has(#overlay:not([hidden])) #menuBtn {
   from {
     scale: 0.4;
     opacity: 0;
+  }
+}
+/* A phone on its side, with the keyboard next to the picture: there is not much room to speak. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #game:has(#console):not(.fullstage) #bubble {
+    left: 50%;
+    top: calc(62px + var(--st));
+    width: 88cqw;
+    min-height: 0;
+    padding: 9px 15px 12px;
+    font-size: 15.5px;
+    line-height: 1.32;
   }
 }

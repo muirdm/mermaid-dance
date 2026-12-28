@@ -1,4 +1,5 @@
 // Short scenes between the levels: they say, in pictures, what happened to the sea. A tap goes on to the next one, and there is always a way to skip.
+import { arrow, onward, skipper } from '../js/onward.js';
 import { PICS } from './art.js';
 import { creature, CREATURES } from '../js/creatures.js';
 import { Merfolk, playerLook } from '../js/rig.js';
@@ -870,21 +871,13 @@ export function film(ov, ids, over) {
     stop = () => {
       if (!live) return;
       live = false;
+      off();
       removeEventListener('keydown', keys, true);
       over();
     };
-  const skip = h('button', {
-    type: 'button',
-    class: 'fskip',
-    'aria-label': 'Skip',
-    html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4 L12 12 L3 20Z M12 4 L21 12 L12 20Z" fill="currentColor"/></svg>',
-    onclick: (e) => {
-      e.stopPropagation();
-      stop();
-    },
-  });
+  const skip = skipper(() => stop());
   // Nothing goes on by itself while there is something to read. A tap is for the next line, and it hurries along what comes in between.
-  const more = h('i', { class: 'fmore', 'aria-hidden': 'true' }),
+  const more = arrow(),
     tap = () => {
       if (!live) return;
       const n = f.now;
@@ -895,19 +888,17 @@ export function film(ov, ids, over) {
         held = 0;
       } else rush = true;
     };
-  const keys = (e) => {
-    if (!['Space', 'Enter', 'Escape', 'ArrowRight'].includes(e.code)) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (e.repeat) return;
-    if (e.code === 'Escape' || document.activeElement === skip) stop();
-    else tap();
-  };
+  const off = onward(() => tap(), { once: false, wait: 0, when: () => live }),
+    keys = (e) => {
+      if (e.code !== 'Escape') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      stop();
+    };
   ov.className = 'film';
   ov.replaceChildren(box, more, skip);
   ov.hidden = false;
   more.hidden = true;
-  box.onclick = tap;
   addEventListener('keydown', keys, true);
   f = new Frame(box);
   next();
@@ -948,6 +939,7 @@ export function film(ov, ids, over) {
   };
   return () => {
     live = false;
+    off();
     removeEventListener('keydown', keys, true);
   };
 }

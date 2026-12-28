@@ -185,33 +185,6 @@ html:has(#game.two) {
   font: 400 clamp(18px, 2.5vh, 23px)/1.4 var(--read);
   text-wrap: pretty;
 }
-#tw-say .go1 {
-  position: absolute;
-  right: 20px;
-  bottom: 15px;
-  width: 34px;
-  height: 34px;
-  color: var(--plum);
-  animation: tw-go 1s infinite alternate ease-in-out;
-}
-@keyframes tw-go {
-  to {
-    translate: 6px 0;
-  }
-}
-#tw-say .skip1 {
-  position: absolute;
-  right: 16px;
-  top: -23px;
-  width: 46px;
-  height: 46px;
-  padding: 9px;
-  border: 0;
-  border-radius: 50%;
-  background: #fff8f0;
-  color: var(--plum);
-  box-shadow: 0 4px 0 #2a183855;
-}
 #tw-say svg {
   display: block;
   width: 100%;
@@ -404,8 +377,7 @@ html:has(#game.two) {
 @media (prefers-reduced-motion: reduce) {
   .tw-chip,
   #tw-bulb.new,
-  .tw-tix svg,
-  #tw-say .go1 {
+  .tw-tix svg {
     animation: none;
   }
 }

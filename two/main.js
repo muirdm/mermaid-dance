@@ -1,4 +1,5 @@
 // The Two of Us. For exactly two: each on her own screen, or side by side at one keyboard. Whoever invited the other one runs it.
+import { arrow, onward, skipper } from '../js/onward.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
 import { save } from '../js/store.js';
 import { home } from '../js/boot.js';
@@ -480,18 +481,8 @@ function take(g) {
     saying.replaceChildren(
       h('b', {}, CAST[who]),
       h('p', { 'aria-live': 'polite' }, text),
-      h('i', { class: 'go1', html: '<svg viewBox="0 0 24 24"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg>' }),
-      h('button', {
-        type: 'button',
-        class: 'skip1',
-        'aria-label': 'Skip the story',
-        title: 'Skip the story',
-        html: '<svg viewBox="0 0 24 24"><path d="M3 5L12 12L3 19ZM12 5L21 12L12 19Z" fill="currentColor"/></svg>',
-        onclick: (e) => {
-          e.stopPropagation();
-          tap({ skip: 1 });
-        },
-      }),
+      arrow(),
+      skipper(() => tap({ skip: 1 })),
     );
     if (young()) tell(text);
     else audio.speak(text, who);
@@ -899,10 +890,6 @@ addEventListener('keydown', (e) => {
     else if (G?.ph === 'room') pause();
     return;
   }
-  if (G?.ph === 'scene' && ov.hidden && [' ', 'Enter', 'ArrowRight'].includes(e.key) && !e.repeat) {
-    e.preventDefault();
-    return tap();
-  }
   if (!playing() || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest?.('button')) e.target.blur?.();
   if (!(MAP[e.code] || LEFT[e.code] || RIGHT[e.code])) return;
@@ -1019,9 +1006,7 @@ for (const n of ['pointerup', 'pointercancel'])
     if (stroke.p.length >= 6) ink = stroke.p.map(Math.round);
     stroke = null;
   });
-host.addEventListener('click', (e) => {
-  if (G?.ph === 'scene' && ov.hidden && !e.target.closest('button')) tap();
-});
+onward(() => tap(), { once: false, wait: 0, when: () => G?.ph === 'scene' && ov.hidden });
 
 /* ---------- the clock ---------- */
 const heard = (ev) => {

@@ -214,20 +214,6 @@ html:has(#game.merpal) {
   font: 400 clamp(18px, 2.5vh, 23px)/1.4 var(--read);
   text-wrap: pretty;
 }
-#mp-say .go1 {
-  position: absolute;
-  right: 18px;
-  bottom: 15px;
-  width: 32px;
-  height: 32px;
-  color: var(--plum);
-  animation: mp-go 1s infinite alternate ease-in-out;
-}
-@keyframes mp-go {
-  to {
-    translate: 6px 0;
-  }
-}
 .mp-title {
   background: linear-gradient(#3a2a6a00 20%, #3a2a6a77);
 }
@@ -1107,7 +1093,6 @@ button.mp-pl:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   #mp-act,
-  #mp-say .go1,
   .mp-card.grew {
     animation: none;
   }

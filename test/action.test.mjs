@@ -1,4 +1,4 @@
-import { flat } from './source.mjs';
+import { flat as oneLine } from './source.mjs';
 // The action game: does she move the way she should, and can somebody who only follows simple rules win?
 import { World, DT, T, FEEL, BLANK, bossBody, ROCK } from '../action/sim.js';
 import { build } from '../action/lowtide.js';
@@ -295,12 +295,12 @@ for (const [name, b] of [
 // what she wears
 {
   const MAIN =
-      flat('action/main.js') +
-      flat('machine/main.js').replaceAll('count1(', 'count(') +
+      oneLine('action/main.js') +
+      oneLine('machine/main.js').replaceAll('count1(', 'count(') +
       (
         await Promise.all(
           ['math/main.js', 'mystery/main.js'].map(async (f) =>
-            flat(f)
+            oneLine(f)
               .match(/feats: \{[^}]*\}/)[0]
               .replace(/\w+: ('\w+')/g, 'count($1'),
           ),
@@ -318,7 +318,7 @@ for (const [name, b] of [
             'two/main.js',
             'merpal/main.js',
             'young/kit.js',
-          ].map(async (f) => flat(f)),
+          ].map(async (f) => oneLine(f)),
         )
       )
         .join('')

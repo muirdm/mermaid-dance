@@ -203,6 +203,16 @@ export function buildLesson(lesson, learnedBefore, { short = false, weak } = {})
       words: PATTERNS([...learned].filter((c) => c.length === 1)).slice(0, short ? 3 : 4),
       tip: 'Little songs for your fingers.',
     });
+  // Chance gives one letter less than the other now and then. Nobody learns a key from ten times.
+  const row = steps.filter((q) => q.kind === 'bubbles').at(-1);
+  if (!short)
+    for (const c of k) {
+      let n = steps.reduce((a, q) => a + (q.words ? q.words.join('') : q.text).split(c).length - 1, 0);
+      for (; n < 12; n++) {
+        const i = Math.floor(Math.random() * (row.text.length + 1));
+        row.text = row.text.slice(0, i) + c + row.text.slice(i);
+      }
+    }
   return steps;
 }
 // Not quite there with a letter yet? A little more of just that one, and never the same way twice in a row.

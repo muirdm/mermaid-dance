@@ -1,4 +1,5 @@
 // Plays a story made of chapters, with puzzles in between. Used by the potion shop and the detective agency.
+import { onward } from './onward.js';
 import { WHO } from './story.js';
 import { stage } from './stage.js';
 import { save, persist } from './store.js';
@@ -102,25 +103,21 @@ export function adventure(cfg) {
   /* ---------- story ---------- */
   function clearGo() {
     goon.replaceChildren();
+    go1?.();
     go1 = null;
-    stage.bubble.onclick = null;
   }
-  function waitGo(label = 'to go on') {
+  function waitGo(at = stage.bubble) {
     return new Promise((res) => {
-      const t0 = performance.now();
       clearGo();
-      const f = () => {
-        if (performance.now() - t0 < 200) return;
-        clearGo();
-        audio.pop();
-        res();
-      };
-      go1 = f;
-      stage.bubble.onclick = f;
-      const b = h('button', { class: 'spacebar', type: 'button', onclick: f, html: '<kbd>space</kbd>' });
-      b.append(label);
-      goon.append(b);
       document.body.dataset.want = 'space';
+      go1 = onward(
+        () => {
+          clearGo();
+          audio.pop();
+          res();
+        },
+        { at, when: () => ov.hidden },
+      );
     });
   }
   addEventListener('keydown', (e) => {
@@ -134,12 +131,8 @@ export function adventure(cfg) {
       goon.querySelectorAll('.pickb')[+e.key - 1]?.click();
       return;
     }
-    if (go1 && (e.key === ' ' || e.key === 'Enter')) {
-      e.preventDefault();
-      go1();
-    }
   });
-  async function show1(svg, title, text, label = 'to keep it') {
+  async function show1(svg, title, text) {
     const d = h('div', { class: 'present', html: svg + '<h2></h2><p></p>' });
     d.querySelector('h2').textContent = title;
     d.querySelector('p').textContent = text;
@@ -147,7 +140,7 @@ export function adventure(cfg) {
     stage.hush();
     audio.fanfare();
     stage.confetti();
-    await waitGo(label);
+    await waitGo(d);
     d.remove();
   }
   const play = {

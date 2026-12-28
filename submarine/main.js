@@ -1,5 +1,6 @@
 // The Leaky Submarine: a game for two, three or four players in different places (or two players sharing one computer).
 // The host of the party runs the rules (rules.js) and sends the result to the others. Every browser draws what it is told.
+import { arrow, onward } from '../js/onward.js';
 import { WHO } from '../js/story.js';
 import { stage } from '../js/stage.js';
 import { save, persist } from '../js/store.js';
@@ -541,7 +542,7 @@ function chart() {
 /* ---------- drawing whatever S says ---------- */
 function clear() {
   goon.replaceChildren();
-  stage.bubble.onclick = null;
+  waitGo.off?.();
   $('#deskhead').replaceChildren();
   $('#deskbody').replaceChildren();
   $('#deskfoot').replaceChildren();
@@ -695,37 +696,34 @@ function draw(force) {
     stage.fxl.replaceChildren(d);
     audio.fanfare();
     stage.confetti();
-    return waitGo('to keep it');
+    return waitGo(d);
   }
   if (b.t === 'dance') return dancing(b);
 }
-function waitGo(label = 'to go on') {
-  const t0 = performance.now(),
-    go = () => {
-      if (performance.now() - t0 > 180) act({ t: 'next' });
-    },
-    b = h('button', { class: 'spacebar', type: 'button', onclick: go, html: '<kbd>space</kbd>' });
-  b.append(label);
-  goon.append(b);
-  stage.bubble.onclick = go;
-  waitGo.go = go;
+function waitGo(on = stage.bubble) {
+  waitGo.off?.();
+  const mark = arrow();
+  on.append(mark);
+  const stop = onward(() => act({ t: 'next' }), { once: false, when: () => ov.hidden && !S?.ready?.[at()] });
+  waitGo.mark = mark;
+  waitGo.off = () => {
+    stop();
+    mark.remove();
+    waitGo.off = null;
+  };
   document.body.dataset.want = 'space';
   waiting();
 }
 // Nobody gets rushed: the story only moves on when both of them have finished reading.
 function waiting() {
-  const b = goon.querySelector('.spacebar'),
-    r = S.ready;
-  if (!b || solo || !r) return;
-  const mine = r[at()],
-    slow = others().filter((i) => !r[i]),
+  const r = S.ready;
+  goon.querySelector('.waits')?.remove();
+  if (!waitGo.off || solo || !r) return;
+  const slow = others().filter((i) => !r[i]),
     fast = others().filter((i) => r[i]);
-  b.classList.toggle('sent', !!mine);
-  if (mine) b.replaceChildren(`Waiting for ${theirs(slow)} to finish reading`);
-  else if (fast.length) {
-    b.querySelector('em')?.remove();
-    b.append(h('em', {}, `${theirs(fast)} ${fast.length > 1 ? 'are' : 'is'} ready`));
-  }
+  waitGo.mark.hidden = !!r[at()];
+  if (r[at()]) goon.append(h('div', { class: 'waits' }, `Waiting for ${theirs(slow)} to finish reading`));
+  else if (fast.length) goon.append(h('div', { class: 'waits' }, `${theirs(fast)} ${fast.length > 1 ? 'are' : 'is'} ready`));
 }
 function dancing(b) {
   const all = [stage.player, ...Object.values(stage.folk)];
@@ -1385,10 +1383,6 @@ addEventListener('keydown', (e) => {
   const w = document.body.dataset.want;
   if (w === 'level' && keyer) keyer(e);
   if (w === 'pick' && /^[1-3]$/.test(e.key)) goon.querySelectorAll('.pickb')[+e.key - 1]?.click();
-  if (w === 'space' && (e.key === ' ' || e.key === 'Enter')) {
-    e.preventDefault();
-    waitGo.go?.();
-  }
 });
 addEventListener('pointerdown', () => P.link?.unblock());
 $('#menuBtn').onclick = pause;

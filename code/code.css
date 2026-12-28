@@ -59,9 +59,6 @@
 .puzzle #goon {
   display: none;
 }
-#goon .spacebar {
-  background: #fff6f0ee;
-}
 .picks {
   display: flex;
   gap: 12px;

@@ -1,4 +1,5 @@
 // Merpal. Somebody runs the region (world.js): she herself, or whoever invited her. Everything that she sees and does is here.
+import { arrow, onward, skipper } from '../js/onward.js';
 import { $, h, btn, panel, first, sounds, playBtn, corners, maker } from '../js/ui.js';
 import { save } from '../js/store.js';
 import { home } from '../js/boot.js';
@@ -499,7 +500,7 @@ function arrive(quiet) {
 
 /* ---------- talking ---------- */
 let lines = null;
-const saying = h('div', { id: 'mp-say', hidden: true, onclick: () => next() }),
+const saying = h('div', { id: 'mp-say', hidden: true }),
   placeName = h('div', { id: 'mp-place', 'aria-live': 'polite' });
 const words1 = () => ({
   me: me().name,
@@ -523,7 +524,8 @@ function line() {
         ? mug(k, 108, m || 'ok')
         : h('span', { class: 'nobody' }),
     h('div', {}, FOLK[who] || FOLK[k] ? h('b', {}, FOLK[who] || FOLK[k]) : null, h('p', { 'aria-live': 'polite' }, t)),
-    h('i', { class: 'go1', html: '<svg viewBox="0 0 24 24"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg>' }),
+    arrow(),
+    lines.list.length > 2 ? skipper(() => done()) : null,
   );
   saying.hidden = false;
   audio.speak(t, { limpet: 'queen', krill: 'pinch', grubb: 'kevin' }[who] || who);
@@ -532,6 +534,10 @@ function next() {
   if (!lines) return;
   audio.wake();
   if (++lines.i < lines.list.length) return line();
+  done();
+}
+function done() {
+  if (!lines) return;
   const f = lines.then;
   lines = null;
   saying.hidden = true;
@@ -539,6 +545,8 @@ function next() {
   f?.();
   send(1);
 }
+
+onward(() => next(), { once: false, wait: 0, when: () => !!lines && ov.hidden });
 
 /* ---------- fights ---------- */
 const fight = new Fight({
@@ -1430,13 +1438,7 @@ addEventListener('keydown', (e) => {
     if (free1()) pause();
     return;
   }
-  if (lines && ov.hidden) {
-    if ([' ', 'Enter', 'ArrowRight', 'e'].includes(e.key) && !e.repeat) {
-      e.preventDefault();
-      next();
-    }
-    return;
-  }
+  if (lines && ov.hidden) return;
   if (!ov.hidden) return;
   if (fight.on) {
     if (!e.repeat && fight.key(e)) e.preventDefault();
@@ -1468,7 +1470,7 @@ addEventListener('blur', letGo);
 cv.addEventListener('pointerdown', (e) => {
   P.link?.unblock();
   audio.wake();
-  if (lines) return next();
+  if (lines) return;
   if (fight.on) return fight.tap(e.clientX, e.clientY);
   if (!free1() || stick) return;
   e.preventDefault();

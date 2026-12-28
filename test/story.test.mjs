@@ -78,7 +78,7 @@ for (const ch of STORY)
     for (let r = 0; r < 20; r++) {
       const n = {};
       for (const st of buildLesson(l, had, {})) for (const t of st.words || [st.text]) for (const c of t) n[c] = (n[c] || 0) + 1;
-      for (const k of l.keys) if (n[k] < 11) err(`${l.id}: only ${n[k]} times ${k}`);
+      for (const k of l.keys) if (n[k] < 12) err(`${l.id}: only ${n[k]} times ${k}`);
     }
     l.keys.forEach((k) => had.add(k));
     for (let i = 0; i < 6; i++)
