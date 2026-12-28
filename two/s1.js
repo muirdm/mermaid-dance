@@ -16,7 +16,10 @@ SYS.rope = {
     // She can jump off, and for a moment after the rope went slack as well.
     for (const p of P) { p.hg = p.hang ? 0.3 : p.gd ? 0 : Math.max(0, (p.hg || 0) - DT); p.hc = Math.max(0, (p.hc || 0) - DT); if (I[p.i].jump && !p.wasj && p.hg && !p.gd && !p.hc) { p.hc = 0.9; p.hg = 0; p.vy = -640; p.hang = 0; w.say('jump', { x: p.x, y: p.y, by: p.i }); } }
     for (const p of P) p.wasj = I[p.i].jump; if (!P.some((p) => p.hang || p.firm)) x.len = max;
-    if (d <= x.len) return; const o = d - x.len, nx = (bx - ax) / d, ny = (by - ay) / d, fa = a.firm ? 0 : b.firm ? 1 : a.gd === b.gd ? 0.5 : a.gd ? 0.35 : 0.65, fb = 1 - fa;
+    if (d <= x.len) return; const o = d - x.len, nx = (bx - ax) / d, ny = (by - ay) / d;
+    // Whoever just stands there comes along when the other one walks on. Only standing firm holds her.
+    if (a.gd && b.gd && !a.firm && !b.firm && Math.abs(nx) > 0.6) { const go = (p, s) => ((I[p.i].r || 0) - (I[p.i].l || 0)) * -nx * s > 0.3, ga = go(a, 1), gb = go(b, -1); if (ga !== gb) { const [p, q, s] = ga ? [a, b, 1] : [b, a, -1], was = q.x; w.goX(q, (-nx * s * o) / Math.abs(nx)); if (Math.abs(q.x - was) > o * 0.5) { p.vx = clamp(p.vx, -250, 250); return; } } }
+    const fa = a.firm ? 0 : b.firm ? 1 : a.gd === b.gd ? 0.5 : a.gd ? 0.35 : 0.65, fb = 1 - fa;
     for (const [p, f, s] of [[a, fa, 1], [b, fb, -1]]) { if (!f) continue; w.goX(p, nx * o * f * s); if (!p.gd || ny * s < 0) w.goY(p, ny * o * f * s); const out = -(p.vx * nx + p.vy * ny) * s; if (out > 0) { p.vx += nx * out * s; p.vy += ny * out * s; } }
   } };
 // Something to pull on. It counts for a moment after she lets go.

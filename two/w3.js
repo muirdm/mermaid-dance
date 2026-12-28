@@ -20,7 +20,7 @@ export const FLOORS = [
 |########..............########|
 |########^^^^^^^^^^^^^^########|
 |##############################|`, sol: ['a!', 'b>5', 'bL3', 'b!', 'w6', 'bL+ w60', 'bL- aL+ w70', 'aL-', 'E'] },
-    { hint: 'The faster you fall in, the faster you fly out.', map: `
+    { low: [13, 5], hint: 'The faster you fall in, the faster you fly out.', map: `
 |##############################|
 |#............................#|
 |#............................#|
@@ -53,7 +53,7 @@ export const FLOORS = [
 |%.........===................#|
 |%..B.1..2..............D..E..#|
 |##############################|`, sol: ['b>5', 'bL3', 'bJ16 w8', 'b!', 'w30', 'a>9', 'a^11', 'a^13.6', 'a^11', 'a>11.6', 'a!', 'b>4.6', 'bL+ ?p', 'bL- w40', 'E'] },
-    { boss: { who: 'gulp', x: 15, y: 5, hit: 'h0/h1/h2+h3', does: ['spit'], every: 5 }, hint: 'Gulp swallows everything that is slow. Come out of the floor very, very fast, and ring his bells.', o: { a: handle('h0', { phase: 0 }), b: handle('h1', { phase: 1 }), c: handle('h2', { phase: 2, hold: 14 }), d: handle('h3', { phase: 2, hold: 14 }) }, map: `
+    { low: [13, 5], boss: { who: 'gulp', x: 15, y: 5, hit: 'h0/h1/h2+h3', does: ['spit'], every: 5 }, hint: 'Gulp swallows everything that is slow. Come out of the floor very, very fast, and ring his bells.', o: { a: handle('h0', { phase: 0 }), b: handle('h1', { phase: 1 }), c: handle('h2', { phase: 2, hold: 14 }), d: handle('h3', { phase: 2, hold: 14 }) }, map: `
 |##############################|
 |#............................#|
 |#............................#|

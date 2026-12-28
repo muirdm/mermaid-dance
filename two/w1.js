@@ -3,7 +3,7 @@ import './s1.js';
 const plate = (k, more) => ({ t: 'plate', k, ...more }), door = (when, more) => ({ t: 'door', when, ...more }), sign = (pic, more) => ({ t: 'sign', pic, ...more }), handle = (k, more) => ({ t: 'handle', k, ...more }), fig = (w, h, more) => ({ t: 'figure', w, h, ...more });
 export const FLOORS = [
   { id: 'rope', name: 'The rope', sys: 'rope', roles: ['rope', 'rope'], rooms: [
-    { rope: 8, hint: 'One of you stands still and holds on. Then the other one can go down, and be pulled up again.', o: { a: plate('a', { stay: 1 }), d: door('a') }, map: `
+    { low: [12, 1.6], rope: 8, hint: 'One of you stands still and holds on. Then the other one can go down, and be pulled up again.', o: { a: plate('a', { stay: 1 }), d: door('a') }, map: `
 |##############################|
 |#............................#|
 |#............................#|
@@ -56,7 +56,7 @@ export const FLOORS = [
 |#.........######....##########|
 |#.1.2p.L..######.a..##########|
 |##############################|`, sol: ['b>8', 'a>5', 'w190', 'b>10', 'b!+ w5', 'a>9', 'bU+ aR+ w230', 'bU- b!- aR-', 'a>18', 'a!+ b>18', 'bD+ w12', 'bD- aD+ w62', 'aD- bL+ w25', 'aD+ w75', 'aD- bL-', '?a', 'aU+ bL+ w75', 'aU- bL- bR+ w34', 'aU+ w40', 'bR- w40', 'aU- a!-', 'E'] },
-    { rope: 9, boss: { who: 'gladstone', x: 15, y: 13, hit: 'h0/h1/h2+h3', does: ['spit'], every: 4.6, floor: 13 }, hint: 'He has nailed himself to the floor with three pins. They hang below the planks.', o: { h: handle('h0', { phase: 0, hang: 1 }), i: handle('h1', { phase: 1, hang: 1 }), j: handle('h2', { phase: 2, hold: 7, hang: 1 }), k: handle('h3', { phase: 2, hold: 7, hang: 1 }) }, map: `
+    { rope: 9, boss: { who: 'gladstone', x: 15, y: 13, hit: 'h0/h1/h2+h3', does: ['spit'], every: 4.6, floor: 13, toss: 2.4 }, hint: 'He has nailed himself to the floor with three pins. They hang below the planks.', o: { h: handle('h0', { phase: 0, hang: 1 }), i: handle('h1', { phase: 1, hang: 1 }), j: handle('h2', { phase: 2, hold: 7, hang: 1 }), k: handle('h3', { phase: 2, hold: 7, hang: 1 }) }, map: `
 |##############################|
 |#............................#|
 |#............................#|
@@ -358,7 +358,7 @@ export const FLOORS = [
 |#########............#########|
 |#########^^^^^^^^^^^^#########|
 |##############################|`, sol: ['a>10', 'b>8', 'b!+ w210', 'a>22', 'b!- w300', 'b>10', 'a!+ w200', 'b>22', 'a!-', 'E'] },
-    { hint: 'To push something up, you have to be underneath it.', o: { Q: { t: 'ticket' }, R: { t: 'rail', axis: 'y', lo: -7, hi: 0, sag: 130 } }, map: `
+    { low: [13, 14], hint: 'To push something up, you have to be underneath it.', o: { Q: { t: 'ticket' }, R: { t: 'rail', axis: 'y', lo: -7, hi: 0, sag: 130 } }, map: `
 |##############################|
 |#............................#|
 |#............................#|
