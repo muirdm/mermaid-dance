@@ -210,7 +210,8 @@ export class Merfolk {
     this.eyes = this.svg.querySelectorAll('[data-p=eye]');
   }
 
-  setLook(look) { this.look = look; const m = this.mood; this.draw(); this.mood = null; this.setMood(m); }
+  // New pieces lie in a heap until somebody puts them in place, so that happens right away: in the middle of the same move.
+  setLook(look) { this.look = look; const m = this.mood; this.draw(); this.mood = null; this.setMood(m); this._eye = this._sh = undefined; this.update(this.t || 0); }
   setMood(m) { if (m !== this.mood) { this.mood = m; this.p.mouth.innerHTML = mouths[m] || mouths.smile; } }
   setMode(m) { this.mode = m; }
 
@@ -254,7 +255,7 @@ export class Merfolk {
   }
 
   update(t) {
-    const o = this.pose(t), P = this.p, w = this.look.wide || 1;
+    this.t = t; const o = this.pose(t), P = this.p, w = this.look.wide || 1;
     // awake: her eyes stay open, for pictures that stand still. A new puppet starts with open eyes, too.
     const blinkT = (t + this.phase) % 3.7;
     const eyeS = this.mode === 'bow' ? 0.12 : blinkT < 0.13 && t > 0 && !this.awake ? 0.12 : 1;
