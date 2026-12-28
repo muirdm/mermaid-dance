@@ -51,11 +51,22 @@ const BACK = [
 export function star(g, x, y, r, fill, line, n = 5, inn = 0.46, rot = -PI / 2) { const P = []; for (let i = 0; i < n * 2; i++) { const a = rot + (i * PI) / n, q = i % 2 ? r * inn : r; P.push(x + C(a) * q, y + S(a) * q); } poly(g, P, fill, line); }
 export function cog(g, x, y, r, fill, line, rot = 0, n = 10) { const P = []; for (let i = 0; i < n * 4; i++) { const a = rot + (i * TAU) / (n * 4), q = i % 4 < 2 ? r : r * 0.82; P.push(x + C(a) * q, y + S(a) * q); } poly(g, P, fill, line); g.save(); g.globalCompositeOperation = line ? 'source-over' : 'destination-out'; if (line) dot(g, x, y, r * 0.3, INK); g.restore(); }
 
-export function backdrop(L, k, theme, floor) {
+// era: 0 is the same room when it was new, and 1 is what is left of it.
+export function backdrop(L, k, theme, floor, era) {
   const th = THEMES[theme], c = mk(L.W * T * k, L.H * T * k), g = c.getContext('2d'); g.scale(k, k); const W = L.W * T, H = L.H * T, q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, th.sky[0]); q.addColorStop(1, th.sky[1]); g.fillStyle = q; g.fillRect(0, 0, W, H); const r = dice(floor.length * 31 + L.id.charCodeAt(L.id.length - 1) * 7); BACK[theme](g, W, H, r, L.id.charCodeAt(L.id.length - 1) % 3);
   const t = TINT[floor] || 0; if (t) { g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = 0.3; g.fillStyle = `hsl(${(210 + t + 360) % 360} 60% 55%)`; g.fillRect(0, 0, W, H); g.restore(); }
+  if (era !== undefined) aged(g, W, H, era);
   g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, 0, W, H); return c;
 }
+// The lamps on the wall are the same ones, both times.
+function aged(g, W, H, era) {
+  g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = era ? 0.62 : 0.85; g.fillStyle = era ? '#4f6f86' : '#d08a45'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = era ? 'multiply' : 'soft-light'; g.globalAlpha = era ? 0.45 : 0.75; g.fillStyle = era ? '#7f93a8' : '#ffd9a0'; g.fillRect(0, 0, W, H); g.restore(); const r = dice(9), y0 = T * 3.4;
+  for (const u of [0.13, 0.38, 0.63, 0.88]) { const x = W * u; if (era) { g.save(); g.translate(x, y0); g.rotate(u < 0.5 ? 0.5 : -0.35); lamp1(g, 0); g.restore(); } else { glow(g, x, y0 + 6, 170, '#ffe08a', 0.55); lamp1(g, 1, x, y0); } }
+  if (!era) { for (const [a, b] of [[0.13, 0.38], [0.38, 0.63], [0.63, 0.88]]) { const x0 = W * a, x1 = W * b, dip = 46, at1 = (q) => [x0 + (x1 - x0) * q, y0 - 34 + dip * 4 * q * (1 - q)]; const P = []; for (let i = 0; i <= 16; i++) P.push(...at1(i / 16)); poly(g, P, null, INK, 3, true); for (let i = 1; i < 8; i++) { const [x, y] = at1(i / 8); poly(g, [x - 11, y, x + 11, y, x, y + 24], ['#ff8a5c', '#ffd21f', '#5cc4b0', '#ff9fc0'][i % 4], INK, 2.5); } } return; }
+  for (let i = 0; i < 7; i++) { let x = r() * W, y = r() * H * 0.75; const P = [x, y]; for (let k = 0; k < 5; k++) { x += (r() - 0.5) * 60; y += 14 + r() * 26; P.push(x, y); } g.globalAlpha = 0.55; poly(g, P, null, '#1f2a3f', 4, true); g.globalAlpha = 1; }
+  for (let i = 0; i < 9; i++) { const x = (i + r()) * (W / 9), n = 3 + Math.floor(r() * 5); let y = 0; const P = [x, 0]; for (let k = 0; k < n; k++) { y += 26; P.push(x + S(k * 1.4 + i) * 9, y); } poly(g, P, null, '#2f6b45', 5, true); for (let k = 0; k < n; k++) for (const d of [-1, 1]) oval(g, P[k * 2 + 2] + d * 9, P[k * 2 + 3], 9, 5, '#4f9a5c', null, 0, d * 0.5); }
+}
+const lamp1 = (g, on, x = 0, y = 0) => { seg(g, x, y - 34, x, y - 18, INK, 5); shape(g, new Path2D(`M${x - 17} ${y - 4}L${x - 11} ${y - 19}H${x + 11}L${x + 17} ${y - 4}Z`), on ? '#e8a23c' : '#5a5f6a', INK, 3.5); rr(g, x - 12, y - 4, 24, 28, 5, on ? '#fff3b8' : '#2f3a4c', INK, 3.5); if (!on) poly(g, [x - 8, y, x + 2, y + 9, x - 3, y + 14, x + 8, y + 22], null, '#7f93a8', 2.5, true); };
 
 /* ---------- walls ---------- */
 const solid = (v) => v === ROCK;
