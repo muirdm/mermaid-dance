@@ -10,7 +10,7 @@ export const START_LINES = [
 ];
 export const LETTER0 = [
   'My dear {me},',
-  'if you read this, I have been gone for longer than planned. Do not worry. I am never lost, I am only somewhere else.',
+  'If you read this, I have been gone for longer than planned. Do not worry. I am never lost, I am only somewhere else.',
   'The ship leaks, but she has never let me down. Buy where things are cheap, sell where they are rare, and always count the food twice.',
   'I left letters for you along the way I took. Follow them, and you will find me.',
 ];
