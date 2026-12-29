@@ -318,6 +318,7 @@ for (const [name, b] of [
             'two/main.js',
             'merpal/main.js',
             'inside/main.js',
+            'tradewind/main.js',
             'young/kit.js',
           ].map(async (f) => oneLine(f)),
         )

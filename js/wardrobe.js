@@ -1208,6 +1208,50 @@ export const THINGS = {
     art: () =>
       `<g transform="translate(0 8) scale(.88)"><path d="M-60 -74 C-78 -88 -72 -114 -54 -118 C-54 -140 -26 -152 -8 -140 C8 -156 40 -148 46 -130 C66 -128 78 -100 62 -78 C40 -92 -40 -92 -60 -74Z" fill="#f6a9c9"/><path d="M-54 -118 C-44 -114 -38 -106 -40 -98 M-8 -140 C-14 -130 -10 -120 0 -118 M46 -130 C36 -128 30 -120 34 -110 M-26 -112 C-18 -106 -16 -100 -20 -94 M12 -106 C20 -110 26 -102 22 -94 M56 -100 C48 -102 44 -96 46 -90" stroke="#c9608f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-62 -74 C-40 -94 40 -94 64 -76" stroke="#8f3f68" stroke-width="7" fill="none" stroke-linecap="round"/></g>`,
   },
+  // From Tradewind.
+  bicorne: {
+    slot: 'hat',
+    name: "An admiral's hat",
+    perk: 'Only the wind may argue with her',
+    where: 'In Tradewind, reach six goals in the log.',
+    feat: ['tradewinds', 6],
+    box: '-96 -150 192 100',
+    art: () =>
+      `<path d="M-88 -66 C-70 -74 -56 -92 -42 -116 C-20 -146 20 -146 42 -116 C56 -92 70 -74 88 -66 C50 -84 -50 -84 -88 -66Z" fill="#26407a"/><path d="M-88 -66 C-70 -74 -56 -92 -42 -116 C-20 -146 20 -146 42 -116 C56 -92 70 -74 88 -66" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-106" r="15" fill="#fff"/><circle cy="-106" r="10" fill="#e8364f"/><circle cy="-106" r="4.500" fill="#ffd23f"/>`,
+  },
+  shouldergull: {
+    slot: 'back',
+    name: 'A gull on her shoulder',
+    perk: 'It gives directions. All of them lead to fries',
+    where: 'In Tradewind, find your great-aunt.',
+    feat: ['twaunt', 1],
+    box: '-124 -118 100 92',
+    art: () =>
+      `<g transform="translate(-72 -46)"><path d="M-36 6 C-40 -22 -18 -38 2 -40 C4 -56 26 -58 32 -44 C38 -30 28 -22 26 -14 C24 4 0 14 -36 6Z" fill="#fff"/><path d="M-46 8 C-34 -20 -12 -28 6 -22 C4 -4 -16 10 -46 8Z" fill="#9fb0c8"/><path d="M-46 8 L-34 4" stroke="#3a3450" stroke-width="6" stroke-linecap="round"/><path d="M33 -46 L50 -41 L34 -36Z" fill="#ffb52e"/><circle cx="22" cy="-45" r="3.600" fill="#2a1838"/><path d="M-6 10 V20 M6 8 V18" stroke="#ffb52e" stroke-width="4.500" stroke-linecap="round"/></g>`,
+  },
+  halfpatch: {
+    slot: 'face',
+    name: 'A discount eyepatch',
+    perk: 'Sees everything at half price',
+    where: 'In Tradewind, beat Captain Halfprice.',
+    feat: ['twhalf', 1],
+    box: '-52 -76 104 66',
+    art: () =>
+      `<path d="M-46 -62 L46 -38" stroke="#2a1838" stroke-width="5" stroke-linecap="round"/><path d="M-36 -54 L-2 -45 C0 -26 -8 -16 -20 -16 C-34 -18 -40 -34 -36 -54Z" fill="#2a1838"/><text x="-19" y="-29" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="14" fill="#ffd23f">50%</text>`,
+  },
+  hornring: {
+    slot: 'ears',
+    name: 'A gold earring',
+    perk: 'For whoever has been around the Horn',
+    where: 'In Tradewind, sail around Cape Horn.',
+    feat: ['twhorn', 1],
+    box: '-66 -46 132 52',
+    art: () =>
+      own(
+        '<circle cx="-46" cy="-12" r="10" fill="none" stroke="#b8822c" stroke-width="8"/><circle cx="-46" cy="-12" r="10" fill="none" stroke="#ffd23f" stroke-width="5"/>',
+        'SIDE',
+      ),
+  },
   // From Merpal.
   teahat: {
     slot: 'hat',

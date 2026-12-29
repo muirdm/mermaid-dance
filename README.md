@@ -15,6 +15,7 @@ Eleven games that share one mermaid. They all live at [mermaid.dance](https://me
 | The Two of Us | Solving things together, for exactly two players | [mermaid.dance/two](https://mermaid.dance/two/) |
 | Merpal | An adventure with creatures to befriend, for one to four players | [mermaid.dance/merpal](https://mermaid.dance/merpal/) |
 | The Inside Story | A strategy game about the systems of the body | [mermaid.dance/inside](https://mermaid.dance/inside/) |
+| Tradewind | A trading game on the real map of the world, alone or with friends | [mermaid.dance/tradewind](https://mermaid.dance/tradewind/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
@@ -127,6 +128,25 @@ A small strategy game in which the map is a body. The biology is the rules, so t
 | `inside/main.js`, `save.js` | The screen around it, and what she has done |
 
 A new day is an entry in `MISSIONS`, with its lines in `story.js`, something to try in `book.js`, and three upgrades in `NIGHT`. `test/inside.test.mjs` lets robots play every day. A robot who ignores the lesson of the day has to lose it.
+
+## Tradewind
+
+Buy where it is cheap, sell where it is rare, and get there in between. Coastlines are Natural Earth (public domain), winds and currents are simple formulas in the right places.
+
+| File | What |
+| --- | --- |
+| `tradewind/world.js` | Harbors, goods, rare things, months. What it says under `fact` has been looked up; keep it true |
+| `tradewind/ship.js` | Ships, parts, crew, supplies, in numbers |
+| `tradewind/market.js` | Every price follows from the captain's `seed`, the place, the season and the news |
+| `tradewind/captain.js` | One captain: buying, storing, hiring, owing, and the books |
+| `tradewind/wind.js`, `route.js` | Wind and currents, and the way over the sea, with or without them |
+| `tradewind/voyage.js`, `events.js`, `fight.js` | A trip, what happens on it, and the cannons |
+| `tradewind/deal.js`, `table.js` | Trading with friends: the rules, and the screen |
+| `tradewind/story.js` | The great-aunt, the shark, the pirate, the riddles, the goals |
+| `tradewind/scenes.js`, `sea.js`, `chart.js`, `goods.js`, `people.js`, `paper.js` | How it looks |
+| `tradewind/land.js`, `far.js` | Made by a tool, not by hand. After moving a harbor, run `node tools/distances.mjs` |
+
+`test/tradewind.test.mjs` checks that everything exists, that no harbor is a machine for money, and lets robots live from trading for a year and a half in every home harbor.
 
 ## The Rainbow Pearl
 

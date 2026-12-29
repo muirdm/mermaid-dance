@@ -10,7 +10,7 @@ import * as audio from './audio.js';
 import * as backup from './backup.js';
 import * as pals from './online.js';
 // Where a whole party can be. home is on the same page as the adventure.
-const TOGETHER = ['play', 'escape', 'reef', 'two', 'merpal'];
+const TOGETHER = ['play', 'escape', 'reef', 'two', 'merpal', 'tradewind'];
 const KEEP = 'mermaid-friends',
   stored = {
     get: () => {

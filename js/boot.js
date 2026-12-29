@@ -1,5 +1,5 @@
 // One address for everything. The main page is a cove she can walk about in, with a passage to each game. Going through one loads that game right here.
-import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE, YOUNG, REEF, TWO, MERPAL, INSIDE } from './shells.js';
+import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE, YOUNG, REEF, TWO, MERPAL, INSIDE, TRADEWIND } from './shells.js';
 import { young } from './young.js';
 import * as music from './music.js';
 import { keepWorn } from './ui.js';
@@ -91,6 +91,13 @@ const PLACES = {
     quest: true,
     load: () => import('../inside/main.js'),
     title: 'The Inside Story: the body',
+  },
+  tradewind: {
+    html: TRADEWIND,
+    css: ['css/adventure.css', 'css/party.css', 'action/action.css', 'tradewind/tradewind.css'],
+    quest: true,
+    load: () => import('../tradewind/main.js'),
+    title: 'Tradewind: a trading game',
   },
   play: {
     html: ACTION,

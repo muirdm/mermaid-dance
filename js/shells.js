@@ -20,3 +20,4 @@ export const REEF = `<main id="game" class="reef"><section id="rf-stage" aria-la
 export const MERPAL = `<main id="game" class="act merpal"><section id="stage" aria-label="The game"><canvas id="world"></canvas>${MENU}</section>${TAIL}</main>`;
 export const INSIDE = `<main id="game" class="act inside"><section id="stage" aria-label="The game"><canvas id="world"></canvas>${MENU}</section>${TAIL}</main>`;
 export const TWO = `<main id="game" class="act two"><section id="stage" aria-label="The game"><canvas id="world"></canvas>${MENU}</section>${TAIL}</main>`;
+export const TRADEWIND = `<main id="game" class="act tradewind"><section id="stage" aria-label="The game"><canvas id="world"></canvas>${MENU}</section>${TAIL}</main>`;

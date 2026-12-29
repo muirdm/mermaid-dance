@@ -3,7 +3,7 @@
 import { T } from './sim.js';
 import { Builder } from './lowtide.js';
 const L0 = ['typing', 'code', 'math', 'machine', 'merpal', 'inside'],
-  R0 = ['two', 'mystery', 'escape', 'story', 'reef'],
+  R0 = ['two', 'mystery', 'escape', 'story', 'reef', 'tradewind'],
   FLOOR = 4;
 // open: which doors there are, for somebody young. The others close up.
 export function cove(tall = false, open = null) {

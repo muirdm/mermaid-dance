@@ -4,6 +4,7 @@ import { CH, ROOT, notes, root, fifth, each } from './chords.js';
 import { MERPAL } from './merpal.js';
 import { MERPAL2 } from './merpal2.js';
 import { INSIDE } from './inside.js';
+import { TRADEWIND } from './tradewind.js';
 void CH;
 void ROOT;
 
@@ -331,6 +332,7 @@ export const TRACKS = [
   ...MERPAL,
   ...MERPAL2,
   ...INSIDE,
+  ...TRADEWIND,
 ];
 // What plays where, until she picks a favorite.
 export const PLACE = {
@@ -363,6 +365,9 @@ export const PLACE = {
   mpking: 'twelve',
   inside: 'lubdub',
   inrace: 'fasttail',
+  tradewind: 'saltandpepper',
+  twsea: 'thelongway',
+  twfight: 'closingsale',
 };
 export function render(id) {
   const [k, o] = TRACKS.find((t) => t.id === id).make();
