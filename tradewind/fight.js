@@ -54,7 +54,7 @@ export class Fight {
     this.t += dt;
     const { me, foe } = this;
     me.turn += ((me.away ? 1 : 0) - me.turn) * Math.min(1, dt * 5);
-    if (!this.ripple) me.load = Math.min(1, me.load + (dt / (me.quick ? 1.9 : 3.4)) * (me.away ? 0.6 : 1));
+    if (!this.ripple) me.load = Math.min(1, me.load + (dt / (me.quick ? 1.9 : 3.4)) * (1 + 0.15 * (me.pal || 0)) * (me.away ? 0.6 : 1));
     if (this.ripple && (this.gap -= dt) <= 0) {
       this.gap = Math.min(0.13, 0.7 / me.guns);
       this.ripple--;
@@ -96,7 +96,7 @@ export class Fight {
       } else {
         // turned away, she is a narrow target
         const hit = s.hit && this.r() > me.turn * 0.86;
-        if (hit) me.hull -= 4.5 + foe.lv * 1.3;
+        if (hit) me.hull -= (4.5 + foe.lv * 1.3) * (1 - 0.15 * (me.armor || 0));
         this.news.push({ k: hit ? 'ouch' : 'splash', y: s.y });
         if (me.hull <= me.max * 0.12) return this.end('lost');
       }

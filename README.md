@@ -141,6 +141,8 @@ Buy where it is cheap, sell where it is rare, and get there in between. Coastlin
 | `tradewind/captain.js` | One captain: buying, storing, hiring, owing, and the books |
 | `tradewind/wind.js`, `route.js` | Wind and currents, and the way over the sea, with or without them |
 | `tradewind/voyage.js`, `events.js`, `fight.js` | A trip, what happens on it, and the cannons |
+| `tradewind/reef.js` | Which Merpal helps with what on the ship. A new pal has to be entered here (the test says so) |
+| `js/mail.js` | The gull post: one game leaves something for another one |
 | `tradewind/deal.js`, `table.js` | Trading with friends: the rules, and the screen |
 | `tradewind/story.js` | The great-aunt, the shark, the pirate, the riddles, the goals |
 | `tradewind/scenes.js`, `sea.js`, `chart.js`, `goods.js`, `people.js`, `paper.js` | How it looks |

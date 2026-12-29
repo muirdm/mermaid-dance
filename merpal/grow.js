@@ -1,6 +1,7 @@
 // One pal of your own: how strong it is, what it knows, and when it is ready to become something else.
 import { PALS, MOVES, root } from './dex.js';
-export const TOP = 80,
+export const NICK = 24, // letters in a name of her own
+  TOP = 80,
   LATE = 34, // from here on there is something big to learn, also for whoever is above it already
   need = (lv) => 14 * lv + 12;
 let n = 0;
@@ -117,6 +118,6 @@ export function clean(p) {
     def: Math.max(0, p.def | 0),
     met: (Array.isArray(p.met) ? p.met : []).filter((k) => PALS[k]).slice(0, 8),
     ...(Array.isArray(p.feats) ? { feats: p.feats.filter((f) => f === 'boss') } : {}),
-    ...(typeof p.nick === 'string' && p.nick.trim() ? { nick: p.nick.replace(/[^\p{L}\p{N} .'!?-]/gu, '').slice(0, 14) } : {}),
+    ...(typeof p.nick === 'string' && p.nick.trim() ? { nick: p.nick.replace(/[^\p{L}\p{N} .'!?-]/gu, '').slice(0, NICK) } : {}),
   };
 }

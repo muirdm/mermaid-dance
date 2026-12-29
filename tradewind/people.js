@@ -54,13 +54,13 @@ const ART = {
     p('M40 84Q60 98 84 80', '#7a2036', 5) +
     p('M56 86v6h8v-7', '#ffc93d', 2.5),
 };
+// The pals are drawn in Merpal. They are only fetched if somebody has one.
+export const extra = {};
 export const AUNT = { skin: 2, hair: 9, tail: 5, style: 3, eyes: 2, glasses: 1 };
 export function mug(who, px = 92, mood) {
-  if (who === 'me') return h('span', { class: 'tw-face', style: `width:${px}px;height:${px}px` }, face(me().look, mood));
-  if (who === 'aunt') return h('span', { class: 'tw-face', style: `width:${px}px;height:${px}px` }, face(AUNT, mood));
-  return h('span', {
-    class: 'tw-face',
-    style: `width:${px}px;height:${px}px`,
-    html: `<svg viewBox="0 0 120 118" aria-hidden="true">${ART[who]}</svg>`,
-  });
+  const at = { class: 'tw-face', style: `width:${px}px;height:${px}px` };
+  if (who === 'me') return h('span', at, face(me().look, mood));
+  if (who === 'aunt') return h('span', at, face(AUNT, mood));
+  if (who === 'naut') return h('span', at, extra.pal?.portrait('nautilost', px));
+  return h('span', { ...at, html: `<svg viewBox="0 0 120 118" aria-hidden="true">${ART[who]}</svg>` });
 }

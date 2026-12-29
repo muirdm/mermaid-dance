@@ -20,7 +20,9 @@ import {
   gunsOf,
   take,
   shipOf,
+  wellFor,
 } from './captain.js';
+import { aid, helper, POWERS } from './reef.js';
 import { EVENTS } from './events.js';
 import { dice } from './dice.js';
 
@@ -115,7 +117,10 @@ export class Voyage {
     if (this.held > 0) this.held -= dt;
     else {
       const a = this.at;
-      this.kn = pace(a.x, a.y, a.dx * Math.cos(a.y * RADS), a.dy, yearDay(c.day), bestOf(c)) * this.gust;
+      this.kn = Math.max(
+        aid(c, 'calm') ? 1 + aid(c, 'calm') : 0,
+        pace(a.x, a.y, a.dx * Math.cos(a.y * RADS), a.dy, yearDay(c.day), bestOf(c)) * this.gust,
+      );
       this.d += this.kn * 24 * dt;
     }
     c.stores.food = Math.max(0, c.stores.food - eats(c) * dt);
@@ -125,15 +130,15 @@ export class Voyage {
       c.bare = Math.max(0, c.bare - dt * 3);
     } else c.bare += dt;
     const doc = c.crew.includes('doctor');
-    if (c.bare > 38) c.sick = Math.min(hands, c.sick + dt / (doc ? 9 : 6));
+    if (c.bare > wellFor(c)) c.sick = Math.min(hands, c.sick + dt / (doc ? 9 : 6));
     else if (c.stores.food <= 0) c.sick = Math.min(hands, c.sick + dt / 5);
-    else c.sick = Math.max(0, c.sick - dt * (doc ? 0.24 : 0.08));
-    c.hull = Math.max(0, c.hull - 0.13 * dt * (hullOf(c) / 60) * (c.parts.copper ? 0.5 : 1));
+    else c.sick = Math.max(0, c.sick - dt * (doc ? 0.24 : 0.08) * (1 + aid(c, 'heal')));
+    c.hull = Math.max(0, c.hull - (0.13 * dt * (hullOf(c) / 60) * (c.parts.copper ? 0.5 : 1)) / (1 + aid(c, 'hull')));
     if (c.crew.includes('carpenter')) c.hull = Math.min(hullOf(c), c.hull + 0.3 * dt * (hullOf(c) / 60));
     for (const g in c.goods) if (GOODS[g]?.rots) rot(c, g, dt);
     if (this.d >= this.long) return this.land();
     if (c.hull < 2) return this.wreck();
-    if (c.bare > 38 && !this.told) {
+    if (c.bare > wellFor(c) && !this.told) {
       this.told = true;
       return this.happen('scurvy');
     }
@@ -145,7 +150,7 @@ export class Voyage {
       this.next = this.out + 6 + this.r() * 8;
       const a = this.at,
         risk = danger(wrap(a.x), a.y),
-        rich = Object.keys(c.goods).length ? 1 : 0.5;
+        rich = (Object.keys(c.goods).length ? 1 : 0.5) * (aid(c, 'price') ? 1.4 : 1);
       if (this.d > 200 && !this.robbed && this.r() < 0.34 * risk.k * rich * (c.day < 25 ? 0 : 1)) return this.pirates(risk.name);
       this.chance();
     }
@@ -169,7 +174,7 @@ export class Voyage {
       title: e.title,
       pic: e.pic,
       text: e.text(x),
-      options: e.options.map((o, i) => ({ i, label: o.label, no: o.need?.(x) || null })),
+      options: e.options.map((o, i) => ({ i, label: typeof o.label === 'function' ? o.label(x) : o.label, no: o.need?.(x) || null })),
     };
   }
   choose(i) {
@@ -242,6 +247,8 @@ export class Voyage {
     return `They catch you. ${this.lose(0.4)}`;
   }
   lose(k) {
+    const bite = aid(this.c, 'guard');
+    k *= 1 - 0.2 * bite;
     // They take from the most valuable things first, but never everything.
     const c = this.c,
       L = Object.keys(c.goods).sort((a, b) => (GOODS[b]?.base || 0) - (GOODS[a]?.base || 0)),
@@ -256,7 +263,7 @@ export class Voyage {
     const coins = Math.round(Math.min(c.coins * 0.25, 150 + 150 * c.ship));
     c.coins -= coins;
     c.trip.other -= coins;
-    return `They take ${[...out, coins ? `${coins} coins` : ''].filter(Boolean).join(', ') || 'your spoons'}. They say please, though.`;
+    return `They take ${[...out, coins ? `${coins} coins` : ''].filter(Boolean).join(', ') || 'your spoons'}. They say please, though.${bite ? ` ${helper(this.c, 'guard')} ${POWERS.guard.on}` : ''}`;
   }
   // how: won, lost, away
   fought(how, hull, balls) {

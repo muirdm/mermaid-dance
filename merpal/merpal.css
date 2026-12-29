@@ -548,6 +548,7 @@ html:has(#game.merpal) {
   box-sizing: border-box;
 }
 .mp-card b {
+  overflow-wrap: anywhere;
   font: 700 17px/1.35 var(--read);
   max-width: 100%;
   overflow: hidden;
@@ -680,6 +681,8 @@ html:has(#game.merpal) {
   flex-wrap: wrap;
 }
 .mp-name b {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font: 800 28px/1.1 var(--display);
   color: var(--plum);
 }
@@ -688,14 +691,14 @@ html:has(#game.merpal) {
 }
 .mp-name input:not(.namebox) {
   font: 700 22px var(--read);
-  width: 9em;
+  width: min(15em, 74vw);
   border-radius: 12px;
   border: 3px solid var(--plum);
   padding: 5px 10px;
 }
 .mp-name .namebox {
   margin: 0;
-  width: min(9.5em, 60vw);
+  width: min(15em, 66vw);
 }
 .mp-pen {
   width: 38px;

@@ -2,7 +2,7 @@
 import { h, btn, panel, first } from '../js/ui.js';
 import * as audio from '../js/audio.js';
 import { PALS, KINDS, MOVES, TYPES, COMBOS, RARE, MOODS, ITEMS } from './dex.js';
-import { stats, nameOf, need, TOP } from './grow.js';
+import { stats, nameOf, need, TOP, NICK } from './grow.js';
 import { portrait } from './pals.js';
 import { badgeEl } from './view.js';
 import { snackEl } from './fight.js';
@@ -179,7 +179,7 @@ export class Menus {
         onclick: () => {
           const inp = h('input', {
               type: 'text',
-              maxlength: '14',
+              maxlength: String(NICK),
               value: p.nick || '',
               placeholder: d.name,
               'aria-label': 'Its name',
@@ -190,7 +190,7 @@ export class Menus {
               const t = inp.value
                 .replace(/[^\p{L}\p{N} .'!?-]/gu, '')
                 .trim()
-                .slice(0, 14);
+                .slice(0, NICK);
               if (t && t !== d.name) p.nick = t;
               else delete p.nick;
               this.changed();

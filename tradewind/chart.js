@@ -184,13 +184,48 @@ export class Chart {
     g.lineTo(W, this.at(0, 0)[1]);
     g.stroke();
     g.setLineDash([]);
+    this.numbers(o);
     if (o.calm !== true) this.streams(o);
     const P = this.land();
     g.drawImage(P.c, W / 2 - P.w / 2 + wrap(P.x - this.x) * z, H / 2 - P.h / 2 - (P.y - this.y) * z, P.w, P.h);
     if (o.calm !== true) this.winds(o);
     if (o.T) this.way(o);
     this.harbors(o);
+    if (!o.plain) for (const [s, X, Y] of this.marks) this.text(s, X, Y, 12.5, '#ffffffd8', '#1b4a62c0');
     if (o.ship) this.boat(o);
+  }
+  // How many degrees each line stands for: north and south along the left side, east and west along the bottom.
+  numbers(o) {
+    const { x, y, w, h } = this.area,
+      g = this.g,
+      step = this.z > 9 ? 10 : 30,
+      put = (n, a, b) => `${Math.abs(n)}°${n ? ` ${n > 0 ? a : b}` : ''}`;
+    if (o.plain) return;
+    if (step < 30) {
+      g.strokeStyle = '#ffffff14';
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let k = -170; k <= 180; k += 10) {
+        const X = this.at(k, 0)[0];
+        g.moveTo(X, 0);
+        g.lineTo(X, this.H);
+      }
+      for (let k = -60; k <= 70; k += 10) {
+        const Y = this.at(0, k)[1];
+        g.moveTo(0, Y);
+        g.lineTo(this.W, Y);
+      }
+      g.stroke();
+    }
+    this.marks = [];
+    for (let k = -60; k <= 70; k += step) {
+      const Y = this.at(0, k)[1];
+      if (Y > y + 12 && Y < y + h - 34) this.marks.push([put(k, 'N', 'S'), x + 25, Y]);
+    }
+    for (let k = -180 + step; k <= 180; k += step) {
+      const X = this.at(k, 0)[0];
+      if (X > x + 60 && X < x + w - 26) this.marks.push([put(k, 'E', 'W'), X, y + h - 12]);
+    }
   }
   text(s, X, Y, size, color, line = null, it = '') {
     const g = this.g;

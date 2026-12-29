@@ -19,7 +19,7 @@ const ok = (t, c) => {
   }
 };
 /* ---------- the book ---------- */
-ok('85 of them', KINDS.length === 85);
+ok('88 of them', KINDS.length === 88);
 const src = flat('merpal/pals.js') + flat('merpal/pals2.js');
 for (const k of KINDS) {
   const p = PALS[k];
@@ -82,6 +82,7 @@ const meet = new Set([
   'finix',
   'kaleidoscallop',
   'methusail',
+  'nautilost', // comes by ship
 ]);
 for (const k of KINDS) ok(`${k} can be met`, family(k).some((q) => q === k) && meet.has(family(k)[0]));
 /* ---------- places ---------- */

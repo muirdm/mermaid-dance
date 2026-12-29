@@ -500,9 +500,20 @@ export const PALS = {
       [15, 'polish'],
       [20, 'rubble'],
       [24, 'slam'],
+      [34, 'fortress'],
+      [46, 'quake'],
     ],
     'Half barnacle, half bee. Will not discuss it.',
-    { mood: 'proud' },
+    {
+      be: [
+        [
+          'honeycomber',
+          { lv: 24, item: 'jar' },
+          'It dreams of honey from real flowers. People say that it comes on ships, from the far side of the world.',
+        ],
+      ],
+      mood: 'proud',
+    },
   ),
   nudgie: P(
     'Nudgie',
@@ -635,9 +646,20 @@ export const PALS = {
       [15, 'flash'],
       [19, 'warm'],
       [23, 'beam'],
+      [34, 'halo'],
+      [46, 'nova'],
     ],
     'A living gold coin. Pirates love it. It does not love them back.',
-    { mood: 'timid' },
+    {
+      be: [
+        [
+          'bullionaire',
+          { lv: 24, item: 'nugget' },
+          'It is only painted gold, and it knows. It would love to see a real nugget. Ships bring them from where the gold rush was.',
+        ],
+      ],
+      mood: 'timid',
+    },
   ),
   flapjack: P(
     'Flapjack',

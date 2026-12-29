@@ -15,7 +15,7 @@ export const fresh = () => ({
   own: [],
   been: ['camp'],
   book: {},
-  items: { tea: 3, pop: 1, chip: 2, honey: 0, shrimp: 0, cursed: 0, cone: 0, chili: 1, cake: 0 },
+  items: { tea: 3, pop: 1, chip: 2, honey: 0, shrimp: 0, cursed: 0, cone: 0, jar: 0, nugget: 0, chili: 1, cake: 0 },
   combos: [],
   side: Math.random() < 0.5 ? 'moon' : 'sun',
   seed: 1 + Math.floor(Math.random() * 1e6),

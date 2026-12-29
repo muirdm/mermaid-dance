@@ -1,8 +1,10 @@
 // What happens on the way. w: how likely, given where she is. go: what comes of it; it returns the text. days: below zero, the ship is held up.
 // x: { c: captain, v: voyage, lat, lon, day (of the year), out (days at sea), hands, r (a die) }
-import { yearDay } from './world.js';
+import { yearDay, PORTS } from './world.js';
+import { miles } from './route.js';
 import { shift } from './wind.js';
 import { newsItem } from './market.js';
+import { aid, helper, POWERS } from './reef.js';
 import { shipOf, hullOf, take, add } from './captain.js';
 const pick = (x, L) => L[Math.floor(x.r() * L.length)],
   between = (x, a, b) => a + x.r() * (b - a),
@@ -18,11 +20,15 @@ const hit = (x, n) => {
   late = (x, d) => (x.v.held += d),
   smash = (x, k) => {
     let n = 0;
+    if (aid(x.c, 'soft') && (x.c.goods.glass || x.c.goods.porcelain)) return ` ${helper(x.c, 'soft')} has caught every single plate.`;
     for (const g of ['glass', 'porcelain']) if (x.c.goods[g]) n += take(x.c, g, Math.ceil(x.c.goods[g].n * k));
     return n
       ? ` ${n === 1 ? 'One crate' : `${n} crates`} of ${x.c.goods.glass || !x.c.goods.porcelain ? 'fine things' : 'porcelain'} did not survive.`
       : '';
   };
+// Who in the mini reef had a hand in it?
+const by = (x, power) => (aid(x.c, power) ? ` ${helper(x.c, power)} ${POWERS[power].on}` : ''),
+  less = (x) => 1 - 0.2 * Math.min(4, aid(x.c, 'storm'));
 const belt = (x) => x.lat - shift(x.day) * 0.8;
 // Where the storms are, and when.
 export const stormy = (x) => {
@@ -34,6 +40,19 @@ export const stormy = (x) => {
   if (south && x.lat < -9 && x.lat > -28 && ((x.lon > 45 && x.lon < 95) || (x.lon > 145 && x.lon < 200))) k = 1.8;
   if (x.lat < -45) k = 2;
   return k;
+};
+// Far away from here, and nowhere that she has been, if there is such a place.
+const lostHarbor = (x) => {
+  const L = Object.keys(PORTS)
+      .filter((p) => !PORTS[p].hidden && p !== x.v.to && p !== x.c.at)
+      .map((p) => [p, miles(x.lon, x.lat, ...PORTS[p].at)])
+      .filter(([, d]) => d > 1800 && d < 7000),
+    fresh = L.filter(([p]) => !x.c.been[p]);
+  return pick(x, fresh.length ? fresh : L)[0];
+};
+export const degrees = (p) => {
+  const [x, y] = PORTS[p].at;
+  return `${Math.round(Math.abs(y))}° ${y < 0 ? 'south' : 'north'}, ${Math.round(Math.abs(x))}° ${x < 0 ? 'west' : 'east'}`;
 };
 export const EVENTS = {
   storm: {
@@ -51,17 +70,17 @@ export const EVENTS = {
         label: 'Take in the sails and wait',
         go: (x) => {
           const d = between(x, 1.5, 3.5),
-            n = hit(x, between(x, 4, 9));
+            n = hit(x, between(x, 4, 9) * less(x));
           late(x, d);
-          return `Everybody below, hatches shut. It takes ${Math.round(d)} days, and ${n} points off the hull. Nobody slept, but everybody is here.`;
+          return `Everybody below, hatches shut. It takes ${Math.round(d)} days, and ${n} points off the hull. Nobody slept, but everybody is here.${by(x, 'storm')}`;
         },
       },
       {
         label: 'Run before the wind',
         go: (x) => {
-          const n = hit(x, between(x, 9, 24));
+          const n = hit(x, between(x, 9, 24) * less(x));
           x.v.d += between(x, 180, 420);
-          return `She flies! In one night you get as far as in two days. Then something cracks: ${n} points off the hull.${smash(x, 0.25)}`;
+          return `She flies! In one night you get as far as in two days. Then something cracks: ${n} points off the hull.${by(x, 'storm')}${smash(x, 0.25)}`;
         },
       },
     ],
@@ -78,9 +97,9 @@ export const EVENTS = {
       {
         label: 'Wait for wind',
         go: (x) => {
-          const d = between(x, 3, 8);
+          const d = between(x, 3, 8) / (1 + aid(x.c, 'calm'));
           late(x, d);
-          return `You learn to play the spoons. After ${Math.round(d)} days, a little breeze.`;
+          return `You learn to play the spoons. After ${many(Math.max(1, Math.round(d)), 'day')}, a little breeze.${by(x, 'calm')}`;
         },
       },
       {
@@ -193,10 +212,37 @@ export const EVENTS = {
       },
     ],
   },
+  // Somebody small who needs a captain. Where it wants to go, it says in degrees, so she has to look at the lines on the chart.
+  nautilost: {
+    title: 'Bonk',
+    pic: 'nautilus',
+    once: true,
+    w: (x) => (x.c.trips > 1 && !x.c.naut ? 2.4 : 0),
+    text: (x) => {
+      x.v.naut = lostHarbor(x);
+      return `Something bumps into the ship, says sorry, and bumps into it again. It is a nautilus with a map, upside down. “I am Nautilost. I have to be at ${degrees(x.v.naut)}. Is this it?” It is not.`;
+    },
+    options: [
+      {
+        label: 'Come aboard, I have a chart',
+        go: (x) => {
+          x.c.naut = { to: x.v.naut };
+          return `It sits down on your compass. The numbers are written in your log. On the chart, look for the lines: so far north or south, and so far east or west.`;
+        },
+      },
+      {
+        label: 'Turn the map around for it',
+        go: (x) => {
+          x.c.told = x.c.told.filter((k) => k !== 'nautilost');
+          return 'It thanks you, and swims off in exactly the wrong direction. You will probably see it again.';
+        },
+      },
+    ],
+  },
   lost: {
     title: 'Where are we?',
     pic: 'stars',
-    w: (x) => (x.c.parts.chrono || x.out < 12 ? 0 : 1.8),
+    w: (x) => (x.c.parts.chrono || aid(x.c, 'way') || x.out < 12 ? 0 : 1.8),
     text: () =>
       'How far north you are, the stars tell you. How far east, nobody knows for sure. For that you would need a clock that still shows the time at home.',
     options: [
@@ -273,7 +319,7 @@ export const EVENTS = {
   worms: {
     title: 'Shipworms',
     pic: 'worm',
-    w: (x) => (x.c.parts.copper || Math.abs(x.lat) > 28 ? 0 : 1),
+    w: (x) => (x.c.parts.copper || aid(x.c, 'hull') || Math.abs(x.lat) > 28 ? 0 : 1),
     text: () => 'They are not worms, they are clams, and they eat ships. In warm water they love it. The bottom has holes like a cheese.',
     options: [
       {

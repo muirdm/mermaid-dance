@@ -13,6 +13,9 @@ import { far } from '../tradewind/far.js';
 import * as S from '../tradewind/story.js';
 import { check } from '../tradewind/save.js';
 import { Deal, mark } from '../tradewind/deal.js';
+import { HELP, POWERS, aid, berths, pals, cleanReef } from '../tradewind/reef.js';
+import { PALS, KINDS } from '../merpal/dex.js';
+import { make, ready } from '../merpal/grow.js';
 import { TRACKS, PLACE } from '../music/tracks.js';
 let n = 0,
   bad = 0;
@@ -375,6 +378,53 @@ const duel = (seed, dodge) => {
   d.t.got(0, { t: 'tw', from: 1, to: 2, k: 'put', o: { g: { pepper: 2, pearl: 1, nonsense: 4, cork: -3 }, coins: -50 } });
   ok('and it does not carry crates, or nonsense', JSON.stringify(d.t.deal.his) === '{"g":{"pearl":1},"coins":0}');
 }
+
+/* ---------- the mini reef, and what flies to Merpal ---------- */
+for (const k of KINDS) {
+  ok(`${k} can help on a ship`, POWERS[HELP[k]?.[0]]);
+  if (PALS[k].from)
+    ok(`${k} helps more than before it had grown`, HELP[k]?.[0] === HELP[PALS[k].from]?.[0] && HELP[k][1] > HELP[PALS[k].from][1]);
+}
+for (const k in HELP) ok(`${k} is a pal`, PALS[k]);
+for (const [k, p] of Object.entries(POWERS))
+  ok(
+    `${k} says what it does`,
+    [1, 2, 3].every((n) => !/undefined|NaN/.test(p.say(n))),
+  );
+{
+  const c = Q.start({ seed: 1, home: 'lisbon', kind: 'swift' }),
+    now = () => [Q.bestOf(c), Q.holdOf(c), -Q.eats(c), -Q.wages(c), -Q.ask(c, 'oil'), Q.wellFor(c)],
+    without = now();
+  c.reef = [{ k: 'zoomarlin', name: 'Z' }];
+  ok('without a reef, nobody helps', JSON.stringify(now()) === JSON.stringify(without) && !berths(c));
+  c.coins = 2000;
+  c.stores.food = 1;
+  ok('a reef can be built', Q.fitPart(c, 'reef') && berths(c) === 1);
+  const base = Q.holdOf(c);
+  ['zoomarlin', 'yakelp', 'colonelpop', 'harlequake', 'bullionaire', 'archipelago'].forEach((k, i) => {
+    c.reef = [{ k, name: k }];
+    ok(`${k} makes a difference`, now()[i] > (i === 1 ? base : without[i]));
+  });
+  c.reef = [{ k: 'zoomarlin' }, { k: 'zipfin' }];
+  ok('two of a kind help a bit more than one', aid(c, 'fast') === 2.5);
+  Q.rip(c, 'reef');
+  ok('no reef, no pals', !c.reef.length);
+  ok('only pals can swim in it', cleanReef([{ k: 'shark' }, null, { k: 'nook', name: 'x'.repeat(99) }]).length === 1);
+  ok(
+    'her pals are read from Merpal',
+    pals('{"first":"nook","team":[{"k":"nook"},{"k":"nook"}],"box":[{"k":"zipfin"},{"k":"nobody"}]}').length === 2 &&
+      pals('{') === null &&
+      pals('{}') === null,
+  );
+}
+for (const [k, to, item] of [
+  ['barnabee', 'honeycomber', 'jar'],
+  ['dubloom', 'bullionaire', 'nugget'],
+])
+  ok(
+    `${k} becomes ${to}`,
+    ready(make(k, 30), { items: [item] }) === to && !ready(make(k, 30), { items: [] }) && !ready(make(k, 12), { items: [item] }),
+  );
 
 /* ---------- a broken log ---------- */
 for (const x of [null, 5, 'x', {}, { home: 'atlantis' }, { home: 'lisbon', kind: 'swift' }])

@@ -325,8 +325,40 @@ export const PALS2 = {
     'The oldest fish in the sea. There are stars on its sail that have not been in the sky for a long time.',
     { mood: 'proud' },
   ),
+  /* ---------- from across the sea: these come by ship, from Tradewind ---------- */
+  honeycomber: P(
+    'Honeycomber',
+    'shell',
+    1,
+    [88, 78, 100, 56],
+    L('1 clank 1 bonk 1 taunt 10 roll 16 polish 22 rubble 28 slam'),
+    'A hive moved in on its back. Nobody asked. Nobody minds.',
+    { from: 'barnabee' },
+  ),
+  bullionaire: P(
+    'Bullionaire',
+    'glow',
+    1,
+    [84, 82, 88, 68],
+    L('1 blink 1 bonk 1 polish 10 dazzle 16 flash 22 warm 28 beam'),
+    'Counts itself every evening. It has never been wrong.',
+    { from: 'dubloom' },
+  ),
+  nautilost: P(
+    'Nautilost',
+    'current',
+    3,
+    [94, 88, 112, 62],
+    L('1 squirt 1 whirl 1 brace 14 geyser 22 rinse 30 spin'),
+    'Has a map of the whole world, and is not on it.',
+    { mood: 'timid' },
+  ),
 };
-export const ITEMS2 = { cone: { name: 'Waffle cone', say: 'Empty, and very crunchy. Somebody might like to live in it.' } };
+export const ITEMS2 = {
+  jar: { name: 'Jar of honey', say: 'Real honey, from flowers on the other side of the world. It came on a ship.' },
+  nugget: { name: 'Gold nugget', say: 'Real gold, from a real gold rush. Heavier than it looks.' },
+  cone: { name: 'Waffle cone', say: 'Empty, and very crunchy. Somebody might like to live in it.' },
+};
 // At level 34 and at level 46, whoever is fully grown can still learn something big. Fighters get the one that hits first.
 const LATE = {
   spark: ['thunder', 'jump'],

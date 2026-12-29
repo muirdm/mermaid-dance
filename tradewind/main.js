@@ -21,11 +21,14 @@ import { harbor, ship } from './scenes.js';
 import { Chart } from './chart.js';
 import { moment, battle } from './sea.js';
 import { pic } from './goods.js';
-import { mug } from './people.js';
+import { mug, extra } from './people.js';
 import { priceChart } from './paper.js';
 import { hash } from './market.js';
 import { load, keep, KEY } from './save.js';
 import { Table } from './table.js';
+import { HELP, POWERS, aid, berths, pals } from './reef.js';
+import { degrees } from './events.js';
+import { post } from '../js/mail.js';
 import * as T from './story.js';
 
 const game = $('#game'),
@@ -35,6 +38,14 @@ const game = $('#game'),
   chart = new Chart(cv),
   touchy = matchMedia('(pointer: coarse)').matches;
 // c: the captain. mode: title, talk, harbor, chart, sea, fight.
+// The pictures of the pals are only fetched if somebody has pals.
+let pal = null;
+const fetchPals = () =>
+  pal
+    ? Promise.resolve(pal)
+    : Promise.all([import('../merpal/pals.js'), import('../merpal/dex.js')]).then(
+        ([m, d]) => (pal = extra.pal = { ...m, NAMES: Object.fromEntries(d.KINDS.map((k) => [k, d.PALS[k].name])) }),
+      );
 let c = load(),
   mode = 'title',
   t = 0,
@@ -206,9 +217,10 @@ function title() {
 }
 function enter() {
   hide();
+  if (c?.reef?.length || c?.naut?.to || pals()) fetchPals().then(() => mode === 'harbor' && building());
   if (!c) return choose1();
   // the page was closed right after landing: the letter is still there
-  if (T.TRAIL[c.home][c.letters] === c.at) return shore(true);
+  if (T.TRAIL[c.home][c.letters] === c.at || c.naut?.to === c.at) return shore(T.TRAIL[c.home][c.letters] === c.at);
   dock();
 }
 // Everybody comes from somewhere else, with a different ship.
@@ -419,15 +431,20 @@ function people() {
         : []),
     ],
     now = JSON.stringify(L);
-  if (now === folkNow) return;
-  folkNow = now;
+  const reef = c.parts.reef ? c.reef : [],
+    all = now + JSON.stringify(reef) + !!pal;
+  if (all === folkNow) return;
+  folkNow = all;
   folk = L.map((q, i) => {
     const m = new Merfolk(playerLook(q.look), { mood: 'happy' });
     m.rest = 'smile';
     m.phase = i * 1.3;
     return m;
   });
-  shore1.replaceChildren(...folk.map((m, i) => h('figure', {}, m.svg, L.length > 1 ? h('b', {}, L[i].name) : null)));
+  shore1.replaceChildren(
+    ...(pal ? reef.map((q) => h('figure', { class: 'pal' }, pal.portrait(q.k, 96, { odd: q.odd }))) : []),
+    ...folk.map((m, i) => h('figure', {}, m.svg, L.length > 1 ? h('b', {}, L[i].name) : null)),
+  );
 }
 function building() {
   people();
@@ -461,7 +478,8 @@ function open(name, tab) {
   sheet.hidden = false;
   body.scrollTop = 0;
   draw();
-  if (name === 'market' && Object.values(c.goods).some((x) => x.n >= 14)) tip('spare');
+  if (name === 'yard' && !c.parts.reef && c.trips > 1 && pals()?.length) tip('reef');
+  else if (name === 'market' && Object.values(c.goods).some((x) => x.n >= 14)) tip('spare');
   else if (name === 'market' && c.trips > 1) tip('store');
 }
 function closeSheet() {
@@ -601,10 +619,39 @@ function market() {
       section('People here want', wants),
       section('Also on board', rest),
     );
+  if (c.at === 'sanfran' && pals())
+    list.append(
+      h('h3', {}, 'Found in the hills'),
+      gull(
+        'nugget',
+        `Buy it and send it to Merpal, for ${NUGGET}`,
+        'A gold nugget. There was a gold rush here. Most people found only gravel, and sore feet.',
+        () => c.coins >= NUGGET && ((c.coins -= NUGGET), (c.trip.other -= NUGGET), true),
+        c.coins < NUGGET,
+      ),
+    );
   if (sel && !wide()) return { title: 'Market', body: detail(sel), back: () => ((sel = null), draw()) };
   if (!sel && wide()) sel = made[0];
   return { title: 'Market', body: wide() ? h('div', { class: 'tw-two' }, list, detail(sel)) : list };
 }
+// Something for a pal: a gull takes it over to Merpal.
+const NUGGET = 480;
+const gull = (item, label, words, pay, off) =>
+  h(
+    'div',
+    { class: 'tw-gull' },
+    pic(item, 54),
+    h(
+      'div',
+      {},
+      h('p', {}, words),
+      small(label, () => pay() && post('merpal', { item }) && (toast('A gull takes it to Merpal.', 3000), true), {
+        off,
+        cls: 'big',
+        sound: 'coin',
+      }),
+    ),
+  );
 function detail(g) {
   const rare = RARE[g],
     x = c.goods[g],
@@ -723,6 +770,9 @@ function detail(g) {
                 ),
               ]
             : null,
+          g === 'honey' && n && pals()
+            ? gull('jar', 'Send a jar to Merpal', 'Real honey, from flowers. Some pals dream of it.', () => Q.take(c, 'honey', 1) > 0)
+            : null,
           h('p', { class: 'tw-note' }, `People want it in ${fans.map(portName).join(', ')}.`),
           here().hidden ? null : store1(g, n, s),
         ],
@@ -834,11 +884,7 @@ function stores() {
 }
 function yard() {
   const tab = page.tab || 'parts',
-    tabs = [
-      ['parts', 'Fit out'],
-      ['ships', 'Ships'],
-      ['crew', 'Crew'],
-    ],
+    tabs = [['parts', 'Fit out'], ['ships', 'Ships'], ['crew', 'Crew'], ...(c.parts.reef ? [['reef', 'Mini reef']] : [])],
     max = Q.hullOf(c),
     bad = Math.round(((max - c.hull) / max) * 100),
     cost = Q.mendCost(c);
@@ -880,6 +926,7 @@ function yard() {
         ),
       ),
     };
+  if (tab === 'reef') return { title: 'Shipyard', tabs, tab, body: reefTab() };
   if (tab === 'crew') {
     const L = Q.forHire(c),
       full = c.crew.length >= Q.shipOf(c).berths;
@@ -974,13 +1021,76 @@ function yard() {
             { class: 'tw-step' },
             p === null
               ? h('em', { class: 'has' }, k === 'guns' ? 'No more fit on her' : 'You have it')
-              : small(`Buy for ${p}`, () => Q.fitPart(c, k), { off: c.coins < p || Q.roomOf(c) < room, cls: 'big', sound: 'coin' }),
+              : small(
+                  room && Q.roomOf(c) < room ? 'No room in the hold' : `Buy for ${p}`,
+                  () => Q.fitPart(c, k) && (k !== 'reef' || (page.tab = 'reef')),
+                  { off: c.coins < p || (room && Q.roomOf(c) < room), cls: 'big', sound: 'coin' },
+                ),
             n && room ? small('Take it out', () => Q.rip(c, k), { cls: 'plain' }) : null,
           ),
         );
       }),
     ],
   };
+}
+// Who comes along? Her pals stay hers in Merpal, too: this is only a ride.
+function reefTab() {
+  const L = pals(),
+    room = berths(c);
+  c.reef ||= [];
+  if (!L)
+    return [
+      h('p', { class: 'big' }, 'The reef is ready, and empty.'),
+      h('p', {}, 'Pals live behind the Merpal door at home. Choose your first friend there. Then it can come along.'),
+    ];
+  if (!pal) {
+    fetchPals().then(() => page?.tab === 'reef' && draw());
+    return [h('p', {}, 'The water is still settling...')];
+  }
+  const name = (q) => q.nick || pal.NAMES[q.k],
+    on = (q) => c.reef.findIndex((r) => r.k === q.k),
+    order = Object.keys(POWERS),
+    sorted = [...L].sort(
+      (a, b) => (on(b) >= 0) - (on(a) >= 0) || order.indexOf(HELP[a.k][0]) - order.indexOf(HELP[b.k][0]) || HELP[b.k][1] - HELP[a.k][1],
+    );
+  return [
+    h(
+      'p',
+      {},
+      room > 1
+        ? 'There is room for two pals. Each of them helps in its own way, and more when it has grown.'
+        : 'There is room for one pal. Each of them helps in its own way, and more when it has grown.',
+    ),
+    h(
+      'div',
+      { class: 'tw-pals' },
+      sorted.map((q) => {
+        const [w, n] = HELP[q.k],
+          i = on(q);
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: 'tw-pal',
+            'aria-pressed': String(i >= 0),
+            onclick: act(() => {
+              if (i >= 0) c.reef.splice(i, 1);
+              else {
+                if (c.reef.length >= room) c.reef.shift();
+                c.reef.push({ k: q.k, name: name(q), odd: q.odd });
+              }
+              folkNow = '';
+              return true;
+            }),
+          },
+          pal.portrait(q.k, 74, { odd: q.odd }),
+          h('b', {}, name(q)),
+          h('i', {}, POWERS[w].say(n)),
+          i >= 0 ? h('u', {}, 'On board') : null,
+        );
+      }),
+    ),
+  ];
 }
 const jobText = (j) =>
   j.kind === 'bring'
@@ -1009,7 +1119,22 @@ function office() {
                 'div',
                 { class: 'tw-news' },
                 pic(n.g, 50),
-                h('div', {}, h('b', {}, n.sure ? 'It is true' : 'Somebody says'), h('p', {}, n.text)),
+                h(
+                  'div',
+                  {},
+                  h(
+                    'b',
+                    {},
+                    n.sure
+                      ? 'It is true'
+                      : aid(c, 'truth')
+                        ? n.lie
+                          ? `${c.reef.find((q) => HELP[q.k][0] === 'truth').name} shakes its head`
+                          : `${c.reef.find((q) => HELP[q.k][0] === 'truth').name} nods`
+                        : 'Somebody says',
+                  ),
+                  h('p', {}, n.text),
+                ),
               ),
             )
           : h('p', {}, 'Nothing new. The harbormaster is asleep with his eyes open.'),
@@ -1117,6 +1242,9 @@ function office() {
             ),
           )
         : h('p', {}, 'No more jobs today.'),
+      c.naut?.to
+        ? [h('h3', {}, 'Nautilost is on board'), h('p', {}, `It wants to go to ${degrees(c.naut.to)}. It is asleep on your compass.`)]
+        : null,
       c.jobs.length
         ? [
             h('h3', {}, 'What you have promised'),
@@ -1269,7 +1397,7 @@ function sideBar() {
     q = trip,
     okFood = fd >= q.till,
     better = straight && straight !== q && !canal ? Math.round(straight.days - q.days) : 0,
-    scurvy = q.till > 36 + ld,
+    scurvy = q.till > Q.wellFor(c) - 2 + ld,
     b = c.book[to];
   put(
     side,
@@ -1557,7 +1685,15 @@ let steer = null;
 function toBattle(foe, text) {
   const begin = () => {
     f = new Fight(
-      { hull: c.hull, max: Q.hullOf(c), guns: Q.gunsOf(c), balls: Math.floor(c.stores.shot * 10), quick: c.crew.includes('gunner') },
+      {
+        hull: c.hull,
+        max: Q.hullOf(c),
+        guns: Q.gunsOf(c),
+        balls: Math.floor(c.stores.shot * 10),
+        quick: c.crew.includes('gunner'),
+        pal: aid(c, 'guns'),
+        armor: aid(c, 'armor'),
+      },
       foe,
       Math.floor(Math.random() * 1e9),
     );
@@ -1793,6 +1929,13 @@ function arrive() {
 }
 function shore(letterHere) {
   goals();
+  if (c.naut?.to === c.at) {
+    c.naut = { done: 1 };
+    post('merpal', { pal: 'nautilost' });
+    keep(c);
+    chips1();
+    return fetchPals().then(() => talk(T.NAUT, () => shore(letterHere)));
+  }
   if (letterHere) {
     c.letters++;
     const L = T.LETTERS[c.letters - 1];
@@ -1882,6 +2025,7 @@ function log() {
         {},
         `Captain ${me().name}, from ${portName(c.home)}. ${say(c.trips, 'trip')}, ${Math.round(c.sailed).toLocaleString('en-US')} sea miles.`,
       ),
+      c.naut?.to ? [h('h2', {}, 'Nautilost'), h('p', { class: 'riddle' }, `It has to be at ${degrees(c.naut.to)}.`)] : null,
       h('h2', {}, 'Great-aunt Marina'),
       h(
         'p',
@@ -2224,7 +2368,7 @@ clock(
     if (mode === 'fight' && f) fighting(dt);
     if (mode === 'title') {
       chart.set(chart.x + dt * 1.1, 12, chart.min * 1.5);
-      chart.draw({ day: 60, c: { been: {}, home: null }, t, dt });
+      chart.draw({ day: 60, c: { been: {}, home: null }, t, dt, plain: true });
     } else if (mode === 'harbor' || mode === 'talk') {
       const p = c ? c.at : pickHome || 'lisbon',
         n = c ? c.ship : 0;
@@ -2289,7 +2433,7 @@ clock(
         }
         const q = e.getContext('2d');
         q.setTransform(d, 0, 0, d, 0, 0);
-        moment(q, w, hh, eventPic.kind, t, c.ship, flag());
+        moment(q, w, hh, eventPic.kind, t, c.ship, flag(), pal && c.parts.reef ? c.reef : [], pal);
       }
     }
     if (mode === 'harbor' && !page && ov.hidden) for (const m of folk) m.update(t);

@@ -1,5 +1,5 @@
 // The story: a leaking ship, a loan shark, and a great-aunt who left letters around the world. {me} is the captain, {boat} is her ship.
-export const NAMES = { tally: 'Tally', ledger: 'Mr. Ledger', aunt: 'Great-aunt Marina', half: 'Captain Halfprice' };
+export const NAMES = { naut: 'Nautilost', tally: 'Tally', ledger: 'Mr. Ledger', aunt: 'Great-aunt Marina', half: 'Captain Halfprice' };
 export const START_LINES = [
   ['ledger', 'You are {me}? Ledger is my name. I am a loan shark. It says so on my card, and also I am a shark.'],
   ['ledger', 'Your great-aunt Marina owed me 800 coins. She has been missing for three years. The debt is yours now. So is her ship.'],
@@ -116,6 +116,14 @@ export const FOUND = [
   ['tally', 'I am not crying. I am a seabird. This is how we get rid of salt.'],
   ['aunt', 'Now go on. The ship is yours, and there are harbors on that map without a single coffee stain. I will write to you.'],
 ];
+// It has found the place, and it was not the place.
+export const NAUT = [
+  ['naut', 'This is it! These are the numbers! This is where I left my house!'],
+  ['tally', 'You are wearing your house.'],
+  ['naut', 'Oh. So THAT is why it was never where I left it.'],
+  ['me', 'Do you want to stay with us?', 'happy'],
+  ['naut', 'I would only get lost again. But with somebody who can read a map... A gull told me about Merpal. I will wait for you there!'],
+];
 export const PAID = [
   ['ledger', 'Every single coin. Let me count again. Yes.'],
   ['tally', 'I counted, too. We are free!'],
@@ -150,6 +158,7 @@ export const TIPS = {
     'You do not have to sell today. There is a warehouse. Things get cheap after the harvest, and dear before the next one.',
   ],
   interest: ['tally', 'We owe {n} coins now. It grows every month, and the month after, it grows on what has grown.'],
+  reef: ['tally', 'You have pals in Merpal? They build a mini reef here, a tank for one of them. Every pal is good at something.'],
   spare: ['tally', 'If you sell a lot at once, the price drops with every crate. Two kinds of cargo are better than one.'],
 };
 // Things to be proud of. ok: is it done?

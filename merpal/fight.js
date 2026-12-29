@@ -1403,7 +1403,10 @@ export class Fight {
     rr(g, X - w / 2, top - 6, w, 13 * big, 7, '#2a1838', INK, 5);
     const f = Math.max(0, u.dh / u.max);
     if (f > 0.01) rr(g, X - w / 2 + 1, top - 5, (w - 2) * f, 13 * big - 2, 6, f > 0.5 ? '#6fd47a' : f > 0.22 ? '#ffc93d' : '#f0544e');
-    words(g, u.name, X - w / 2 + 16 * big, top - 13 * big, Math.min(16, 150 / u.name.length) * big, '#fff', 1, 'left');
+    // a long name takes two lines
+    const L = lines2(u.name),
+      px = Math.min(16, (L.length > 1 ? 185 : 150) / Math.max(...L.map((s) => s.length))) * big;
+    L.forEach((s, i) => words(g, s, X - w / 2 + 16 * big, top - 13 * big - (L.length - 1 - i) * px * 1.05, px, '#fff', 1, 'left'));
     words(g, String(u.lv), X + w / 2, top - 13 * big, 14 * big, '#ffe9a8', 1, 'right');
     badge(g, u.t, X - w / 2 - 6, top - 6 * big, 15 * big);
     if (mine)
@@ -1498,6 +1501,13 @@ export const fizz = (n) =>
     { class: 'mp-fizz', 'aria-label': `${n} fizz` },
     Array.from({ length: FIZZ }, (_, i) => h('i', { class: i < n ? 'on' : '' })),
   );
+const lines2 = (s) => {
+  if (s.length < 15) return [s];
+  const mid = s.length / 2,
+    gaps = [...s.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid)),
+    at = gaps.length && Math.abs(gaps[0] - mid) < 7 ? gaps[0] : Math.ceil(mid);
+  return [s.slice(0, at).trim(), s.slice(at).trim()];
+};
 export function words(g, text, x, y, px, c = '#fff', edge = 1, align = 'center') {
   g.font = `800 ${px}px ${FONT}`;
   g.textAlign = align;
@@ -1573,6 +1583,24 @@ export const snack = (g, k) => {
     poly(g, [-16, -2, 14, -10, 16, -2], '#ff9fc8', INK, 3);
     seg(g, -14, 6, 15, 6, '#ff7fb0', 4);
     dot(g, 5, -13, 4.5, '#e8304a', INK, 3);
+  } else if (k === 'jar') {
+    shape(g, 'M-12-9C-18-2-17 12-11 17H11C17 12 18-2 12-9Z', '#ffb52e', INK, 3.5);
+    rr(g, -13, -16, 26, 8, 2, '#c94a78', INK, 3.5);
+    rr(g, -9, -2, 18, 14, 2, '#fff8e8', INK, 2);
+    for (let i = 0; i < 5; i++) dot(g, Math.cos(i * 1.257) * 3.6, 5 + Math.sin(i * 1.257) * 3.6, 2.6, '#ff9fc8');
+    dot(g, 0, 5, 2.2, '#ffd21f');
+  } else if (k === 'nugget') {
+    poly(g, [-16, 5, -11, -9, 0, -16, 12, -10, 17, 3, 11, 14, -6, 16], '#ffc93d', INK, 3.5);
+    for (const [a, b, c, d] of [
+      [-11, -9, -2, -2],
+      [0, -16, -2, -2],
+      [-2, -2, 8, 1],
+      [8, 1, 12, -10],
+      [8, 1, 11, 14],
+      [-2, -2, -6, 16],
+    ])
+      seg(g, a, b, c, d, '#d9961a', 2);
+    star(g, 9, -9, 5, '#fff', null, 4, 0.35);
   } else if (k === 'cone') {
     poly(g, [-13, -8, 13, -8, 0, 18], '#e0a55c', INK, 3.5);
     for (const [a, b, c, d] of [

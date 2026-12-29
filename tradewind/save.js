@@ -2,6 +2,7 @@
 import { store } from '../js/frame.js';
 import { PORTS, GOODS, RARE, HOMES } from './world.js';
 import { START, SHIPS } from './ship.js';
+import { cleanReef } from './reef.js';
 import { start, account } from './captain.js';
 export const KEY = 'mermaid-tradewind/v1';
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
@@ -17,6 +18,8 @@ export function check(o) {
   c.jobs = (Array.isArray(o.jobs) ? o.jobs : []).filter((j) => PORTS[j?.to] && num(j.pay) > 0);
   c.rare = (Array.isArray(o.rare) ? o.rare : []).filter((g) => RARE[g]);
   if (!c.trip || !Number.isFinite(c.trip.interest)) account(c);
+  c.reef = c.parts.reef ? cleanReef(o.reef) : [];
+  if (!PORTS[c.naut?.to] && !c.naut?.done) delete c.naut;
   c.sea = null;
   return c;
 }

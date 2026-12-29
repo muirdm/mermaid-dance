@@ -178,6 +178,18 @@ export const COLORS2 = {
     ['#3a3f7a', '#c5cdf5', '#ffe9a8', '#1f2250'],
     ['#6a3a5f', '#f0cfe6', '#a8ffe9', '#3c1a34'],
   ],
+  honeycomber: [
+    ['#ffc72e', '#fff3c9', '#e0921a', '#c9a88a'],
+    ['#ff8fae', '#ffe9ef', '#c94a78', '#a8b8c9'],
+  ],
+  bullionaire: [
+    ['#ffcf3a', '#fff3c0', '#ff8fc8', '#c98a14'],
+    ['#dfe6f0', '#ffffff', '#7fd0ff', '#8a96ac'],
+  ],
+  nautilost: [
+    ['#fff0dc', '#ff9f6a', '#7fc8e8', '#c9603a'],
+    ['#ece4ff', '#9a7ae0', '#ffd27f', '#5a3fa0'],
+  ],
 };
 export const SIZE2 = {
   snobble: 0.75,
@@ -210,6 +222,9 @@ export const SIZE2 = {
   carouseahorse: 1.05,
   kaleidoscallop: 1,
   methusail: 1.5,
+  honeycomber: 1.05,
+  bullionaire: 1.05,
+  nautilost: 0.95,
 };
 export const D2 = {
   /* ---------- the cold ---------- */
@@ -1034,6 +1049,164 @@ export const D2 = {
       for (const s of [-1, 1]) shape(g, P2(`M${82 + s * 17 - 12} -98q12 -10 26 ${s * 2}`), null, '#f5f7ff', 7);
     });
   },
+  honeycomber(g, q, [a, b, e, d]) {
+    const y = S(q.t * PI) * 3,
+      f = S(q.t * 40) * 0.2;
+    // two small bees who came with the hive
+    for (const i of [0, 1]) {
+      const u = q.t * (1.3 + i * 0.4) + i * 3,
+        x = C(u) * 104,
+        v = -128 + S(u * 1.7) * 26;
+      for (const w of [-1, 1]) oval(g, x + w * 4, v - 11, 5, 9, '#e8f8ff', INK, 2.5, w * 0.5 + f);
+      oval(g, x, v, 12, 9, '#ffc72e', INK, 3.5);
+      seg(g, x - 2, v - 8, x - 2, v + 8, INK, 4);
+    }
+    legs(g, q, [-52, -18, 22, 54], -14, 18, d, 13);
+    g.save();
+    g.translate(0, y);
+    // the hive, in rings
+    body(g, 'M-86 -22C-92 -84 -52 -134 -4 -134C46 -134 88 -92 86 -24C70 -8 -70 -6 -86 -22Z', a);
+    for (const [y0, w] of [
+      [-108, 46],
+      [-82, 70],
+      [-54, 82],
+    ])
+      shape(g, P2(`M${-w} ${y0}Q0 ${y0 + 22} ${w} ${y0}`), null, e, 7);
+    for (const [x, v] of [
+      [-52, -92],
+      [-16, -112],
+      [-34, -62],
+      [-64, -38],
+    ]) {
+      const P = [];
+      for (let i = 0; i < 6; i++) P.push(x + C((i * PI) / 3) * 13, v + S((i * PI) / 3) * 13);
+      poly(g, P, e, INK, 3.5);
+      oval(g, x - 2, v - 2, 5, 5, '#fff2a8');
+    }
+    // honey runs down at the front
+    shape(
+      g,
+      P2(
+        `M-80 -30C-60 -22 -58 ${2 + S(q.t * 2) * 3} -48 0C-40 -2 -42 -20 -28 -18C-16 -16 -18 4 -8 2C0 0 -2 -20 12 -20C40 -18 70 -22 84 -34C80 -14 60 -10 40 -8L-60 -8Z`,
+      ),
+      '#ffdf6a',
+      INK,
+      3.5,
+    );
+    for (const [x, v, r] of [
+      [24, -128, 13],
+      [48, -114, 11],
+    ]) {
+      poly(g, [x - r, v + 6, x - r * 0.5, v - r, x + r * 0.5, v - r, x + r, v + 6], d, INK, 3.5);
+      oval(g, x, v - r, r * 0.5, 3.5, INK);
+    }
+    oval(g, 46, -56, 33, 27, b, INK, 4);
+    fc(g, q, 47, -62, 10, 13);
+    grin(g, 50, -43, 9, q);
+    cheeks(g, 48, -47, 24);
+    g.restore();
+  },
+  bullionaire(g, q, [a, b, e, d]) {
+    const y = S(q.t * PI) * 4,
+      turn = S(q.t * 0.7) * 0.12;
+    // it stands on what it has saved
+    for (const [x, v] of [
+      [-42, -22],
+      [4, -22],
+      [-19, -44],
+    ])
+      poly(g, [x, v + 22, x + 7, v, x + 37, v, x + 44, v + 22], a, INK, 4.5);
+    for (const [x, v] of [
+      [-42, -22],
+      [4, -22],
+      [-19, -44],
+    ])
+      seg(g, x + 13, v + 7, x + 30, v + 7, b, 4);
+    at(
+      g,
+      0,
+      -112 + y,
+      () => {
+        for (let i = 0; i < 8; i++)
+          at(
+            g,
+            0,
+            0,
+            () => {
+              oval(g, 0, -56, 19, 22, i % 2 ? e : a, INK, 4.5);
+              if (!(i % 2)) star(g, 0, -60, 7, b, null, 5, 0.5);
+            },
+            (i / 8) * TAU + turn,
+          );
+        dot(g, 0, 0, 48, a, INK, 5);
+        dot(g, 0, 0, 39, null, d, 3.5);
+        fc(g, q, 6, -7, 10, 15);
+        // a monocle, on a chain
+        dot(g, 21, -7, 16, null, d, 5);
+        shape(g, P2(`M34 2Q${44 + S(q.t * 3) * 4} 24 30 40`), null, d, 3);
+        shape(g, 'M6 12C-2 4 -16 6 -24 14C-16 20 -2 20 6 14C14 20 28 20 36 14C28 6 14 4 6 12Z', d, INK, 3.5);
+        grin(g, 6, 22, 6, q);
+        cheeks(g, 6, 8, 30, '#ffb0b0');
+        at(
+          g,
+          -6,
+          -44,
+          () => {
+            rr(g, -21, -34, 42, 34, 4, '#3a2f4a', INK, 4.5);
+            rr(g, -21, -12, 42, 8, 1, e);
+            oval(g, 0, 0, 33, 6.5, '#3a2f4a', INK, 4.5);
+          },
+          -0.16,
+        );
+      },
+      0,
+    );
+  },
+  nautilost(g, q, [a, b, e, d]) {
+    float(g, q, -14, 7, () => {
+      // arms: some of them hold the map, the wrong way up
+      for (let i = 0; i < 5; i++) {
+        const w = S(q.t * 3 + i) * 6;
+        shape(g, P2(`M44 ${-46 + i * 7}Q${74 + w} ${-40 + i * 10} ${84 - i * 7} ${-26 + i * 9 + w}`), null, INK, 12);
+        shape(g, P2(`M44 ${-46 + i * 7}Q${74 + w} ${-40 + i * 10} ${84 - i * 7} ${-26 + i * 9 + w}`), null, e, 6);
+      }
+      // the shell: a big round spiral
+      body(g, 'M58 -26C48 6 -8 16 -44 -8C-86 -36 -84 -104 -34 -126C18 -146 66 -112 64 -72Z', a);
+      g.save();
+      g.clip(P2('M58 -26C48 6 -8 16 -44 -8C-86 -36 -84 -104 -34 -126C18 -146 66 -112 64 -72Z'));
+      for (let i = 0; i < 7; i++) {
+        const r = 2.5 + i * 0.52;
+        shape(
+          g,
+          P2(`M-6 -66Q${-6 + C(r) * 44 - S(r) * 14} ${-66 + S(r) * 44 + C(r) * 14} ${-6 + C(r) * 92} ${-66 + S(r) * 92}`),
+          null,
+          b,
+          13,
+        );
+      }
+      g.restore();
+      body(g, 'M58 -26C48 6 -8 16 -44 -8C-86 -36 -84 -104 -34 -126C18 -146 66 -112 64 -72Z', null);
+      shape(g, 'M64 -72C52 -84 20 -92 2 -78C-14 -64 -4 -42 12 -46C24 -50 22 -66 10 -64', null, INK, 5);
+      // the hood, and the face under it
+      body(g, 'M30 -96C62 -98 84 -76 76 -48C66 -26 36 -24 26 -42C18 -60 18 -88 30 -96Z', b);
+      oval(g, 52, -58, 25, 23, e, INK, 4);
+      fc(g, q, 54, -63, 9, 11);
+      grin(g, 57, -47, 6, q);
+      at(
+        g,
+        98,
+        -22 + S(q.t * 2) * 3,
+        () => {
+          poly(g, [-26, -17, -9, -21, 8, -16, 26, -20, 26, 16, 8, 20, -9, 15, -26, 19], '#fff3d0', INK, 4);
+          shape(g, 'M-18 8C-14 -4 -4 2 -6 10ZM6 6C2 -6 18 -10 19 0C18 8 10 12 6 6Z', '#8fc46a');
+          shape(g, 'M-16 -8L-8 -4L0 -9', null, d, 3);
+          seg(g, 1, -13, 9, -5, '#e8364f', 3.5);
+          seg(g, 9, -13, 1, -5, '#e8364f', 3.5);
+        },
+        0.14 + S(q.t * 1.4) * 0.06,
+      );
+    });
+  },
 };
 // Measured: how much room each of them needs, how tall it is, and where its middle is.
 export const BOX2 = {
@@ -1067,6 +1240,9 @@ export const BOX2 = {
   carouseahorse: 245,
   kaleidoscallop: 250,
   methusail: 417,
+  honeycomber: 245,
+  bullionaire: 207,
+  nautilost: 215,
 };
 export const HIGH2 = {
   snobble: 97,
@@ -1099,6 +1275,9 @@ export const HIGH2 = {
   carouseahorse: 225,
   kaleidoscallop: 129,
   methusail: 314,
+  honeycomber: 165,
+  bullionaire: 197,
+  nautilost: 150,
 };
 export const MID2 = {
   snobble: -13,
@@ -1131,4 +1310,7 @@ export const MID2 = {
   carouseahorse: 5,
   kaleidoscallop: -1,
   methusail: 7,
+  honeycomber: 0,
+  bullionaire: 0,
+  nautilost: 27,
 };

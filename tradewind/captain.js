@@ -1,4 +1,5 @@
 // The captain: what she has, and everything she can do in a harbor. No screen, so that robots can trade, too.
+import { aid, berths } from './reef.js';
 import { PORTS, GOODS, RARE, HOMES, itemOf } from './world.js';
 import { SHIPS, START, PARTS, CREW, STORES, MEALS, LEMONS, BALLS } from './ship.js';
 import { mid, deep, hash } from './market.js';
@@ -65,10 +66,11 @@ export const bestOf = (c) =>
   (c.ship ? 1 : START[c.kind].best) *
   (1 + 0.1 * (c.parts.sails || 0)) *
   (c.parts.copper ? 1.07 : 1) *
+  (1 + 0.04 * aid(c, 'fast')) *
   (c.sick ? 1 - 0.4 * Math.min(1, c.sick / handsOf(c)) : 1);
 const partRoom = (c) =>
   Object.entries(c.parts).reduce((n, [k, v]) => n + PARTS[k].room * v, 0) - (c.ship ? 0 : (START[c.kind].guns || 0) / 2);
-export const holdOf = (c) => shipOf(c).hold + (c.ship ? 0 : START[c.kind].hold) - partRoom(c);
+export const holdOf = (c) => shipOf(c).hold + (c.ship ? 0 : START[c.kind].hold) - partRoom(c) + Math.floor(3 * aid(c, 'room'));
 export const usedOf = (c) =>
   Math.ceil(
     sum(Object.fromEntries(Object.entries(c.goods).map(([g, x]) => [g, RARE[g] ? 0 : x.n]))) +
@@ -79,10 +81,16 @@ export const usedOf = (c) =>
 export const roomOf = (c) => holdOf(c) - usedOf(c);
 // How many days the food lasts.
 export const eats = (c) =>
-  (handsOf(c) + c.jobs.filter((j) => j.kind === 'guest').length) / MEALS / (c.parts.hens ? 1.25 : 1) / (c.crew.includes('cook') ? 1.2 : 1);
+  (handsOf(c) + c.jobs.filter((j) => j.kind === 'guest').length) /
+  MEALS /
+  (c.parts.hens ? 1.25 : 1) /
+  (c.crew.includes('cook') ? 1.2 : 1) /
+  (1 + 0.08 * aid(c, 'food'));
 export const foodDays = (c) => Math.floor(c.stores.food / eats(c) + 1e-6);
 export const lemonDays = (c) => (c.parts.garden ? 999 : Math.floor((c.stores.fruit * LEMONS) / handsOf(c)));
-export const wages = (c) => shipOf(c).hands * 0.4 + c.crew.reduce((n, k) => n + CREW[k].pay * 0.4, 0);
+export const wages = (c) => (shipOf(c).hands * 0.4 + c.crew.reduce((n, k) => n + CREW[k].pay * 0.4, 0)) * (1 - 0.08 * aid(c, 'cheer'));
+// Without anything fresh, for how long is everybody well?
+export const wellFor = (c) => 38 + 12 * aid(c, 'fresh');
 export const worth = (c) => {
   let v = c.coins - c.debt + shipOf(c).price * 0.6;
   for (const [g, x] of Object.entries(c.goods)) v += itemOf(g).base * x.n;
@@ -91,7 +99,7 @@ export const worth = (c) => {
 };
 
 /* ---------- the market ---------- */
-const spread = (c) => (c.crew.includes('clerk') ? 0.015 : 0.04);
+const spread = (c) => Math.max(0.005, (c.crew.includes('clerk') ? 0.015 : 0.04) - 0.01 * aid(c, 'price'));
 const pushed = (c, p, g, day = c.day) => {
   const x = c.push[`${p}/${g}`];
   return x ? x[0] * Math.pow(0.5, (day - x[1]) / 28) : 0;
@@ -253,7 +261,7 @@ export const partPrice = (c, k) => {
 };
 export function fitPart(c, k) {
   const p = partPrice(c, k);
-  if (p === null || c.coins < p || roomOf(c) < PARTS[k].room) return false;
+  if (p === null || c.coins < p || (PARTS[k].room && roomOf(c) < PARTS[k].room)) return false;
   const was = hullOf(c);
   c.coins -= p;
   c.trip.ship += p;
@@ -267,6 +275,7 @@ export function rip(c, k) {
   const P = PARTS[k],
     back = Math.round((P.many ? P.price : P.price[c.parts[k] - 1]) / 3);
   c.parts[k]--;
+  c.reef = (c.reef || []).slice(0, berths(c));
   c.coins += back;
   c.trip.ship -= back;
   c.hull = Math.min(c.hull, hullOf(c));
@@ -360,7 +369,7 @@ export function wait(c, days) {
 }
 export function rot(c, g, days) {
   const x = c.goods[g];
-  x.n *= Math.pow(1 - itemOf(g).rots / (c.parts.icebox ? 3 : 1), days);
+  x.n *= Math.pow(1 - itemOf(g).rots / (c.parts.icebox ? 3 : 1) / (1 + aid(c, 'cold')), days);
   if (x.n < 0.5) delete c.goods[g];
 }
 export const whole = (c) => {

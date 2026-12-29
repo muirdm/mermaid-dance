@@ -34,6 +34,13 @@ export const PARTS = {
     price: [780],
     room: 0,
   },
+  reef: {
+    name: 'A mini reef',
+    say: 'A tank full of coral, for a pal from Merpal who wants to come along and help. On bigger ships there is room for two.',
+    max: 1,
+    price: [380],
+    room: 2,
+  },
   glass: { name: 'A long spyglass', say: 'You see pirates before they see you, and can slip away.', max: 1, price: [460], room: 0 },
 };
 export const CREW = {

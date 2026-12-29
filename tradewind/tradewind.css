@@ -132,6 +132,11 @@ tw-pic svg {
   min-height: 0;
   overflow: visible;
 }
+#tw-folk figure.pal {
+  aspect-ratio: auto;
+  align-self: end;
+  height: auto;
+}
 #tw-folk b {
   order: -1;
   color: #fff;
@@ -623,6 +628,59 @@ h3 + :is(.tw-store, .tw-news) {
 .tw-go .tw-face {
   pointer-events: none;
 }
+.tw-pals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 9px;
+}
+.tw-pal {
+  position: relative;
+  border: 0;
+  background: #e6f6f6;
+  color: var(--ink);
+  border-radius: 18px 21px 17px 20px;
+  padding: 8px 10px 12px;
+  font: 15.5px/1.25 var(--read);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  text-align: center;
+}
+.tw-pal[aria-pressed='true'] {
+  background: #ffe9a8;
+  box-shadow: 0 0 0 4px var(--plum);
+}
+.tw-pal b {
+  font: 600 19px/1.1 var(--display);
+  color: var(--plum);
+}
+.tw-pal i {
+  font-style: normal;
+}
+.tw-pal u {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--plum);
+  color: #fff;
+  border-radius: 9px;
+  padding: 4px 8px 5px;
+  font: 700 13px/1 var(--read);
+  text-decoration: none;
+}
+.tw-gull {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #e6f6f6;
+  border-radius: 18px 21px 17px 20px;
+  padding: 10px 14px 12px;
+  margin: 10px 0;
+}
+.tw-gull p {
+  margin: 0 0 7px;
+}
 /* Talking. */
 #tw-say {
   position: absolute;
@@ -635,7 +693,9 @@ h3 + :is(.tw-store, .tw-news) {
   background: var(--shell);
   color: var(--ink);
   border-radius: 26px 30px 24px 32px;
-  box-shadow: 0 6px 0 #2a183840;
+  box-shadow:
+    0 0 0 4px var(--plum),
+    0 9px 0 #2a183840;
   padding: 12px 18px 14px 14px;
   display: flex;
   align-items: center;

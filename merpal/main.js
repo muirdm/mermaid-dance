@@ -33,8 +33,9 @@ import {
   icy,
   SPEED,
 } from './world.js';
+import * as mail from '../js/mail.js';
 import { PALS, FIRST, ITEMS, TYPES, KINDS } from './dex.js';
-import { make, clean, become, nameOf, stats, treat, TOP } from './grow.js';
+import { make, clean, become, nameOf, stats, treat, TOP, NICK } from './grow.js';
 import { KEY, load, note, add, had, learned, changes, finds, TEAM } from './save.js';
 import { hush as noTip } from './tips.js';
 import { FOLK, SCENES, CHAT, TAUNT, fill } from './story.js';
@@ -503,6 +504,36 @@ function soon(k, then) {
     talk(SCENES[k], then, GAZE[k]);
   }, 900);
 }
+// A gull from one of the other games. It waits until nobody is busy.
+let gulls = 0;
+function letters() {
+  if (!prog.first || !mail.waiting('merpal').length || gulls) return;
+  gulls = setInterval(() => {
+    if (!mail.waiting('merpal').length) return void (clearInterval(gulls), (gulls = 0));
+    if (!free1()) return;
+    const x = mail.take('merpal');
+    if (PALS[x.pal]) {
+      if (prog.book[x.pal] > 1) return;
+      // as strong as the strongest one she has, so that it neither hides nor carries everybody
+      return friend(make(x.pal, Math.max(8, ...prog.team.map((q) => q.lv))));
+    }
+    if (!ITEMS[x.item]) return;
+    prog.items[x.item] = (prog.items[x.item] || 0) + 1;
+    keep();
+    audio.shimmer();
+    show(
+      panel(
+        'small',
+        h('div', { class: 'mp-shine' }, snackEl(x.item, 120)),
+        h('h1', {}, ITEMS[x.item].name),
+        h('p', {}, 'A gull has brought it from your ship.'),
+        h('p', {}, ITEMS[x.item].say),
+        h('div', { class: 'row mid' }, first(btn('Thank you!', hide))),
+      ),
+      { esc: hide },
+    );
+  }, 1200);
+}
 // The storm is over, and there is mail.
 const news = () => st.flags.has('tempest') && prog.told.includes('tempestwon') && soon('letter');
 // She is somewhere new.
@@ -516,6 +547,7 @@ function arrive(quiet) {
   }
   if (a.scene) soon(`at_${a.scene}`);
   if (pos.a === 'camp') news();
+  letters();
   music.at(a.song);
   placeName.textContent = a.name;
   placeName.classList.remove('seen');
@@ -867,7 +899,7 @@ function friend(q) {
   const inp = h('input', {
       type: 'text',
       class: 'namebox',
-      maxlength: '14',
+      maxlength: String(NICK),
       placeholder: PALS[q.k].name,
       'aria-label': 'Its name',
       autocomplete: 'off',
@@ -877,7 +909,7 @@ function friend(q) {
       const t = inp.value
         .replace(/[^\p{L}\p{N} .'!?-]/gu, '')
         .trim()
-        .slice(0, 14);
+        .slice(0, NICK);
       if (t && t !== PALS[q.k].name) q.nick = t;
       keep();
       step1();
@@ -948,6 +980,8 @@ function evolve(p, to) {
         for (const [k, i1] of [
           ['shipwraith', 'cursed'],
           ['krakone', 'cone'],
+          ['honeycomber', 'jar'],
+          ['bullionaire', 'nugget'],
         ])
           if (to === k) prog.items[i1] = Math.max(0, prog.items[i1] - 1);
         note(prog, to, p.odd ? 3 : 2);
