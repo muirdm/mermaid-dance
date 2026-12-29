@@ -25,8 +25,9 @@ export const JOB = {
     `${spiral('#7be04e')}${ln('M-19 -6 q-9 -3 -8 -11 M-11 -20 q-7 -5 -4 -12 M4 -26 q-1 -8 6 -11 M17 -16 q7 -3 6 -11', EDGE, 9)}${ln('M-19 -6 q-9 -3 -8 -11 M-11 -20 q-7 -5 -4 -12 M4 -26 q-1 -8 6 -11 M17 -16 q7 -3 6 -11', '#3a9a3f', 4.5)}`,
   drill: () =>
     `${spiral('#e8648f')}<path d="M14 -22 L36 -14 L14 -6Z" fill="${EDGE}" stroke="${EDGE}" stroke-width="6" stroke-linejoin="round"/><path d="M14 -22 L36 -14 L14 -6Z" fill="#5d6886"/>${ln('M19 -20 V-8 M25 -18 V-10', '#c3cbdd', 3)}`,
+  // a little bridge with a railing, carried on the back
   bridge: () =>
-    `${spiral('#c98a4e')}${[0, 1, 2].map((i) => `<rect x="-20" y="${-34 - i * 7}" width="40" height="6" rx="2" fill="#e8ad4f" stroke="${EDGE}" stroke-width="2"/>`).join('')}`,
+    `${spiral('#c98a4e')}${['M-27 -25 Q0 -43 27 -25', 'M-24 -27 V-42 M24 -27 V-42 M0 -34 V-49 M-24 -41 Q0 -57 24 -41'].map((d, i) => ln(d, EDGE, i ? 8 : 15)).join('')}${ln('M-24 -27 V-42 M24 -27 V-42 M0 -34 V-49 M-24 -41 Q0 -57 24 -41', '#c98a4e', 3.4)}${ln('M-27 -25 Q0 -43 27 -25', '#f2b955', 9)}${ln('M-17 -34 L-15 -26 M-6 -38 L-5 -30 M6 -38 L5 -30 M17 -34 L15 -26', EDGE, 2)}`,
 };
 const LEGS = [
   ln('M-10 8 L-15 17 M-3 10 L-5 18 M5 10 L8 18 M12 8 L18 16', '#e2543f', 4.4),

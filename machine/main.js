@@ -816,19 +816,19 @@ function trays() {
         type: 'button',
         class: 'mk-slot' + (picked === t ? ' on' : '') + (room.new === t && !placed.length && !tries() ? ' fresh' : ''),
         'aria-label': `${NOTE[t]} ${n} left.`,
-        html: `${icon(t, PARTS[t].size)}<b>${n}</b>`,
+        html: `${icon(t, PARTS[t].size)}<i>${partName(t)}</i><b>${n}</b>`,
       });
     b.dataset.t = t;
     b.disabled = n < 1 || (locked && !soon);
     b.onpointerdown = (e) => {
       if (soon) {
-        say(RUSH, true);
+        say(`${NOTE[t]} ${RUSH}`, true);
         return;
       }
       if (!b.disabled) lift1(e, t);
     };
     b.onclick = (e) => {
-      if (e.detail === 0 && !b.disabled) soon ? say(RUSH, true) : pick(t);
+      if (e.detail === 0 && !b.disabled) soon ? say(`${NOTE[t]} ${RUSH}`, true) : pick(t);
     };
     return b;
   });
@@ -875,22 +875,13 @@ function trays() {
   const q = small(BULB, 'Hint', hint, 'bulb');
   q.style.visibility = !own && (falls >= 2 || tries() >= 4) ? '' : 'hidden';
   tray.replaceChildren(
-    h(
-      'div',
-      { class: 'mk-slots' + (soon ? ' soon' : locked && !can ? ' off' : '') },
-      slots,
-      soon
-        ? h('div', {
-            class: 'mk-wait',
-            'aria-hidden': 'true',
-            html: '<svg viewBox="0 0 60 60"><circle cx="30" cy="33" r="21" fill="#fff3dc" stroke="#1b2036" stroke-width="5"/><path d="M24 5 H36 M30 5 V12 M30 33 V21 M30 33 L38 38" stroke="#1b2036" stroke-width="5" stroke-linecap="round" fill="none"/></svg>',
-          })
-        : null,
-    ),
+    h('div', { class: 'mk-slots' + (soon ? ' soon' : locked && !can ? ' off' : '') }, slots),
     h('div', { class: 'mk-btns' }, h('div', { class: 'mk-row' }, r, q, f), go),
   );
 }
-const RUSH = 'Everything is coming down, so there is no time to plan. Press go first, then put the parts in while they walk.';
+const RUSH = 'Press go first, then put it in while they walk.',
+  // “Bridge shell. The first crab ...” is called a bridge shell.
+  partName = (t) => NOTE[t].split('. ')[0];
 function hint() {
   const t = room.hints[Math.min(hintAt, room.hints.length - 1)];
   hintAt++;
