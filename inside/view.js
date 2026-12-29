@@ -34,6 +34,11 @@ export class View {
     this.H = H;
     this.cv.width = Math.round(W * d);
     this.cv.height = Math.round(H * d);
+    // Both layers get exactly this size, whatever else a style sheet has in mind for one of them. Otherwise the organs do not fit the body.
+    for (const c of [this.cv, this.under]) {
+      c.style.width = W + 'px';
+      c.style.height = H + 'px';
+    }
     this.tall = area.h > area.w * 1.05;
     const long = this.tall ? area.h : area.w,
       wide = this.tall ? area.w : area.h,
@@ -359,6 +364,7 @@ export class View {
       if (c.leg === 'wait') continue;
       const [X, Y] = mid(c),
         q = c.off * 4.5 * k;
+      if (c.fresh) dot(g, X + (this.tall ? q : 0), Y + (this.tall ? 0 : q), 17 * k * b, '#ffe45e88');
       this.put(this.sp[c.o2 ? 'red' : 'blue'], X + (this.tall ? q : 0), Y + (this.tall ? 0 : q));
     }
     for (const s of w.shots) {

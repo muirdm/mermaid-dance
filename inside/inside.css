@@ -93,13 +93,6 @@ html:has(#game.inside) {
   display: block;
   padding: 0 20px 4px;
 }
-#in-out.in-race .in-do {
-  position: absolute;
-  left: 50%;
-  bottom: -24px;
-  translate: -50% 0;
-  z-index: 9;
-}
 #in-out.in-race p {
   font-size: 13.5px;
   text-align: center;
@@ -142,6 +135,16 @@ html:has(#game.inside) {
   translate: -50% 0;
   transition: left 0.3s linear;
 }
+.in-grapes {
+  position: absolute;
+  top: 3px;
+  width: 26px;
+  height: 26px;
+  translate: -50% 0;
+}
+.in-grapes[hidden] {
+  display: none;
+}
 .in-buoy {
   position: absolute;
   right: -20px;
@@ -174,6 +177,7 @@ html:has(#game.inside) {
   align-items: stretch;
 }
 .in-chip {
+  border: 0;
   background: #2a1838b8;
   color: #fff6f0;
   border-radius: 14px 16px 13px 15px;
@@ -441,7 +445,7 @@ html:has(#game.inside) {
 .in-make {
   position: relative;
   overflow: hidden;
-  width: 112px;
+  width: 128px;
   border: 3px solid #2a183822;
   border-radius: 16px 18px 15px 17px;
   background: #fff;
@@ -457,7 +461,12 @@ html:has(#game.inside) {
   white-space: nowrap;
   z-index: 1;
 }
-.in-make.no > :is(b, .in-cost, canvas) {
+.in-make > i {
+  font: 400 12.5px/1.15 var(--read);
+  white-space: nowrap;
+  z-index: 1;
+}
+.in-make.no > :is(b, i, .in-cost) {
   opacity: 0.45;
 }
 .in-cost {
@@ -467,14 +476,11 @@ html:has(#game.inside) {
   font: 700 14px/1 var(--read);
   z-index: 1;
 }
-.in-make > canvas {
-  z-index: 1;
-}
 .in-make u {
   position: absolute;
   z-index: 2;
-  right: 5px;
-  top: 4px;
+  left: 3px;
+  top: 3px;
   min-width: 21px;
   height: 21px;
   border-radius: 11px;
@@ -653,9 +659,12 @@ html:has(#game.inside) {
   }
   .in-make {
     flex: none;
-    width: 106px;
+    width: 114px;
   }
   .in-make > b {
+    font-size: 12px;
+  }
+  .in-make > i {
     font-size: 11.5px;
   }
   .in-make.act1 > b {
@@ -751,12 +760,15 @@ html:has(#game.inside) {
     font-size: 11px;
   }
   .in-make {
-    width: 104px;
+    width: 114px;
     padding: 0 2px 3px;
   }
-  .in-make > canvas {
-    width: 28px !important;
-    height: 28px !important;
+  .in-make .in-cost > canvas:first-child {
+    width: 27px !important;
+    height: 27px !important;
+  }
+  .in-make > i {
+    font-size: 11.5px;
   }
   .in-make > b {
     font-size: 11.5px;

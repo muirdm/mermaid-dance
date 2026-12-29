@@ -2,7 +2,7 @@
 // It only looks at the World, so that a robot can play it. `on` is told what happens, for the coach.
 import { World } from './sim.js';
 
-export const RACE = { strokes: 175, rival: 156, ready: 60 };
+export const RACE = { strokes: 175, rival: 156, ready: 60, grapes: 0.62 };
 export const MISSIONS = [
   {
     id: 'race',
@@ -36,16 +36,17 @@ export const MISSIONS = [
         k = Math.min(1, r.t / T);
       r.rival = k + 0.055 * Math.sin(Math.PI * 2 * k) * (1 - k * 0.3);
       r.mine = Math.min(1, w.strokes / RACE.strokes);
-      if (w.snack) w.snack = Math.max(0, w.snack - dt);
+      // the grapes float at one place, and she swims past them
+      if (w.snack && r.mine > RACE.grapes) w.snack = false;
       for (const [at, id] of [
         [0.3, 'third'],
-        [0.45, 'grapes'],
+        [0.42, 'grapes'],
         [0.75, 'last'],
       ])
         if (r.mine > at && !w.seen.has(id)) {
           w.seen.add(id);
           w.say(id);
-          if (id === 'grapes') w.snack = 9;
+          if (id === 'grapes') w.snack = true;
           if (id === 'third') for (let i = 0; i < 5; i++) w.germ('rod', 300 + i * 34, 330 + (i % 2) * 60, { age: 0 });
         }
       if (r.mine >= 1) w.end('won');

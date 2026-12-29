@@ -54,9 +54,25 @@ const out = h('div', { id: 'in-out' }),
 stage.append(cast, h('div', { id: 'in-top' }, out, res), hold, tip, still, bar, saying);
 const chip = (kind, id, word) => {
   const n = h('b', {}, '0'),
-    e = h('span', { class: 'in-chip', title: word }, mug(kind, id, 24), h('i', {}, word), n);
+    e = h(
+      'button',
+      {
+        type: 'button',
+        class: 'in-chip',
+        onclick: () => {
+          audio.wake();
+          if (ov.hidden && !lines) book(id, hide);
+        },
+      },
+      mug(kind, id, 24),
+      h('i', {}, word),
+      n,
+    );
   e.set = (v) => {
-    if (n.textContent !== String(v)) n.textContent = v;
+    if (n.textContent === String(v)) return;
+    // more of them than a moment ago: that should be seen
+    if (id === 'red' && v > +n.textContent) e.animate?.([{ scale: 1.22, background: '#c81f36' }, { scale: 1 }], 700);
+    n.textContent = v;
   };
   return e;
 };
@@ -90,10 +106,13 @@ function fit() {
 }
 const tipRoom = 58;
 let due = 0;
-addEventListener('resize', () => {
+const refit = () => {
   clearTimeout(due);
   due = setTimeout(fit, 90);
-});
+};
+addEventListener('resize', refit);
+// The stage can change without the window: toolbars come and go.
+new ResizeObserver(() => (stage.clientWidth !== view.W || stage.clientHeight !== view.H) && refit()).observe(stage);
 document.fonts?.ready.then(() => ph === 'play' && fit());
 
 /* ---------- talking, with everything else standing still ---------- */
@@ -392,7 +411,7 @@ function call(id) {
   const c = CALLS[id];
   if (!c || !coach) return;
   // This one cannot wait, and it can happen again.
-  if (id === 'told') {
+  if (c.urgent) {
     const now = coach.now;
     if (now?.id === id) return;
     if (now?.until) coach.steps.unshift(now);
@@ -409,6 +428,7 @@ function say1(c) {
     picture(c.who, 46, ''),
     h('p', {}, h('b', {}, nameOf(c.who, me().name) + ': '), c.text),
     ...(c.id === 'told' ? [h('button', { type: 'button', class: 'in-do', onclick: () => pull() }, 'Pull it back!')] : []),
+    ...(c.id === 'grapes' ? [h('button', { type: 'button', class: 'in-do', onclick: grab }, 'Grab them!')] : []),
   );
   tip.hidden = false;
   audio.note(67, 0, 0.09);
@@ -421,6 +441,11 @@ function say1(c) {
 }
 function pull() {
   if (w?.pull()) audio.pop();
+}
+function grab() {
+  if (!w?.grab()) return;
+  audio.pop();
+  if (w.organs.gut.lvl < 2) call('digest');
 }
 function coaching(dt) {
   if (!coach) return;
@@ -480,6 +505,7 @@ function news() {
       audio.note(79, 0.09, 0.16);
       meet(e.what === 'relay' ? 'spine' : e.what);
       if (e.what === 'bcell') call('bcell');
+      if (e.what === 'red') call('more');
     } else if (e.k === 'bled') {
       view.add('word', x, y, { text: 'One red cell lost', c: '#ffb3bd', size: 13 });
       call('bled');
@@ -647,9 +673,17 @@ function choose(s) {
             tick();
           },
         },
-        k === 'relay' ? mug('organ', 'spine', 34, { mood: 'happy' }) : mug('cell', k, 34),
+        h(
+          'span',
+          { class: 'in-cost' },
+          k === 'relay' ? mug('organ', 'spine', 34, { mood: 'happy' }) : mug('cell', k, 34),
+          mug('thing', 'sugar', 17),
+          String(M.sugar),
+          mug('thing', 'protein', 17),
+          String(M.protein),
+        ),
         h('b', {}, k === 'relay' ? 'Mend the wires' : count(k)),
-        h('span', { class: 'in-cost' }, mug('thing', 'sugar', 17), String(M.sugar), mug('thing', 'protein', 17), String(M.protein)),
+        h('i', {}, M.for),
         n,
         fill,
       );
@@ -796,11 +830,17 @@ function outside() {
     act = h('button', { type: 'button', class: 'in-do', hidden: true, onclick: () => lunch() }, 'Feed her');
   if (m.id === 'race') {
     const a = h('span', { class: 'in-head mine' }, face(me().look)),
-      b = h('span', { class: 'in-head' }, face(DASH));
+      b = h('span', { class: 'in-head' }, face(DASH)),
+      grapes = h('span', {
+        class: 'in-grapes',
+        style: `left:${RACE.grapes * 100}%`,
+        html: `<svg viewBox="0 0 100 100" aria-hidden="true">${FOOD.fruit}</svg>`,
+      });
     out.replaceChildren(
       h(
         'div',
         { class: 'in-track' },
+        grapes,
         b,
         a,
         h('span', {
@@ -809,13 +849,9 @@ function outside() {
         }),
       ),
       text,
-      act,
     );
-    act.textContent = 'Grab the sea grapes';
-    act.onclick = () => w.grab() && audio.pop();
     outs = () => {
-      act.hidden = !w.snack;
-      text.hidden = !!w.snack;
+      grapes.hidden = !(w.snack ?? true);
       const r = w.race,
         x =
           r.t < 0

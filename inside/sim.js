@@ -105,7 +105,7 @@ export class World {
   // Something to eat in the middle of the race. Stopping for it costs a little, and then somebody has to digest it.
   grab() {
     if (!this.snack) return false;
-    this.snack = 0;
+    this.snack = false;
     this.strokes = Math.max(0, this.strokes - 2);
     this.eat('fruit');
     return true;
@@ -226,6 +226,7 @@ export class World {
           c.side = this.lung++ % 2;
         } else {
           c.leg = 'out';
+          c.fresh = false;
           c.o2 = true;
           c.bed = this.next();
           if (c.bed === 'arms' && c.side) c.bed = 'arms2';
@@ -335,7 +336,20 @@ export class World {
   born(k) {
     const m = MAKES[k];
     this.count.made++;
-    if (k === 'red') for (let i = 0; i < m.n; i++) this.red(i * 0.12);
+    if (k === 'red')
+      for (let i = 0; i < m.n; i++) {
+        // New ones come out of the bone, still dark, and get their first oxygen in the lungs.
+        this.red();
+        Object.assign(this.reds.at(-1), {
+          leg: 'work',
+          bed: 'marrow',
+          wait: i * 0.35,
+          o2: false,
+          x: BEDS.marrow[0],
+          y: BEDS.marrow[1],
+          fresh: true,
+        });
+      }
     else if (k === 'relay') this.relay = true;
     else {
       // Whoever is still waiting there gets company. Otherwise there would soon be more squads than fingers.

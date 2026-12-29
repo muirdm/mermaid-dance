@@ -195,6 +195,14 @@ const css = (href) =>
     document.head.append(l);
   });
 
+// The page waits for its fonts, but not for long. Otherwise the title is drawn once in a borrowed font, and jumps when its own one comes.
+const letters = () =>
+  Promise.race([
+    Promise.all(
+      ["800 60px 'Sansita Swashed'", "600 26px 'Sansita Swashed'", '700 18px Andika', '400 18px Andika'].map((f) => document.fonts.load(f)),
+    ),
+    new Promise((ok) => setTimeout(ok, 2500)),
+  ]).catch(() => {});
 async function open(place) {
   const all = young() ? FOR_YOUNG : PLACES;
   if (!Object.hasOwn(all, place)) place = 'play';
@@ -207,7 +215,7 @@ async function open(place) {
   }
   if (p.quest) document.body.dataset.quest = '1';
   document.body.dataset.place = place;
-  await Promise.all(p.css.map(css));
+  await Promise.all([...p.css.map(css), letters()]);
   document.querySelector('#root').innerHTML = p.html;
   music.at(place);
   await p.load();

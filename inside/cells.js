@@ -7,21 +7,21 @@ export const CELLS = {
   bcell: { name: 'B cells', one: 'B cell', speed: 40, r: 17, hp: 40, sight: 300, shoots: 0.95 },
   mender: { name: 'Nerve menders', one: 'Nerve mender', speed: 52, r: 16, hp: 60, mends: 1 },
 };
-// What an organ can make. work: how much oxygen it takes.
+// What an organ can make. for: what it is good for, in very few words. work: how much oxygen it takes.
 export const MAKES = {
-  red: { at: 'marrow', name: 'Red cells', n: 3, sugar: 4, protein: 5, work: 7 },
-  mender: { at: 'marrow', name: 'Nerve menders', n: 2, sugar: 8, protein: 8, work: 8, key: 'mender' },
-  plate: { at: 'marrow', name: 'Platelets', n: 6, sugar: 4, protein: 4, work: 6, key: 'plate' },
-  neutro: { at: 'marrow', name: 'Neutrophils', n: 5, sugar: 6, protein: 5, work: 9, key: 'neutro' },
-  macro: { at: 'marrow', name: 'Macrophages', n: 2, sugar: 10, protein: 9, work: 14, key: 'macro' },
-  bcell: { at: 'node', name: 'B cells', n: 3, sugar: 8, protein: 8, work: 9, needs: 'known' },
-  relay: { at: 'spine', name: 'The reflex', n: 1, sugar: 10, protein: 10, work: 9, once: true, key: 'relay' },
+  red: { at: 'marrow', name: 'Red cells', for: 'More oxygen for all', n: 3, sugar: 4, protein: 5, work: 7 },
+  mender: { at: 'marrow', name: 'Nerve menders', for: 'Mend a torn nerve', n: 2, sugar: 8, protein: 8, work: 8, key: 'mender' },
+  plate: { at: 'marrow', name: 'Platelets', for: 'Close a hole', n: 6, sugar: 4, protein: 4, work: 6, key: 'plate' },
+  neutro: { at: 'marrow', name: 'Neutrophils', for: 'Fight: fast, short', n: 5, sugar: 6, protein: 5, work: 9, key: 'neutro' },
+  macro: { at: 'marrow', name: 'Macrophages', for: 'Fight: slow, tough', n: 2, sugar: 10, protein: 9, work: 14, key: 'macro' },
+  bcell: { at: 'node', name: 'B cells', for: 'Mark slippery germs', n: 3, sugar: 8, protein: 8, work: 9, needs: 'known' },
+  relay: { at: 'spine', name: 'The reflex', for: 'Act before the brain', n: 1, sugar: 10, protein: 10, work: 9, once: true, key: 'relay' },
 };
 // split: seconds until there are two of it. slip: how much of a bite slides off, as long as nothing sticks to it.
 export const GERMS = {
   rod: { name: 'Sticklings', one: 'Stickling', r: 11, hp: 12, speed: 20, split: 25, hurt: 1.3 },
   slick: { name: 'Slicks', one: 'Slick', r: 14, hp: 16, speed: 17, split: 44, hurt: 0.9, slip: 0.99 },
-  nest: { name: 'Slime nest', one: 'Slime nest', r: 34, hp: 190, speed: 0, brood: 16, hurt: 2.4 },
+  nest: { name: 'Slime nest', one: 'Slime nest', r: 34, hp: 190, speed: 0, brood: 19, hurt: 2.4 },
 };
 // One bite at a time. work: how long the gut needs for it. sugar and protein: what is in it.
 export const MEALS = {
