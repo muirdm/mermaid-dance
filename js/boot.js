@@ -1,5 +1,5 @@
 // One address for everything. The main page is a cove she can walk about in, with a passage to each game. Going through one loads that game right here.
-import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE, YOUNG, REEF, TWO, MERPAL } from './shells.js';
+import { TYPING, CODE, ADVENTURE, ACTION, STORY, MACHINE, YOUNG, REEF, TWO, MERPAL, INSIDE } from './shells.js';
 import { young } from './young.js';
 import * as music from './music.js';
 import { keepWorn } from './ui.js';
@@ -84,6 +84,13 @@ const PLACES = {
     quest: true,
     load: () => import('../merpal/main.js'),
     title: 'Merpal: an adventure for one to four',
+  },
+  inside: {
+    html: INSIDE,
+    css: ['css/adventure.css', 'action/action.css', 'inside/inside.css'],
+    quest: true,
+    load: () => import('../inside/main.js'),
+    title: 'The Inside Story: the body',
   },
   play: {
     html: ACTION,

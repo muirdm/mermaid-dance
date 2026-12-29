@@ -14,6 +14,7 @@ Eleven games that share one mermaid. They all live at [mermaid.dance](https://me
 | The Reef Games | Quick contests, for two to four players | the last door at home |
 | The Two of Us | Solving things together, for exactly two players | [mermaid.dance/two](https://mermaid.dance/two/) |
 | Merpal | An adventure with creatures to befriend, for one to four players | [mermaid.dance/merpal](https://mermaid.dance/merpal/) |
+| The Inside Story | A strategy game about the systems of the body | [mermaid.dance/inside](https://mermaid.dance/inside/) |
 
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
@@ -109,6 +110,23 @@ A region of nine places, 55 creatures, and pirates. Alone or for up to four: the
 | `merpal/fight.js`, `menus.js`, `main.js` | The battle screen, the book, and everything around it |
 
 `test/merpal.test.mjs` lets robots win the whole story, alone, in pairs and in fours.
+
+## The Inside Story
+
+A small strategy game in which the map is a body. The biology is the rules, so there are no quizzes: oxygen cannot be stored, sugar can, blood only goes one way, and whatever gets more of it does more.
+
+| File | For |
+| --- | --- |
+| `inside/body.js` | The map: her outline, the organs, and the roads between them |
+| `inside/cells.js` | Every cell, germ, meal and upgrade, in numbers |
+| `inside/sim.js` | What happens in a twentieth of a second. No screen, so robots can play it |
+| `inside/missions.js` | The days: what is there at the start, what happens when, and the stars |
+| `inside/story.js` | What everybody says, before, after and in between |
+| `inside/book.js` | The body book. What it says under `real` has been looked up; keep it true |
+| `inside/parts.js`, `view.js`, `scene.js` | How it looks |
+| `inside/main.js`, `save.js` | The screen around it, and what she has done |
+
+A new day is an entry in `MISSIONS`, with its lines in `story.js`, something to try in `book.js`, and three upgrades in `NIGHT`. `test/inside.test.mjs` lets robots play every day. A robot who ignores the lesson of the day has to lose it.
 
 ## The Rainbow Pearl
 

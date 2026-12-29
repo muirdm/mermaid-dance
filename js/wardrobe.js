@@ -1197,6 +1197,17 @@ export const THINGS = {
       return `<path d="M-4 -42 Q0 -46 4 -42" stroke="#8f1f3f" stroke-width="5" fill="none"/>${ht(-21)}${ht(21)}`;
     },
   },
+  // From The Inside Story.
+  thinkingcap: {
+    slot: 'hat',
+    name: 'A thinking cap',
+    perk: 'It has opinions of its own',
+    where: 'In The Inside Story, earn eight stars.',
+    feat: ['insides', 8],
+    box: '-76 -136 152 92',
+    art: () =>
+      `<g transform="translate(0 8) scale(.88)"><path d="M-60 -74 C-78 -88 -72 -114 -54 -118 C-54 -140 -26 -152 -8 -140 C8 -156 40 -148 46 -130 C66 -128 78 -100 62 -78 C40 -92 -40 -92 -60 -74Z" fill="#f6a9c9"/><path d="M-54 -118 C-44 -114 -38 -106 -40 -98 M-8 -140 C-14 -130 -10 -120 0 -118 M46 -130 C36 -128 30 -120 34 -110 M-26 -112 C-18 -106 -16 -100 -20 -94 M12 -106 C20 -110 26 -102 22 -94 M56 -100 C48 -102 44 -96 46 -90" stroke="#c9608f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-62 -74 C-40 -94 40 -94 64 -76" stroke="#8f3f68" stroke-width="7" fill="none" stroke-linecap="round"/></g>`,
+  },
   // From Merpal.
   teahat: {
     slot: 'hat',

@@ -18,6 +18,7 @@ export const PLACES = [
   { id: 'escape', name: 'The Leaky Submarine', kind: 'Escape', most: 4 },
   { id: 'reef', name: 'The Reef Games', kind: 'Reef Games', most: 4 },
   { id: 'two', name: 'The Two of Us', kind: 'For two', most: 2 },
+  { id: 'inside', name: 'The Inside Story', kind: 'The body' },
   { id: 'merpal', name: 'Merpal', kind: 'Merpal', most: 4 },
 ];
 // The little one's games behind the same doors have names of their own.

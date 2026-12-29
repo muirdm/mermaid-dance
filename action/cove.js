@@ -2,7 +2,7 @@
 // All of it fits on one screen. There is room for more: SPOTS is a list of floors, and it can go up as far as it likes.
 import { T } from './sim.js';
 import { Builder } from './lowtide.js';
-const L0 = ['typing', 'code', 'math', 'machine', 'merpal'],
+const L0 = ['typing', 'code', 'math', 'machine', 'merpal', 'inside'],
   R0 = ['two', 'mystery', 'escape', 'story', 'reef'],
   FLOOR = 4;
 // open: which doors there are, for somebody young. The others close up.
@@ -12,6 +12,7 @@ export function cove(tall = false, open = null) {
     RIGHT = R0.filter((d) => !open || open(d)),
     most = Math.max(LEFT.length, RIGHT.length),
     three = !tall && most > 4,
+    six = most > 5,
     spots = (n) =>
       three
         ? [
@@ -20,6 +21,7 @@ export function cove(tall = false, open = null) {
             [0, 2],
             [1, 1],
             [1, 2],
+            [1, 0],
           ][n]
         : [Math.floor(n / 2), n % 2],
     floors = three ? 2 : Math.ceil(most / 2),
@@ -34,7 +36,7 @@ export function cove(tall = false, open = null) {
     for (let i = 0; i < floors; i++) {
       const y = G - i * FLOOR,
         two = at.map((_, k) => {
-          for (let n = 0; n < (three ? 5 : (i + 1) * 2); n++) {
+          for (let n = 0; n < (three ? (six ? 6 : 5) : (i + 1) * 2); n++) {
             const [f, c] = spots(n);
             if (f === i && c === k) return list[n] || null;
           }
