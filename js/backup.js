@@ -87,15 +87,33 @@ export function putBack(d) {
 }
 
 /* ---------- a file ---------- */
-export const file = () =>
-  JSON.stringify({
-    what: 'Mermaid Dance',
-    at: Date.now(),
-    words: state()?.words,
-    data: Object.fromEntries(Object.entries(all()).filter(([k]) => k !== PALS)),
+// Eight letters that say what it is, a checksum, and then the text, mixed with a stream of numbers that is always the same. That is no secret and no protection. It only keeps the file from being a page of raw text.
+const MAGIC = text.encode('MERMAID1');
+const mix = (b) => {
+  let n = 0x2d5a1e07;
+  return b.map((v) => {
+    n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d) + 0x9e3779b9;
+    return v ^ (n >>> 24);
   });
-export function unfile(t) {
-  const x = JSON.parse(t);
+};
+const sum4 = (b) => {
+  let n = 0x811c9dc5;
+  for (const v of b) n = Math.imul(n ^ v, 0x01000193);
+  return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+};
+export function file() {
+  const data = Object.fromEntries(Object.entries(all()).filter(([k]) => k !== PALS)),
+    b = text.encode(JSON.stringify({ what: 'Mermaid Dance', at: Date.now(), words: state()?.words, data }));
+  return new Uint8Array([...MAGIC, ...sum4(b), ...mix(b)]);
+}
+// Files from before December 30, 2026 are plain JSON. They still work.
+export function unfile(bytes) {
+  let b = bytes;
+  if (MAGIC.every((v, i) => bytes[i] === v)) {
+    b = mix(bytes.slice(12));
+    if (sum4(b).some((v, i) => v !== bytes[8 + i])) throw new Error('damaged');
+  }
+  const x = JSON.parse(new TextDecoder().decode(b));
   if (x.what !== 'Mermaid Dance' || !fine(x.data)) throw new Error('not a save');
   return { at: x.at, data: x.data, words: typeof x.words === 'string' && !check(x.words) ? tidy(x.words) : null };
 }

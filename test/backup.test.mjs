@@ -81,9 +81,24 @@ say(no, 'only a real save');
 const x = B.unfile(B.file());
 say(JSON.stringify(x.data) === JSON.stringify(data), 'the file, too');
 say(x.words && x.words === B.state().words, 'the five words are in the file');
+{
+  const f = B.file(),
+    t = new TextDecoder('latin1').decode(f),
+    old = new TextEncoder().encode(JSON.stringify({ what: 'Mermaid Dance', at: 5, data }));
+  say(t.startsWith('MERMAID1') && !/Pearl|mermaid-|what/.test(t), 'the file is not a page of raw text');
+  say(JSON.stringify(B.unfile(old).data) === JSON.stringify(data) && B.unfile(old).at === 5, 'an old file still works');
+  f[40] ^= 1;
+  let bad = false;
+  try {
+    B.unfile(f);
+  } catch {
+    bad = true;
+  }
+  say(bad, 'a damaged file is not used');
+}
 no = false;
 try {
-  B.unfile('{"what":"x"}');
+  B.unfile(new TextEncoder().encode('{"what":"x"}'));
 } catch {
   no = true;
 }
@@ -107,7 +122,7 @@ say(a.name === 'Pearl' && a.things === 2 && a.trips === 1 && a.days === 1, 'what
   say(pr[0] !== pq[0], 'another place for another friend');
   say(O.looksLikeKey(p.pub) && !O.looksLikeKey('x') && !O.looksLikeKey({}), 'only real keys');
   mem.set('mermaid-pals/v1', '{"v":1,"list":[]}');
-  say(!B.file().includes('mermaid-pals') && B.all()['mermaid-pals/v1'], 'friends are not in the file');
+  say(!B.unfile(B.file()).data['mermaid-pals/v1'] && B.all()['mermaid-pals/v1'], 'friends are not in the file');
   B.putBack(B.unfile(B.file()).data);
   say(mem.has('mermaid-pals/v1'), 'and stay when one is loaded');
 }

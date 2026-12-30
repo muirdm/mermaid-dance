@@ -195,7 +195,7 @@ export function safe({ show, toast, back, pals }) {
   }
   const pickFile = h('input', {
     type: 'file',
-    accept: '.json,application/json',
+    // no accept: an iPhone would gray out files of a kind that it does not know
     hidden: true,
     onchange: async () => {
       const f = pickFile.files[0];
@@ -203,15 +203,15 @@ export function safe({ show, toast, back, pals }) {
       if (!f) return;
       try {
         {
-          const x = B.unfile(await f.text());
+          const x = B.unfile(new Uint8Array(await f.arrayBuffer()));
           offer(x, x.words);
         }
       } catch {
-        toast('That is not a Mermaid Dance file.');
+        toast('This is not a Mermaid Dance file, or it is damaged.');
       }
     },
   });
-  const saveFile = () => download(B.file(), 'application/json', `mermaid-dance-${new Date().toLocaleDateString('en-CA')}.json`);
+  const saveFile = () => download(B.file(), 'application/octet-stream', `mermaid-dance-${new Date().toLocaleDateString('en-CA')}.mermaid`);
   box.append(
     ...[
       h('h2', {}, 'Backup'),
