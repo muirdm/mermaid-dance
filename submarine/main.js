@@ -287,7 +287,7 @@ function title() {
         homeward,
         () => grownups(title),
         prog.started
-          ? () => show(maker({ heading: 'Change my mermaid', hat: 'sailor', needName: true, done: title, back: title }), { esc: title })
+          ? () => show(maker({ heading: 'My mermaid', hat: 'sailor', needName: true, done: title, back: title }), { esc: title })
           : null,
       ),
     ],

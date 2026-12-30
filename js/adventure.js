@@ -722,7 +722,7 @@ export function adventure(cfg) {
     make = (back) =>
       show(
         maker({
-          heading: back ? 'Change my mermaid' : cfg.makerTitle,
+          heading: back ? 'My mermaid' : cfg.makerTitle,
           hat,
           needName: true,
           start: !back,

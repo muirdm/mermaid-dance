@@ -2015,6 +2015,21 @@ html.duo:not(:has(#game:is(.work, .puzzle))) .panelwrap {
 html.duo:not(:has(#game:is(.work, .puzzle))) #toast {
   left: calc(50% - var(--rim) / 2);
 }
+/* In these, everything stays in the window, and only the scenery is longer. */
+html.duo #game:is(.merpal, .inside, .tradewind, .two) #stage,
+html.duo #game.fullstage:not(.act) #stage {
+  --sr: 0px;
+  margin-right: var(--rim);
+  overflow: visible;
+}
+html.duo #game:is(.merpal, .inside, .tradewind, .two) :is(#world, #in-under) {
+  right: auto;
+  width: calc(100% + var(--rim));
+  height: calc(100% + var(--drop));
+}
+html.duo .fullstage .backdrop {
+  right: calc(-1 * var(--rim));
+}
 /* On an iPhone, the page is a frame inside of a page that keeps the sound: see index.html. The outer page does all of the above to itself. */
 #in {
   position: fixed;
@@ -2027,6 +2042,34 @@ html.duo:not(:has(#game:is(.work, .puzzle))) #toast {
 }
 html.duo #in {
   height: calc(100dvh + var(--drop));
+  background: none;
+}
+#side,
+#foot {
+  display: none;
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.duo:not(.flat) :is(#side, #foot) {
+  display: block;
+}
+#side {
+  top: 0;
+  right: 0;
+  width: var(--rim);
+  height: 100dvh;
+}
+#foot {
+  left: 0;
+  top: 100dvh;
+  width: 100%;
+  height: var(--drop);
+}
+:is(#side, #foot) canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 html.duo.flat #in {
   width: calc(100% - var(--rim));

@@ -459,7 +459,7 @@ function title() {
 function maker(back) {
   show(
     changer({
-      heading: back ? 'Change my mermaid' : 'Who is going on this quest?',
+      heading: back ? 'My mermaid' : 'Who is going on this quest?',
       princess: true,
       needName: true,
       start: !back,

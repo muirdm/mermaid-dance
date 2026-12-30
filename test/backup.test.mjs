@@ -80,6 +80,7 @@ try {
 say(no, 'only a real save');
 const x = B.unfile(B.file());
 say(JSON.stringify(x.data) === JSON.stringify(data), 'the file, too');
+say(x.words && x.words === B.state().words, 'the five words are in the file');
 no = false;
 try {
   B.unfile('{"what":"x"}');

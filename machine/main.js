@@ -121,7 +121,7 @@ function title() {
 const make = (back) =>
   show(
     maker({
-      heading: back ? 'Change my mermaid' : 'Who is going down there?',
+      heading: back ? 'My mermaid' : 'Who is going down there?',
       needName: true,
       start: !back,
       done: back || begin,

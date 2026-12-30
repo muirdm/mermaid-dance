@@ -211,7 +211,7 @@ function title() {
       ...corners(
         homeward,
         () => settings(title),
-        () => show(maker({ heading: 'Change my mermaid', needName: true, done: title, back: title }), { esc: title }),
+        () => show(maker({ heading: 'My mermaid', needName: true, done: title, back: title }), { esc: title }),
       ),
     ],
     { cls: 'title in-title', esc: homeward },

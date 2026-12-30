@@ -88,11 +88,16 @@ export function putBack(d) {
 
 /* ---------- a file ---------- */
 export const file = () =>
-  JSON.stringify({ what: 'Mermaid Dance', at: Date.now(), data: Object.fromEntries(Object.entries(all()).filter(([k]) => k !== PALS)) });
+  JSON.stringify({
+    what: 'Mermaid Dance',
+    at: Date.now(),
+    words: state()?.words,
+    data: Object.fromEntries(Object.entries(all()).filter(([k]) => k !== PALS)),
+  });
 export function unfile(t) {
   const x = JSON.parse(t);
   if (x.what !== 'Mermaid Dance' || !fine(x.data)) throw new Error('not a save');
-  return { at: x.at, data: x.data };
+  return { at: x.at, data: x.data, words: typeof x.words === 'string' && !check(x.words) ? tidy(x.words) : null };
 }
 
 /* ---------- encrypting ---------- */

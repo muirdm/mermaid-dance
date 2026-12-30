@@ -27,21 +27,6 @@ export function safe({ show, toast, back, pals }) {
     row = (...k) => h('div', { class: 'row', style: 'margin:8px 0 6px' }, ...k),
     box = h('div'),
     s = B.state();
-  // A file with the words in it, to print or to put somewhere safe.
-  const wordFile = (s1) =>
-    download(
-      `Mermaid Dance
-
-The five backup words for ${save.name || 'my mermaid'}:
-
-${s1.words}
-
-To bring the progress back: go to mermaid.dance, open the settings (the gear on the home screen), and choose "I have the words".
-Whoever has these words can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.
-`,
-      'text/plain',
-      'mermaid-dance-words.txt',
-    );
   // The password manager of the device can keep them, too. A browser offers that when a form with a password in it is sent off.
   // This one is sent to an empty frame of this very page, and its fields have no names, so that the words themselves go nowhere.
   const keepForm = (s1) => {
@@ -70,14 +55,9 @@ Whoever has these words can bring the progress back, so keep them in the family.
         h('h1', {}, 'Your five silly words'),
         h('p', { class: 'words5' }, s1.words),
         p(
-          'Write them down, or save them. Whoever has them can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.',
+          'Write them down, or save them. The file has them and all of the progress in it. Whoever has the words can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.',
         ),
-        h(
-          'div',
-          { class: 'row mid' },
-          btn('Save to a file', () => wordFile(s1), 'go soft'),
-          keepForm(s1),
-        ),
+        h('div', { class: 'row mid' }, btn('Save to a file', saveFile, 'go soft'), keepForm(s1)),
         h('div', { class: 'row mid', style: 'margin-top:14px' }, first(btn('I have them', back))),
       ),
       { esc: back },
@@ -121,18 +101,6 @@ Whoever has these words can bring the progress back, so keep them in the family.
       autocomplete: 'current-password',
       autocapitalize: 'off',
       spellcheck: 'false',
-    });
-    const pickWords = h('input', {
-      type: 'file',
-      accept: '.txt,text/plain',
-      hidden: true,
-      onchange: async () => {
-        const f = pickWords.files[0];
-        pickWords.value = '';
-        const l = f && (await f.text()).split('\n').find((q) => q.trim() && !B.check(B.tidy(q)));
-        if (l) inp.value = l.trim();
-        else if (f) toast('There are no five words in that file.');
-      },
     });
     const saved = async () => {
       const c = await navigator.credentials.get({ password: true, mediation: 'required' }).catch(() => null);
@@ -206,10 +174,8 @@ Whoever has these words can bring the progress back, so keep them in the family.
         h(
           'div',
           { class: 'row mid', style: 'margin-top:8px' },
-          btn('Open the file with the words', () => pickWords.click(), 'linkish'),
           globalThis.PasswordCredential ? btn('Use the saved password', saved, 'linkish') : null,
         ),
-        pickWords,
       ),
       { esc: back },
     );
@@ -224,7 +190,10 @@ Whoever has these words can bring the progress back, so keep them in the family.
       pickFile.value = '';
       if (!f) return;
       try {
-        offer(B.unfile(await f.text()), null);
+        {
+          const x = B.unfile(await f.text());
+          offer(x, x.words);
+        }
       } catch {
         toast('That is not a Mermaid Dance file.');
       }
@@ -258,7 +227,9 @@ Whoever has these words can bring the progress back, so keep them in the family.
             btn('I have the words', () => ask(), 'pill'),
           ),
       s ? row(btn('Bring back a copy', () => ask(), 'pill')) : null,
-      p('A file works, too. Keep it wherever you like, or use it to move everything to another device.'),
+      p(
+        `A file works, too. Keep it wherever you like, or use it to move everything to another device.${s ? ' Your five words are in it.' : ''}`,
+      ),
       row(
         btn('Save to a file', saveFile, 'pill'),
         btn('Load a file', () => pickFile.click(), 'pill'),

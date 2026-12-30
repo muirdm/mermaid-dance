@@ -267,7 +267,7 @@ function maker(first, back = title) {
       : null;
   show(
     changer({
-      heading: first ? 'Which mermaid are you?' : 'Change my mermaid',
+      heading: first ? 'Which mermaid are you?' : 'My mermaid',
       princess: royal(),
       extra,
       start: first,
