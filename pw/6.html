@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test 6</title>
+<link rel="stylesheet" href="pw.css">
+</head>
+<body>
+<h1>Test 6: Filled in, dots, no new page</h1>
+<p>Tap Save.</p>
+<form action="done.html" method="get">
+<input type="hidden" name="t" value="6">
+<label for="username">Name</label>
+<input id="username" name="username" type="text" autocomplete="username" autocapitalize="off" required value="Test 6">
+<label for="password">Password</label>
+<input id="password" name="password" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" required value="elegant ram greets snug violins">
+<button type="submit">Save</button>
+</form>
+<script>
+document.querySelector('form').addEventListener('formdata', function (e) { e.formData.delete('username'); e.formData.delete('password'); });
+</script>
+<script>
+document.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); this.remove(); history.pushState(null, '', 'done.html?t=6'); document.querySelector('p').remove(); var a = document.createElement('script'); a.src = 'ask.js'; document.body.append(a); });
+</script>
+<main id="ask"></main>
+</body>
+</html>
