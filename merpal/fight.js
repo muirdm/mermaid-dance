@@ -1,4 +1,6 @@
 // A fight on the screen. The host works out what happens (battle.js), and this shows it, one thing after the other, and asks her what to do next.
+import { RARE as TREASURE } from '../tradewind/world.js';
+import { pic } from '../tradewind/goods.js';
 import { INK, PI, TAU, rr, dot, oval, shape, poly, seg, glow, at, star } from '../two/look.js';
 import { h } from '../js/ui.js';
 import * as audio from '../js/audio.js';
@@ -1623,6 +1625,8 @@ export const snack = (g, k) => {
   }
 };
 export function snackEl(k, px = 48) {
+  // what comes by ship looks the way it does over there
+  if (TREASURE[k]) return pic(k, px);
   const c = document.createElement('canvas'),
     d = Math.min(2, globalThis.devicePixelRatio || 1);
   c.width = c.height = px * d;

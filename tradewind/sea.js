@@ -44,7 +44,7 @@ export function moment(g, W, H, kind, t, n, flag, reef = [], pal = null) {
     k = H / (H < 150 ? [190, 245, 270, 290][n] : 300), // the masts have to fit in
     y = H * 0.68,
     rough = kind === 'storm' ? 1 : kind === 'calm' ? 0.02 : 0.28,
-    X = W * (['ship', 'pirates', 'dolphin', 'fish', 'barrel', 'bottle', 'ice', 'nautilus'].includes(kind) ? 0.27 : 0.5);
+    X = W * (['ship', 'pirates', 'dolphin', 'fish', 'barrel', 'bottle', 'ice', 'nautilus', 'levi'].includes(kind) ? 0.27 : 0.5);
   sky.addColorStop(0, a);
   sky.addColorStop(1, b);
   g.fillStyle = sky;
@@ -109,6 +109,7 @@ export function moment(g, W, H, kind, t, n, flag, reef = [], pal = null) {
   const at = [W * 0.72, y + 26 * k + S(t * 1.8) * 5 * k];
   // whoever rides along swims next to the ship
   if (pal) reef.forEach((q, i) => pal.fitted(g, q.k, X - (150 + i * 74) * k, y + (34 + S(t * 1.7 + i) * 7) * k, 72 * k, { t, odd: q.odd }));
+  if (pal && kind === 'levi') pal.fitted(g, 'leviathumb', at[0], at[1] + 14 * k, 120 * k, { t, face: -1 });
   if (pal && kind === 'nautilus') pal.fitted(g, 'nautilost', at[0], at[1] + 26 * k, 130 * k, { t, mood: 'wow', face: -1 });
   if (kind === 'barrel') thing(g, 'food', ...at, 74 * k, 0.5 + S(t) * 0.2);
   if (kind === 'bottle') {

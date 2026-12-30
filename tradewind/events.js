@@ -41,6 +41,8 @@ export const stormy = (x) => {
   if (x.lat < -45) k = 2;
   return k;
 };
+// Somebody wants to stay. When she lands, a gull takes it over to Merpal.
+export const gift = (c, pal) => (c.gifts = [...(c.gifts || []), pal]);
 // Far away from here, and nowhere that she has been, if there is such a place.
 const lostHarbor = (x) => {
   const L = Object.keys(PORTS)
@@ -209,6 +211,33 @@ export const EVENTS = {
       {
         label: 'Remember it',
         go: (x) => (x.v.tip.lie ? 'Not very useful, but nice handwriting.' : 'It is in your notebook now, in the harbor office.'),
+      },
+    ],
+  },
+  // Far south, somebody very small and very hungry. It has to be planned: the fish comes from the other end of the world.
+  leviathumb: {
+    title: 'The terror of the deep',
+    pic: 'levi',
+    once: true,
+    w: (x) => (x.lat < -30 && x.c.trips > 1 ? 2.2 : 0),
+    text: (x) =>
+      `Three humps rise out of the waves, and a terrible head! The terrible head comes up to your knee. “ROAR,” it says, and looks at your cargo${x.c.goods.cod ? ', and its eyes get very big: dried cod!' : '. It sniffs. “No dried cod?” it says, and sighs. Its stomach roars better than it does.'}`,
+    options: [
+      {
+        label: 'Give it three crates of dried cod',
+        need: (x) => ((x.c.goods.cod?.n || 0) < 3 ? 'You do not have that much dried cod' : null),
+        go: (x) => {
+          take(x.c, 'cod', 3);
+          gift(x.c, 'leviathumb');
+          return 'It eats the fish, the crates and one of the lids. Then it follows you, singing. This is Leviathumb, and it thinks that you are its captain now.';
+        },
+      },
+      {
+        label: 'Act very scared',
+        go: (x) => {
+          x.c.told = x.c.told.filter((k) => k !== 'leviathumb');
+          return 'It is so happy! It swims off to tell somebody. You will probably see it again around here.';
+        },
       },
     ],
   },

@@ -29,22 +29,22 @@ export const POWERS = {
 };
 // power: the families, in the order in which they grow. A/B: it can become one or the other.
 const WHO = {
-  fast: 'zipfin zoomarlin, swizzle twirlwhal maelstorn, sugarfin flossodon, carouseahorse',
-  calm: 'puffloon zeppuffer, flapjack grandmanta/stingrrr, kettlefish boilossus, ebb neaptune, flo floodlight',
+  fast: 'zipfin zoomarlin, swizzle twirlwhal maelstorn, sugarfin flossodon, carouseahorse, leviathumb leviateen leviatitan',
+  calm: 'puffloon zeppuffer, flapjack grandmanta/stingrrr, kettlefish boilossus bouillabossus, ebb neaptune, flo floodlight',
   storm: 'nimbuluga, tempestra, blubbin blubbaron',
-  cold: 'snobble walrumble, squidsicle krakone, penguppy emperorca',
+  cold: 'snobble walrumble woolrus, squidsicle krakone, penguppy emperorca',
   armor: 'nook chestnook cannook, pinchip bunkrab/haymakrab, rustacean',
   hull: 'barnabee honeycomber, tinnow tintanic',
-  way: 'lanternip anglermore, auroray, clockle grandclockle, nautilost',
+  way: 'lanternip anglermore anglermost, auroray, clockle grandclockle, nautilost navigautilus',
   price: 'dubloom bullionaire',
-  guard: 'mimiclam, bottleboo shipwraith, urchip urchief',
+  guard: 'mimiclam, bottleboo shipwraith armadoom, urchip urchief, swashduckling quackbeard commodrake',
   food: 'kernelet colonelpop, crabapple',
-  fresh: 'islet archipelago, leafling verdragoon, wriggle wrigglewood',
-  heal: 'nudgie nudgebranch/shovebranch, glimmet chandelly',
-  guns: 'shrimpish shrimpressive, fizzle crackeel thundereel, ohmlet ohmega, matchstickle blazeback, embermone volcanemone, finix',
+  fresh: 'islet archipelago, leafling verdragoon jadragoon, wriggle wrigglewood',
+  heal: 'nudgie nudgebranch/shovebranch, glimmet chandelly chandeluxe',
+  guns: 'shrimpish shrimpressive, fizzle crackeel thundereel, ohmlet ohmega ohmnipotent, matchstickle blazeback, embermone volcanemone, finix',
   cheer: 'jukebass, jestrimp harlequake',
   room: 'yakelp',
-  soft: 'splodge splotopus/octopaint, kaleidoscallop',
+  soft: 'splodge splotopus/octopaint magnumoctopus, kaleidoscallop',
   truth: 'methusail',
 };
 export const HELP = {};

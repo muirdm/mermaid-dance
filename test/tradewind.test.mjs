@@ -14,7 +14,8 @@ import * as S from '../tradewind/story.js';
 import { check } from '../tradewind/save.js';
 import { Deal, mark } from '../tradewind/deal.js';
 import { HELP, POWERS, aid, berths, pals, cleanReef } from '../tradewind/reef.js';
-import { PALS, KINDS } from '../merpal/dex.js';
+import { PALS, KINDS, ITEMS } from '../merpal/dex.js';
+import { THIRD } from '../merpal/dex3.js';
 import { make, ready } from '../merpal/grow.js';
 import { TRACKS, PLACE } from '../music/tracks.js';
 let n = 0,
@@ -420,11 +421,40 @@ for (const [k, p] of Object.entries(POWERS))
 for (const [k, to, item] of [
   ['barnabee', 'honeycomber', 'jar'],
   ['dubloom', 'bullionaire', 'nugget'],
+  ...Object.entries(THIRD).map(([k, [to, item]]) => [k, to, item]),
 ])
   ok(
     `${k} becomes ${to}`,
-    ready(make(k, 30), { items: [item] }) === to && !ready(make(k, 30), { items: [] }) && !ready(make(k, 12), { items: [item] }),
+    ready(make(k, 45), { items: [item] }) === to && !ready(make(k, 45), { items: [] }) && !ready(make(k, 12), { items: [item] }),
   );
+
+ok(
+  'every rare thing is good for somebody',
+  Object.keys(RARE).every((g) => ITEMS[g] && Object.values(THIRD).filter(([, i]) => i === g).length === 1),
+);
+{
+  const sum = (k) => PALS[k].s.reduce((a, b) => a + b),
+    best = Math.max(...['thundereel', 'maelstorn', 'cannook'].map(sum));
+  for (const [k, [to]] of Object.entries(THIRD))
+    ok(`${to} is stronger than ${k}, and not stronger than a first friend can be`, sum(to) > sum(k) + 20 && sum(to) <= best);
+  for (const k of ['leviatitan', 'commodrake', 'navigautilus']) ok(`${k} is strong, but not legendary`, sum(k) <= best + 20);
+}
+{
+  // the two who are met at sea
+  const c = Q.start({ seed: 3, home: 'capetown', kind: 'tough' }),
+    v = new Voyage(c, plan(c, 'rio'), 5);
+  v.happen('leviathumb');
+  ok('without cod, it stays hungry', v.event.options[0].no);
+  v.choose(1);
+  Q.add(c, 'cod', 4, 40);
+  v.happen('leviathumb');
+  ok('it can be fed', !v.event.options[0].no && typeof v.choose(0) === 'string' && c.goods.cod.n === 1 && c.gifts[0] === 'leviathumb');
+  for (let i = 0; i < 4; i++) {
+    v.foe = { loot: 10 };
+    v.fought('won', c.hull, 1);
+  }
+  ok('the duckling comes along once', c.gifts.filter((k) => k === 'swashduckling').length === 1);
+}
 
 /* ---------- a broken log ---------- */
 for (const x of [null, 5, 'x', {}, { home: 'atlantis' }, { home: 'lisbon', kind: 'swift' }])

@@ -23,7 +23,7 @@ import {
   wellFor,
 } from './captain.js';
 import { aid, helper, POWERS } from './reef.js';
-import { EVENTS } from './events.js';
+import { EVENTS, gift } from './events.js';
 import { dice } from './dice.js';
 
 const RADS = Math.PI / 180;
@@ -275,10 +275,20 @@ export class Voyage {
       c.wins++;
       c.coins += f.loot;
       c.trip.other += f.loot;
-      return `They wave a white flag. It is somebody’s underpants. In their safe are ${f.loot} coins, and a coupon.`;
+      const text = `They wave a white flag. It is somebody’s underpants. In their safe are ${f.loot} coins, and a coupon.`;
+      return text + this.brig();
     }
     if (how === 'away') return 'Their sails are in rags. You leave them behind, going in circles.';
     return `They climb over the railing. ${this.lose(0.33)}`;
+  }
+
+  // On the third ship that gives up, somebody is locked in below, and it is furious about it.
+  brig() {
+    const c = this.c;
+    if (c.wins < 3 || c.duck) return '';
+    c.duck = 1;
+    gift(c, 'swashduckling');
+    return ' Something bangs a spoon against a door below. It is a duckling with a pirate scarf. “About time,” says Swashduckling. “From now on, I am on your side.”';
   }
 
   /* ---------- the end of it ---------- */

@@ -104,6 +104,7 @@ A region of nine places, 55 creatures, and pirates. Alone or for up to four: the
 | `merpal/region.js` | The maps of the first world, drawn with letters, and the pirates |
 | `merpal/far.js` | The same for the other worlds: the stopped clock, the cold, the forge, the park and the castle |
 | `merpal/dex2.js`, `pals2.js`, `folk2.js`, `places2.js`, `story2.js` | Who lives there, what they look like, and what they say |
+| `merpal/dex3.js`, `pals3.js` | The pals that need Tradewind: third forms for a rare thing, and those who are met at sea |
 | `merpal/world.js` | Who is where, the wild ones, the tide, the night, the story so far. No screen, so robots can play it |
 | `merpal/story.js` | What everybody says |
 | `merpal/save.js` | What one player has |

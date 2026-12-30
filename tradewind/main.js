@@ -220,7 +220,7 @@ function enter() {
   if (c?.reef?.length || c?.naut?.to || pals()) fetchPals().then(() => mode === 'harbor' && building());
   if (!c) return choose1();
   // the page was closed right after landing: the letter is still there
-  if (T.TRAIL[c.home][c.letters] === c.at || c.naut?.to === c.at) return shore(T.TRAIL[c.home][c.letters] === c.at);
+  if (T.TRAIL[c.home][c.letters] === c.at || c.naut?.to === c.at || c.gifts?.length) return shore(T.TRAIL[c.home][c.letters] === c.at);
   dock();
 }
 // Everybody comes from somewhere else, with a different ship.
@@ -750,6 +750,9 @@ function detail(g) {
                 { class: 'row' },
                 small('Put one into the cabinet at home', () => (Q.take(c, g, 1), c.rare.push(g), goals(), true), { cls: 'big' }),
               )
+            : null,
+          n && pals()
+            ? gull(g, 'Send one to Merpal', 'Somewhere in Merpal, a big pal has been waiting for exactly this.', () => Q.take(c, g, 1) > 0)
             : null,
           h(
             'p',
@@ -1633,6 +1636,7 @@ function sailOn(dt) {
   }
 }
 function happens() {
+  if (['nautilus', 'levi'].includes(v.event.pic) && !pal) fetchPals();
   const E = v.event,
     kind = E.pic,
     pic1 = h('canvas', { class: 'tw-pict', 'aria-hidden': 'true' });
@@ -1929,6 +1933,14 @@ function arrive() {
 }
 function shore(letterHere) {
   goals();
+  if (c.gifts?.length) {
+    // whoever wants to stay goes ahead to Merpal
+    const L = c.gifts;
+    c.gifts = [];
+    for (const k of L) post('merpal', { pal: k });
+    keep(c);
+    return fetchPals().then(() => came1(L, () => shore(letterHere)));
+  }
   if (c.naut?.to === c.at) {
     c.naut = { done: 1 };
     post('merpal', { pal: 'nautilost' });
@@ -1951,6 +1963,21 @@ function shore(letterHere) {
   dock();
   const g = here().wants.find((x) => c.goods[x]);
   if (g && c.trips === 1) talk([['tally', `They want ${low(g)} here! Go to the market and see what they pay.`]]);
+}
+function came1(L, then) {
+  const k = L[0],
+    go = () => (hide(), L.length > 1 ? came1(L.slice(1), then) : then());
+  audio.shimmer();
+  show(
+    panel(
+      'small',
+      h('div', { class: 'tw-new' }, pal.portrait(k, innerHeight < 500 ? 130 : 200)),
+      h('h1', {}, pal.NAMES[k]),
+      h('p', {}, 'It cannot live on a ship all the time. A gull shows it the way to Merpal, and it waits for you there.'),
+      h('div', { class: 'row mid' }, first(btn('See you there!', go))),
+    ),
+    { esc: go },
+  );
 }
 function aunt(fresh) {
   if (c.told.includes('aunt'))

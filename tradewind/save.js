@@ -20,6 +20,7 @@ export function check(o) {
   if (!c.trip || !Number.isFinite(c.trip.interest)) account(c);
   c.reef = c.parts.reef ? cleanReef(o.reef) : [];
   if (!PORTS[c.naut?.to] && !c.naut?.done) delete c.naut;
+  c.gifts = (Array.isArray(o.gifts) ? o.gifts : []).filter((k) => typeof k === 'string');
   c.sea = null;
   return c;
 }

@@ -681,6 +681,10 @@ h3 + :is(.tw-store, .tw-news) {
 .tw-gull p {
   margin: 0 0 7px;
 }
+.tw-new {
+  display: grid;
+  place-items: center;
+}
 /* Talking. */
 #tw-say {
   position: absolute;

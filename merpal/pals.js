@@ -1,6 +1,7 @@
 // What every pal looks like. They stand on 0, 0 (or float a bit above it) and look to the right. c: its colors, so that a rare one can wear others. q: t (time), mood.
 import { INK, PI, TAU, rr, dot, oval, shape, poly, seg, glow, at, star, eyes, smile } from '../two/look.js';
 import { BOX2, COLORS2, D2, HIGH2, MID2, SIZE2 } from './pals2.js';
+import { BOX3, COLORS3, D3, HIGH3, MID3, SIZE3 } from './pals3.js';
 const S = Math.sin,
   C = Math.cos,
   P2 = (s) => new Path2D(s);
@@ -2037,6 +2038,7 @@ export function fitted(g, k, x, y, px, q = {}) {
         verdragoon: -4,
         thundereel: -10,
         ...MID2,
+        ...MID3,
       }[k] || 0) *
         z,
     y,
@@ -2103,8 +2105,8 @@ export const HIGH = {
   jukebass: 186,
   tempestra: 304,
 };
-Object.assign(D, D2);
-Object.assign(COLORS, COLORS2);
-Object.assign(SIZE, SIZE2);
-Object.assign(BOX, BOX2);
-Object.assign(HIGH, HIGH2);
+Object.assign(D, D2, D3);
+Object.assign(COLORS, COLORS2, COLORS3);
+Object.assign(SIZE, SIZE2, SIZE3);
+Object.assign(BOX, BOX2, BOX3);
+Object.assign(HIGH, HIGH2, HIGH3);

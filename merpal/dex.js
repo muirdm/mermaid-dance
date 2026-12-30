@@ -1,5 +1,6 @@
 // Every pal there is: what it is, what it can do, and what it might become.
 import { ITEMS2, MOVES2, PALS2, lateMoves } from './dex2.js';
+import { ITEMS3, PALS3, THIRD } from './dex3.js';
 /* ---------- types ---------- */
 // Six of them, in three pairs. Each pair beats the next one, all the way around: sparks and plants beat water and light, those beat rock and ink, and those beat sparks and plants.
 export const TYPES = {
@@ -1037,7 +1038,8 @@ export const PALS = {
   ),
 };
 Object.assign(MOVES, MOVES2);
-Object.assign(PALS, PALS2);
+Object.assign(PALS, PALS2, PALS3);
+for (const [k, [to, item, hint]] of Object.entries(THIRD)) PALS[k].be = [[to, { lv: 40, item }, hint]];
 lateMoves(PALS);
 export const KINDS = Object.keys(PALS),
   FIRST = ['fizzle', 'swizzle', 'nook'];
@@ -1064,6 +1066,7 @@ export const ITEMS = {
   shrimp: { name: 'Golden shrimp', n: 3, say: 'Offer it to a wild pal. Almost nobody says no to that.' },
   cursed: { name: 'Cursed doubloon', say: 'It is cold, and it whispers. Some pals like that.' },
   ...ITEMS2,
+  ...ITEMS3,
 };
 export const root = (k) => {
   while (PALS[k].from) k = PALS[k].from;

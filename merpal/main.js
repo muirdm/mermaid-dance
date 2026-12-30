@@ -977,13 +977,9 @@ function evolve(p, to) {
       setTimeout(() => {
         const was = p.k,
           r = become(p, to);
-        for (const [k, i1] of [
-          ['shipwraith', 'cursed'],
-          ['krakone', 'cone'],
-          ['honeycomber', 'jar'],
-          ['bullionaire', 'nugget'],
-        ])
-          if (to === k) prog.items[i1] = Math.max(0, prog.items[i1] - 1);
+        // whatever it needed is used up
+        const with1 = PALS[was].be?.find(([x]) => x === to)?.[1].item;
+        if (with1) prog.items[with1] = Math.max(0, prog.items[with1] - 1);
         note(prog, to, p.odd ? 3 : 2);
         count1('merpals', had(prog));
         prog.evo = (prog.evo || 0) + 1;
