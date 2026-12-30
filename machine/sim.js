@@ -140,6 +140,14 @@ export class Machine {
     if (t === 'lifts' || t === 'lever') this.rest(d);
     return d;
   }
+  // She turns a part while they walk.
+  turn(o, to) {
+    const d = this.things.find((q) => !q.fixed && q.t === o.t && q.x === o.x && q.y === o.y);
+    if (!d) return;
+    d.turn = to;
+    d.key = null;
+    d.shapes = PARTS[d.t].shapes(d);
+  }
   // Where a lever or a pair of platforms stands right now.
   rest(d) {
     const [p, q, r] = d.shapes;

@@ -1062,9 +1062,11 @@ function redraw() {
   teach();
 }
 function turn(o) {
-  if (running) return;
+  if (running && !room.live) return;
   const n = PARTS[o.t].turns;
   if (n > 1) {
+    // where parts go in while they walk, they turn while they walk
+    if (running) m.turn(o, (o.turn + 1) % n);
     o.turn = (o.turn + 1) % n;
     play({ e: 'lever' });
     if (!at && !own) taught = 'tap';
@@ -1084,12 +1086,13 @@ board.addEventListener('pointerdown', (e) => {
   if (!room || !view || e.target.closest('.mk-say')) return;
   const c = view.cell(e.clientX, e.clientY),
     [x, y] = c;
-  if (!running) {
+  if (!running || room.live) {
     const near = (o) => {
         const [a, b] = PARTS[o.t].size;
         return x > o.x - 0.15 && x < o.x + a + 0.15 && y > o.y - 0.25 && y < o.y + b + (o.t === 'girder' && o.turn ? 0.35 : 0.2);
       },
       o = placed.findLast(near);
+    if (o && running) return follow(e, { slack: 12, move() {}, up: (q) => q.lost || q.moved || !placed.includes(o) || turn(o) });
     if (o) return lift1(e, o.t, o);
   }
   if (picked && (!running || room.live) && spare(picked) > 0 && inside(c)) {
