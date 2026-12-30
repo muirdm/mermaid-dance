@@ -348,11 +348,11 @@ function grownups(back) {
       h(
         'p',
         {},
-        'Mermaid Dance teaches touch typing two keys at a time, starting from the home row. Every line she types uses only keys she has already learned, and practice words lean towards the keys she finds hardest. Accuracy comes first: a wrong key never moves on and never costs anything. Ten to fifteen minutes a day works better than one long session.',
+        'Teaches touch typing two keys at a time, starting from the home row. Hard keys are practiced more often. 10 to 15 minutes a day works best.',
       ),
       h('h2', {}, 'How each key is going'),
       heat,
-      h('p', {}, 'Green keys are solid, yellow ones are getting there, and pink ones need more practice.'),
+      h('p', {}, 'Green: learned. Yellow: improving. Pink: needs practice.'),
       h('h2', {}, 'Recent days'),
       days.length
         ? h(
@@ -372,7 +372,7 @@ function grownups(back) {
               ),
             ),
           )
-        : h('p', {}, 'Nothing yet. Numbers show up here after the first lesson.'),
+        : h('p', {}, 'Nothing yet.'),
       h('h2', {}, 'Lesson length'),
       radio(
         [
@@ -392,12 +392,8 @@ function grownups(back) {
           (v) => (save.unlockAll = v),
         ),
       ),
-      h('h2', {}, 'Keep progress safe'),
-      h(
-        'p',
-        {},
-        'Progress is saved in this browser. In the settings on the home screen, you can back up every game at once, or move everything to another device.',
-      ),
+      h('h2', {}, 'Backup'),
+      h('p', {}, 'Backups are in the settings on the home screen.'),
       wipe,
       h('div', { class: 'row', style: 'margin-top:16px' }, btn('Done', back)),
     ),

@@ -65,10 +65,8 @@ adventure({
     return [btn('Practice', next, 'go soft')];
   },
   grownups: [
-    'The potion shop covers the main ideas of fourth grade math: times tables, fractions, early algebra, multiplying and dividing, area and perimeter, decimals and money, and word problems that take several steps.',
-    'Most puzzles pick new numbers every time she comes back to them. A wrong answer has a silly result and a clue, never a penalty. After three misses, a "Show me how it works" button walks through it, and then she gets a fresh set of numbers.',
-    'Times tables come up in every chapter, but not as a quiz: she crosses stepping stones, matches cards with gremlins, and cuts big sums into easier ones.',
-    'In word problems she chooses which numbers to use and what to do with them, and works out each step herself. Scrap paper is a good idea.',
+    'Fourth grade math: times tables, fractions, early algebra, multiplying, dividing, area, perimeter, decimals, money and word problems with several steps.',
+    'Wrong answers give a clue, and no penalty. After three misses, "Show me how it works" explains the puzzle and gives new numbers.',
   ],
   report: (p) =>
     h(

@@ -866,7 +866,7 @@ function settings(done) {
       h(
         'p',
         {},
-        'Five short contests, then a crown. Everybody gets questions that fit their age, so a little sister can really win. For little kids, everything is read aloud, and they never have to type.',
+        'Five short contests per game. Questions match the level of each player. For little kids, everything is read aloud and nothing is typed.',
       ),
       h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', done))),
     ),

@@ -902,12 +902,8 @@ export function adventure(cfg) {
             return b;
           })(),
         ),
-        h('h2', {}, 'Keep progress safe'),
-        h(
-          'p',
-          {},
-          'Progress is saved in this browser. In the settings on the home screen, you can back up every game at once, or move everything to another device.',
-        ),
+        h('h2', {}, 'Backup'),
+        h('p', {}, 'Backups are in the settings on the home screen.'),
         wipeRow,
         h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', back))),
       ),

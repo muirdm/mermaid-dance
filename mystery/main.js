@@ -64,8 +64,8 @@ adventure({
         ]
       : [],
   grownups: [
-    'The detective agency is about careful thinking: looking closely, putting events in order, spotting a statement that cannot be true, running fair tests, reading tables, breaking codes, and backing up an idea with proof.',
-    'Some cases sound serious at first (a robbery, a kidnapping, even a "murder"), but nobody is ever hurt. Every one has a gentle, silly explanation.',
-    'There is no timer and no way to lose. A wrong answer explains which clue it does not fit. After three misses, a "Show me how it works" button gives a bigger nudge.',
+    'Teaches reasoning: observing, putting events in order, finding contradictions, fair tests, reading tables, codes and giving evidence.',
+    'Some cases sound serious (a robbery, a "murder"), but nobody is hurt.',
+    'No timer. Wrong answers explain which clue does not fit. After three misses there is a bigger hint.',
   ],
 });

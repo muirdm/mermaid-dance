@@ -822,7 +822,7 @@ function settings(done) {
           ),
         ),
       ),
-      p('Little kid is for about five years old. Everything is read aloud, and nothing has to be read. Only this device changes.'),
+      p('Little kid: about age 5. Everything is read aloud.'),
       h('h2', {}, 'Silly stories'),
       h(
         'div',
@@ -847,9 +847,7 @@ function settings(done) {
       ),
       sounds(),
       h('h2', {}, 'For parents'),
-      p(
-        'There are no accounts and no ads. She can play and talk with friends, but only with those who have the secret words and are let in.',
-      ),
+      p('No accounts, no ads. Nobody can join a game without her secret words and her OK.'),
       h(
         'div',
         { class: 'row' },
@@ -863,21 +861,17 @@ function settings(done) {
           'go soft',
         ),
       ),
-      p('Each game has its own page like this one, with what it teaches and how she is doing.'),
+      p('What each game teaches, and her progress, is in the settings of that game.'),
       ...(/iPhone/.test(navigator.userAgent) && !navigator.standalone
         ? [
-            h('h2', {}, 'The whole screen on an iPhone'),
-            p(
-              'Safari does not let a page hide its bars. It does for an app on the Home Screen: tap the Share button, then "Add to Home Screen". That copy keeps its own progress, so bring it along with a file (see below).',
-            ),
+            h('h2', {}, 'Full screen on iPhone'),
+            p('Tap Share, then "Add to Home Screen". Progress is not copied automatically: use "Save file" here and "Load file" there.'),
           ]
         : []),
       ...(friendsNow.list().length
         ? [
             h('h2', {}, 'Friends'),
-            p(
-              'After playing together once, they can see each other when both are here, and call without the secret words. Nobody else can.',
-            ),
+            p('Friends from earlier games can see when she is online and invite her without secret words. Tap a name to remove it.'),
             h(
               'div',
               { class: 'row' },

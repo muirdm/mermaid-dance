@@ -883,13 +883,9 @@ function grownups(back) {
       h(
         'p',
         {},
-        'This game teaches real programming with a small language made for it, called Kelp. It looks a lot like Go and Rust, but there is just one way to do each thing, types are checked before anything runs, and the memory is right there on screen. By the end she has written loops, functions, recursion, pointers, growing lists, records with methods, linked lists and a sorting routine.',
+        'Teaches programming in Kelp, a small typed language similar to Go and Rust. Covers loops, functions, recursion, pointers, lists, records with methods, linked lists and sorting.',
       ),
-      h(
-        'p',
-        {},
-        'She will need to be comfortable reading, and to know her way around a keyboard. The typing game is good practice for that. Later chapters are truly tricky, so sitting together is part of the fun. Every puzzle has hints, and an answer after the last hint.',
-      ),
+      h('p', {}, 'Requires reading and typing. Every puzzle has hints, and shows an answer after the last hint.'),
       h('h2', {}, 'Progress'),
       h('p', {}, `${done} of ${LEVELS.length} puzzles solved, and ${prog.scales.length} of 7 scales found.`),
       mine.length
@@ -916,12 +912,8 @@ function grownups(back) {
           (v) => (prog.unlockAll = v),
         ),
       ),
-      h('h2', {}, 'Keep progress safe'),
-      h(
-        'p',
-        {},
-        'Progress is saved in this browser. In the settings on the home screen, you can back up every game at once, or move everything to another device.',
-      ),
+      h('h2', {}, 'Backup'),
+      h('p', {}, 'Backups are in the settings on the home screen.'),
       wipeRow,
       h('div', { class: 'row', style: 'margin-top:16px' }, first(btn('Done', back))),
     ),

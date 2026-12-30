@@ -1,7 +1,6 @@
 // The part of the settings that is about keeping progress: the silly words, bringing it back, and the file.
 import { h, btn, panel, first } from './ui.js';
 import * as B from './backup.js';
-import { save } from './store.js';
 const when = (t) => {
     const d = new Date(t),
       s = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -24,69 +23,58 @@ const download = (text, type, name) => {
 // show(node, {esc}), toast, back: to the settings. pals: the party.
 export function safe({ show, toast, back, pals }) {
   const p = (t) => h('p', {}, t),
-    row = (...k) => h('div', { class: 'row', style: 'margin:8px 0 6px' }, ...k),
+    row = (...k) => h('div', { class: 'row keep', style: 'margin:8px 0 6px' }, ...k),
     box = h('div'),
     s = B.state();
-  // The password manager of the device can keep them, too. A browser offers that when a form with a password in it is sent off.
-  // This one is sent to an empty frame of this very page, and its fields have no names, so that the words themselves go nowhere.
-  const keepForm = (s1) => {
-    const id = `${save.name || 'Mermaid'} (Mermaid Dance)`,
-      f = h(
-        'form',
-        { class: 'keepform', action: '/parents/', method: 'get', target: 'nowhere' },
-        h('input', { type: 'text', autocomplete: 'username', value: id, readonly: '', tabindex: '-1', 'aria-hidden': 'true' }),
-        h('input', { type: 'password', autocomplete: 'new-password', value: s1.words, tabindex: '-1', 'aria-hidden': 'true' }),
-        h('button', { class: 'go soft', type: 'submit' }, 'Save as a password'),
-        h('iframe', { name: 'nowhere', title: '', hidden: '', tabindex: '-1' }),
-      );
-    f.onsubmit = (e) => {
-      if (!globalThis.PasswordCredential) return;
-      e.preventDefault();
-      navigator.credentials
-        .store(new globalThis.PasswordCredential({ id, password: s1.words, name: 'Mermaid Dance' }))
-        .catch(() => toast('This browser did not want to save it.'));
-    };
-    return f;
-  };
-  const words = (s1) =>
+  const words = (s1) => {
+    const copy = btn(
+      'Copy',
+      async () => {
+        try {
+          await navigator.clipboard.writeText(s1.words);
+          copy.textContent = 'Copied';
+        } catch {
+          toast('Copying is not possible in this browser.');
+        }
+      },
+      'go soft',
+    );
     show(
       panel(
         'small',
-        h('h1', {}, 'Your five silly words'),
+        h('h1', {}, 'Your backup words'),
         h('p', { class: 'words5' }, s1.words),
-        p(
-          'Write them down, or save them. The file has them and all of the progress in it. Whoever has the words can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.',
-        ),
-        h('div', { class: 'row mid' }, btn('Save to a file', saveFile, 'go soft'), keepForm(s1)),
-        h('div', { class: 'row mid', style: 'margin-top:14px' }, first(btn('I have them', back))),
+        p('You need these five words to restore a backup. Lost words cannot be recovered. Do not share them outside the family.'),
+        h('div', { class: 'row mid' }, copy, first(btn('Done', back))),
       ),
       { esc: back },
     );
+  };
   // Bringing it back.
   const offer = (f, k) =>
     show(
       panel(
         'small',
-        h('h1', {}, 'Found it!'),
-        h('p', {}, h('b', {}, `The copy, from ${when(f.at)}. `), sum(f.data)),
-        h('p', {}, h('b', {}, 'On this device now. '), sum(B.all())),
-        p('Bringing it back replaces what is on this device.'),
+        h('h1', {}, 'Restore this backup?'),
+        h('p', {}, h('b', {}, `Backup, ${when(f.at)}: `), sum(f.data)),
+        h('p', {}, h('b', {}, 'This device now: '), sum(B.all())),
+        p('This replaces the progress on this device.'),
         h(
           'div',
           { class: 'row mid' },
           first(
-            btn('Bring it back', async () => {
+            btn('Restore', async () => {
               try {
                 B.putBack(f.data);
                 if (k) await B.turnOn(k);
                 location.reload();
               } catch {
-                toast('Something went wrong. Nothing was changed.');
+                toast('Restoring failed. Nothing was changed.');
                 back();
               }
             }),
           ),
-          btn('Leave it', back, 'go soft'),
+          btn('Cancel', back, 'go soft'),
         ),
       ),
       { esc: back },
@@ -102,22 +90,18 @@ export function safe({ show, toast, back, pals }) {
       autocapitalize: 'off',
       spellcheck: 'false',
     });
-    const saved = async () => {
-      const c = await navigator.credentials.get({ password: true, mediation: 'required' }).catch(() => null);
-      if (c?.password) inp.value = c.password;
-    };
     const go = async () => {
       const t = B.tidy(inp.value),
         bad = B.check(t);
       if (bad)
         return ask(
           inp.value,
-          bad === 'none' || bad === 'count' ? 'It should be five words.' : `"${bad}" is not one of the words. Is it spelled like that?`,
+          bad === 'none' || bad === 'count' ? 'Enter all five words.' : `"${bad}" is not a backup word. Check the spelling.`,
         );
       show(
         panel(
           'small',
-          h('h1', {}, 'Looking for it'),
+          h('h1', {}, 'Looking for the backup'),
           h('div', { class: 'dots1' }, h('i'), h('i'), h('i')),
           h('div', { class: 'row mid' }, btn('Stop', back, 'linkish')),
         ),
@@ -138,11 +122,11 @@ export function safe({ show, toast, back, pals }) {
       show(
         panel(
           'small',
-          h('h1', {}, 'Not here'),
+          h('h1', {}, 'No backup found'),
           p(
             pals.size > 1
-              ? 'Nobody in this party has a copy for these words. Try it with another friend, or with your other device.'
-              : 'The copy is with the friends you played with. Get together with one of them first (or with your other device), and then come back here.',
+              ? 'Nobody in this party has a backup for these words.'
+              : 'Backups are stored on friends’ devices. Play together with one of those friends, then restore.',
           ),
           h(
             'div',
@@ -162,7 +146,7 @@ export function safe({ show, toast, back, pals }) {
     show(
       panel(
         'small',
-        h('h1', {}, 'The five silly words'),
+        h('h1', {}, 'Enter the backup words'),
         h(
           'form',
           { onsubmit: (e) => e.preventDefault() },
@@ -170,12 +154,7 @@ export function safe({ show, toast, back, pals }) {
           inp,
         ),
         wrong ? h('p', { class: 'wrong1' }, wrong) : null,
-        h('div', { class: 'row mid', style: 'margin-top:16px' }, btn('Look for it', go), btn('Back', back, 'go soft')),
-        h(
-          'div',
-          { class: 'row mid', style: 'margin-top:8px' },
-          globalThis.PasswordCredential ? btn('Use the saved password', saved, 'linkish') : null,
-        ),
+        h('div', { class: 'row mid', style: 'margin-top:16px' }, btn('Restore', go), btn('Back', back, 'go soft')),
       ),
       { esc: back },
     );
@@ -202,17 +181,18 @@ export function safe({ show, toast, back, pals }) {
   const saveFile = () => download(B.file(), 'application/json', `mermaid-dance-${new Date().toLocaleDateString('en-CA')}.json`);
   box.append(
     ...[
-      h('h2', {}, 'Keep progress safe'),
+      h('h2', {}, 'Backup'),
       p(
         s
           ? s.sent
-            ? `Friends keep an encrypted copy. The last one went to ${s.who.join(', ')}, ${when(s.sent)}.`
-            : 'On. The next time you play together, each friend gets an encrypted copy.'
-          : 'Everything is saved in this browser only, and browsers sometimes clean up. If you like, friends can keep an encrypted copy. Their devices store it whenever you play together, and only your five secret words can open it. Nothing goes to a server.',
+            ? `Last backup: ${s.who.join(', ')}, ${when(s.sent)}.`
+            : 'On. The first backup is made the next time you play with a friend.'
+          : 'Progress is stored only in this browser. Backup puts an encrypted copy on friends’ devices when you play together.',
       ),
       s
         ? row(
-            btn('Show the words', () => words(s), 'pill'),
+            btn('Show words', () => words(s), 'pill'),
+            btn('Restore', () => ask(), 'pill'),
             btn(
               'Turn off',
               () => {
@@ -223,16 +203,13 @@ export function safe({ show, toast, back, pals }) {
             ),
           )
         : row(
-            btn('Back up with friends', async () => words(await B.turnOn()), 'pill'),
-            btn('I have the words', () => ask(), 'pill'),
+            btn('Turn on backup', async () => words(await B.turnOn()), 'pill'),
+            btn('Restore', () => ask(), 'pill'),
           ),
-      s ? row(btn('Bring back a copy', () => ask(), 'pill')) : null,
-      p(
-        `A file works, too. Keep it wherever you like, or use it to move everything to another device.${s ? ' Your five words are in it.' : ''}`,
-      ),
+      p(`Save file stores all progress${s ? ' and the backup words' : ''}. Load it on another device to move there.`),
       row(
-        btn('Save to a file', saveFile, 'pill'),
-        btn('Load a file', () => pickFile.click(), 'pill'),
+        btn('Save file', saveFile, 'pill'),
+        btn('Load file', () => pickFile.click(), 'pill'),
         pickFile,
       ),
     ].filter(Boolean),

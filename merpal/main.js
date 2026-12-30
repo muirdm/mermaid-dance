@@ -2160,7 +2160,7 @@ function settings(done) {
       h(
         'p',
         {},
-        `An adventure with ${KINDS.length} creatures to befriend, alone or for up to four. Nobody gets hurt: tired creatures go home, and a tired team wakes up at the camp. In a party, the story of whoever invited the others is played, and everybody keeps what they find.`,
+        `An adventure with ${KINDS.length} creatures, for one to four players. In a party, the host's story is played, and everybody keeps what they find.`,
       ),
       h('h2', {}, 'Keys'),
       h(

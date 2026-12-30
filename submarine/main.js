@@ -1303,19 +1303,17 @@ function grownups(back) {
       sounds(),
       h('h2', {}, 'For parents'),
       p(
-        'Two to four players each see a part of a puzzle, and have to describe it to each other. It practices clear explaining, careful listening, and asking good questions, along with some logic, fractions, and maps. They trade places after every puzzle, so different ages can play together.',
+        'For two to four players. Each sees a part of the puzzle and describes it to the others. Practices explaining, listening, logic, fractions and maps.',
       ),
       h('h2', {}, 'Who can join'),
       p(
-        'Only somebody with the secret words, and only after the player who opened the room says yes. It holds four people. There is no list of rooms, no matching with strangers, and nowhere to type a message. The words are new every time. Please share them only with people you know.',
+        'Only people who have the secret words, and only after the host lets them in. The words are new every time. Share them only with people you know.',
       ),
       h('h2', {}, 'Talking'),
-      p(
-        'The microphone is off until each player turns it on, and the browser asks first. Sound goes straight from one device to the next, encrypted. It is never recorded, and it does not pass through a server. Headphones help if there is an echo.',
-      ),
+      p('The microphone is off until a player turns it on. Sound goes directly between the devices, encrypted, and is not recorded.'),
       h('h2', {}, 'How it connects'),
       p(
-        'There is no game server. Public meeting points run by volunteers introduce the devices to each other, and then they connect directly. That means each device can see the internet address of the others, as in most video calls. Some school, office, and phone networks block this kind of connection. Sharing one computer always works.',
+        'Public relay servers run by volunteers introduce the devices, which then connect directly. The devices can see the internet addresses of the others. Some school, office and phone networks block this.',
       ),
       h('h2', {}, 'Chapters'),
       h(

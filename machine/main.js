@@ -308,11 +308,7 @@ function settings(done) {
       h('h1', {}, 'Settings'),
       sounds(),
       h('h2', {}, 'For parents'),
-      h(
-        'p',
-        {},
-        'She plans a machine, runs it, sees what went wrong, and changes one thing. That is most of what engineers do. Every room has more than one answer, and trying costs nothing.',
-      ),
+      h('p', {}, 'Teaches planning, testing and fixing. Most rooms have more than one solution.'),
       h('h2', {}, 'Progress'),
       h('p', {}, `${total()} of ${ALL} crabs are out. ${Object.keys(prog.best).length} of ${ROOMS.length} rooms are done.`),
       h('div', { class: 'row' }, un),

@@ -1,4 +1,4 @@
-// Keeping her progress safe, without a server. Five silly words are the only key. Everything she has is encrypted with them, and then the friends in her party each put a copy away.
+// Keeping her progress safe, without a server. Five words are the only key. Everything she has is encrypted with them, and then the friends in her party each put a copy away.
 // A friend's browser cannot open it, and only knows it by a number that is worked out from the words. Whoever has the words can ask for it back.
 import { invent, tidy, check } from './words5.js';
 export { check, tidy };

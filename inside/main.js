@@ -1305,7 +1305,7 @@ function settings(back) {
       h(
         'p',
         {},
-        'A small strategy game about the systems of the body: blood and breathing, digestion, muscles, skin, defense and nerves. There are no quizzes, because the biology is the rules. The book tells what is true and where the game cheats, mostly about time: what takes a week in a real body takes seconds here.',
+        'A strategy game about the body: blood, breathing, digestion, muscles, skin, immune system and nerves. The book in the game says what is real and what is simplified.',
       ),
       h('h2', {}, 'Keys'),
       h(

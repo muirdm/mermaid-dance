@@ -1138,11 +1138,7 @@ function settings(done) {
       h('h1', {}, 'Settings'),
       sounds(),
       h('h2', {}, 'For parents'),
-      h(
-        'p',
-        {},
-        'Four worlds, each with a story of its own, and two abilities on every floor: one for each of you. You trade them from room to room. There are no lives. Whoever falls is back where she last stood, and a hint shows up after a while.',
-      ),
+      h('p', {}, 'Four worlds for two players. Each player has one of two abilities, and they swap in every room. Falling costs nothing.'),
       h('h2', {}, 'Keys'),
       h(
         'p',

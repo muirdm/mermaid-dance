@@ -146,7 +146,7 @@ function start() {
         h(
           'p',
           {},
-          `Everything is in ${lang.info.name}, and nothing has to be read. A tap on a picture says it. A moment later the story goes on with that one, unless she taps another. The storyteller is a computer voice that runs on this device. It is about ${tongue() === 'zh' ? 47 : 160} MB, and comes down only once.`,
+          `Everything is in ${lang.info.name}, read aloud. The voice is a one-time download of about ${tongue() === 'zh' ? 47 : 160} MB.`,
         ),
         h('h2', {}, 'Language'),
         h(
@@ -171,7 +171,7 @@ function start() {
           ),
         ),
         h('h2', {}, 'Young mode'),
-        h('p', {}, 'For a child who does not read yet. Turn it off to see the other games.'),
+        h('p', {}, 'For children who do not read yet. Turn it off to see the other games.'),
         h(
           'div',
           { class: 'row' },

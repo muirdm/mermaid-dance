@@ -2228,16 +2228,8 @@ function settings(back) {
       h('h1', {}, 'Settings'),
       sounds(),
       h('h2', {}, 'For parents'),
-      h(
-        'p',
-        {},
-        'A trading game on the real map of the world, with the real winds and currents. It is about geography, about buying low and selling high, and about planning: food, wages, interest and risk. Everybody gets a different home harbor and different prices, so friends have something to trade.',
-      ),
-      h(
-        'p',
-        {},
-        'The world is a friendly mix of centuries. The real spice trade was not friendly: people were robbed, enslaved and killed for these goods. The game says so in one place, on the Banda Islands. It is a good thing to talk about.',
-      ),
+      h('p', {}, 'A trading game on the real world map, with real winds and currents. Teaches geography, prices, interest and planning.'),
+      h('p', {}, 'In the real spice trade, people were robbed, enslaved and killed. The game mentions this once, on the Banda Islands.'),
       h('h2', {}, 'Keys'),
       h(
         'p',
