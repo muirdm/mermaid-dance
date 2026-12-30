@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Backup words</title>
+<!-- The form for the password manager, shown in a frame by js/safe.js, so that sending it loads only this page and not the game.
+Safari offers to save a password only if (tried out on an iPhone, December 2026) the field is of the type password, it can be seen, and sending the form loads a page. It does not mind being in a frame, or that the page filled the field in. Readable words (type text) do not work, and neither does staying on the page.
+The name and the words are taken out of what is sent, so that they are never in an address. -->
+<style>
+@font-face { font-family: Andika; font-weight: 400; src: url(../fonts/andika-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Sansita Swashed'; font-weight: 800; src: url(../fonts/sansita-swashed-latin-800-normal.woff2) format('woff2'); }
+html, body { margin: 0; background: none; }
+form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; padding: 3px 3px 8px; }
+input { box-sizing: border-box; min-width: 0; height: 44px; padding: 0 10px; border: 3px solid #d9b6c4; border-radius: 12px; background: #fff; color: #2a1838; font: 400 16px Andika, 'Trebuchet MS', sans-serif; }
+#username { flex: 1 1 80px; }
+#password { flex: 2 1 130px; }
+button { flex: none; height: 44px; padding: 0 18px; border: 0; border-radius: 16px; background: #f6dfe2; color: #6b2d73; box-shadow: 0 4px 0 #d9b6c4; font: 800 18px 'Sansita Swashed', Georgia, serif; cursor: pointer; }
+</style>
+</head>
+<body>
+<form action="./" method="get" hidden>
+<input type="hidden" name="sent">
+<input id="username" name="username" type="text" autocomplete="username" aria-label="Name" required>
+<input id="password" name="password" type="password" autocomplete="new-password" aria-label="Backup words" required>
+<button type="submit">Save as a password</button>
+</form>
+<script>
+(function () {
+  var f = document.forms[0], user = document.getElementById('username'), pass = document.getElementById('password'), read = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, words = read('mermaid-backup/v1').words;
+  if (!words) return;
+  user.value = read('mermaid-dance/v1').name || 'Mermaid';
+  pass.value = words;
+  pass.oninput = function () { pass.value = words; };
+  f.elements.sent.value = Date.now();
+  if ('FormDataEvent' in window) f.addEventListener('formdata', function (e) { e.formData.delete('username'); e.formData.delete('password'); });
+  else [user, pass].forEach(function (e) { e.removeAttribute('name'); });
+  f.hidden = false;
+})();
+</script>
+</body>
+</html>

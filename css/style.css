@@ -1674,32 +1674,17 @@ a.linkish {
     font-size: 16px;
   }
 }
-.keepform {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
-}
-.keepform label {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
+iframe.keepform {
+  display: block;
   width: 100%;
-  max-width: 380px;
-  text-align: left;
+  height: 60px;
+  margin: 0 0 10px;
+  border: 0;
 }
-.keepform input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 6px 12px;
-  border: 3px solid #d9b6c4;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  font: 400 17px/1.3 var(--read);
-}
-.keepform .row {
-  margin-top: 6px;
+@media (max-width: 480px) {
+  iframe.keepform {
+    height: 114px;
+  }
 }
 .grownup ul {
   margin: 0 0 10px;

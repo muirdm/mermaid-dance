@@ -25,7 +25,7 @@ import { save, persist } from '../js/store.js';
 import { $, h, btn, panel, first, sounds, maker, playBtn, corners, portrait, chaptersBtn } from '../js/ui.js';
 import { fits } from '../js/places.js';
 import { face } from '../js/party.js';
-import { safe } from '../js/safe.js';
+import { due, remind, safe } from '../js/safe.js';
 import * as friendsNow from '../js/online.js';
 import { TONGUES, tongue, setTongue } from '../js/tongue.js';
 import * as audio from '../js/audio.js';
@@ -518,7 +518,15 @@ function pass(to) {
 const toCove = () => {
   if (pals.guest) pals.stop(true);
   enter('cove', doorTo('plug'));
+  setTimeout(backup1, 1300);
 };
+// Asks to back up, but never in the middle of something.
+function backup1() {
+  if (!inCove() || mode !== 'play' || !ov.hidden || pals.live || !due()) return;
+  mode = 'pause';
+  keysUp();
+  remind({ show, toast, back: resume, pals, little: young(), friends: friendsNow.list().length > 0 });
+}
 
 /* ---------- home ---------- */
 // Her portrait is always there, and at home so are the settings.
@@ -2022,6 +2030,7 @@ export const peek = {
     /* she can type the words */
   }
   pals.begin(code);
+  if (!code) setTimeout(backup1, 700);
   setTimeout(cats, 1600);
 }
 globalThis.__pass = pass;

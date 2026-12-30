@@ -262,7 +262,7 @@ The background music is written by the browser, so there are no audio files. `mu
 
 ## Keeping progress safe
 
-Browsers sometimes throw away what a site has saved. There are two ways to get it back, both in the settings on the home screen.
+Browsers sometimes throw away what a site has saved. There are two ways to get it back, both in the settings on the home screen. Whoever has made some progress and has no backup is asked about it at home, at most three times, a week apart (`due` and `remind` in `js/safe.js`). `keep/` is the small form that lets a password manager keep the words.
 
 **A file** (`.mermaid`) holds everything as JSON, mixed with a fixed stream of numbers. That only hides the raw text and protects nothing. Old `.json` files still load. **Friends** can each keep an encrypted copy. Turning that on makes up five words. PBKDF2 turns the words into a number and a key, and AES-GCM encrypts a snapshot of every game with that key. Whenever she is in a party, the snapshot goes to everybody in it over the same direct connection as the game (at most every 90 seconds, and only if something changed). A friend's browser stores it under the number and cannot open it: up to 20 people, with the last three copies of each. To bring it back, type the words while in a party with somebody who has a copy.
 

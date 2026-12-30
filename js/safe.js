@@ -1,7 +1,6 @@
 // The part of the settings that is about keeping progress: the silly words, bringing it back, and the file.
 import { h, btn, panel, first } from './ui.js';
 import * as B from './backup.js';
-import { save } from './store.js';
 const when = (t) => {
     const d = new Date(t),
       s = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -22,34 +21,12 @@ const download = (text, type, name) => {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 // show(node, {esc}), toast, back: to the settings. pals: the party.
-export function safe({ show, toast, back, pals }) {
+export const safe = (o) => parts(o).box;
+function parts({ show, toast, back, pals }) {
   const p = (t) => h('p', {}, t),
     row = (...k) => h('div', { class: 'row keep', style: 'margin:8px 0 6px' }, ...k),
     box = h('div'),
     s = B.state();
-  // Safari offers to save a password only if (tried out on an iPhone, December 2026): the field is of the type password, it can be seen, and sending the form loads a page.
-  // It does not mind being in a frame, or that the page filled the field in. Readable words (type text) do not work, and neither does staying on the page.
-  // So this loads the home screen again. The words are taken out of what is sent, so that they are never in an address.
-  const keepForm = (s1, ...more) => {
-    const user = h('input', { type: 'text', name: 'username', autocomplete: 'username', value: save.name || 'Mermaid', required: '' }),
-      pass = h('input', { type: 'password', name: 'password', autocomplete: 'new-password', value: s1.words, required: '' }),
-      f = h(
-        'form',
-        { class: 'keepform', action: '/', method: 'get' },
-        h('label', {}, h('span', {}, 'Name'), user),
-        h('label', {}, h('span', {}, 'Password'), pass),
-        h('div', { class: 'row mid' }, h('button', { class: 'go soft', type: 'submit' }, 'Save as a password'), ...more),
-      );
-    pass.oninput = () => (pass.value = s1.words);
-    for (const e of [user, pass]) e.onkeydown = (q) => q.stopPropagation();
-    if ('FormDataEvent' in globalThis)
-      f.addEventListener('formdata', (e) => {
-        e.formData.delete('username');
-        e.formData.delete('password');
-      });
-    else for (const e of [user, pass]) e.removeAttribute('name');
-    return f;
-  };
   const words = (s1) => {
     const copy = btn(
       'Copy',
@@ -69,7 +46,8 @@ export function safe({ show, toast, back, pals }) {
         h('h1', {}, 'Your backup words'),
         h('p', { class: 'words5' }, s1.words),
         p('You need these five words to restore a backup. Lost words cannot be recovered. Do not share them outside the family.'),
-        keepForm(s1, copy, first(btn('Done', back))),
+        h('iframe', { class: 'keepform', src: '/keep/', title: 'Save as a password' }),
+        h('div', { class: 'row mid' }, copy, first(btn('Done', back))),
       ),
       { esc: back },
     );
@@ -247,5 +225,57 @@ export function safe({ show, toast, back, pals }) {
       ),
     ].filter(Boolean),
   );
-  return box;
+  return { box, words, saveFile };
+}
+
+// At home, once there is something to lose: a card that asks to make a backup. Not again for a week, and three times at most.
+const ASKED = 'mermaid-asked/v1',
+  DAY = 864e5;
+const asked = () => {
+  try {
+    return JSON.parse(localStorage.getItem(ASKED)) || { n: 0, at: 0 };
+  } catch {
+    return { n: 0, at: 0 };
+  }
+};
+const later = (days, n = asked().n) => {
+  try {
+    localStorage.setItem(ASKED, JSON.stringify({ n, at: Date.now() + days * DAY }));
+  } catch {
+    /* then it asks again */
+  }
+};
+export function due() {
+  const { n, at } = asked();
+  if (B.state() || n >= 3 || Date.now() < at) return false;
+  const d = B.all(),
+    q = B.about(d);
+  return q.trips > 0 || q.puzzles > 2 || q.days > 1 || Object.values(d).join('').length > 6000;
+}
+export function remind({ show, toast, back, pals, little, friends }) {
+  later(7, asked().n + 1);
+  const { words, saveFile } = parts({ show, toast, back, pals }),
+    on = (cls) => btn('Turn on backup', async () => words(await B.turnOn()), cls),
+    file = (cls) =>
+      btn(
+        'Save file',
+        () => {
+          saveFile();
+          later(30);
+          back();
+        },
+        cls,
+      );
+  show(
+    panel(
+      'small',
+      h('h1', {}, little ? 'For parents: back up progress' : 'Back up your progress'),
+      h('p', {}, 'Progress is stored only in this browser. Clearing the browser data deletes it.'),
+      h('p', {}, h('b', {}, 'Turn on backup: '), 'friends’ devices store an encrypted copy when you play together.'),
+      h('p', {}, h('b', {}, 'Save file: '), 'a copy of today’s progress, for you to keep.'),
+      h('div', { class: 'row mid' }, ...(friends ? [first(on('go')), file('go soft')] : [first(file('go')), on('go soft')])),
+      h('div', { class: 'row mid', style: 'margin-top:10px' }, btn('Not now', back, 'linkish')),
+    ),
+    { esc: back },
+  );
 }
