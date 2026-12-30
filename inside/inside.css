@@ -89,11 +89,43 @@ html:has(#game.inside) {
   flex: 1;
   font-variant-numeric: tabular-nums;
 }
-#in-out.in-race {
-  display: block;
-  padding: 0 20px 4px;
+#in-out.way {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+  row-gap: 0;
+  align-content: center;
+  padding: 0 10px 4px 20px;
 }
-#in-out.in-race p {
+#in-out.way .in-track {
+  grid-area: 1 / 1;
+}
+#in-out.way p {
+  grid-area: 2 / 1;
+}
+#in-out.way .in-do {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+}
+#in-out.way:not(:has(.in-do:not([hidden]))) {
+  padding-right: 20px;
+}
+.in-zone {
+  position: absolute;
+  top: 4px;
+  bottom: 2px;
+  border-left: 2px solid #2f8fa866;
+}
+.in-zone:first-child {
+  border-left: 0;
+}
+.in-zone.with {
+  background: repeating-linear-gradient(115deg, #57c9b0aa 0 8px, #57c9b055 8px 16px);
+}
+.in-zone.against {
+  background: repeating-linear-gradient(65deg, #ff8f7aaa 0 8px, #ff8f7a55 8px 16px);
+}
+#in-out.way p {
   font-size: 13.5px;
   text-align: center;
 }
@@ -587,7 +619,7 @@ html:has(#game.inside) {
   .inside.tall #in-tip {
     top: calc(112px + var(--st));
   }
-  #in-out.in-race {
+  #in-out.way {
     padding: 0 14px 3px;
   }
   .in-who > canvas {
@@ -674,10 +706,10 @@ html:has(#game.inside) {
     width: 100%;
     max-width: 330px;
   }
-  #in-out:not(.in-race) .in-head {
+  #in-out:not(.way) .in-head {
     display: none;
   }
-  #in-out:not(.in-race) {
+  #in-out:not(.way) {
     font-size: 14.5px;
     padding: 4px 8px 4px 12px;
   }
@@ -724,7 +756,7 @@ html:has(#game.inside) {
   .in-buoy {
     height: 26px;
   }
-  #in-out.in-race p {
+  #in-out.way p {
     font-size: 12px;
     line-height: 1.05;
   }
@@ -1109,5 +1141,12 @@ html:has(#game.inside) {
 @media (prefers-reduced-motion: reduce) {
   .in-ask {
     animation: none;
+  }
+}
+@media (min-width: 900px) {
+  .in-days {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(4, auto);
   }
 }

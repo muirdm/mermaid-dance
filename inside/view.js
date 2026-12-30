@@ -1,6 +1,7 @@
 // The picture: her body, cut open, on one screen. It lies on its side on a wide screen, and stands up on a tall one.
 import { ORGANS, ROADS, HEAD, ARM, MID, NERVE, FAR, half, notch } from './body.js';
 import { CELLS, GERMS } from './cells.js';
+import { below, above, EXTRA, ROOMS } from './extra.js';
 import { ORGAN, CELL, GERM, sugar, protein, INK, TAU, dot, rr, seg, shape } from './parts.js';
 
 const mk = (w, h) => {
@@ -11,7 +12,7 @@ const mk = (w, h) => {
 };
 const S = Math.sin;
 // How much room she needs, a little more than she is.
-const BOX = { x0: 20, x1: 2030, y0: 34, y1: 706 };
+export const BOX = { x0: 20, x1: 2030, y0: 34, y1: 706 };
 export class View {
   // under: a second canvas behind the first one, for everything that never moves. It is only drawn when the size changes.
   constructor(cv, under) {
@@ -19,6 +20,7 @@ export class View {
     this.under = under;
     this.g = cv.getContext('2d');
     this.fx = [];
+    this.box = BOX;
     this.look = { skin: '#f2b98c', tail: '#19a7a0', trim: '#7fe0c3', hair: '#4b2a63' };
     this.sel = null;
     this.ping = null;
@@ -42,14 +44,14 @@ export class View {
     this.tall = area.h > area.w * 1.05;
     const long = this.tall ? area.h : area.w,
       wide = this.tall ? area.w : area.h,
-      a = long / (BOX.x1 - BOX.x0),
-      b = wide / (BOX.y1 - BOX.y0);
+      a = long / (this.box.x1 - this.box.x0),
+      b = wide / (this.box.y1 - this.box.y0);
     this.ku = Math.min(a, b * 1.5);
     this.kv = Math.min(b, a * 1.5);
     this.k = Math.min(this.ku, this.kv) * (0.6 + 0.4 * Math.min(1.35, Math.max(this.ku, this.kv) / Math.min(this.ku, this.kv)));
     this.big = Math.max(1, Math.min(1.45, 0.56 / this.k)); // small screens: bigger cells
-    const u = (BOX.x1 - BOX.x0) * this.ku,
-      v = (BOX.y1 - BOX.y0) * this.kv;
+    const u = (this.box.x1 - this.box.x0) * this.ku,
+      v = (this.box.y1 - this.box.y0) * this.kv;
     this.ox = area.x + (area.w - (this.tall ? v : u)) / 2;
     this.oy = area.y + (area.h - (this.tall ? u : v)) / 2;
     this.still();
@@ -57,13 +59,13 @@ export class View {
   }
   at(x, y) {
     return this.tall
-      ? [this.ox + (y - BOX.y0) * this.kv, this.oy + (BOX.x1 - x) * this.ku]
-      : [this.ox + (x - BOX.x0) * this.ku, this.oy + (y - BOX.y0) * this.kv];
+      ? [this.ox + (y - this.box.y0) * this.kv, this.oy + (this.box.x1 - x) * this.ku]
+      : [this.ox + (x - this.box.x0) * this.ku, this.oy + (y - this.box.y0) * this.kv];
   }
   back(X, Y) {
     return this.tall
-      ? [BOX.x1 - (Y - this.oy) / this.ku, BOX.y0 + (X - this.ox) / this.kv]
-      : [BOX.x0 + (X - this.ox) / this.ku, BOX.y0 + (Y - this.oy) / this.kv];
+      ? [this.box.x1 - (Y - this.oy) / this.ku, this.box.y0 + (X - this.ox) / this.kv]
+      : [this.box.x0 + (X - this.ox) / this.ku, this.box.y0 + (Y - this.oy) / this.kv];
   }
   line(P, g = null) {
     const p = g || new Path2D();
@@ -258,13 +260,28 @@ export class View {
       ['rod', GERM.rod, 20],
       ['slick', GERM.slick, 24],
       ['nest', GERM.nest, 38],
+      ...EXTRA,
     ])
       for (let i = 0; i < 4; i++) make(id + i, (g) => f(g, 0.7 + i * 1.57), r, b);
+    for (const [id, f, r] of ROOMS) for (let i = 0; i < 2; i++) make(id + i, (g) => f(g, 0.7 + i * 1.57), r, b);
     make('red', (g) => CELL.red(g, 0, true), 13, b);
     make('blue', (g) => CELL.red(g, 0, false), 13, b);
     make('sugar', sugar, 11, b);
     make('protein', protein, 14, b);
-    const R = { brain: 120, heart: 84, lungs: 70, liver: 72, stomach: 70, gut: 90, marrow: 84, node: 46, spine: 48, tail: 180 };
+    const R = {
+      brain: 120,
+      heart: 84,
+      lungs: 70,
+      liver: 72,
+      stomach: 70,
+      gut: 90,
+      marrow: 84,
+      node: 46,
+      spine: 48,
+      tail: 180,
+      fin: 66,
+      arms: 62,
+    };
     this.R = R;
     this.moods = {};
     this.organ = (id, m) => {
@@ -313,11 +330,13 @@ export class View {
     this.nerves(w, t);
     // places where somebody could be sent, and the hole in her skin
     for (const h of w.wounds) this.wound(h, t);
+    below(this, w);
     // organs
     const ache = w.germs.length > 40;
     const seen = ui.usable;
-    for (const id of ['tail', 'liver', 'stomach', 'gut', 'marrow', 'node', 'spine', 'lungs', 'heart', 'brain']) {
-      if (id === 'spine' && !seen.has('spine')) continue;
+    this.usable = seen;
+    for (const id of ['fin', 'arms', 'tail', 'liver', 'stomach', 'gut', 'marrow', 'node', 'spine', 'lungs', 'heart', 'brain']) {
+      if ((id === 'spine' || id === 'fin' || id === 'arms') && !seen.has(id)) continue;
       const o = ORGANS[id],
         s = this.R[id];
       let z = 1,
@@ -331,7 +350,8 @@ export class View {
         z = 1 + 0.045 * S(w.beat * 1.7);
         m = 'happy';
       } else if (id === 'gut') {
-        m = w.inGut.length ? 'happy' : 'sad';
+        m = w.seats ? (w.seats.some((q) => q.who === 'cramp') ? 'sad' : 'happy') : w.inGut.length ? 'happy' : 'sad';
+        if (w.seats) z = 0.8;
         z2 = 1 + (w.inGut.length && w.organs.gut.o2 > 0 ? 0.03 * S(t * 5) : 0);
       } else if (id === 'stomach') {
         m = w.stomach.length ? 'happy' : 'ok';
@@ -341,11 +361,12 @@ export class View {
       else if (id === 'spine') m = w.relay ? 'happy' : 'sleep';
       else if (id === 'brain') m = w.fever ? 'dizzy' : ache ? 'wow' : 'cross';
       else if (id === 'liver') m = 'sleep';
+      else if (id === 'fin' || id === 'arms') m = w.nap?.[id]?.out ? 'sleep' : 'ok';
       else if (id === 'tail') {
         m = w.burst > 0 ? 'cross' : 'ok';
         z2 = 1 + Math.min(0.09, (w.pace || 0) * 0.02) * S(t * (4 + (w.pace || 0)));
       }
-      const spots = o.twin && id !== 'arms' ? [[o.x, o.y], o.twin] : [[o.x, o.y]];
+      const spots = o.twin ? [[o.x, o.y], o.twin] : [[o.x, o.y]];
       spots.forEach(([x, y], i) => {
         const [X, Y] = this.at(x, y),
           on = ui.sel?.organ === id;
@@ -379,9 +400,10 @@ export class View {
         this.ygrec(X, Y, 11 * k * b, t * 5 + s.x);
       }
     }
+    above(this, w, t);
     // germs
     for (const G of w.germs) {
-      if (w.nerve < 1 && !w.lit(G)) continue;
+      if (!w.lit(G)) continue;
       const [X, Y] = mid(G),
         r = GERMS[G.k].r * k * b,
         i = Math.floor(t * 3 + G.seed * 4) % 4;
@@ -444,7 +466,15 @@ export class View {
           g.setLineDash([]);
         }
       }
-      const c = { macro: '#d8c4ff', neutro: '#fff6d2', plate: '#ffd24a', bcell: '#8fd0ff', mender: '#6fe0c0' }[s.k];
+      const c = {
+        macro: '#d8c4ff',
+        neutro: '#fff6d2',
+        plate: '#ffd24a',
+        bcell: '#8fd0ff',
+        mender: '#6fe0c0',
+        tcell: '#ff8fb0',
+        calmer: '#b9f0d0',
+      }[s.k];
       if (ask) {
         g.globalAlpha = 0.55 + 0.45 * S(t * 6);
         this.ring(X, Y, 19, '#ffe45e');
@@ -517,7 +547,23 @@ export class View {
   // Its name, how much blood it gets, and how far it is with what it makes.
   tag(id, w, o, ui) {
     const size = Math.max(11, Math.min(17, 22 * this.k)),
-      dy = { tail: 0, brain: 62, gut: 74, marrow: 44, node: 42, spine: -44, heart: 66, lungs: 0, liver: 60, stomach: 60 }[id] * this.k,
+      dy =
+        (id === 'gut' && w.seats
+          ? 2
+          : {
+              tail: 0,
+              brain: 62,
+              gut: 74,
+              marrow: 44,
+              node: 42,
+              spine: -44,
+              heart: 66,
+              lungs: 0,
+              liver: 60,
+              stomach: 60,
+              fin: 34,
+              arms: 20,
+            }[id]) * this.k,
       // on a tall screen the names stand next to each other the other way
       [X, Y] = this.at(o.x, o.y),
       y = Y + dy + (id === 'spine' ? -size * 0.5 : size * 0.55),
@@ -648,8 +694,8 @@ export class View {
       c = (this.dim ||= mk(1, 1));
     // only as much of the screen as is dark
     const e = Math.max(60, w.edge()),
-      [ax, ay] = this.at(BOX.x0, BOX.y0),
-      [bx, by] = this.at(e + 12, BOX.y1),
+      [ax, ay] = this.at(this.box.x0, this.box.y0),
+      [bx, by] = this.at(e + 12, this.box.y1),
       X0 = Math.max(0, Math.floor(Math.min(ax, bx) / q)),
       Y0 = Math.max(0, Math.floor(Math.min(ay, by) / q)),
       W = Math.ceil(Math.max(ax, bx) / q) - X0 + 1,
@@ -753,7 +799,8 @@ export class View {
     );
   }
   organAt(X, Y, k = 0) {
-    for (const id of ['spine', 'node', 'heart', 'marrow', 'stomach', 'liver', 'gut', 'lungs', 'brain', 'tail']) {
+    for (const id of ['spine', 'node', 'fin', 'arms', 'heart', 'marrow', 'stomach', 'liver', 'gut', 'lungs', 'brain', 'tail']) {
+      if ((id === 'spine' || id === 'fin' || id === 'arms') && this.usable && !this.usable.has(id)) continue;
       const o = ORGANS[id];
       for (const [x, y] of o.twin ? [[o.x, o.y], o.twin] : [[o.x, o.y]]) {
         const [a, b] = this.at(x, y),

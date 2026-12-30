@@ -122,12 +122,13 @@ export const ORGAN = {
     eyes(g, 20, -78, 11, 17, m, 0.4, 0, t);
     smile(g, 20, -56, 9, 1, 4);
   },
-  fin(g, t) {
+  fin(g, t, m = 'ok') {
     shape(g, 'M-20 26C-54 6-60-34-30-50C-20-30 20-30 30-50C60-34 54 6 20 26C10 34-10 34-20 26Z', '#ff9a86', INK, 6);
-    eyes(g, 0, -4, 9, 14, 'ok', 0, 0, t);
+    eyes(g, 0, -4, 9, 14, m, 0, 0, t);
   },
-  arms(g) {
+  arms(g, t, m = 'ok') {
     rr(g, -52, -18, 104, 36, 18, '#e2564e', INK, 5);
+    eyes(g, 0, -4, 7, 11, m, 0, 0, t);
   },
   skin(g, t, m = 'wow') {
     rr(g, -56, -40, 112, 80, 24, '#ffb09a', INK, 6);
@@ -135,6 +136,13 @@ export const ORGAN = {
     eyes(g, 0, -8, 12, 19, m, 0, 0, t);
     smile(g, 0, 18, 9, -0.4, 4.5);
   },
+};
+// Small eyes, for the smallest of them.
+const pins = (g, y, gap, r) => {
+  for (const d of [-1, 1]) {
+    dot(g, d * gap, y, r, '#fff');
+    dot(g, d * gap + 0.5, y + 0.3, r * 0.6, INK);
+  }
 };
 const face = (g, r, m, t, y = 0) => eyes(g, 0, y, r * 0.24, r * 0.36, m, 0, 0.3, t);
 export const CELL = {
@@ -191,6 +199,35 @@ export const CELL = {
     rr(g, -12, -17, 24, 8, 4, '#ff9330', INK, 2.6);
     face(g, 17, 'ok', t, -2);
   },
+  // a big flat one with a magnifying glass
+  tcell(g, t) {
+    blob(g, 16, 7, 0.05, t * 2, '#ff8fb0', INK, 3.2);
+    face(g, 17, 'cross', t, -3);
+    smile(g, 0, 6, 4, 0.5, 2.6);
+    seg(g, 13, 12, 18, 17, INK, 5);
+    dot(g, 9, 8, 6, '#d8f6ff', INK, 2.6);
+  },
+  calmer(g, t) {
+    blob(g, 16, 3, 0.05, t * 1.2, '#b9f0d0', INK, 3.2);
+    face(g, 17, 'sleep', t, -1);
+    smile(g, 0, 5, 5, 1, 2.6);
+    // a flower, of all things
+    for (let i = 0; i < 5; i++) dot(g, 11 + C(i * 1.257) * 4.2, -13 + S(i * 1.257) * 4.2, 3, '#fff', INK, 1.4);
+    dot(g, 11, -13, 2.6, '#ffc23d');
+  },
+  alarm(g, t, m = 'wow') {
+    blob(g, 19, 4, 0.03, 0, m === 'cross' ? '#ff6f59' : m === 'sleep' ? '#a9b4d8' : '#f7a13d', INK, 3.4);
+    for (let i = 0; i < 9; i++) dot(g, C(i * 0.698) * 13, S(i * 0.698) * 13, 2.4, m === 'sleep' ? '#7c88b4' : '#c2410f');
+    face(g, 18, m, t, -2);
+    if (m === 'cross') dot(g, 0, 8, 4.5, INK);
+    else smile(g, 0, 7, 4, m === 'sleep' ? 0.8 : 0.2, 2.6);
+    dot(g, 0, -21, 4, '#ffe45e', INK, 2.4);
+  },
+  pal(g, t) {
+    rr(g, -12, -8.5, 24, 17, 8.5, '#57c9b0', INK, 2.8);
+    pins(g, -2 + S(t) * 0.4, 5, 3.1);
+    smile(g, 0, 2.6, 3.4, 1, 2);
+  },
   red(g, t, on = true) {
     dot(g, 0, 0, 11, on ? '#ff3f4f' : '#8c4a86', INK, 2.8);
     dot(g, 0, 0, 5, on ? '#c81f36' : '#643069');
@@ -213,6 +250,41 @@ export const GERM = {
     eyes(g, 2, -1, 3.8, 5, 'cross', 1, 0, t);
     shape(g, 'M-14-7C-10-12-4-14 2-14', null, '#fff', 3);
   },
+  // tiny, with little knobs all around it, and very pleased with itself
+  sniff(g, t) {
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.785 + t * 0.5;
+      seg(g, C(a) * 6, S(a) * 6, C(a) * 10.5, S(a) * 10.5, INK, 2);
+      dot(g, C(a) * 10.5, S(a) * 10.5, 2, '#eaff7a', INK, 1.2);
+    }
+    dot(g, 0, 0, 7.4, '#b6e22e', INK, 2.4);
+    pins(g, -0.6, 2.9, 2.1);
+  },
+  cramp(g, t) {
+    g.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU,
+        r = i % 2 ? 9 : 14.5;
+      g.lineTo(C(a) * r, S(a) * r);
+    }
+    g.closePath();
+    g.fillStyle = '#a24ad0';
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 2.8;
+    g.lineJoin = 'round';
+    g.stroke();
+    pins(g, -1, 4, 3);
+    seg(g, -8, -6, -2, -3.6, INK, 2);
+    seg(g, 8, -6, 2, -3.6, INK, 2);
+    smile(g, 0, 5, 3, -0.6, 2);
+  },
+  dust(g) {
+    for (let i = 0; i < 9; i++) dot(g, C(i * 0.698) * 7.5, S(i * 0.698) * 7.5, 2.4, '#ffd24a', INK, 1.2);
+    dot(g, 0, 0, 7, '#ffe27a', INK, 2);
+    dot(g, -2.2, -1, 1.2, INK);
+    dot(g, 2.2, -1, 1.2, INK);
+  },
   nest(g, t) {
     blob(g, 32, 6, 0.06, t * 1.2, '#7ea83a', INK, 4);
     blob(g, 24, 5, 0.06, -t, '#a9cf4e', null);
@@ -225,6 +297,24 @@ export const GERM = {
       dot(g, x + S(t) * 1.6, y + C(t * 0.7) * 1.6, r * 0.45, INK);
     }
   },
+};
+// One of the cells that live along the airways, with somebody at home.
+export const ROOM = (g, t, m) => {
+  rr(g, -17, -17, 34, 34, 12, m === 'sick' ? '#a8d86a' : '#ffc4b0', INK, 3.4);
+  if (m === 'sick')
+    for (const [x, y] of [
+      [-10, 9],
+      [9, 10],
+      [11, -10],
+    ])
+      dot(g, x, y, 3, '#5f9a2a');
+  eyes(g, 0, -4, 4.4, 6.5, m === 'sick' ? 'dizzy' : 'ok', 0, 0, t);
+  smile(g, 0, 6, 5, m === 'sick' ? -0.7 : 0.8, 2.6);
+};
+export const water = (g) => shape(g, 'M0-13C6-4 10 1 10 5C10 11 5 13 0 13S-10 11-10 5C-10 1-6-4 0-13Z', '#5cc8f5', INK, 2.6);
+export const air = (g) => {
+  dot(g, 1, 1, 10.5, '#d8f6ff', INK, 2.6);
+  dot(g, -3, -3, 2.6, '#fff');
 };
 export const sugar = (g) => {
   rr(g, -8, -8, 16, 16, 4, '#fff', INK, 2.6);
@@ -265,13 +355,22 @@ export function mug(kind, id, px = 60, o = {}) {
         rod: 19,
         slick: 24,
         nest: 40,
+        tcell: 22,
+        calmer: 22,
+        alarm: 27,
+        pal: 16,
+        sniff: 14,
+        cramp: 18,
+        dust: 12,
+        water: 15,
+        air: 13,
         sugar: 13,
         protein: 15,
       }[id] || R;
   g.translate(c.width / 2, c.height / 2);
   g.scale(c.width / 2 / r, c.width / 2 / r);
   if (id === 'heart') g.translate(0, 8);
-  const f = { organ: ORGAN, cell: CELL, germ: GERM, thing: { sugar, protein } }[kind][id];
+  const f = { organ: ORGAN, cell: CELL, germ: GERM, thing: { sugar, protein, water, air } }[kind][id];
   f(g, o.t ?? 1.3, o.mood);
   c.setAttribute('aria-hidden', 'true');
   return c;

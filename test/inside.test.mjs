@@ -3,8 +3,9 @@ import { ORGANS, ROADS, BEDS, keepIn, inArm, partOf } from '../inside/body.js';
 import { CELLS, MAKES, GERMS, MEALS, NIGHT } from '../inside/cells.js';
 import { MISSIONS, live, RACE } from '../inside/missions.js';
 import { World } from '../inside/sim.js';
+import { tunnel } from '../inside/days.js';
 import { BOOK, TRY } from '../inside/book.js';
-import { BEFORE, AFTER, STEPS, CALLS, LOST, nameOf } from '../inside/story.js';
+import { BEFORE, AFTER, END, STEPS, CALLS, LOST, nameOf } from '../inside/story.js';
 import { TRACKS, PLACE } from '../music/tracks.js';
 import { flat } from './source.mjs';
 let n = 0,
@@ -39,6 +40,12 @@ ok(
 /* ---------- the book and the story ---------- */
 for (const k of [...Object.keys(CELLS), ...Object.keys(GERMS), 'red', 'sugar', 'protein', 'skin', 'fever'])
   ok(`${k} is in the book`, BOOK[k]?.real.length > 60);
+for (const k of ['alarm', 'pal', 'cramp', 'dust', 'water', 'air', 'spleen', 'adren', 'acid', 'fin', 'arms'])
+  ok(`${k} is in the book`, BOOK[k]?.real.length > 60 && BOOK[k].game.length > 20);
+ok(
+  'nobody who is new is called by a name that does not exist',
+  Object.values(NIGHT).every((x) => x.pic.length === 3),
+);
 for (const k of ['heart', 'lungs', 'brain', 'stomach', 'gut', 'liver', 'marrow', 'node', 'spine', 'tail'])
   ok(`${k} is in the book`, BOOK[k]?.game.length > 20);
 const known = (id) => id === 'me' || !!nameOf(id, '') || !!CELLS[id];
@@ -47,12 +54,18 @@ for (const m of MISSIONS) {
   for (const [who, text] of [...BEFORE[m.id].lines, ...BEFORE[m.id].inside, ...AFTER[m.id]])
     ok(`${who} exists`, known(who) && text.length > 2);
   for (const s of STEPS[m.id]) ok(`${s.who} exists`, known(s.who) && (s.until || s.time));
-  ok('three nights to choose from', Object.values(NIGHT).filter((x) => x.of === MISSIONS.indexOf(m) + 1).length === 3);
+  const i = MISSIONS.indexOf(m) + 1;
+  ok(
+    'three nights to choose from, except after the last day',
+    Object.values(NIGHT).filter((x) => x.of === i).length === (i < MISSIONS.length ? 3 : 0),
+  );
+  ok('it says something at the end', m.won && m.icon && m.stars.length === 3 && ORGANS[m.icon === 'skin' ? 'heart' : m.icon]);
 }
 for (const k in CALLS) ok(`${k}: somebody says it, and it ends`, known(CALLS[k].who) && (CALLS[k].until || CALLS[k].time));
-const src = flat('inside/main.js') + flat('inside/sim.js') + flat('inside/missions.js');
+for (const [who] of END.cross.lines) ok(`${who} exists`, known(who));
+const src = flat('inside/main.js') + flat('inside/sim.js') + flat('inside/missions.js') + flat('inside/days.js');
 for (const k in CALLS) ok(`${k} can happen`, src.includes(`'${k}'`));
-ok('both ways to lose are explained', LOST.race && LOST.germs);
+for (const [, k] of src.matchAll(/end\('lost', ?'(\w+)'\)/g)) ok(`${k}: it says why she lost`, LOST[k]?.length === 2);
 ok(
   'the songs exist',
   ['inside', 'inrace'].every((p) => TRACKS.some((t) => t.id === PLACE[p])),
@@ -145,7 +158,7 @@ function play(i, bot, { seed = 1, food = ['noodle', 'soup'], ups = [] } = {}) {
   m.begin(w);
   if (w.race) w.race.held = false;
   let left = 0;
-  for (const k of ['make', 'send', 'blood']) {
+  for (const k of ['make', 'send', 'blood', 'act']) {
     const f = w[k].bind(w);
     w[k] = (...a) => {
       if (k === 'blood' && w.organs[a[0]].lvl === a[1]) return true;
@@ -222,6 +235,121 @@ const doctor =
     }
     if (w.heat?.told) w.pull();
   };
+const feed = (w, k) => {
+  if (!w.hungry) return;
+  w.hungry = false;
+  w.eat(k);
+};
+const count = (w, k) =>
+  w.units.filter((u) => u.k === k).length + w.organs.node.queue.concat(w.organs.marrow.queue).filter((q) => q.k === k).length * MAKES[k].n;
+const go = (w, k, x, y, d = 90) => {
+  for (const s of w.squads) if (s.k === k && far(s.x, s.y, x, y) > d) w.send(s.id, x, y);
+};
+// skip: what this one does not know about
+const nurse =
+  (skip = '') =>
+  (w) => {
+    feed(w, w.protein < w.sugar ? 'clam' : 'noodle');
+    if (skip !== 'node')
+      for (const s of w.squads)
+        if (s.k === 'macro' && w.units.some((u) => u.sq === s.id && u.tag)) {
+          if (!s.lab && w.send(s.id, 748, 500)) s.lab = true;
+        } else if (s.k === 'macro') {
+          s.lab = false;
+          if (far(s.x, s.y, 1800, 370) > 90) w.send(s.id, 1800, 370);
+        }
+    w.blood('node', 3);
+    if (skip !== 'tcell' && count(w, 'tcell') < 9) w.make('tcell');
+    if (w.germs.filter((g) => g.k === 'sniff').length > 3 && skip !== 'sneeze') w.act('sneeze');
+    const T = w.squads.filter((s) => s.k === 'tcell');
+    T.forEach((s, i) => {
+      const [x, y] = i % 2 ? [1560, 370] : [1800, 370];
+      if (far(s.x, s.y, x, y) > 60) w.send(s.id, x, y);
+    });
+    if (count(w, 'bcell') < 3) w.make('bcell');
+    w.blood('gut', 3);
+  };
+const plumber =
+  (skip = '') =>
+  (w) => {
+    const pal = tunnel.n(w, 'pal'),
+      cramp = tunnel.n(w, 'cramp'),
+      bad = w.stomach.filter((b) => MEALS[b.m].bad).length;
+    if (bad > 4 && w.water > 30 && skip !== 'up') w.act('up');
+    feed(w, w.water < 40 ? 'broth' : skip === 'kelp' ? 'noodle' : 'kelp');
+    if (cramp > 5 && cramp > pal * 0.7 && w.water > 36 && skip !== 'flush') w.act('flush');
+    if (!!w.acid !== bad > 0) w.act('acid');
+    w.blood('gut', 3);
+    const g = crowd(w.germs);
+    if (g) go(w, 'macro', g.x, g.y);
+  };
+const gardener =
+  (skip = '') =>
+  (w) => {
+    feed(w, 'noodle');
+    if (skip !== 'calmer' && count(w, 'calmer') < 9) w.make('calmer');
+    const P = [
+      [1500, 370],
+      [1680, 370],
+      [1380, 370],
+    ];
+    w.squads.filter((s) => s.k === 'calmer').forEach((s, i) => far(s.x, s.y, ...P[i % 3]) > 60 && w.send(s.id, ...P[i % 3]));
+    const g = w.germs.find((q) => w.lit(q));
+    go(w, 'neutro', ...(g ? [g.x, g.y] : [1100, 370]), 120);
+    if (w.dust.length > 5 && skip !== 'sneeze') w.act('sneeze');
+    if (w.tight > 0.55 && skip !== 'adren') w.act('adren');
+    w.blood('tail', 3);
+    w.blood('gut', w.stomach.length ? 1 : 0);
+    w.blood('node', 3);
+  };
+const diver =
+  (skip = '') =>
+  (w) => {
+    if (w.air === null) {
+      if (w.reds.length < 20 && skip !== 'red') w.make('red');
+      w.blood('marrow', 3);
+      w.blood('gut', 3);
+      return;
+    }
+    if (skip !== 'spleen') w.act('spleen');
+    w.blood('marrow', 0);
+    if (skip === 'blood') return void w.blood('tail', 3);
+    w.blood('gut', 0);
+    for (const k of ['fin', 'arms']) w.blood(k, (w.nap[k]?.t || 0) > 20 ? 1 : 0);
+    w.blood('tail', w.current > 0 ? 0 : 3);
+    if (skip !== 'calm' && !!w.calm !== w.current > 0) w.act('calm');
+    if (w.current < 0 && w.sugar > 34) w.sprint();
+  };
+const captain =
+  (skip = '') =>
+  (w) => {
+    const hole = w.wounds.find((q) => q.open > 0),
+      dead = w.air !== null;
+    feed(w, w.protein < 12 ? 'clam' : 'noodle');
+    if (dead) {
+      w.act('spleen');
+      for (const k of ['fin', 'arms', 'gut']) w.blood(k, (w.nap[k]?.t || 0) > 18 ? 1 : 0);
+      w.blood('marrow', 0);
+      w.blood('tail', 3);
+      return;
+    }
+    if (hole && skip !== 'plate') {
+      if (count(w, 'plate') < 12) w.make('plate');
+      go(w, 'plate', hole.x, hole.y);
+    }
+    if (w.reds.length < 18) w.make('red');
+    w.blood('marrow', 2);
+    w.blood('gut', w.stomach.length + w.inGut.length ? 2 : 0);
+    w.blood('tail', 3);
+    const g = crowd(w.germs.filter((q) => w.lit(q)));
+    if (g) for (const k of ['neutro', 'macro']) go(w, k, g.x, g.y, 130);
+    if (w.germs.some((q) => q.k === 'slick') && count(w, 'bcell') < 3) w.make('bcell');
+    if (w.way > 0.3 && count(w, 'calmer') < 6 && skip !== 'calmer') w.make('calmer');
+    go(w, 'calmer', 1560, 370);
+    if (w.dust.length > 5) w.act('sneeze');
+    if (w.tight > 0.5) w.act('adren');
+    if (w.way > 0.86) w.sprint();
+  };
 const wins = (i, bot, o = {}) => [1, 2, 3, 4].filter((seed) => play(i, bot, { seed, ...o }).ph === 'won').length;
 for (const food of [
   ['fruit', 'noodle'],
@@ -238,13 +366,37 @@ ok('the scrape can be won', wins(1, doctor()) >= 3);
 ok('but not without platelets', wins(1, doctor('plate')) === 0);
 ok('and not without the lymph node', wins(1, doctor('node')) === 0);
 ok('the numb fin can be won', wins(2, doctor()) >= 3);
+ok('the cold can be cured', wins(3, nurse()) >= 3);
+ok('but not without killer cells', wins(3, nurse('tcell')) === 0);
+ok('and nobody can make those without a piece of a sniffler', wins(3, nurse('node')) === 0);
+ok('the clam can be beaten', wins(4, plumber()) >= 3);
+ok('but it takes a lot longer without a big flush', play(4, plumber('flush')).t > play(4, plumber()).t * 1.4);
+ok('the flower field can be crossed', wins(5, gardener()) >= 3);
+ok('but not without calmers', wins(5, gardener('calmer')) === 0);
+ok('the dead water can be crossed', wins(6, diver()) >= 3);
+ok('the Great Crossing can be made', wins(7, captain()) >= 3);
+{
+  const w = new World({ reds: 12, levels: { tail: 3 } });
+  w.swims = true;
+  w.air = 60;
+  run(w, 60);
+  ok('without air nobody gets any oxygen', w.air === 0 && w.organs.brain.o2 < 0.1);
+  const swells = (tight) => {
+    const v = new World({ reds: 12, sugar: 60, levels: { tail: 3 } });
+    v.swims = true;
+    v.tight = tight;
+    return run(v, 40).strokes;
+  };
+  ok('swollen airways make her slow', swells(0.9) < swells(0) * 0.6);
+}
 ok(
   'nobody wins by watching',
-  [0, 1, 2].every((i) => wins(i, () => {}) === 0),
+  MISSIONS.map((_, i) => i).every((i) => wins(i, () => {}) === 0),
 );
 for (const k in NIGHT) {
-  const i = Math.min(2, NIGHT[k].of);
-  ok(`${NIGHT[k].name} does not break anything`, play(i, i ? doctor() : racer(), { ups: [k], seed: 2 }).ph !== undefined);
+  const i = NIGHT[k].of,
+    bot = [racer, doctor, doctor, nurse, plumber, gardener, diver, captain][i]();
+  ok(`${NIGHT[k].name} does not break anything`, play(i, bot, { ups: [k], seed: 2 }).ph !== undefined);
 }
 for (const k in MAKES) ok(`${k} is made somewhere real`, ORGANS[MAKES[k].at] && (k === 'red' || k === 'relay' || CELLS[k]));
 console.log(bad ? `${bad} of ${n} bad` : `inside: ${n} checks all good`);

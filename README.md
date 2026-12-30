@@ -123,6 +123,8 @@ A small strategy game in which the map is a body. The biology is the rules, so t
 | `inside/cells.js` | Every cell, germ, meal and upgrade, in numbers |
 | `inside/sim.js` | What happens in a twentieth of a second. No screen, so robots can play it |
 | `inside/missions.js` | The days: what is there at the start, what happens when, and the stars |
+| `inside/days.js` | What only some days have: a cold that hides, the seats in the gut, alarm cells, no air. `w.acts` are the extra buttons on an organ, `w.jobs` what a cell does there |
+| `inside/extra.js` | How those look |
 | `inside/story.js` | What everybody says, before, after and in between |
 | `inside/book.js` | The body book. What it says under `real` has been looked up; keep it true |
 | `inside/parts.js`, `view.js`, `scene.js` | How it looks |

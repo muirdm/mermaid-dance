@@ -24,8 +24,9 @@ export class World {
     this.ph = 'play';
     this.why = '';
     this.can = new Set(o.can || []);
-    this.sugar = o.sugar ?? 20;
-    this.protein = o.protein ?? 10;
+    const pack = this.ups.has('pack') ? 12 : 0;
+    this.sugar = (o.sugar ?? 20) + pack;
+    this.protein = (o.protein ?? 10) + pack;
     this.most = this.ups.has('liver') ? 90 : 60;
     this.stomach = [];
     this.inGut = [];
@@ -57,6 +58,13 @@ export class World {
     this.news = []; // for whoever draws it
     this.count = { eaten: 0, made: 0, lost: 0, peak: 0, dry: 0, burns: 0, bled: 0 };
     this.seen = new Set();
+    // What only some days have (see days.js): more for the player to do, more for a cell to do, and what follows from it.
+    this.acts = [];
+    this.jobs = {};
+    this.rest = {}; // seconds until something can be done again
+    this.air = null; // when she cannot breathe: what is left in the lungs
+    this.tight = 0; // how far the airways are swollen shut
+    this.drive = 1; // how far a stroke takes her
     for (const m of o.food || []) this.eat(m, true);
     const n = (o.reds ?? 10) + (this.ups.has('reds') ? 4 : 0);
     for (let i = 0; i < n; i++) this.red(i / n);
@@ -69,6 +77,18 @@ export class World {
   blood(id, lvl) {
     if (id === 'brain' || !this.organs[id]) return false;
     this.organs[id].lvl = Math.max(0, Math.min(3, lvl));
+    return true;
+  }
+  // One of the things that only this day has: null if it can be done, or why it cannot.
+  bars(id) {
+    const a = this.acts.find((q) => q.id === id);
+    return !a ? 'no' : this.rest[id] > 0 ? 'rest' : a.no?.(this) || null;
+  }
+  act(id) {
+    if (this.bars(id)) return false;
+    const a = this.acts.find((q) => q.id === id);
+    if (a.rest) this.rest[id] = a.rest;
+    a.go(this);
     return true;
   }
   cost(k) {
@@ -114,7 +134,7 @@ export class World {
     if (this.burst > 0 || this.tired > 0 || this.sugar < 12) return false;
     this.sugar -= 12;
     this.burst = 7;
-    this.tired = 30;
+    this.tired = this.ups.has('sour') ? 18 : 30;
     this.say('sprint');
     return true;
   }
@@ -217,25 +237,42 @@ export class World {
         if (c.leg === 'out') {
           c.leg = 'work';
           c.wait = 0.45;
+          c.full = c.o2;
           c.o2 = false;
           const o = this.organs[c.bed === 'arms2' ? 'arms' : c.bed];
-          o.o2 = Math.min(7, o.o2 + 1);
-          o.got++;
+          // whoever is full sends it back
+          if (c.full && o.o2 >= 6) c.o2 = true;
+          else if (c.full) {
+            o.o2 = Math.min(7, o.o2 + 1);
+            o.got++;
+          }
         } else if (c.leg === 'back') {
           c.leg = 'lung';
           c.side = this.lung++ % 2;
+          c.took = false;
         } else {
           c.leg = 'out';
           c.fresh = false;
-          c.o2 = true;
           c.bed = this.next();
           if (c.bed === 'arms' && c.side) c.bed = 'arms2';
         }
         c.s = 0;
       }
-      if (c.leg === 'lung' && !c.o2 && c.s > r.len * 0.5) c.o2 = true;
+      if (c.leg === 'lung' && !c.took && c.s > r.len * 0.5) {
+        c.took = true;
+        c.o2 ||= this.breath();
+      }
       if (c.leg !== 'work') [c.x, c.y] = along(this.roadOf(c), c.s);
     }
+  }
+
+  // Is there oxygen for one more red cell?
+  breath() {
+    if (this.tight && this.rnd() < this.tight * 0.8) return false;
+    if (this.air === null) return true;
+    if (this.air <= 0) return false;
+    this.air = Math.max(0, this.air - 1);
+    return true;
   }
 
   /* ---------- the organs at work ---------- */
@@ -243,7 +280,7 @@ export class World {
     const O = this.organs;
     // the stomach mashes it and passes it on, a bite at a time
     this.mash = (this.mash || 0) + dt;
-    if (this.stomach.length && this.inGut.length < 5 && this.mash > 0.9) {
+    if (!this.tunnel && this.stomach.length && this.inGut.length < 5 && this.mash > 0.9) {
       this.mash = 0;
       this.inGut.push(this.stomach.shift());
     }
@@ -253,7 +290,7 @@ export class World {
       o.o2 -= w;
       return w;
     };
-    if (this.inGut.length) {
+    if (!this.tunnel && this.inGut.length) {
       let w = use('gut');
       while (w > 0 && this.inGut.length) {
         const b = this.inGut[0],
@@ -273,7 +310,7 @@ export class World {
         q = o.queue[0];
       if (id === 'node' && this.study) {
         const s = this.study;
-        s.done += use(id);
+        s.done += use(id) * (this.ups.has('sharp') ? 1.35 : 1);
         if (s.done >= s.of) {
           this.known.add(s.k);
           this.study = null;
@@ -282,7 +319,7 @@ export class World {
         continue;
       }
       if (!q) continue;
-      q.left -= use(id) * (id === 'marrow' && this.ups.has('marrow') ? 1.35 : 1);
+      q.left -= use(id) * (this.ups.has({ marrow: 'marrow', node: 'sharp' }[id]) ? 1.35 : 1);
       if (q.left <= 0) {
         o.queue.shift();
         this.born(q.k);
@@ -304,8 +341,9 @@ export class World {
       else this.count.dry += dt;
       let k = w * (dry ? 0.42 : 1);
       if (this.burst) k += 1.7 * dt;
-      this.strokes += k * sick;
-      this.pace = (k * sick) / dt;
+      k *= sick * this.drive * (this.ups.has('long') ? 1.12 : 1);
+      this.strokes += k;
+      this.pace = k / dt;
     }
     // staying alive costs something all day long, and a fever costs more
     this.sugar = Math.max(0, this.sugar - dt * (0.12 + (this.fever ? 0.42 : 0)));
@@ -313,7 +351,7 @@ export class World {
       this.fever = false;
       this.say('chill');
     }
-    const hard = this.swims ? 1.35 : 1;
+    const hard = this.calm ? 0.62 : this.swims ? 1.35 : 1;
     this.busy += (hard + (this.fever ? 0.12 : 0) - this.busy) * dt * 0.6;
     this.beat += dt * this.busy;
   }
@@ -460,7 +498,7 @@ export class World {
     return FAR * (1 - this.nerve);
   }
   lit(g) {
-    return !this.dark(g.x) || this.units.some((u) => !u.road && far(u.x, u.y, g.x, g.y) < 125);
+    return (!this.dark(g.x) && !this.hides?.(g)) || this.units.some((u) => !u.road && far(u.x, u.y, g.x, g.y) < 125);
   }
 
   /* ---------- the fighting ---------- */
@@ -476,7 +514,7 @@ export class World {
         hp: G.hp,
         gx: x,
         gy: y,
-        age: this.rnd() * (G.split || G.brood) * 0.6,
+        age: this.rnd() * (G.split || G.brood || 0) * 0.6,
         stuck: 0,
         seed: this.rnd(),
         ...o,
@@ -525,6 +563,7 @@ export class World {
         }
         for (const v of pals) if (v.tag === u.tag) v.tag = null;
       }
+      if (this.jobs[u.k]?.(u, dt)) continue;
       if (c.plug) {
         const w = this.wounds.find((q) => q.open > 0 && far(q.x, q.y, u.x, u.y) < 210);
         if (w) {
@@ -609,7 +648,7 @@ export class World {
             // whoever has it in her arms for a while has a piece of it
             if (c.sample && !this.known.has(g.k) && this.study?.k !== g.k && this.can.has('bcell') && !u.tag) {
               u.hold = (u.hold || 0) + dt;
-              if (u.hold > 1.2 && G.slip) {
+              if (u.hold > 1.2 && G.study) {
                 u.tag = g.k;
                 u.hold = 0;
                 this.say('sample', { x: u.x, y: u.y, germ: g.k });
@@ -681,7 +720,7 @@ export class World {
           g.y += (g.gy - g.y) * v;
         }
         if (!g.stuck) g.age += dt * slow;
-        if (g.age > G.split * (this.mild || 1)) {
+        if (G.split && g.age > G.split * (this.mild || 1)) {
           g.age = 0;
           let near = 0;
           for (const o of L) if (o !== g && Math.abs(o.x - g.x) < 60 && Math.abs(o.y - g.y) < 60) near++;
@@ -692,7 +731,7 @@ export class World {
         if (!u.road && far(u.x, u.y, g.x, g.y) < CELLS[u.k].r + G.r) u.hp -= G.hurt * dt * (u.k === 'mender' ? 1.6 : 1);
     }
     this.germs = this.germs.filter((g) => !g.dead);
-    this.count.peak = Math.max(this.count.peak, this.germs.length);
+    this.count.peak = Math.max(this.count.peak, L.length - (this.house ? L.filter((g) => g.k === 'sniff').length : 0));
   }
   holes(dt) {
     for (const w of this.wounds) {
@@ -800,6 +839,7 @@ export class World {
   step(dt = DT) {
     if (this.ph !== 'play') return;
     this.t += dt;
+    for (const k in this.rest) this.rest[k] = Math.max(0, this.rest[k] - dt);
     for (const L of [this.reds, this.units, this.germs])
       for (const u of L) {
         u.px = u.x;
