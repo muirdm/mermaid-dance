@@ -6,6 +6,7 @@ import { h, btn, panel, first, maker } from './ui.js';
 import { save } from './store.js';
 import { Merfolk, playerLook, headView } from './rig.js';
 import { go } from './boot.js';
+import { parents } from './parents.js';
 import * as audio from './audio.js';
 import * as backup from './backup.js';
 import * as pals from './online.js';
@@ -288,7 +289,19 @@ export function party(g) {
           ),
           btn('I have the secret words', () => words(), 'go soft'),
         ),
-        btn('Back', close, 'linkish'),
+        h(
+          'div',
+          { class: 'row mid' },
+          btn('Back', close, 'linkish'),
+          btn(
+            'For parents',
+            () => {
+              view = 'parents';
+              parents((n, esc) => g.show([n], { esc }), show);
+            },
+            'linkish',
+          ),
+        ),
       );
     if (!link) return put('wait', h('h1', {}, 'Play together'), dots(), btn('Back', close, 'linkish'));
     if (!link.host && link.seat < 0) return looking();

@@ -17,6 +17,8 @@ Eleven games that share one mermaid. They all live at [mermaid.dance](https://me
 | The Inside Story | A strategy game about the systems of the body | [mermaid.dance/inside](https://mermaid.dance/inside/) |
 | Tradewind | A trading game on the real map of the world, alone or with friends | [mermaid.dance/tradewind](https://mermaid.dance/tradewind/) |
 
+`parents/index.html` (mermaid.dance/parents) says what is saved and who sees what. The game shows the same text (`js/parents.js`). It has to stay true: whenever something new is saved, sent to friends or fetched from another site, change it there.
+
 The links are small pages that remember which game was asked for and then go to the front address. `js/boot.js` opens the right one.
 
 On an iPhone or iPad, `index.html` puts the games in a frame. Apple allows sound only after a tap, and forgets that with every new page; the page around the frame stays, and keeps the sound. `/#plain` turns that off on a device, `/#frame` turns it on anywhere.

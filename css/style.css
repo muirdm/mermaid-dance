@@ -1648,6 +1648,16 @@ a.linkish {
 .who .namebox {
   margin: 0;
 }
+.grownup ul {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+.grownup li {
+  margin-bottom: 7px;
+}
+.grownup :is(p, ul) {
+  max-width: 68ch;
+}
 .change .maker .doll svg {
   height: 86%;
 }

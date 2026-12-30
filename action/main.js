@@ -30,6 +30,7 @@ import * as friendsNow from '../js/online.js';
 import { TONGUES, tongue, setTongue } from '../js/tongue.js';
 import * as audio from '../js/audio.js';
 import { fill } from '../js/full.js';
+import { parents } from '../js/parents.js';
 import * as music from '../js/music.js';
 import { film, films } from './film.js';
 
@@ -847,7 +848,20 @@ function settings(done) {
       sounds(),
       h('h2', {}, 'For parents'),
       p(
-        'There are no accounts, no ads, and no chat. Only the adventure and the escape game can connect to anybody, and only to a friend you invite and let in.',
+        'There are no accounts and no ads. She can play and talk with friends, but only with those who have the secret words and are let in.',
+      ),
+      h(
+        'div',
+        { class: 'row' },
+        btn(
+          'Privacy and safety',
+          () =>
+            parents(
+              (n, esc) => show(n, { esc }),
+              () => settings(done),
+            ),
+          'go soft',
+        ),
       ),
       p('Each game has its own page like this one, with what it teaches and how she is doing.'),
       ...(/iPhone/.test(navigator.userAgent) && !navigator.standalone
