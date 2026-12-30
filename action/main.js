@@ -29,7 +29,7 @@ import { safe } from '../js/safe.js';
 import * as friendsNow from '../js/online.js';
 import { TONGUES, tongue, setTongue } from '../js/tongue.js';
 import * as audio from '../js/audio.js';
-import { fill } from '../js/full.js';
+import { fill, rim } from '../js/full.js';
 import { parents } from '../js/parents.js';
 import * as music from '../js/music.js';
 import { film, films } from './film.js';
@@ -71,7 +71,7 @@ const ov = $('#overlay'),
   host = $('#stage'),
   upright = () => innerHeight > innerWidth,
   LEVELS = {
-    cove: cove(upright(), doors),
+    cove: cove(upright(), doors, rim.x > 0),
     '1-1': build(),
     '2-1': build2(),
     '3-1': build3(),
@@ -1828,7 +1828,7 @@ function advance(dt, joy) {
     if (level.home) {
       const q = me(),
         a = stage.cam.x + 34,
-        z = stage.cam.x + stage.vw - 34;
+        z = stage.cam.x + stage.vw + (level.duo ? stage.ex : 0) - 34;
       if (q.x < a || q.x > z) {
         q.x = Math.max(a, Math.min(z, q.x));
         q.vx = 0;
@@ -1862,8 +1862,8 @@ function frame(now) {
   const joy = pads();
   stage.thumbs = touching();
   stage.wide = !!w.locked;
-  if (inCove() && mode === 'play' && level.tall !== upright()) {
-    level = LEVELS.cove = cove(upright(), doors);
+  if (inCove() && mode === 'play' && (level.tall !== upright() || !!level.duo !== (upright() && !doors && rim.x > 0))) {
+    level = LEVELS.cove = cove(upright(), doors, rim.x > 0);
     start();
   }
   if (stage.size()) redress();

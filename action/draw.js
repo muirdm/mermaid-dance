@@ -99,7 +99,8 @@ export class Stage {
     if (H) {
       this.k0 = d;
       this.low ||= this.thumbs ? clamp(1 - 104 / r.height, 0.7, 0.8) : 0.86;
-      this.k = Math.min(w / H.wide, (h * this.low) / H.high);
+      if (H.low) this.low = H.low;
+      this.k = Math.min((H.mid ? fw : w) / H.wide, (h * this.low) / H.high);
       this.vw = w / this.k;
       this.vh = h / this.k;
     }
@@ -116,7 +117,7 @@ export class Stage {
       : p1;
     if (w.L.home) {
       const H = w.L.home;
-      this.cam.x = H.x - this.vw / 2;
+      this.cam.x = H.mid ? H.mid - (this.vw + (this.ex || 0)) / 2 : H.x - this.vw / 2;
       this.cam.y = H.y - this.vh * (this.low || 0.86);
       return;
     }
@@ -2161,7 +2162,13 @@ export class Stage {
     g.textAlign = 'center';
     g.fillStyle = '#6b2d73';
     g.font = `800 ${L.tall ? 66 : 80}px 'Sansita Swashed', Andika, sans-serif`;
-    if (L.tall) {
+    if (H.mid) {
+      // between the round buttons at the top
+      const u = this.k0 / this.k;
+      g.font = `800 ${32 * u}px 'Sansita Swashed', Andika, sans-serif`;
+      g.fillText('Mermaid', this.cam.x + 215 * u, this.cam.y + 38 * u);
+      g.fillText('Dance', this.cam.x + 235 * u, this.cam.y + 66 * u);
+    } else if (L.tall) {
       if ((H.title - this.cam.y - 60) * this.k > 58 * this.k0 || (this.vw - 440) * this.k > 300 * this.k0)
         g.fillText('Mermaid Dance', H.x, H.title);
     } else {
