@@ -1148,7 +1148,7 @@ function parents(back) {
         h(
           'p',
           {},
-          `The storytellers are a computer voice. It comes down once (about ${lang.info.id === 'zh' ? 47 : 160} MB) and then speaks on this device. Nothing she writes is sent anywhere. If it says something wrong, please tell us.`,
+          `The storytellers are a computer voice. It comes down once (about ${lang.info.id === 'zh' ? 47 : 160} MB) and then speaks on this device. Nothing she writes is sent anywhere.`,
         ),
         h(
           'div',

@@ -43,7 +43,7 @@ say(same.id === s.id && same.key === s.key && k2.id !== s.id, 'the words make th
 const data = B.all();
 say(Object.keys(data).join() === 'mermaid-action/v1,mermaid-dance/v1', 'only our own things, and not the words');
 const e = await B.copy(['Mia']);
-say(e && !e.d.includes('Pearl') && !JSON.stringify(e).includes('otter'), 'scrambled');
+say(e && !e.d.includes('Pearl') && !JSON.stringify(e).includes('otter'), 'encrypted');
 say(JSON.stringify(await B.open(s, e)) === JSON.stringify(data), 'opens again');
 say((await B.open(k2, e)) === null, 'not with other words');
 say(

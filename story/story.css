@@ -343,7 +343,7 @@
   padding: 0 0.06em;
   cursor: pointer;
   display: inline-block;
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
   transition: background 0.15s;
 }
 .st-w:hover,
@@ -461,7 +461,7 @@
   box-shadow:
     0 0 0 3px #ecd3d9,
     0 6px 0 #dfbfca;
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
   -webkit-touch-callout: none;
   text-wrap: balance;
 }

@@ -1,4 +1,4 @@
-// Connects up to four browsers, for every game that can be played together. There is no server of ours, and nobody can be found without the secret words.
+// Connects up to four browsers, for every game that can be played together. There is no server, and nobody can be found without the secret words.
 // One player is the host: her browser runs the world, and lets people in one by one. Everybody else talks to her browser directly, encrypted.
 import { cleanLook } from './rig.js';
 export const SEATS = 4,

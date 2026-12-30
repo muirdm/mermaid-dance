@@ -26,7 +26,7 @@ export function safe({ show, toast, back, pals }) {
         h('h1', {}, 'Your five silly words'),
         h('p', { class: 'words5' }, s1.words),
         p(
-          'Write them down, or take a picture of the screen. Whoever has these words can bring the progress back, so keep them in the family. Nobody can find them out for you, not even us.',
+          'Write them down, or take a picture of the screen. Whoever has these words can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.',
         ),
         h('div', { class: 'row mid' }, first(btn('I have them', back))),
       ),
@@ -78,7 +78,7 @@ export function safe({ show, toast, back, pals }) {
       if (bad)
         return ask(
           inp.value,
-          bad === 'none' || bad === 'count' ? 'It should be five words.' : `"${bad}" is not one of our words. Is it spelled like that?`,
+          bad === 'none' || bad === 'count' ? 'It should be five words.' : `"${bad}" is not one of the words. Is it spelled like that?`,
         );
       show(
         panel(
@@ -168,9 +168,9 @@ export function safe({ show, toast, back, pals }) {
       p(
         s
           ? s.sent
-            ? `Friends keep a scrambled copy. The last one went to ${s.who.join(', ')}, ${when(s.sent)}.`
-            : 'On. The next time you play together, each friend gets a scrambled copy.'
-          : 'Everything is saved in this browser only, and browsers sometimes clean up. If you like, friends can keep a scrambled copy. Their devices store it whenever you play together, and only your five secret words can open it. Nothing goes to a server.',
+            ? `Friends keep an encrypted copy. The last one went to ${s.who.join(', ')}, ${when(s.sent)}.`
+            : 'On. The next time you play together, each friend gets an encrypted copy.'
+          : 'Everything is saved in this browser only, and browsers sometimes clean up. If you like, friends can keep an encrypted copy. Their devices store it whenever you play together, and only your five secret words can open it. Nothing goes to a server.',
       ),
       s
         ? row(

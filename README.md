@@ -70,9 +70,9 @@ Opening `index.html` directly from disk will not work, because browsers block Ja
 | `js/lessons.js` | Key order, word list, lesson builder |
 | `js/store.js` | The typing game's saved progress, in `localStorage` |
 | `tools/stamp.mjs` | Run before publishing. Gives every script and style an address that changes with it, so that a browser never mixes old and new files |
-| `js/online.js` | Friends who are there now. After one party together, two devices know each other's public keys (ECDH), and meet in a room that only the two of them can work out. No list, no server of ours |
+| `js/online.js` | Friends who are there now. After one party together, two devices know each other's public keys (ECDH), and meet in a room that only the two of them can work out. No list, no server |
 | `js/voices.js`, `js/english.js`, `js/debug.js`, `js/voice-kokoro.js` | The voice that reads English aloud (Supertonic 3, the same files as the Korean stories), and a hidden menu to try others: tap "Settings" on the home screen five times, or open `/#debug`. The files of the others are on the `voices` branch |
-| `js/backup.js`, `js/safe.js`, `js/words5.js` | Keeping progress safe: scrambled copies with friends, a save file, and the settings for both |
+| `js/backup.js`, `js/safe.js`, `js/words5.js` | Keeping progress safe: encrypted copies with friends, a save file, and the settings for both |
 | `js/game.js` | Plays the beats |
 | `js/typing.js`, `js/keyboard.js` | Typing input, on-screen keyboard and hands |
 | `js/rig.js` | The merfolk puppet and the mermaid dance |
@@ -264,6 +264,6 @@ The background music is written by the browser, so there are no audio files. `mu
 
 Browsers sometimes throw away what a site has saved. There are two ways to get it back, both in the settings on the home screen.
 
-**A file** holds everything as plain JSON. **Friends** can each keep a scrambled copy. Turning that on makes up five silly words. PBKDF2 turns the words into a number and a key, and AES-GCM scrambles a snapshot of every game with that key. Whenever she is in a party, the snapshot goes to everybody in it over the same direct connection as the game (at most every 90 seconds, and only if something changed). A friend's browser stores it under the number and cannot open it: up to 20 people, with the last three copies of each. To bring it back, type the words while in a party with somebody who has a copy.
+**A file** holds everything as plain JSON. **Friends** can each keep an encrypted copy. Turning that on makes up five silly words. PBKDF2 turns the words into a number and a key, and AES-GCM encrypts a snapshot of every game with that key. Whenever she is in a party, the snapshot goes to everybody in it over the same direct connection as the game (at most every 90 seconds, and only if something changed). A friend's browser stores it under the number and cannot open it: up to 20 people, with the last three copies of each. To bring it back, type the words while in a party with somebody who has a copy.
 
 The words are never sent anywhere. They carry about 39 bits, slowed down by 600,000 rounds, which is right for sparkly hats and not for real secrets. The lists in `js/words5.js` must stay as they are, or old words stop working.

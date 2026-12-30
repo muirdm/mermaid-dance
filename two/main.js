@@ -243,7 +243,7 @@ const together = () =>
               matchMedia('(pointer: coarse)').matches
                 ? null
                 : btn(
-                    'Both of us at this computer',
+                    'Both at this computer',
                     () => {
                       both = true;
                       map();

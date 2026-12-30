@@ -142,7 +142,7 @@ export function party(g) {
       );
     g.msg?.(from, m);
   }
-  // Copies of everybody's progress, scrambled (see backup.js). Everything goes past the host, who hands it on. Whoever has what somebody wants sends it back the same way.
+  // Copies of everybody's progress, encrypted (see backup.js). Everything goes past the host, who hands it on. Whoever has what somebody wants sends it back the same way.
   const share = (m, but) => {
     if (!link) return;
     if (!link.host) return link.send(m);

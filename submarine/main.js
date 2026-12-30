@@ -1297,7 +1297,7 @@ function grownups(back) {
       ),
       h('h2', {}, 'Talking'),
       p(
-        'The microphone is off until each player turns it on, and the browser asks first. Sound goes straight from one device to the next, encrypted. It is never recorded, and it does not pass through us. Headphones help if there is an echo.',
+        'The microphone is off until each player turns it on, and the browser asks first. Sound goes straight from one device to the next, encrypted. It is never recorded, and it does not pass through a server. Headphones help if there is an echo.',
       ),
       h('h2', {}, 'How it connects'),
       p(

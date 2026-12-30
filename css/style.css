@@ -39,8 +39,11 @@
 * {
   box-sizing: border-box;
   margin: 0;
-  touch-action: manipulation;
-} /* no zooming in on a double tap. Pinching still works */
+  touch-action: pan-x pan-y;
+} /* no zooming in, neither with a double tap nor with two fingers */
+html.toobig * {
+  touch-action: auto !important;
+} /* unless it is zoomed in already: then two fingers have to be able to undo it */
 [hidden] {
   display: none !important;
 }
