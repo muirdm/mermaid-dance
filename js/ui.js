@@ -542,13 +542,7 @@ export function maker({ heading, hat, princess = false, needName, done, back, ch
   };
   const node = panel(
     extra ? 'change more' : 'change',
-    h(
-      'div',
-      { class: 'who' },
-      h('h1', {}, heading),
-      needName ? nm : null,
-      needName && !save.name ? h('p', { class: 'madeup' }, 'Friends can see it, so make one up.') : null,
-    ),
+    h('div', { class: 'who' }, h('h1', {}, heading), needName ? nm : null),
     h('div', { class: 'maker' }, h('div', { class: 'doll' }, d.svg), h('div', {}, h('div', { class: 'tabs' }, ...tabs), body, say)),
     extra || null,
     h(
