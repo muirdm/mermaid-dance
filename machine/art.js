@@ -101,7 +101,7 @@ export const DRAW = {
   clock: (t, p) =>
     `<circle class="mk-gl" cx="48" cy="48" r="60" fill="#7ff3e4" opacity="0"/><circle cx="48" cy="48" r="41" fill="${p.a}" stroke="${p.e}" stroke-width="6"/><circle cx="48" cy="48" r="31" fill="#f4f1e4"/><path class="slice" fill="#7ff3e4"/>${[0, 90, 180, 270].map((a) => `<path d="M48 20 V26" stroke="${K}" stroke-width="4" stroke-linecap="round" transform="rotate(${a} 48 48)"/>`).join('')}<g class="hand1"><path d="M48 48 V25" stroke="${K}" stroke-width="6" stroke-linecap="round"/></g>${dot(48, 48, 6, K)}`,
   trap: (t, p) =>
-    `<g class="flap l"><rect x="0" y="0" width="47" height="15" rx="3" fill="${p.a}" stroke="${p.e}" stroke-width="4"/><path d="M8 0 L20 15 H30 L18 0Z" fill="#e8b43c"/></g><g class="flap r"><rect x="49" y="0" width="47" height="15" rx="3" fill="${p.a}" stroke="${p.e}" stroke-width="4"/><path d="M66 0 L78 15 H88 L76 0Z" fill="#e8b43c"/></g>`,
+    `<g class="mk-lid l"><rect x="0" y="0" width="47" height="15" rx="3" fill="${p.a}" stroke="${p.e}" stroke-width="4"/><path d="M8 0 L20 15 H30 L18 0Z" fill="#e8b43c"/></g><g class="mk-lid r"><rect x="49" y="0" width="47" height="15" rx="3" fill="${p.a}" stroke="${p.e}" stroke-width="4"/><path d="M66 0 L78 15 H88 L76 0Z" fill="#e8b43c"/></g>`,
   plate: (t, p) =>
     `${o('M4 42 H92 V49 H4Z', p.b, p.e, 5)}<g class="pad"><rect x="8" y="34" width="80" height="9" rx="4" fill="#e8b43c" stroke="${p.e}" stroke-width="4"/></g>`,
   pipe: (t, p) =>

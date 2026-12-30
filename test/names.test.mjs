@@ -46,5 +46,25 @@ for (const f of walk('.'))
       bad++;
       console.log(`${f} uses the name ${n}`);
     }
-console.log(bad ? `${bad} style names clash` : 'style names all good');
+// Some shared styles make things wag, flap or bob. In the machine, a part is drawn where its transform says, and such a style wins over that: the part jumps to the upper left corner. It happened to the flap.
+const moves = new Set();
+for (const f of home.filter((f) => f.endsWith('.css')))
+  for (const [, who, what] of readFileSync(f, 'utf8').matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    if (/(animation|transform|translate|rotate|scale)\s*:/.test(what))
+      for (const w of who.split(',')) {
+        const m = w.trim().match(/^\.([\w-]+)$/);
+        if (m) moves.add(m[1]);
+      }
+if (!moves.has('flap')) (bad++, console.log('the check for moving styles finds nothing'));
+for (const f of ['art', 'main', 'editor'].map((f) => `machine/${f}.js`)) {
+  const s = readFileSync(f, 'utf8');
+  for (const [, c] of s.matchAll(/class(?:Name)?\s*[:=]\s*['"`]([^'"`]*)['"`]/g))
+    for (const w of c.split(/\s+/))
+      if (moves.has(w)) {
+        bad++;
+        console.log(`${f} uses ${w}, which a shared style moves`);
+      }
+  if (/['"`]pt ['"`] *\+/.test(s)) (bad++, console.log(`${f} uses the bare name of a part as a style`));
+}
+console.log(bad ? `${bad} names are wrong` : 'names all good');
 if (bad) process.exit(1);

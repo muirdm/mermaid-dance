@@ -859,7 +859,7 @@ export function workshop(A) {
   }
   function down(e) {
     if (!d || e.target.closest('.mk-tool, .mk-say')) return;
-    const c = A.view().cell(e.x, e.y);
+    const c = A.view().cell(e.clientX, e.clientY);
     if (tool && '#s.'.includes(tool)) {
       const x = Math.floor(c[0]),
         y = Math.floor(c[1]),

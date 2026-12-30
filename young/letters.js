@@ -247,8 +247,9 @@ function traced(l, onpart) {
         p2.style.visibility = i > k || (i === k && !at) ? 'hidden' : '';
       });
     };
-  const here = (e) => {
-      const [x, y] = spot(S, e.x, e.y);
+  // q comes from js/drag.js, not straight from the browser
+  const here = (q) => {
+      const [x, y] = spot(S, q.x, q.y);
       return { x, y };
     },
     near = (p, a) => {

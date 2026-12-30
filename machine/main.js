@@ -487,7 +487,7 @@ class View {
     const n = this.node(key, layer, () => {
         const g = el(
           'g',
-          { transform: `translate(${d.x * U} ${d.y * U})`, class: 'pt ' + d.t + (mine ? ' mine' : '') },
+          { transform: `translate(${d.x * U} ${d.y * U})`, class: 'pt p-' + d.t + (mine ? ' mine' : '') },
           part(d.t, d.turn, mine),
         );
         g._q = {};
@@ -505,8 +505,8 @@ class View {
           'wind',
           'pile',
           'eyes',
-          'flap.l',
-          'flap.r',
+          'mk-lid.l',
+          'mk-lid.r',
           'swing',
           'arms',
           'hand1',
@@ -558,8 +558,8 @@ class View {
         break;
       case 'trap': {
         const k = d.open || 0;
-        set(q['flap.l'], 'transform', `rotate(${k * 84} 0 4)`);
-        set(q['flap.r'], 'transform', `rotate(${-k * 84} 96 4)`);
+        set(q['mk-lid.l'], 'transform', `rotate(${k * 84} 0 4)`);
+        set(q['mk-lid.r'], 'transform', `rotate(${-k * 84} 96 4)`);
         break;
       }
       case 'plate':
@@ -977,7 +977,7 @@ function lift1(e, t, o = null) {
   audio.wake();
   drag = { t, o, turn: o ? o.turn : start0(), touch: e.pointerType !== 'mouse', dx: 0, dy: 0 };
   if (o) {
-    const c = view.cell(e.x, e.y),
+    const c = view.cell(e.clientX, e.clientY),
       [a, b] = PARTS[t].size;
     drag.dx = o.x + a / 2 - c[0];
     drag.dy = o.y + b / 2 - c[1];
@@ -1080,7 +1080,7 @@ board.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('.mk-tool')) say('');
   if (shop.on) return shop.down(e);
   if (!room || !view || e.target.closest('.mk-say')) return;
-  const c = view.cell(e.x, e.y),
+  const c = view.cell(e.clientX, e.clientY),
     [x, y] = c;
   if (!running) {
     const near = (o) => {
@@ -1090,7 +1090,7 @@ board.addEventListener('pointerdown', (e) => {
       o = placed.findLast(near);
     if (o) return lift1(e, o.t, o);
   }
-  if (picked && (!running || room.live) && spare(picked) > 0) {
+  if (picked && (!running || room.live) && spare(picked) > 0 && inside(c)) {
     const [a, b] = snap(picked, c),
       t = picked;
     if (fits(room, placed, t, a, b)) {
