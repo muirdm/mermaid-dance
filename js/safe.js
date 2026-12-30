@@ -1,6 +1,7 @@
 // The part of the settings that is about keeping progress: the silly words, bringing it back, and the file.
 import { h, btn, panel, first } from './ui.js';
 import * as B from './backup.js';
+import { save } from './store.js';
 const when = (t) => {
     const d = new Date(t),
       s = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -26,6 +27,29 @@ export function safe({ show, toast, back, pals }) {
     row = (...k) => h('div', { class: 'row keep', style: 'margin:8px 0 6px' }, ...k),
     box = h('div'),
     s = B.state();
+  // Safari offers to save a password only if (tried out on an iPhone, December 2026): the field is of the type password, it can be seen, and sending the form loads a page.
+  // It does not mind being in a frame, or that the page filled the field in. Readable words (type text) do not work, and neither does staying on the page.
+  // So this loads the home screen again. The words are taken out of what is sent, so that they are never in an address.
+  const keepForm = (s1, ...more) => {
+    const user = h('input', { type: 'text', name: 'username', autocomplete: 'username', value: save.name || 'Mermaid', required: '' }),
+      pass = h('input', { type: 'password', name: 'password', autocomplete: 'new-password', value: s1.words, required: '' }),
+      f = h(
+        'form',
+        { class: 'keepform', action: '/', method: 'get' },
+        h('label', {}, h('span', {}, 'Name'), user),
+        h('label', {}, h('span', {}, 'Password'), pass),
+        h('div', { class: 'row mid' }, h('button', { class: 'go soft', type: 'submit' }, 'Save as a password'), ...more),
+      );
+    pass.oninput = () => (pass.value = s1.words);
+    for (const e of [user, pass]) e.onkeydown = (q) => q.stopPropagation();
+    if ('FormDataEvent' in globalThis)
+      f.addEventListener('formdata', (e) => {
+        e.formData.delete('username');
+        e.formData.delete('password');
+      });
+    else for (const e of [user, pass]) e.removeAttribute('name');
+    return f;
+  };
   const words = (s1) => {
     const copy = btn(
       'Copy',
@@ -45,7 +69,7 @@ export function safe({ show, toast, back, pals }) {
         h('h1', {}, 'Your backup words'),
         h('p', { class: 'words5' }, s1.words),
         p('You need these five words to restore a backup. Lost words cannot be recovered. Do not share them outside the family.'),
-        h('div', { class: 'row mid' }, copy, first(btn('Done', back))),
+        keepForm(s1, copy, first(btn('Done', back))),
       ),
       { esc: back },
     );
@@ -139,6 +163,19 @@ export function safe({ show, toast, back, pals }) {
         { esc: back },
       );
     };
+    // The device only offers a saved password for a field with dots. As soon as the words are in, they can be read again.
+    const saved = btn(
+      'Use saved password',
+      () => {
+        inp.type = 'password';
+        inp.value = '';
+        inp.focus();
+      },
+      'linkish',
+    );
+    inp.oninput = () => {
+      if (inp.type === 'password' && !B.check(B.tidy(inp.value))) inp.type = 'text';
+    };
     inp.onkeydown = (e) => {
       e.stopPropagation();
       if (e.key === 'Enter') go();
@@ -147,14 +184,10 @@ export function safe({ show, toast, back, pals }) {
       panel(
         'small',
         h('h1', {}, 'Enter the backup words'),
-        h(
-          'form',
-          { onsubmit: (e) => e.preventDefault() },
-          h('input', { class: 'unseen', type: 'text', autocomplete: 'username', tabindex: '-1', 'aria-hidden': 'true' }),
-          inp,
-        ),
+        h('form', { onsubmit: (e) => e.preventDefault() }, inp),
         wrong ? h('p', { class: 'wrong1' }, wrong) : null,
         h('div', { class: 'row mid', style: 'margin-top:16px' }, btn('Restore', go), btn('Back', back, 'go soft')),
+        h('div', { class: 'row mid', style: 'margin-top:8px' }, saved),
       ),
       { esc: back },
     );
