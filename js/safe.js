@@ -189,7 +189,7 @@ function parts({ show, toast, back, pals }) {
       }
     },
   });
-  const saveFile = () => download(B.file(), 'application/octet-stream', `mermaid-dance-${new Date().toLocaleDateString('en-CA')}.mermaid`);
+  const saveFile = () => download(B.file(), 'application/octet-stream', `mermaid-dance-${new Date().toLocaleDateString('en-CA')}.save`);
   box.append(
     ...[
       h('h2', {}, 'Backup'),
