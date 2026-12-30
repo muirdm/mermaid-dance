@@ -1,6 +1,6 @@
 // Plays a story made of chapters, with puzzles in between. Used by the potion shop and the detective agency.
 import { hide, menu, show, toast } from './frame.js';
-import { onward } from './onward.js';
+import { onward, skipper } from './onward.js';
 import { WHO } from './story.js';
 import { stage } from './stage.js';
 import { save, persist } from './store.js';
@@ -64,7 +64,10 @@ export function adventure(cfg) {
     ov = $('#overlay'),
     goon = $('#goon'),
     LEVELS = chapters.flatMap((c, ci) => c.beats.map((b, i) => (b.t === 'level' ? { ...b, ch: ci, at: i } : null)).filter(Boolean));
-  let crowded = false,
+  // Skip leaves out everything up to the next thing that she does herself.
+  const TALK = ['say', 'scene', 'cast', 'crowd', 'fx'];
+  let quick = false,
+    crowded = false,
     run = 0,
     casting = [],
     go1 = null,
@@ -72,7 +75,7 @@ export function adventure(cfg) {
     live = null;
   const sleep = (ms) => {
       const r = run;
-      return new Promise((res) => setTimeout(() => r === run && res(), ms));
+      return new Promise((res) => setTimeout(() => r === run && res(), quick ? 0 : ms));
     },
     name = () => save.name || 'Pearl',
     fill = (t) => t.replaceAll('{name}', name());
@@ -102,6 +105,16 @@ export function adventure(cfg) {
   function waitGo(at = stage.bubble) {
     return new Promise((res) => {
       clearGo();
+      let skip = null;
+      if (at === stage.bubble)
+        at.append(
+          (skip = skipper(() => {
+            quick = true;
+            clearGo();
+            audio.hush();
+            res();
+          })),
+        );
       document.body.dataset.want = 'space';
       go1 = onward(
         () => {
@@ -111,6 +124,11 @@ export function adventure(cfg) {
         },
         { at, when: () => ov.hidden },
       );
+      const off = go1;
+      go1 = () => {
+        off();
+        skip?.remove();
+      };
     });
   }
   addEventListener('keydown', (e) => {
@@ -155,6 +173,7 @@ export function adventure(cfg) {
         stage.setCast(casting);
       }
       stage.say(b.who, t);
+      if (quick) return;
       audio.speak(t, b.who);
       await waitGo();
     },
@@ -647,6 +666,7 @@ export function adventure(cfg) {
       beats = chapters[ch].beats;
     restore(beats, from);
     prog.started = true;
+    quick = false;
     for (let i = from; i < beats.length; i++) {
       if (!replay) {
         prog.pos = { ch, i };
@@ -659,6 +679,7 @@ export function adventure(cfg) {
           .filter((b) => b.t === 'say')
           .map((b) => fill(b.text)),
       );
+      if (!TALK.includes(beats[i].t)) quick = false;
       await play[beats[i].t](beats[i], { ch, i, replay });
       if (r !== run) return;
     }

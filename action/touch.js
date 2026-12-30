@@ -128,6 +128,8 @@ export function pad(host, onTap, poke = () => {}) {
     if (k) press(e, k);
   });
   for (const n of ['pointerup', 'pointercancel']) right.addEventListener(n, (e) => press(e, null));
-  box.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  box.addEventListener('touchstart', (e) => document.documentElement.classList.contains('toobig') || e.preventDefault(), {
+    passive: false,
+  });
   box.addEventListener('contextmenu', (e) => e.preventDefault());
 }

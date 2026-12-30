@@ -56,8 +56,9 @@ const play = {
   async say(b) {
     const t = fill(b.text, save.name);
     stage.say(b.who, t);
+    if (quick) return;
     audio.speak(t, b.who);
-    await waitSpace();
+    if (await waitSpace('to go on', true)) quick = true;
   },
   async choice(b) {
     const k = await typeChoice(b.opts.map((o) => ({ type: fill(o.type, save.name), line: fill(o.line, save.name) })));
@@ -295,8 +296,12 @@ function restore(beats, i, princess) {
   if (crowd) stage.crowd();
 }
 
+// Skip leaves out everything up to the next thing that she does herself.
+const TALK = ['say', 'scene', 'cast', 'crowd', 'fx', 'solo'];
+let quick = false;
 async function playBeats(beats, from, onBeat) {
   const r = run;
+  quick = false;
   for (let i = from; i < beats.length; i++) {
     onBeat && onBeat(i);
     audio.ahead(
@@ -305,6 +310,7 @@ async function playBeats(beats, from, onBeat) {
         .filter((b) => b.t === 'say')
         .map((b) => fill(b.text, save.name)),
     );
+    if (!TALK.includes(beats[i].t)) quick = false;
     await play[beats[i].t](beats[i]);
     if (r !== run) return new Promise(() => {});
   }

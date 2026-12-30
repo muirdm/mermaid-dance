@@ -1,6 +1,6 @@
 // The Rainbow Pearl: story player, title, map, Kelp book and tide pool.
 import { hide, menu, show, toast } from '../js/frame.js';
-import { onward } from '../js/onward.js';
+import { onward, skipper } from '../js/onward.js';
 import { WHO } from '../js/story.js';
 import { QUEST, LEVELS, CUP, CAST, COLORS } from './quest.js';
 import { stage } from '../js/stage.js';
@@ -22,13 +22,16 @@ const $ = (s) => document.querySelector(s),
   game = $('#game'),
   ov = $('#overlay'),
   goon = $('#goon');
-let run = 0,
+// Skip leaves out everything up to the next thing that she does herself.
+const TALK = ['say', 'scene', 'cast', 'crowd', 'fx'];
+let quick = false,
+  run = 0,
   casting = [],
   go1 = null,
   mode = 'title';
 const sleep = (ms) => {
   const r = run;
-  return new Promise((res) => setTimeout(() => r === run && res(), ms));
+  return new Promise((res) => setTimeout(() => r === run && res(), quick ? 0 : ms));
 };
 const name = () => save.name || 'Pearl',
   fill = (t) => t.replaceAll('{name}', name());
@@ -49,6 +52,16 @@ function clearGo() {
 function waitGo(at = stage.bubble) {
   return new Promise((res) => {
     clearGo();
+    let skip = null;
+    if (at === stage.bubble)
+      at.append(
+        (skip = skipper(() => {
+          quick = true;
+          clearGo();
+          audio.hush();
+          res();
+        })),
+      );
     document.body.dataset.want = 'space';
     go1 = onward(
       () => {
@@ -58,6 +71,11 @@ function waitGo(at = stage.bubble) {
       },
       { at, when: () => ov.hidden },
     );
+    const off = go1;
+    go1 = () => {
+      off();
+      skip?.remove();
+    };
   });
 }
 addEventListener('keydown', (e) => {
@@ -88,6 +106,7 @@ const play = {
     if (b.only === 'done' && !save.done) return;
     const t = fill(b.text);
     stage.say(b.who, t);
+    if (quick) return;
     audio.speak(t, b.who);
     await waitGo();
   },
@@ -340,6 +359,7 @@ async function chapter(ch, from = 0, replay = false) {
     beats = QUEST[ch].beats;
   restore(beats, from);
   prog.started = true;
+  quick = false;
   for (let i = from; i < beats.length; i++) {
     if (!replay) {
       prog.pos = { ch, i };
@@ -352,6 +372,7 @@ async function chapter(ch, from = 0, replay = false) {
         .filter((b) => b.t === 'say')
         .map((b) => fill(b.text)),
     );
+    if (!TALK.includes(beats[i].t)) quick = false;
     await play[beats[i].t](beats[i], { ch, i });
     if (r !== run) return;
   }

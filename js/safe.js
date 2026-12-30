@@ -1,6 +1,7 @@
 // The part of the settings that is about keeping progress: the silly words, bringing it back, and the file.
 import { h, btn, panel, first } from './ui.js';
 import * as B from './backup.js';
+import { save } from './store.js';
 const when = (t) => {
     const d = new Date(t),
       s = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -13,12 +14,55 @@ const sum = (d) => {
   const a = B.about(d);
   return `${a.name ? `${a.name}: ` : ''}${many(a.things, 'accessory').replace('accessorys', 'accessories')}, ${many(a.trips, 'adventure level')} and ${many(a.puzzles, 'puzzle')} done`;
 };
+const download = (text, type, name) => {
+  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
 // show(node, {esc}), toast, back: to the settings. pals: the party.
 export function safe({ show, toast, back, pals }) {
   const p = (t) => h('p', {}, t),
     row = (...k) => h('div', { class: 'row', style: 'margin:8px 0 6px' }, ...k),
     box = h('div'),
     s = B.state();
+  // A file with the words in it, to print or to put somewhere safe.
+  const wordFile = (s1) =>
+    download(
+      `Mermaid Dance
+
+The five backup words for ${save.name || 'my mermaid'}:
+
+${s1.words}
+
+To bring the progress back: go to mermaid.dance, open the settings (the gear on the home screen), and choose "I have the words".
+Whoever has these words can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.
+`,
+      'text/plain',
+      'mermaid-dance-words.txt',
+    );
+  // The password manager of the device can keep them, too. A browser offers that when a form with a password in it is sent off.
+  // This one is sent to an empty frame of this very page, and its fields have no names, so that the words themselves go nowhere.
+  const keepForm = (s1) => {
+    const id = `${save.name || 'Mermaid'} (Mermaid Dance)`,
+      f = h(
+        'form',
+        { class: 'keepform', action: '/parents/', method: 'get', target: 'nowhere' },
+        h('input', { type: 'text', autocomplete: 'username', value: id, readonly: '', tabindex: '-1', 'aria-hidden': 'true' }),
+        h('input', { type: 'password', autocomplete: 'new-password', value: s1.words, tabindex: '-1', 'aria-hidden': 'true' }),
+        h('button', { class: 'go soft', type: 'submit' }, 'Save as a password'),
+        h('iframe', { name: 'nowhere', title: '', hidden: '', tabindex: '-1' }),
+      );
+    f.onsubmit = (e) => {
+      if (!globalThis.PasswordCredential) return;
+      e.preventDefault();
+      navigator.credentials
+        .store(new globalThis.PasswordCredential({ id, password: s1.words, name: 'Mermaid Dance' }))
+        .catch(() => toast('This browser did not want to save it.'));
+    };
+    return f;
+  };
   const words = (s1) =>
     show(
       panel(
@@ -26,9 +70,15 @@ export function safe({ show, toast, back, pals }) {
         h('h1', {}, 'Your five silly words'),
         h('p', { class: 'words5' }, s1.words),
         p(
-          'Write them down, or take a picture of the screen. Whoever has these words can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.',
+          'Write them down, or save them. Whoever has them can bring the progress back, so keep them in the family. If they are lost, nobody can find them again.',
         ),
-        h('div', { class: 'row mid' }, first(btn('I have them', back))),
+        h(
+          'div',
+          { class: 'row mid' },
+          btn('Save to a file', () => wordFile(s1), 'go soft'),
+          keepForm(s1),
+        ),
+        h('div', { class: 'row mid', style: 'margin-top:14px' }, first(btn('I have them', back))),
       ),
       { esc: back },
     );
@@ -68,10 +118,26 @@ export function safe({ show, toast, back, pals }) {
       value: start,
       placeholder: 'sleepy otter juggles crunchy pancakes',
       'aria-label': 'The five words',
-      autocomplete: 'off',
+      autocomplete: 'current-password',
       autocapitalize: 'off',
       spellcheck: 'false',
     });
+    const pickWords = h('input', {
+      type: 'file',
+      accept: '.txt,text/plain',
+      hidden: true,
+      onchange: async () => {
+        const f = pickWords.files[0];
+        pickWords.value = '';
+        const l = f && (await f.text()).split('\n').find((q) => q.trim() && !B.check(B.tidy(q)));
+        if (l) inp.value = l.trim();
+        else if (f) toast('There are no five words in that file.');
+      },
+    });
+    const saved = async () => {
+      const c = await navigator.credentials.get({ password: true, mediation: 'required' }).catch(() => null);
+      if (c?.password) inp.value = c.password;
+    };
     const go = async () => {
       const t = B.tidy(inp.value),
         bad = B.check(t);
@@ -122,16 +188,28 @@ export function safe({ show, toast, back, pals }) {
       );
     };
     inp.onkeydown = (e) => {
-      if (e.key === 'Enter') go();
       e.stopPropagation();
+      if (e.key === 'Enter') go();
     };
     show(
       panel(
         'small',
         h('h1', {}, 'The five silly words'),
-        inp,
+        h(
+          'form',
+          { onsubmit: (e) => e.preventDefault() },
+          h('input', { class: 'unseen', type: 'text', autocomplete: 'username', tabindex: '-1', 'aria-hidden': 'true' }),
+          inp,
+        ),
         wrong ? h('p', { class: 'wrong1' }, wrong) : null,
         h('div', { class: 'row mid', style: 'margin-top:16px' }, btn('Look for it', go), btn('Back', back, 'go soft')),
+        h(
+          'div',
+          { class: 'row mid', style: 'margin-top:8px' },
+          btn('Open the file with the words', () => pickWords.click(), 'linkish'),
+          globalThis.PasswordCredential ? btn('Use the saved password', saved, 'linkish') : null,
+        ),
+        pickWords,
       ),
       { esc: back },
     );
@@ -152,16 +230,7 @@ export function safe({ show, toast, back, pals }) {
       }
     },
   });
-  const saveFile = () => {
-    const a = h('a', {
-      href: URL.createObjectURL(new Blob([B.file()], { type: 'application/json' })),
-      download: `mermaid-dance-${new Date().toLocaleDateString('en-CA')}.json`,
-    });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  };
+  const saveFile = () => download(B.file(), 'application/json', `mermaid-dance-${new Date().toLocaleDateString('en-CA')}.json`);
   box.append(
     ...[
       h('h2', {}, 'Keep progress safe'),

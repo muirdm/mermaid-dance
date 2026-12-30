@@ -1,5 +1,5 @@
 // The workshop: she builds rooms of her own. A room can go to a friend once she has shown that there is a way through it.
-import { follow } from '../js/drag.js';
+import { follow, fromList } from '../js/drag.js';
 import { PARTS, W, H, fits } from './sim.js';
 import { NOTE } from './levels.js';
 import { U, part, icon, STUFFS, crab, sandy, spout, lift } from './art.js';
@@ -434,7 +434,7 @@ export function workshop(A) {
             about(t),
             tool === t,
           );
-          b.onpointerdown = (e) => carry(e, { t });
+          b.onpointerdown = (e) => fromList(e, b.parentNode, A.board, { lift: (q) => carry(q, { t }), tap: () => pick(t) });
           b.onclick = (e) => {
             if (e.detail === 0) pick(t);
           };

@@ -139,7 +139,7 @@ function line() {
     picture(who, Math.min(innerHeight, innerWidth) < 480 ? 62 : 92, mood),
     h('div', {}, h('b', {}, nameOf(who, me().name)), h('p', { 'aria-live': 'polite' }, s)),
     arrow(),
-    ...(lines.list.length > 2 ? [skipper(() => done())] : []),
+    ...(lines.list.length > 1 ? [skipper(() => done())] : []),
   );
   saying.hidden = false;
   for (const [id, p] of Object.entries(folk)) p.setMood(id === who ? mood || 'smile' : p.rest);

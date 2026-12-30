@@ -1,7 +1,7 @@
 // The Leaky Submarine: a game for two, three or four players in different places (or two players sharing one computer).
 // The host of the party runs the rules (rules.js) and sends the result to the others. Every browser draws what it is told.
 import { hide, me, menu, needMe, show, store, toast } from '../js/frame.js';
-import { arrow, onward } from '../js/onward.js';
+import { arrow, onward, skipper } from '../js/onward.js';
 import { WHO } from '../js/story.js';
 import { stage } from '../js/stage.js';
 import { save } from '../js/store.js';
@@ -626,6 +626,7 @@ function draw(force) {
     prog.asked = prog.asked.filter((c) => c !== S.ch);
     keep();
   }
+  if (S.card || S.lvl) quick = false;
   if (S.card) return card();
   if (S.lvl) {
     return level(b, false);
@@ -641,9 +642,12 @@ function draw(force) {
       t = fill(line.text);
     WHO.me = me().name;
     stage.say(who, t);
-    audio.speak(t, who);
-    return waitGo();
+    if (!quick) audio.speak(t, who);
+    waitGo();
+    if (quick) act({ t: 'next' });
+    return;
   }
+  quick = false;
   if (b.t === 'pick') {
     document.body.dataset.want = 'pick';
     goon.append(
@@ -668,15 +672,25 @@ function draw(force) {
   }
   if (b.t === 'dance') return dancing(b);
 }
+// Skip: from now on she is ready with every line at once, up to the next thing to do. The others still get to read theirs.
+let quick = false;
 function waitGo(on = stage.bubble) {
   waitGo.off?.();
-  const mark = arrow();
+  const mark = arrow(),
+    skip = skipper(() => {
+      quick = true;
+      audio.hush();
+      act({ t: 'next' });
+    });
   on.append(mark);
+  if (on === stage.bubble && !quick) on.append(skip);
   const stop = onward(() => act({ t: 'next' }), { once: false, when: () => ov.hidden && !S?.ready?.[at()] });
   waitGo.mark = mark;
+  waitGo.skip = skip;
   waitGo.off = () => {
     stop();
     mark.remove();
+    skip.remove();
     waitGo.off = null;
   };
   document.body.dataset.want = 'space';
@@ -689,7 +703,7 @@ function waiting() {
   if (!waitGo.off || solo || !r) return;
   const slow = others().filter((i) => !r[i]),
     fast = others().filter((i) => r[i]);
-  waitGo.mark.hidden = !!r[at()];
+  waitGo.mark.hidden = waitGo.skip.hidden = !!r[at()];
   if (r[at()]) goon.append(h('div', { class: 'waits' }, `Waiting for ${theirs(slow)} to finish reading`));
   else if (fast.length) goon.append(h('div', { class: 'waits' }, `${theirs(fast)} ${fast.length > 1 ? 'are' : 'is'} ready`));
 }

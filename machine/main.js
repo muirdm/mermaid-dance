@@ -1,6 +1,6 @@
 // The Machine Below: put the old parts back, press go, and get the crabs out.
 import { hide, menu, show, store, toast } from '../js/frame.js';
-import { follow, spot } from '../js/drag.js';
+import { follow, fromList, spot } from '../js/drag.js';
 import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
 import { ROOMS as BIG, NOTE, HALLS as BIGHALLS } from './levels.js';
 import { LITTLE } from './little.js';
@@ -825,7 +825,7 @@ function trays() {
         say(`${NOTE[t]} ${RUSH}`, true);
         return;
       }
-      if (!b.disabled) lift1(e, t);
+      if (!b.disabled) fromList(e, b.parentNode, board, { lift: (q) => lift1(q, t), tap: () => pick(t) });
     };
     b.onclick = (e) => {
       if (e.detail === 0 && !b.disabled) soon ? say(`${NOTE[t]} ${RUSH}`, true) : pick(t);
@@ -874,10 +874,12 @@ function trays() {
   r.disabled = running || !placed.length;
   const q = small(BULB, 'Hint', hint, 'bulb');
   q.style.visibility = !own && (falls >= 2 || tries() >= 4) ? '' : 'hidden';
+  const far = tray.querySelector('.mk-slots')?.scrollTop || 0;
   tray.replaceChildren(
     h('div', { class: 'mk-slots' + (soon ? ' soon' : locked && !can ? ' off' : '') }, slots),
     h('div', { class: 'mk-btns' }, h('div', { class: 'mk-row' }, r, q, f), go),
   );
+  if (far) tray.firstChild.scrollTop = far;
 }
 const RUSH = 'Press go first, then put it in while they walk.',
   // “Bridge shell. The first crab ...” is called a bridge shell.

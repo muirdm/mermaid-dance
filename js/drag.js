@@ -86,3 +86,50 @@ export function drag(el, { down, move, up, slack = 0 }) {
     });
   };
 }
+
+// Taking something out of a list that also scrolls. Along the list it scrolls. Toward the board, or as soon as the finger is over the board, it is picked up.
+// lift(e): from here on it is carried. tap(): it was only touched. A mouse has a wheel, so there everything is picked up at once.
+let coast = 0;
+export function fromList(e, list, board, { lift, tap }) {
+  cancelAnimationFrame(coast);
+  if (e.pointerType === 'mouse' || list.scrollHeight < list.clientHeight + 3) return lift(e);
+  e.preventDefault();
+  const y0 = list.scrollTop,
+    B = board.getBoundingClientRect(),
+    side = B.right <= list.getBoundingClientRect().left + 6;
+  let how = null,
+    speed = 0,
+    was = [e.clientY, performance.now()];
+  const stop = follow(e, {
+    slack: 8,
+    move(q) {
+      const dx = Math.abs(q.x - q.x0),
+        dy = Math.abs(q.y - q.y0),
+        over = q.x > B.left && q.x < B.right && q.y > B.top && q.y < B.bottom;
+      if (over || (!how && side && dx > dy * 1.2)) {
+        stop();
+        return lift({ pointerId: q.id, pointerType: 'touch', clientX: q.x, clientY: q.y, preventDefault() {} });
+      }
+      how = 'scroll';
+      list.scrollTop = y0 - (q.y - q.y0);
+      const t = performance.now();
+      if (t > was[1] + 8) {
+        speed = speed * 0.4 + ((was[0] - q.y) / (t - was[1])) * 0.6;
+        was = [q.y, t];
+      }
+    },
+    up(q) {
+      if (!q.moved) return q.lost || tap();
+      if (performance.now() - was[1] > 90) return;
+      let t = performance.now();
+      const roll = (now) => {
+        const d = Math.min(40, now - t);
+        t = now;
+        list.scrollTop += speed * d;
+        speed *= 0.995 ** d;
+        if (Math.abs(speed) > 0.03) coast = requestAnimationFrame(roll);
+      };
+      coast = requestAnimationFrame(roll);
+    },
+  });
+}

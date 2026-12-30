@@ -585,7 +585,7 @@ function line() {
     P0 ? portrait(P0, 108) : k && FOLK[who] && !['voice', 'behind'].includes(who) ? mug(k, 108, m || 'ok') : h('span', { class: 'nobody' }),
     h('div', {}, FOLK[who] || FOLK[k] ? h('b', {}, FOLK[who] || FOLK[k]) : null, h('p', { 'aria-live': 'polite' }, t)),
     arrow(),
-    ...(lines.list.length > 2 ? [skipper(() => done())] : []),
+    ...(lines.list.length > 1 ? [skipper(() => done())] : []),
   );
   saying.hidden = false;
   audio.speak(

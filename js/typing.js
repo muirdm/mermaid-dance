@@ -1,5 +1,5 @@
 // The sand strip: reads the keyboard, shows what to type, teaches the next key.
-import { onward } from './onward.js';
+import { onward, skipper } from './onward.js';
 import { Keyboard } from './keyboard.js';
 import { FCOL } from './keyboard.js';
 import { fingerOf, FINGER_NAMES, needsShift, isUpper } from './lessons.js';
@@ -322,7 +322,8 @@ export function typeChoice(opts, { note = 'Type the one you want to say.' } = {}
 }
 
 // "Press space to go on": thumb practice, all game long.
-export function waitSpace(text = 'to go on') {
+// It says true if she would rather skip the rest.
+export function waitSpace(text = 'to go on', skips = false) {
   return new Promise((res) => {
     clearStrip();
     const b = document.createElement('button');
@@ -338,10 +339,23 @@ export function waitSpace(text = 'to go on') {
       if (performance.now() - t0 < 220) return;
       clearStrip();
       audio.pop();
-      res();
+      res(false);
     };
     b.onclick = go;
     quit = onward(go, { at: stage.bubble, keys: false, wait: 220, when: () => document.querySelector('#overlay').hidden });
+    if (skips) {
+      const off = quit,
+        s = skipper(() => {
+          clearStrip();
+          audio.hush();
+          res(true);
+        });
+      stage.bubble.append(s);
+      quit = () => {
+        off();
+        s.remove();
+      };
+    }
     handler = (k) => {
       if (k === ' ' || k === 'Enter') {
         kb.press(' ', true);

@@ -249,40 +249,50 @@ window.addEventListener('popstate', (e) => {
 });
 if (window.history.state === null) history.replaceState({ place: where() }, '');
 // One tap is one tap. An iPhone sometimes spends the first one on "hovering", and it loses a tap if the button was drawn again in the meantime. So a tap on a button counts as soon as the finger comes up.
-let finger = null,
-  rolled = 0;
+// Each finger for itself: whoever holds a tablet often has a thumb resting on the edge of the screen.
+const fingers = new Map();
+let rolled = 0;
 addEventListener('scroll', () => (rolled = performance.now()), { capture: true, passive: true });
 const said = (b) => b.getAttribute('aria-label') || b.textContent;
 addEventListener(
   'touchstart',
   (e) => {
-    const b = e.touches.length === 1 && e.target.closest?.('button'),
+    const down = new Set([...e.touches].map((q) => q.identifier)),
       t = performance.now();
-    finger = b && !b.closest('#pad') && t - rolled > 150 ? { b, t, name: said(b), x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    for (const id of fingers.keys()) if (!down.has(id)) fingers.delete(id);
+    const b = e.target.closest?.('button');
+    if (!b || b.closest('#pad') || t - rolled < 150) return;
+    for (const c of e.changedTouches) fingers.set(c.identifier, { b, t, name: said(b), x: c.clientX, y: c.clientY });
   },
   { capture: true, passive: true },
 );
 addEventListener(
   'touchmove',
   (e) => {
-    if (finger && Math.hypot(e.touches[0].clientX - finger.x, e.touches[0].clientY - finger.y) > 12) finger = null;
+    for (const c of e.changedTouches) {
+      const f = fingers.get(c.identifier);
+      if (f && Math.hypot(c.clientX - f.x, c.clientY - f.y) > 14) fingers.delete(c.identifier);
+    }
   },
   { capture: true, passive: true },
 );
-addEventListener('touchcancel', () => (finger = null), { capture: true, passive: true });
+addEventListener('touchcancel', () => fingers.clear(), { capture: true, passive: true });
 addEventListener(
   'touchend',
   (e) => {
-    const f = finger;
-    finger = null;
-    if (!f || e.defaultPrevented || !e.cancelable || performance.now() - f.t > 700) return;
-    const at = document.elementFromPoint(f.x, f.y)?.closest('button'),
-      b = at === f.b || (at && !f.b.isConnected && said(at) === f.name) ? at : null;
-    if (!b || b.disabled) return;
-    e.preventDefault();
-    b.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: f.x, clientY: f.y }),
-    );
+    for (const c of e.changedTouches) {
+      const f = fingers.get(c.identifier);
+      fingers.delete(c.identifier);
+      if (!f || e.defaultPrevented || !e.cancelable || performance.now() - f.t > 1200) continue;
+      const at = document.elementFromPoint(f.x, f.y)?.closest('button'),
+        b = at === f.b || (at && !f.b.isConnected && said(at) === f.name) ? at : null;
+      if (!b || b.disabled) continue;
+      e.preventDefault();
+      b.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: f.x, clientY: f.y }),
+      );
+      return;
+    }
   },
   { passive: false },
 );

@@ -13,18 +13,32 @@ export const arrow = () => {
   b.addEventListener('mousedown', (e) => e.preventDefault()); // whatever she types into stays the one that listens
   return b;
 };
+// The rest of what is being told is left out: a press on Skip, or Escape.
 export function skipper(skip) {
-  const b = node('button', 'onskip', 'M3 4L12 12L3 20ZM12 4L21 12L12 20Z', {
-    type: 'button',
-    'aria-label': 'Skip the story',
-    title: 'Skip the story',
-  });
+  const b = document.createElement('button');
+  b.className = 'onskip';
+  b.type = 'button';
+  b.textContent = 'Skip';
+  b.addEventListener('mousedown', (e) => e.preventDefault());
   b.onclick = (e) => {
     e.stopPropagation();
     skip();
   };
   return b;
 }
+globalThis.addEventListener?.(
+  'keydown',
+  (e) => {
+    if (e.code !== 'Escape') return;
+    const b = [...document.querySelectorAll('.onskip')].find((q) => q.offsetWidth);
+    // not while a menu lies on top of it
+    if (!b || (!b.closest('#overlay') && document.querySelector('#overlay:not([hidden])'))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (!e.repeat) b.click();
+  },
+  true,
+);
 export const isOn = (e) => ['Space', 'Enter', 'NumpadEnter', 'ArrowRight'].includes(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey;
 const CONTROL = 'button, a, input, textarea, select, label, [role="slider"], .panelwrap';
 
@@ -35,6 +49,7 @@ export function onward(go, { at = null, when = () => true, once = true, wait = 2
     mark = at && arrow();
   let from = null,
     touch = null,
+    did = 0,
     live = true;
   const stop = () => {
       live = false;
@@ -42,7 +57,9 @@ export function onward(go, { at = null, when = () => true, once = true, wait = 2
       for (const [n, f] of L) removeEventListener(n, f, true);
     },
     on = () => {
-      if (!live || performance.now() - t0 < wait) return;
+      const t = performance.now();
+      if (!live || t - t0 < wait || t - did < 60) return;
+      did = t;
       if (once) stop();
       go();
     };
@@ -59,16 +76,20 @@ export function onward(go, { at = null, when = () => true, once = true, wait = 2
     ],
     [
       'touchstart',
-      (e) =>
-        (touch = when() && e.touches.length === 1 && free(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, heard: false } : null),
+      (e) => {
+        // the newest finger counts, even with a thumb resting on the edge of the screen
+        const c = e.changedTouches[0];
+        touch = when() && free(e) ? { id: c.identifier, x: c.clientX, y: c.clientY, heard: false } : null;
+      },
     ],
     [
       'touchend',
       (e) => {
         const f = touch,
-          c = e.changedTouches[0];
+          c = f && [...e.changedTouches].find((q) => q.identifier === f.id);
+        if (!c) return;
         touch = null;
-        if (f && !f.heard && when() && Math.hypot(c.clientX - f.x, c.clientY - f.y) < 24) on();
+        if (!f.heard && when() && Math.hypot(c.clientX - f.x, c.clientY - f.y) < 24) on();
       },
     ],
     ['touchcancel', () => (touch = null)],

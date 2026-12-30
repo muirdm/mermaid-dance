@@ -41,6 +41,7 @@
   margin: 0;
   touch-action: pan-x pan-y;
 } /* no zooming in, neither with a double tap nor with two fingers */
+html.toobig,
 html.toobig * {
   touch-action: auto !important;
 } /* unless it is zoomed in already: then two fingers have to be able to undo it */
@@ -1651,6 +1652,25 @@ a.linkish {
 .who .namebox {
   margin: 0;
 }
+@media (max-height: 500px) {
+  .panelwrap .words5 {
+    font-size: 24px;
+    padding: 8px 14px;
+  }
+}
+.keepform {
+  display: contents;
+}
+.keepform > input,
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 .grownup ul {
   margin: 0 0 10px;
   padding-left: 22px;
@@ -2337,18 +2357,29 @@ html.framed.duo #game:not(.work, .puzzle) {
   position: absolute;
   z-index: 3;
   right: 18px;
-  top: -26px;
-  width: 48px;
-  height: 48px;
-  padding: 11px;
+  top: -24px;
+  height: 42px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 21px;
   background: #fff8f0;
   color: var(--plum);
+  font: 800 19px/1 var(--display);
   box-shadow: 0 4px 0 #2a183855;
+  cursor: pointer;
 }
-.onarrow svg,
-.onskip svg {
+/* A speech bubble may be at the very top of the screen, with no room above it. */
+#bubble > .onskip {
+  top: auto;
+  bottom: -29px;
+  right: 48px;
+}
+@media (max-height: 500px) {
+  #bubble > .onskip {
+    height: 36px;
+  }
+}
+.onarrow svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -2360,7 +2391,8 @@ html.framed.duo #game:not(.work, .puzzle) {
 }
 /* These sit at the lower edge already. */
 #mp-say > .onarrow,
-#tw-say > .onarrow {
+#tw-say > .onarrow,
+#in-say > .onarrow {
   right: 13px;
   bottom: 15px;
 }
@@ -2376,8 +2408,6 @@ html.framed.duo #game:not(.work, .puzzle) {
 #overlay.film > .onskip {
   right: calc(16px + var(--sr));
   top: calc(16px + var(--st));
-  width: 54px;
-  height: 54px;
 }
 
 /* Everybody who moves is on a sheet of their own, so that moving one never means painting the others again. And behind a menu everybody holds still. */

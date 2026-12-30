@@ -149,7 +149,7 @@ function line() {
     mug(who, Math.min(innerHeight, innerWidth) < 480 ? 62 : 92, mood),
     h('div', {}, h('b', {}, who === 'me' ? me().name : T.NAMES[who]), h('p', { 'aria-live': 'polite' }, s)),
     arrow(),
-    ...(lines.list.length > 2 ? [skipper(() => finish())] : []),
+    ...(lines.list.length > 1 ? [skipper(() => finish())] : []),
   );
   saying.hidden = false;
   audio.speak(s, { tally: 'gary', ledger: 'norman', aunt: 'owl', half: 'hook' }[who] || who);
