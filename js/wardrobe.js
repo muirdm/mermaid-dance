@@ -1374,9 +1374,9 @@ export const THINGS = {
     perk: 'Please do not touch the light switch',
     where: 'In Merpal, help ten friends to become something else.',
     feat: ['merevo', 10],
-    box: '-134 -138 152 176',
+    box: '-102 -100 118 130',
     art: () =>
-      '<path d="M8 -20 L-52 -10 L-40 -58 L-74 -54 L-122 -128 L-112 -18 L-80 -24 L-96 30 L8 16Z" fill="#ffc21f" stroke="#2a1838" stroke-width="6" stroke-linejoin="round"/>',
+      '<path d="M8 -15 L-43 -8 L-35 -42 L-59 -39 L-92 -91 L-85 -14 L-63 -18 L-74 20 L8 12Z" fill="#ffc21f" stroke="#2a1838" stroke-width="5" stroke-linejoin="round"/>',
   },
   sparkmitts: {
     slot: 'hands',

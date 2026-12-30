@@ -2214,6 +2214,14 @@ html.framed.duo #game:not(.work, .puzzle) {
   overflow: hidden;
   z-index: 40;
 }
+/* Nothing in here can be moved, and a picture that is drawn anew under her finger would swallow the tap. */
+#overlay.film,
+.reel {
+  touch-action: none;
+}
+.reel * {
+  pointer-events: none;
+}
 .reel {
   position: relative;
   overflow: hidden;
@@ -2296,11 +2304,12 @@ html.framed.duo #game:not(.work, .puzzle) {
   padding: 11px;
   border-radius: 50%;
   background: var(--plum);
+  border: 0;
   color: #fff6f0;
   box-shadow:
     0 0 0 3.5px #fff6f0,
     0 6px 0 3px #2a183855;
-  pointer-events: none;
+  cursor: pointer;
   animation: onarrow 0.8s ease-in-out infinite alternate;
 }
 .onarrow[hidden] {

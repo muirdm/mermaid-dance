@@ -7,7 +7,12 @@ const node = (tag, cls, svg, more = {}) => {
   for (const k in more) e.setAttribute(k, more[k]);
   return e;
 };
-export const arrow = () => node('i', 'onarrow', 'M7 4L20 12L7 20Z', { 'aria-hidden': 'true' });
+// It looks like a button, so it is one. What a press on it does is up to onward().
+export const arrow = () => {
+  const b = node('button', 'onarrow', 'M7 4L20 12L7 20Z', { type: 'button', tabindex: '-1', 'aria-label': 'Go on' });
+  b.addEventListener('mousedown', (e) => e.preventDefault()); // whatever she types into stays the one that listens
+  return b;
+};
 export function skipper(skip) {
   const b = node('button', 'onskip', 'M3 4L12 12L3 20ZM12 4L21 12L12 20Z', {
     type: 'button',
@@ -29,6 +34,7 @@ export function onward(go, { at = null, when = () => true, once = true, wait = 2
   const t0 = performance.now(),
     mark = at && arrow();
   let from = null,
+    touch = null,
     live = true;
   const stop = () => {
       live = false;
@@ -40,17 +46,42 @@ export function onward(go, { at = null, when = () => true, once = true, wait = 2
       if (once) stop();
       go();
     };
+  // An iPad does not always tell of a tap in the same way. So there are three ways to hear of one, and whichever comes first is the one that counts.
+  const free = (e) => !e.target.closest?.(CONTROL);
   const L = [
     [
-      'pointerdown',
-      (e) => (from = when() && !e.button && !e.target.closest?.(CONTROL) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null),
+      'click',
+      (e) => {
+        if (!e.target.closest?.('.onarrow') || !when()) return;
+        e.stopPropagation();
+        on();
+      },
     ],
+    [
+      'touchstart',
+      (e) =>
+        (touch = when() && e.touches.length === 1 && free(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, heard: false } : null),
+    ],
+    [
+      'touchend',
+      (e) => {
+        const f = touch,
+          c = e.changedTouches[0];
+        touch = null;
+        if (f && !f.heard && when() && Math.hypot(c.clientX - f.x, c.clientY - f.y) < 24) on();
+      },
+    ],
+    ['touchcancel', () => (touch = null)],
+    ['pointerdown', (e) => (from = when() && !e.button && free(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null)],
     [
       'pointerup',
       (e) => {
         const f = from;
         from = null;
-        if (f && f.id === e.pointerId && when() && Math.hypot(e.clientX - f.x, e.clientY - f.y) < 24) on();
+        if (f && f.id === e.pointerId && when() && Math.hypot(e.clientX - f.x, e.clientY - f.y) < 24) {
+          if (touch) touch.heard = true;
+          on();
+        }
       },
     ],
     ['pointercancel', () => (from = null)],
