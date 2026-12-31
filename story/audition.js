@@ -4,6 +4,7 @@ import * as audio from '../js/audio.js';
 import { noise, speak } from './sound.js';
 import { puppet } from './puppets.js';
 import { picOf } from './plays.js';
+import { answers } from './write.js';
 const mix = (l) => {
   const a = l.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -150,22 +151,25 @@ export async function audition({ T, desk, lang, live, text, ear }) {
             autocapitalize: 'off',
             autocorrect: 'off',
             spellcheck: 'false',
+            enterkeyhint: 'done',
             'aria-label': 'Type how it sounds',
           }),
+          note = h('p', { class: 'st-note' }),
+          right = () => inp.value.toLowerCase().replace(/[^a-z]/g, '') === w.type || inp.value === text(w.id),
           end = () => {
             n++;
             res();
           };
-        inp.oninput = () => {
-          const t = inp.value.toLowerCase().replace(/[^a-z]/g, '');
-          if (t === w.type || inp.value === text(w.id)) {
+        answers(inp, note, right, (t) => lang.hint(t, w));
+        inp.addEventListener('input', () => {
+          if (right()) {
             typed = true;
             audio.done();
             inp.classList.add('st-good');
             inp.disabled = true;
             T.put('chicken', { x: 510, h: 160 }).hop(3, 60, 220).then(end);
           }
-        };
+        });
         const pic = h('span', { class: 'st-pic still' }, puppet('chicken'));
         desk.replaceChildren(
           dots(),
@@ -178,6 +182,7 @@ export async function audition({ T, desk, lang, live, text, ear }) {
             ear(() => speak(lang.wordClip(w.id))),
             inp,
           ),
+          note,
           h('div', { class: 'row mid' }, h('button', { class: 'linkish', type: 'button', onclick: end }, 'I do not know that yet')),
         );
         if (matchMedia('(pointer: fine)').matches) inp.focus();

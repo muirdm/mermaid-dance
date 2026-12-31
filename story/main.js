@@ -387,6 +387,7 @@ async function write(play, slot, id) {
       means: lang.means,
       notes: lang.notes,
       strokes: lang.strokes,
+      hint: lang.hint,
       hangul: lang.hangul,
       tag: lang.info.tag[prog.script],
       count: prog.count,

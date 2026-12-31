@@ -2,6 +2,7 @@
 import { WORDS, PLAYS, TA, AUDITION, SAY, WRITE } from './text.js';
 import { ALIKE } from './alike.js';
 import { PARTS, MEANS, NOTES } from './parts.js';
+import { tell } from './pinyin.js';
 const flat = (say) =>
   say
     .normalize('NFD')
@@ -23,6 +24,8 @@ export const writable = (w) => WRITE.includes(w),
   pieces = PARTS,
   means = MEANS,
   notes = NOTES;
+// What to say about what she typed, when it is not the word (yet).
+export const hint = (t, w, script) => tell(t, w, [...words.values()], script);
 const inked = new Set(WRITE.flatMap((w) => [...words.get(w).hans, ...words.get(w).hant]));
 export const strokes = (c) => (inked.has(c) ? new URL(`./strokes/${c.codePointAt(0).toString(16)}.json`, import.meta.url).href : null);
 // Words that are not in any story. They come along when she opens the microphone.

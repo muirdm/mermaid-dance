@@ -624,6 +624,26 @@
 .st-good {
   border-color: #4cb944;
 }
+.st-bad {
+  border-color: #f08a2e;
+  background: #fff6e6;
+}
+.st-shake {
+  animation: st-shake 0.35s;
+}
+@keyframes st-shake {
+  25% {
+    translate: -7px 0;
+  }
+  75% {
+    translate: 7px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-shake {
+    animation: none;
+  }
+}
 .st-offer {
   display: flex;
   gap: 11px;

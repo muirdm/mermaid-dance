@@ -111,5 +111,32 @@ say(
   say(t(['不', '是']) === '24', 'bu shi: 2 4');
   say(t(['很', '小']) === '23', 'hen xiao: 2 3');
 }
+// Whatever she types, she hears something about it.
+{
+  const { SOUNDS, split } = await import('../story/lang/zh/pinyin.js');
+  say(
+    L.allWords().every((w) => !w.type || !split(w.type).rest),
+    'every word is made of sounds that exist',
+  );
+  for (const w of L.allWords().filter((x) => L.writable(x.id)))
+    for (const t of [
+      'x',
+      'cat',
+      'zzz',
+      'ma',
+      'xioa',
+      `${w.type}q`,
+      w.type.slice(0, -1),
+      `b${w.type}`,
+      'qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq',
+      ...SOUNDS.keys(),
+    ])
+      if (t && t !== w.type) say(L.hint(t, w).length > 9, `${t} for ${w.type}`);
+  const pig = L.word('小猪');
+  say(
+    /keep going/i.test(L.hint('xiao', pig)) && /not a Chinese sound/.test(L.hint('xioq', pig)) && /English/.test(L.hint('pig', pig)),
+    'the right thing to say',
+  );
+}
 console.log(bad ? `${bad} of ${n} failed` : `theater: all ${n} good`);
 process.exit(bad ? 1 : 0);

@@ -16,6 +16,37 @@ const clean = (t) =>
     .replace(/u\u0308/g, 'v')
     .replace(/[^a-zA-Z\u3400-\u9fff]/g, '')
     .toLowerCase();
+// Somebody who typed something that is not right hears about it: at once with Enter, or when she stops for a moment. There is no button to press when it is right, so silence would look as if one was missing.
+export function answers(inp, note, right, hint) {
+  let wait = 0;
+  const say = (loud) => {
+    clearTimeout(wait);
+    if (inp.disabled || !inp.value.trim() || right()) return;
+    const t = clean(inp.value);
+    note.textContent = /[a-z]/.test(t) ? hint(t) : t ? 'That is another word. Listen again.' : 'Only letters, please.';
+    const going = note.textContent.startsWith('Right');
+    inp.classList.toggle('st-bad', !going);
+    if (loud && !going) {
+      noise('boing');
+      inp.classList.remove('st-shake');
+      void inp.offsetWidth;
+      inp.classList.add('st-shake');
+    }
+  };
+  note.setAttribute('aria-live', 'polite');
+  inp.addEventListener('input', () => {
+    clearTimeout(wait);
+    inp.classList.remove('st-bad', 'st-shake');
+    if (right()) return;
+    note.textContent = '';
+    wait = setTimeout(say, 1100);
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    say(true);
+  });
+}
 const wrongs = [
   'Not that one. That says something else entirely.',
   'It sounds right, but it is a different word!',
@@ -33,6 +64,7 @@ export function type(host, w, c) {
       autocapitalize: 'off',
       autocorrect: 'off',
       spellcheck: 'false',
+      enterkeyhint: 'done',
       'aria-label': 'Type it the way it sounds',
       placeholder: c.newAt ? w.type : '',
     }),
@@ -77,7 +109,13 @@ export function type(host, w, c) {
     }
     if (!ready) delete offer.dataset.on;
   };
-  inp.oninput = look;
+  answers(
+    inp,
+    note,
+    () => clean(inp.value) === w.type || [show, w.hans].includes(clean(inp.value)),
+    (t) => c.hint(t, w, c.script),
+  );
+  inp.addEventListener('input', look);
   inp.onkeydown = (e) => {
     const n = +e.key;
     if (n && offer.children[n - 1]) {
@@ -88,8 +126,8 @@ export function type(host, w, c) {
   host.append(
     h('p', { class: 'st-ask' }, 'Type it the way it sounds.'),
     h('div', { class: 'row mid' }, c.hear(w), inp),
-    offer,
     note,
+    offer,
     h(
       'div',
       { class: 'row mid' },
