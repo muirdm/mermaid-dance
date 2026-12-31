@@ -126,6 +126,41 @@ export const ORGAN = {
     shape(g, 'M-20 26C-54 6-60-34-30-50C-20-30 20-30 30-50C60-34 54 6 20 26C10 34-10 34-20 26Z', '#ff9a86', INK, 6);
     eyes(g, 0, -4, 9, 14, m, 0, 0, t);
   },
+  pancreas(g, t, m = 'ok') {
+    shape(g, 'M-58 14C-66-14-44-34-18-28C6-40 34-30 52-14C70 0 62 20 44 18C26 20 14 34-8 32C-30 42-54 38-58 14Z', '#ffcf6b', INK, 5.5);
+    for (const [x, y] of [
+      [-44, 14],
+      [-36, -12],
+      [42, 2],
+      [20, 20],
+      [-22, 24],
+    ])
+      dot(g, x, y, 5, '#f0a63c');
+    eyes(g, -4, -8, 9, 14, m, 0, 0, t);
+    smile(g, -4, 12, 8, 0.9, 4);
+  },
+  kidney(g, t, m = 'ok') {
+    shape(g, 'M-18 0C-18-20-30-24-26-42C-20-62 18-62 34-38C52-10 50 34 26 50C6 62-22 54-26 36C-30 20-18 18-18 0Z', '#c2465e', INK, 6);
+    shape(g, 'M20-40C32-24 36-4 32 14', null, '#ec8b98', 6);
+    shape(g, 'M-20 2C-34 4-40 14-46 28', null, INK, 13);
+    shape(g, 'M-20 2C-34 4-40 14-46 28', null, '#ffd873', 7);
+    eyes(g, 12, -12, 9, 15, m, 0, 0, t);
+    smile(g, 12, 9, 8, 0.8, 4);
+  },
+  bladder(g, t, m = 'ok') {
+    shape(g, 'M-16-46L-10-30M16-46L10-30', null, INK, 11);
+    shape(g, 'M-16-46L-10-30M16-46L10-30', null, '#ffd873', 5);
+    shape(g, 'M0-34C32-34 46-10 42 12C38 36 14 44 0 44S-38 36-42 12C-46-10-32-34 0-34Z', '#ffb3c4', INK, 6);
+    eyes(g, 0, -4, 9, 14, m, 0, 0, t);
+    smile(g, 0, 18, 8, m === 'wow' ? -0.7 : 0.8, 4);
+  },
+  // the pancreas, and the little cap that sits on top of a kidney
+  glands(g, t, m = 'ok') {
+    shape(g, 'M-46 26C-56 2-38-16-16-12C4-22 34-14 50 0C64 12 56 28 40 28C24 30 10 42-8 40C-28 48-42 44-46 26Z', '#ffcf6b', INK, 5.5);
+    shape(g, 'M-28-22C-24-54 0-60 8-48C22-58 40-40 34-20C18-30-10-32-28-22Z', '#ff9330', INK, 5.5);
+    eyes(g, 0, 6, 9, 14, m, 0, 0, t);
+    smile(g, 0, 24, 7, 0.8, 4);
+  },
   arms(g, t, m = 'ok') {
     rr(g, -52, -18, 104, 36, 18, '#e2564e', INK, 5);
     eyes(g, 0, -4, 7, 11, m, 0, 0, t);
@@ -198,6 +233,21 @@ export const CELL = {
     dot(g, 10, 9, 2.4, INK);
     rr(g, -12, -17, 24, 8, 4, '#ff9330', INK, 2.6);
     face(g, 17, 'ok', t, -2);
+  },
+  breaker(g, t) {
+    blob(g, 16, 4, 0.06, t * 2, '#ff9f5a', INK, 3.2);
+    rr(g, -13, -20, 26, 11, 5, '#ffd24a', INK, 2.6);
+    face(g, 17, 'cross', t, -1);
+    seg(g, 12, 13, 20, -6, INK, 5.5);
+    seg(g, 12, 13, 20, -6, '#b98a5a', 2.4);
+    rr(g, 13, -12, 14, 8, 3, '#c9d2dc', INK, 2.4);
+  },
+  builder(g, t) {
+    blob(g, 14, 3, 0.05, t * 2, '#8fd0ff', INK, 3);
+    rr(g, -11, -18, 22, 10, 5, '#ffd24a', INK, 2.6);
+    face(g, 15, 'ok', t, -1);
+    smile(g, 0, 6, 4, 0.9, 2.4);
+    rr(g, 6, 6, 12, 9, 2.5, '#fff0d6', INK, 2.4);
   },
   // a big flat one with a magnifying glass
   tcell(g, t) {
@@ -312,6 +362,27 @@ export const ROOM = (g, t, m) => {
   smile(g, 0, 6, 5, m === 'sick' ? -0.7 : 0.8, 2.6);
 };
 export const water = (g) => shape(g, 'M0-13C6-4 10 1 10 5C10 11 5 13 0 13S-10 11-10 5C-10 1-6-4 0-13Z', '#5cc8f5', INK, 2.6);
+export const calc = (g) => {
+  rr(g, -9, -9, 18, 18, 5, '#fff0d6', INK, 2.6);
+  dot(g, -3, -2, 2.2, '#e0c49a');
+  dot(g, 3.5, 3, 2.6, '#e0c49a');
+};
+export const salt = (g) => {
+  poly(g, [0, -11, 10, -5, 10, 6, 0, 11, -10, 6, -10, -5], '#dfe9f5', INK, 2.6);
+  shape(g, 'M-10-5L0 0L10-5M0 0V11', null, '#9fb4cc', 2);
+};
+export const waste = (g) => {
+  blob(g, 9.5, 5, 0.12, 0.4, '#b9a13a', INK, 2.6);
+  dot(g, -2.4, -1, 1.4, INK);
+  dot(g, 2.8, -1, 1.4, INK);
+};
+export const key = (g) => {
+  dot(g, -5.5, 0, 6, '#ffd24a', INK, 2.6);
+  dot(g, -5.5, 0, 2, INK);
+  seg(g, 0.5, 0, 12, 0, INK, 6);
+  seg(g, 0.5, 0, 11.5, 0, '#ffd24a', 2.6);
+  seg(g, 9, 0, 9, 5, INK, 3);
+};
 export const air = (g) => {
   dot(g, 1, 1, 10.5, '#d8f6ff', INK, 2.6);
   dot(g, -3, -3, 2.6, '#fff');
@@ -362,6 +433,16 @@ export function mug(kind, id, px = 60, o = {}) {
         sniff: 14,
         cramp: 18,
         dust: 12,
+        pancreas: 68,
+        kidney: 62,
+        bladder: 58,
+        glands: 66,
+        breaker: 27,
+        builder: 21,
+        calc: 13,
+        salt: 14,
+        waste: 13,
+        key: 15,
         water: 15,
         air: 13,
         sugar: 13,
@@ -370,7 +451,7 @@ export function mug(kind, id, px = 60, o = {}) {
   g.translate(c.width / 2, c.height / 2);
   g.scale(c.width / 2 / r, c.width / 2 / r);
   if (id === 'heart') g.translate(0, 8);
-  const f = { organ: ORGAN, cell: CELL, germ: GERM, thing: { sugar, protein, water, air } }[kind][id];
+  const f = { organ: ORGAN, cell: CELL, germ: GERM, thing: { sugar, protein, water, air, calc, salt, waste, key } }[kind][id];
   f(g, o.t ?? 1.3, o.mood);
   c.setAttribute('aria-hidden', 'true');
   return c;

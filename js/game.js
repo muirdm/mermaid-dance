@@ -157,29 +157,12 @@ const play = {
   async dance(b) {
     const text = fill(b.text, save.name);
     if (!save.dances.includes(b.text)) save.dances.push(b.text);
-    stage.say('biscuit', b.line);
-    audio.speak(b.line, 'biscuit');
-    stage.mode('dancing');
-    stage.resetClock();
-    [stage.player, ...Object.values(stage.folk)].forEach((f) => {
-      f.setMode('dance');
-      f.setMood('happy');
-    });
-    audio.startDance();
-    const t0 = performance.now();
     const r = run;
-    const party = setInterval(() => {
-      if (r !== run) return clearInterval(party);
-      stage.burst(Math.random() * stage.el.clientWidth, stage.el.clientHeight * 0.3, 5);
-    }, 900);
-    await typeLine(text, { title: 'Type the whole line to finish the mermaid dance' });
-    clearInterval(party);
-    await sleep(Math.max(300, 2500 - (performance.now() - t0)));
-    audio.stopDance();
-    audio.fanfare();
-    stage.confetti();
-    stage.hush();
-    await stage.bow(sleep);
+    await stage.dance(b.line, () => typeLine(text, { title: 'Type the whole line to finish the mermaid dance' }), {
+      sleep,
+      live: () => r === run,
+      least: 2500,
+    });
   },
   async fx(b) {
     if (b.name === 'shake') {

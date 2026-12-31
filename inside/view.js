@@ -2,6 +2,7 @@
 import { ORGANS, ROADS, HEAD, ARM, MID, NERVE, FAR, half, notch } from './body.js';
 import { CELLS, GERMS } from './cells.js';
 import { below, above, EXTRA, ROOMS } from './extra.js';
+import { above2, EXTRA2 } from './extra2.js';
 import { ORGAN, CELL, GERM, sugar, protein, INK, TAU, dot, rr, seg, shape } from './parts.js';
 
 const mk = (w, h) => {
@@ -11,6 +12,9 @@ const mk = (w, h) => {
   return c;
 };
 const S = Math.sin;
+// These only show on days that need them.
+const SOMETIMES = ['skin', 'pancreas', 'glands', 'kidney', 'bladder'],
+  RARE = new Set(['spine', 'fin', 'arms', ...SOMETIMES]);
 // How much room she needs, a little more than she is.
 export const BOX = { x0: 20, x1: 2030, y0: 34, y1: 706 };
 export class View {
@@ -41,6 +45,7 @@ export class View {
       c.style.width = W + 'px';
       c.style.height = H + 'px';
     }
+    this.low = area.y + area.h; // nothing below this can be seen
     this.tall = area.h > area.w * 1.05;
     const long = this.tall ? area.h : area.w,
       wide = this.tall ? area.w : area.h,
@@ -261,6 +266,7 @@ export class View {
       ['slick', GERM.slick, 24],
       ['nest', GERM.nest, 38],
       ...EXTRA,
+      ...EXTRA2,
     ])
       for (let i = 0; i < 4; i++) make(id + i, (g) => f(g, 0.7 + i * 1.57), r, b);
     for (const [id, f, r] of ROOMS) for (let i = 0; i < 2; i++) make(id + i, (g) => f(g, 0.7 + i * 1.57), r, b);
@@ -281,6 +287,11 @@ export class View {
       tail: 180,
       fin: 66,
       arms: 62,
+      skin: 62,
+      pancreas: 66,
+      kidney: 60,
+      glands: 66,
+      bladder: 56,
     };
     this.R = R;
     this.moods = {};
@@ -327,6 +338,7 @@ export class View {
     g.setTransform(this.d, 0, 0, this.d, 0, 0);
     g.lineCap = g.lineJoin = 'round';
     const mid = (u) => this.at((u.px ?? u.x) + (u.x - (u.px ?? u.x)) * a, (u.py ?? u.y) + (u.y - (u.py ?? u.y)) * a);
+    if (ui.only?.size === 0) return void (above2(this, w, t), this.effects(dt, w));
     this.nerves(w, t);
     // places where somebody could be sent, and the hole in her skin
     for (const h of w.wounds) this.wound(h, t);
@@ -335,8 +347,23 @@ export class View {
     const ache = w.germs.length > 40;
     const seen = ui.usable;
     this.usable = seen;
-    for (const id of ['fin', 'arms', 'tail', 'liver', 'stomach', 'gut', 'marrow', 'node', 'spine', 'lungs', 'heart', 'brain']) {
-      if ((id === 'spine' || id === 'fin' || id === 'arms') && !seen.has(id)) continue;
+    this.only = ui.only;
+    for (const id of [
+      'fin',
+      'arms',
+      'tail',
+      'liver',
+      'stomach',
+      'gut',
+      'marrow',
+      'node',
+      'spine',
+      'lungs',
+      'heart',
+      'brain',
+      ...SOMETIMES,
+    ]) {
+      if (((ui.only && !ui.only.has(id)) || RARE.has(id)) && !seen.has(id)) continue;
       const o = ORGANS[id],
         s = this.R[id];
       let z = 1,
@@ -360,11 +387,18 @@ export class View {
       else if (id === 'node') m = 'ok';
       else if (id === 'spine') m = w.relay ? 'happy' : 'sleep';
       else if (id === 'brain') m = w.fever ? 'dizzy' : ache ? 'wow' : 'cross';
-      else if (id === 'liver') m = 'sleep';
+      else if (id === 'liver') m = w.call ? 'happy' : 'sleep';
+      else if (id === 'pancreas' || id === 'glands') m = w.sugar > 40 || w.sugar < 6 ? 'wow' : 'happy';
+      else if (id === 'bladder') {
+        m = w.bag > w.full * 0.75 ? 'wow' : 'ok';
+        z = 0.78 + 0.4 * Math.min(1, w.bag / w.full);
+      } else if (id === 'kidney') m = 'happy';
+      else if (id === 'skin') m = w.core < w.want - 0.8 || w.core > w.want + 0.8 ? 'wow' : 'happy';
       else if (id === 'fin' || id === 'arms') m = w.nap?.[id]?.out ? 'sleep' : 'ok';
       else if (id === 'tail') {
         m = w.burst > 0 ? 'cross' : 'ok';
         z2 = 1 + Math.min(0.09, (w.pace || 0) * 0.02) * S(t * (4 + (w.pace || 0)));
+        if (w.shake) z2 = 1 + 0.05 * S(t * 45);
       }
       const spots = o.twin ? [[o.x, o.y], o.twin] : [[o.x, o.y]];
       spots.forEach(([x, y], i) => {
@@ -401,6 +435,7 @@ export class View {
       }
     }
     above(this, w, t);
+    above2(this, w, t);
     // germs
     for (const G of w.germs) {
       if (!w.lit(G)) continue;
@@ -474,6 +509,8 @@ export class View {
         mender: '#6fe0c0',
         tcell: '#ff8fb0',
         calmer: '#b9f0d0',
+        breaker: '#ff9f5a',
+        builder: '#8fd0ff',
       }[s.k];
       if (ask) {
         g.globalAlpha = 0.55 + 0.45 * S(t * 6);
@@ -563,6 +600,11 @@ export class View {
               stomach: 60,
               fin: 34,
               arms: 20,
+              skin: 56,
+              pancreas: 44,
+              kidney: 66,
+              glands: 58,
+              bladder: -66,
             }[id]) * this.k,
       // on a tall screen the names stand next to each other the other way
       [X, Y] = this.at(o.x, o.y),
@@ -799,8 +841,22 @@ export class View {
     );
   }
   organAt(X, Y, k = 0) {
-    for (const id of ['spine', 'node', 'fin', 'arms', 'heart', 'marrow', 'stomach', 'liver', 'gut', 'lungs', 'brain', 'tail']) {
-      if ((id === 'spine' || id === 'fin' || id === 'arms') && this.usable && !this.usable.has(id)) continue;
+    for (const id of [
+      ...SOMETIMES,
+      'spine',
+      'node',
+      'fin',
+      'arms',
+      'heart',
+      'marrow',
+      'stomach',
+      'liver',
+      'gut',
+      'lungs',
+      'brain',
+      'tail',
+    ]) {
+      if (((this.only && !this.only.has(id)) || RARE.has(id)) && this.usable && !this.usable.has(id)) continue;
       const o = ORGANS[id];
       for (const [x, y] of o.twin ? [[o.x, o.y], o.twin] : [[o.x, o.y]]) {
         const [a, b] = this.at(x, y),

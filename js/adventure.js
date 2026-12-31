@@ -246,60 +246,44 @@ export function adventure(cfg) {
       stage.crowd(b.who);
     },
     async dance(b) {
-      const t = fill(b.line);
-      stage.say('biscuit', t);
-      audio.speak(t, 'biscuit');
-      stage.mode('dancing');
-      stage.resetClock();
-      const all = () => [stage.player, ...Object.values(stage.folk)];
-      all().forEach((f) => {
-        f.setMode('dance');
-        f.setMood('happy');
-      });
-      audio.startDance();
-      const r = run,
-        party = setInterval(() => {
-          if (r !== run) return clearInterval(party);
-          stage.burst(Math.random() * stage.el.clientWidth, stage.el.clientHeight * 0.3, 5);
-        }, 900);
-      await new Promise((res) => {
-        clearGo();
-        document.body.dataset.want = 'dance';
-        document.body.dataset.answer = b.answer;
-        const inp = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': b.ask }),
-          tip = h('span', { class: 'dtip' }, b.ask);
-        let miss = 0;
-        goon.append(
-          h(
-            'form',
-            {
-              class: 'dancer',
-              onsubmit: (e) => {
-                e.preventDefault();
-                if (inp.value.trim().toLowerCase().replace(/\s+/g, '') === b.answer.toLowerCase()) {
-                  clearGo();
-                  res();
-                } else {
-                  audio.oops();
-                  miss++;
-                  tip.textContent = miss > 2 ? `Still dancing! Try ${b.answer}` : `Still dancing! ${b.ask}`;
-                  inp.select();
-                }
-              },
-            },
-            tip,
-            inp,
-            h('button', { class: 'go', type: 'submit' }, 'Stop!'),
-          ),
-        );
-        inp.focus({ preventScroll: true });
-      });
-      clearInterval(party);
-      audio.stopDance();
-      audio.fanfare();
-      stage.confetti();
-      stage.hush();
-      await stage.bow(sleep);
+      const r = run;
+      await stage.dance(
+        fill(b.line),
+        () =>
+          new Promise((res) => {
+            clearGo();
+            document.body.dataset.want = 'dance';
+            document.body.dataset.answer = b.answer;
+            const inp = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': b.ask }),
+              tip = h('span', { class: 'dtip' }, b.ask);
+            let miss = 0;
+            goon.append(
+              h(
+                'form',
+                {
+                  class: 'dancer',
+                  onsubmit: (e) => {
+                    e.preventDefault();
+                    if (inp.value.trim().toLowerCase().replace(/\s+/g, '') === b.answer.toLowerCase()) {
+                      clearGo();
+                      res();
+                    } else {
+                      audio.oops();
+                      miss++;
+                      tip.textContent = miss > 2 ? `Still dancing! Try ${b.answer}` : `Still dancing! ${b.ask}`;
+                      inp.select();
+                    }
+                  },
+                },
+                tip,
+                inp,
+                h('button', { class: 'go', type: 'submit' }, 'Stop!'),
+              ),
+            );
+            inp.focus({ preventScroll: true });
+          }),
+        { sleep, live: () => r === run },
+      );
     },
     async end() {
       prog.done = true;

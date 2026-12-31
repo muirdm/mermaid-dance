@@ -301,7 +301,7 @@ export class World {
           this.inGut.shift();
           const m = MEALS[b.m],
             f = this.ups.has('gut') ? 1.25 : 1;
-          this.shots.push({ k: 'food', s: 0, sugar: m.sugar * f, protein: m.protein * f });
+          this.shots.push({ k: 'food', s: 0, sugar: m.sugar * f, protein: m.protein * f, has: m.has });
         }
       }
     }
@@ -337,6 +337,7 @@ export class World {
         dry = this.sugar < 0.5,
         w = use('tail', dry ? 0.45 : 1),
         per = this.ups.has('mito') ? 0.34 : 0.5;
+      this.burned = dry ? 0 : w * per;
       if (!dry) this.sugar = Math.max(0, this.sugar - w * per);
       else this.count.dry += dt;
       let k = w * (dry ? 0.42 : 1);
@@ -368,6 +369,8 @@ export class World {
         if (this.sugar >= this.most - 0.5) this.say('full');
         this.sugar = Math.min(this.most, this.sugar + c.sugar);
         this.protein = Math.min(this.most, this.protein + c.protein);
+        // what only some days count: calcium, water, salt, waste
+        for (const k in c.has || {}) if (this[k] !== undefined) this[k] = Math.min(100, this[k] + c.has[k]);
       }
     }
   }

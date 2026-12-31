@@ -1,5 +1,6 @@
 // Who says what. {me} is her name. Before a day, after a day, and what the organs call out in between.
 import { ORGANS, FAR } from './body.js';
+import { BEFORE2, AFTER2, END2, STEPS2, CALLS2, LOST2 } from './story2.js';
 export const NAMES = {
   dash: 'Dash',
   skin: 'Skin',
@@ -10,6 +11,8 @@ export const NAMES = {
   mender: 'Nerve menders',
   tcell: 'Killer cells',
   calmer: 'Calmers',
+  breaker: 'Bone breakers',
+  builder: 'Bone builders',
 };
 export const nameOf = (id, me) => (id === 'me' ? me : NAMES[id] || ORGANS[id]?.name || '');
 
@@ -136,6 +139,7 @@ export const BEFORE = {
       ['brain', 'I hate to say this, captain. I need help.'],
     ],
   },
+  ...BEFORE2,
 };
 export const AFTER = {
   race: [
@@ -189,6 +193,7 @@ export const AFTER = {
     ['gut', 'Somebody said something to the gut!'],
     ['brain', 'And thank you, captain. She does not know that you exist. But she feels great.'],
   ],
+  ...AFTER2,
 };
 // What happens outside when it is all over.
 export const END = {
@@ -201,6 +206,7 @@ export const END = {
       ['me', 'Very. But no clams.', 'smile'],
     ],
   },
+  ...END2,
 };
 
 /* ---------- during the day ---------- */
@@ -340,6 +346,7 @@ export const STEPS = {
       until: (w) => w.relay || w.organs.spine.queue.length,
     },
   ],
+  ...STEPS2,
 };
 // When something happens for the first time in a day.
 export const CALLS = {
@@ -504,6 +511,7 @@ export const CALLS = {
     time: 9,
   },
   final: { who: 'heart', text: 'I can see the other side! Everything to the tail!', point: () => ({ organ: 'tail' }), time: 7 },
+  ...CALLS2,
 };
 export const LOST = {
   race: ['Dash was faster', 'It is not over. More red cells before the start carry more oxygen, all the way through the race.'],
@@ -525,5 +533,6 @@ export const LOST = {
   ],
   tide: ['The tide turned', 'The way across is closed now. But tomorrow there is a tide again, and you know the way.'],
   germs: ['She has to stay in bed', 'There were too many germs. She gets well again, but it takes a week. Try the day once more.'],
+  ...LOST2,
 };
 export { FAR };

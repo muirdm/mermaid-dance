@@ -6,6 +6,7 @@ import { PEARLS } from './lessons.js';
 import { save, shine } from './store.js';
 import { WHO } from './story.js';
 import { clock } from './clock.js';
+import * as audio from './audio.js';
 
 const $ = (s) => document.querySelector(s);
 const SIZE = {
@@ -338,9 +339,31 @@ class Stage {
   hush() {
     this.bubble.hidden = true;
   }
-  // The end of a dance: a bow, and then back to her place.
-  async bow(sleep) {
-    const all = () => [this.player, ...Object.values(this.folk)];
+  // A whole dance: everybody dances to `line` until `done()` is through, which is the question that stops it. Then they bow, and she goes back to her place.
+  // live() says whether this is still going on, or somebody left in the middle of it. least: how long it takes at least.
+  async dance(line, done, { sleep, live, least = 0 }) {
+    const all = () => [this.player, ...Object.values(this.folk)],
+      t0 = performance.now();
+    this.say('biscuit', line);
+    audio.speak(line, 'biscuit');
+    this.mode('dancing');
+    this.resetClock();
+    all().forEach((f) => {
+      f.setMode('dance');
+      f.setMood('happy');
+    });
+    audio.startDance();
+    const party = setInterval(() => {
+      if (!live()) return clearInterval(party);
+      this.burst(Math.random() * this.el.clientWidth, this.el.clientHeight * 0.3, 5);
+    }, 900);
+    await done();
+    clearInterval(party);
+    if (least) await sleep(Math.max(300, least - (performance.now() - t0)));
+    audio.stopDance();
+    audio.fanfare();
+    this.confetti();
+    this.hush();
     all().forEach((f) => f.setMode('bow'));
     await sleep(1700);
     all().forEach((f) => f.setMode('float'));

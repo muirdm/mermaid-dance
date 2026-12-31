@@ -15,6 +15,7 @@ import { ORGANS } from './body.js';
 import { CELLS, MAKES, MEALS, NIGHT } from './cells.js';
 import { MISSIONS, live, RACE } from './missions.js';
 import { BOOK, TRY } from './book.js';
+import { NODES, SPOTS, tubeAt, kidney, mind } from './days2.js';
 import { BEFORE, AFTER, END, STEPS, CALLS, LOST, nameOf } from './story.js';
 import { View, BOX } from './view.js';
 import { mug } from './parts.js';
@@ -82,6 +83,10 @@ const chips = {
   reds: chip('cell', 'red', 'Red cells'),
   water: chip('thing', 'water', 'Water'),
   air: chip('thing', 'air', 'Air'),
+  calc: chip('thing', 'calc', 'Calcium'),
+  keys: chip('thing', 'key', 'Keys'),
+  salt: chip('thing', 'salt', 'Salt'),
+  waste: chip('thing', 'waste', 'Waste'),
 };
 
 /* ---------- how big everything is ---------- */
@@ -93,19 +98,20 @@ function fit() {
   view.look = { skin: L.skin, tail: L.tail, trim: L.trim, hair: L.hair };
   const l = parseFloat(s.getPropertyValue('padding-left')) || 0,
     r = parseFloat(s.getPropertyValue('padding-right')) || 0,
-    on = game.classList.contains('on'),
-    top = on ? $('#in-top').getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 2 : 10,
-    low = on ? H - (bar.getBoundingClientRect().top - stage.getBoundingClientRect().top) + 4 : 10,
-    tall = H - top - low > W * 1.05;
+    on = game.classList.contains('on');
+  // Decided before anything is measured, because the bar is higher on a tall screen.
+  const tall = H > W && (W <= 760 || H - 270 > W * 1.05);
   game.classList.toggle('tall', tall);
+  const top = on ? $('#in-top').getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 2 : 10,
+    low = on ? H - (bar.getBoundingClientRect().top - stage.getBoundingClientRect().top) + 4 : 10;
   if (!on) {
     // on the first page she makes room for the words
     const up = H > W;
     return view.fit(W, H, up ? { x: 0, y: H * 0.43, w: W, h: H * 0.56 } : { x: W * 0.4, y: 10, w: W * 0.59, h: H - 20 });
   }
-  view.fit(W, H, { x: l, y: top + (tall && on ? tipRoom : 0), w: W - l - r, h: H - top - low - (tall && on ? tipRoom : 0) });
+  const room = tall ? (w?.board === 'brain' ? 80 : 58) : 0; // for whoever says something
+  view.fit(W, H, { x: l, y: top + room, w: W - l - r, h: H - top - low - room });
 }
-const tipRoom = 58;
 let due = 0;
 const refit = () => {
   clearTimeout(due);
@@ -118,6 +124,23 @@ document.fonts?.ready.then(() => ph === 'play' && fit());
 
 /* ---------- talking, with everything else standing still ---------- */
 let lines = null;
+const VOICE = {
+  brain: 'norman',
+  heart: 'evie',
+  gut: 'gary',
+  skin: 'biscuit',
+  marrow: 'moss',
+  tail: 'duncan',
+  node: 'owl',
+  spine: 'claude',
+  dash: 'hook',
+  pancreas: 'evie',
+  glands: 'evie',
+  kidney: 'owl',
+  bladder: 'gary',
+  breaker: 'duncan',
+  builder: 'biscuit',
+};
 const picture = (who, px, mood) => {
   if (who === 'me' || who === 'dash') {
     const f = face(who === 'me' ? me().look : DASH);
@@ -144,20 +167,7 @@ function line() {
   saying.hidden = false;
   for (const [id, p] of Object.entries(folk)) p.setMood(id === who ? mood || 'smile' : p.rest);
   if (ORGANS[who]) point = { organ: who };
-  audio.speak(
-    s,
-    {
-      brain: 'norman',
-      heart: 'evie',
-      gut: 'gary',
-      skin: 'biscuit',
-      marrow: 'moss',
-      tail: 'duncan',
-      node: 'owl',
-      spine: 'claude',
-      dash: 'hook',
-    }[who] || who,
-  );
+  audio.speak(s, VOICE[who] || who);
 }
 function next() {
   if (!lines) return;
@@ -245,32 +255,34 @@ function days() {
     panel(
       'wide',
       h('h1', {}, 'Days'),
-      h(
-        'div',
-        { class: 'in-days' },
-        MISSIONS.map((q, i) => {
-          const s = prog.stars[q.id],
-            open = s || i === n;
-          return h(
-            'button',
-            {
-              type: 'button',
-              class: 'in-day' + (open ? '' : ' shut'),
-              disabled: !open,
-              onclick: () => {
-                audio.wake();
-                needMe(() => begin(i), days);
+      ...[0, 8].map((from) => [
+        h('h2', {}, from ? 'Week two: the way home' : 'Week one: the Great Crossing'),
+        h(
+          'div',
+          { class: from ? 'in-days six' : 'in-days' },
+          MISSIONS.slice(from, from ? undefined : 8).map((q, j) => {
+            const i = from + j;
+            const s = prog.stars[q.id],
+              open = s || i === n;
+            return h(
+              'button',
+              {
+                type: 'button',
+                class: 'in-day' + (open ? '' : ' shut'),
+                disabled: !open,
+                onclick: () => {
+                  audio.wake();
+                  needMe(() => begin(i), days);
+                },
               },
-            },
-            mug('organ', q.icon, 64),
-            h('span', {}, h('b', {}, `Day ${i + 1}: ${q.name}`), h('i', {}, q.teaches)),
-            h('em', { 'aria-label': `${(s || []).filter(Boolean).length} of 3 stars` }, stars(s)),
-          );
-        }),
-      ),
-      n === null
-        ? h('p', {}, 'She made it all the way across. You can play each of her days again, and get the stars that are missing.')
-        : null,
+              mug('organ', q.icon, 64),
+              h('span', {}, h('b', {}, `Day ${i + 1}: ${q.name}`), h('i', {}, q.teaches)),
+              h('em', { 'aria-label': `${(s || []).filter(Boolean).length} of 3 stars` }, stars(s)),
+            );
+          }),
+        ),
+      ]),
+      n === null ? h('p', {}, 'She is home again. You can play each of her days again, and get the stars that are missing.') : null,
       h(
         'div',
         { class: 'row', style: 'margin-top:16px' },
@@ -292,6 +304,12 @@ const STAR = 'M12 1.8L15 8.6L22.400 9.300L16.800 14.200L18.500 21.500L12 17.600L
 
 /* ---------- a day ---------- */
 function begin(i, again) {
+  // Somebody who finished the first week before there was a second one still has a night to choose.
+  if (!again && i && prog.stars[MISSIONS[i - 1].id] && !chosen(prog, i - 1)) {
+    day = i - 1;
+    m = MISSIONS[day];
+    return night(() => begin(i));
+  }
   day = i;
   m = MISSIONS[i];
   hide();
@@ -361,6 +379,16 @@ const FOOD = {
   noodle:
     '<path d="M10 48H90C90 76 72 90 50 90S10 76 10 48Z" fill="#ff7a5c" stroke="#2a1838" stroke-width="5"/><path d="M18 46C18 28 34 30 34 44C34 24 52 26 52 44C54 26 70 28 70 44C74 34 84 36 82 46" fill="none" stroke="#2a1838" stroke-width="13" stroke-linecap="round"/><path d="M18 46C18 28 34 30 34 44C34 24 52 26 52 44C54 26 70 28 70 44C74 34 84 36 82 46" fill="none" stroke="#7bc65a" stroke-width="7" stroke-linecap="round"/>',
   clam: '<path d="M10 56C10 26 30 14 50 14S90 26 90 56C76 66 24 66 10 56Z" fill="#ffd9bf" stroke="#2a1838" stroke-width="5"/><path d="M50 16V60M30 22L38 60M70 22L62 60" stroke="#c98a6a" stroke-width="4"/><path d="M12 60C24 88 76 88 88 60C74 70 26 70 12 60Z" fill="#ff9ec6" stroke="#2a1838" stroke-width="5"/>',
+  sard: '<g stroke="#2a1838" stroke-width="4.500" stroke-linejoin="round"><path d="M12 30C26 14 54 14 68 30L86 18V42L68 30C54 46 26 46 12 30Z" fill="#b9d3e6"/><path d="M12 60C26 44 54 44 68 60L86 48V72L68 60C54 76 26 76 12 60Z" fill="#9fc0dc"/></g><path d="M30 30H58M36 24V36M44 23V37M52 24V36M30 60H58M36 54V66M44 53V67M52 54V66" stroke="#fff6f0" stroke-width="3"/><circle cx="22" cy="28" r="3" fill="#2a1838"/><circle cx="22" cy="58" r="3" fill="#2a1838"/>',
+  greens:
+    '<g fill="#7bc65a" stroke="#2a1838" stroke-width="5" stroke-linejoin="round"><path d="M50 90C20 84 10 58 22 34C44 38 52 60 50 90Z"/><path d="M50 90C80 84 90 58 78 34C56 38 48 60 50 90Z"/><path d="M50 88C34 62 36 32 50 12C64 32 66 62 50 88Z" fill="#9bdc72"/></g><path d="M50 26V84" stroke="#4d8f3a" stroke-width="4"/>',
+  candy:
+    '<path d="M50 52V94" stroke="#2a1838" stroke-width="11"/><path d="M50 52V92" stroke="#fff6f0" stroke-width="5"/><circle cx="50" cy="38" r="29" fill="#ff8fb0" stroke="#2a1838" stroke-width="5"/><path d="M50 38C50 30 62 32 60 42C58 54 38 52 38 38C38 20 66 18 70 38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+  spring:
+    '<path d="M26 20H74L68 88H32Z" fill="#e6f7ff" stroke="#2a1838" stroke-width="5" stroke-linejoin="round"/><path d="M29 42H71L67 85H33Z" fill="#5cc8f5"/><circle cx="44" cy="58" r="4" fill="#fff"/><circle cx="56" cy="70" r="3" fill="#fff"/>',
+  ray: '<path d="M12 50C12 24 32 14 50 14S88 24 88 50C74 60 26 60 12 50Z" fill="#ffd9bf" stroke="#2a1838" stroke-width="5"/><path d="M50 16V54M32 22L38 54M68 22L62 54" stroke="#c98a6a" stroke-width="4"/><path d="M14 58C30 48 40 70 52 58C64 48 76 68 88 56C82 86 20 88 14 58Z" fill="#7bc65a" stroke="#2a1838" stroke-width="5"/>',
+  brine:
+    '<path d="M10 48H90C90 76 72 90 50 90S10 76 10 48Z" fill="#8fb8e0" stroke="#2a1838" stroke-width="5"/><path d="M18 46C18 28 34 30 34 44C34 24 52 26 52 44C54 26 70 28 70 44C74 34 84 36 82 46" fill="none" stroke="#2a1838" stroke-width="13" stroke-linecap="round"/><path d="M18 46C18 28 34 30 34 44C34 24 52 26 52 44C54 26 70 28 70 44C74 34 84 36 82 46" fill="none" stroke="#ffe08a" stroke-width="7" stroke-linecap="round"/><g fill="#fff"><circle cx="36" cy="14" r="3.500"/><circle cx="50" cy="8" r="3.500"/><circle cx="62" cy="16" r="3.500"/></g>',
   soup: '<path d="M8 46H92C92 76 74 90 50 90S8 76 8 46Z" fill="#4aa3e0" stroke="#2a1838" stroke-width="5"/><ellipse cx="50" cy="46" rx="42" ry="13" fill="#ffc93d" stroke="#2a1838" stroke-width="5"/><path d="M32 46C40 38 52 38 60 46L70 39V53L60 46C52 54 40 54 32 46Z" fill="#ff7f5c" stroke="#2a1838" stroke-width="3.500"/><path d="M36 24C32 18 40 14 36 8M58 24C54 18 62 14 58 8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>',
 };
 const drops = (v, id) =>
@@ -375,13 +403,25 @@ function dish(k) {
     h('span', { class: 'in-dish', html: `<svg viewBox="0 0 100 100" aria-hidden="true">${FOOD[k]}</svg>` }),
     h('b', {}, f.name),
     h('i', {}, f.say),
-    h('span', { class: 'in-has' }, 'Sugar', drops((f.sugar * f.bites) / 11, 'sugar')),
-    m?.menu
-      ? h('span', { class: 'in-has' }, 'Water', drops(((f.water || 0) * f.bites) / 6, 'water'))
-      : h('span', { class: 'in-has' }, 'Protein', drops((f.protein * f.bites) / 9, 'protein')),
+    ...(m?.id === 'crack'
+      ? ['sugar', 'protein', 'calc']
+      : m?.id === 'salt'
+        ? ['sugar', 'water', 'salt', 'waste']
+        : m?.id === 'clam'
+          ? ['sugar', 'water']
+          : ['sugar', 'protein']
+    ).map((q) =>
+      h(
+        'span',
+        { class: 'in-has' },
+        { sugar: 'Sugar', protein: 'Protein', water: 'Water', calc: 'Calcium', salt: 'Salt', waste: 'Waste' }[q],
+        drops(((f[q] ?? f.has?.[q] ?? 0) * f.bites) / { sugar: 11, protein: 9, water: 6, calc: 4, salt: 5, waste: 6 }[q], q),
+      ),
+    ),
   ];
 }
-let food = null;
+let food = null,
+  brush = 'water';
 function enter(f) {
   if (f) food = f;
   people(false);
@@ -392,7 +432,9 @@ function enter(f) {
   halt(false);
   sel = null;
   coach = { steps: [...(STEPS[m.id] || [])], said: new Set(), now: null, queue: [] };
-  view.box = m.box || BOX;
+  brush = 'water';
+  w.board = m.board?.(w) ?? null;
+  view.box = m.boxes?.[w.board] || m.box || BOX;
   res.replaceChildren(...(m.chips || ['sugar', 'protein', 'reds']).map((k) => chips[k]));
   outside();
   build();
@@ -443,11 +485,7 @@ function say1(c) {
   tip.hidden = false;
   audio.note(67, 0, 0.09);
   audio.note(72, 0.08, 0.12);
-  audio.speak(
-    c.text,
-    { brain: 'norman', heart: 'evie', gut: 'gary', skin: 'biscuit', marrow: 'moss', tail: 'duncan', node: 'owl', spine: 'claude' }[c.who] ||
-      c.who,
-  );
+  audio.speak(c.text, VOICE[c.who] || c.who);
 }
 function pull() {
   if (w?.pull()) audio.pop();
@@ -666,6 +704,8 @@ function choose(s) {
   sel = s;
   dials = null;
   card.classList.toggle('none', !s);
+  game.classList.toggle('boarded', !!w?.board && w.board !== 'bone');
+  if (!s && w?.board && w.board !== 'bone' && m) return void board();
   if (!s) return void card.replaceChildren(h('p', { class: 'in-hint' }, m ? `${m.goal} Tap an organ, or a squad.` : ''));
   if (s.squad || s.all) {
     const q = w.squads.find((z) => z.id === s.squad),
@@ -806,29 +846,11 @@ function choose(s) {
       },
     );
   // what only this day has
-  for (const a of w.acts.filter((q) => q.at === id))
-    extra(
-      a.name,
-      '',
-      () => {
-        audio.wake();
-        const no = w.bars(a.id);
-        if (no) return no === 'rest' ? null : refuse(a.id, no);
-        w.act(a.id);
-        audio.pop();
-        tick();
-      },
-      (b, s1) => {
-        const on = !!a.lit?.(w),
-          no = w.bars(a.id),
-          x = no === 'rest' ? `Ready in ${Math.ceil(w.rest[a.id])}` : on ? a.now : a.say;
-        b.classList.toggle('lit', on);
-        b.classList.toggle('no', !!no);
-        b.classList.toggle('ask', point?.organ === id && !no && !on);
-        b.querySelector('b').textContent = on ? a.off : a.name;
-        if (s1.textContent !== x) s1.textContent = x;
-      },
-    );
+  for (const a of w.acts.filter((q) => q.at === id)) {
+    const [b, f] = actBtn(a, id);
+    made.append(b);
+    list.push(f);
+  }
   if (made.firstChild) parts.push(made);
   const say2 = { heart: 'It beats by itself, and faster when she works hard.', lungs: 'Every red cell stops here to pick up oxygen.' }[id];
   if (say2 && !w.acts.some((a) => a.at === id)) parts.push(h('p', { class: 'in-line' }, say2));
@@ -872,9 +894,97 @@ function choose(s) {
   dials = () => list.forEach((f) => f());
   dials();
 }
+// A button for something that only this day has, and what keeps it up to date.
+function actBtn(a, id) {
+  const s1 = h('small', {}, ''),
+    b = h(
+      'button',
+      {
+        type: 'button',
+        class: 'in-make act1',
+        onclick: () => {
+          audio.wake();
+          const no = w.bars(a.id);
+          if (no) return no === 'rest' ? null : refuse(a.id, no);
+          w.act(a.id);
+          audio.pop();
+          tick();
+        },
+      },
+      h('b', {}, a.name),
+      s1,
+    );
+  return [
+    b,
+    () => {
+      const on = !!a.lit?.(w),
+        no = w.bars(a.id),
+        x = no === 'rest' ? `Ready in ${Math.ceil(w.rest[a.id])}` : on ? a.now : a.say,
+        name = on ? a.off : a.name;
+      b.classList.toggle('lit', on);
+      b.classList.toggle('no', !!no);
+      b.classList.toggle('ask', !on && !no && (point?.act ? point.act === a.id : !!id && point?.organ === id));
+      if (b.firstChild.textContent !== name) b.firstChild.textContent = name;
+      if (s1.textContent !== x) s1.textContent = x;
+    },
+  ];
+}
+// The tube of the kidneys and the brain at night fill the picture, so what can be done there is always in the bar.
+function board() {
+  const made = h('div', { class: 'in-makes' }),
+    list = [];
+  if (w.board === 'tube')
+    for (const [k, name, say] of [
+      ['water', 'Water door', 'Works better next to a salt pump'],
+      ['salt', 'Salt pump', 'Takes salt back'],
+      ['sugar', 'Sugar pump', 'Takes sugar back'],
+    ]) {
+      const b = h(
+        'button',
+        {
+          type: 'button',
+          class: 'in-make act1 tool',
+          onclick: () => {
+            audio.wake();
+            audio.pop();
+            brush = k;
+            tick();
+          },
+        },
+        mug('thing', k, 30),
+        h('b', {}, name),
+        h('small', {}, say),
+      );
+      made.append(b);
+      list.push(() => {
+        b.classList.toggle('lit', brush === k);
+        b.setAttribute('aria-pressed', brush === k);
+        b.classList.toggle('ask', point?.tool === k && brush !== k);
+      });
+    }
+  for (const a of w.acts.filter((q) => q.at === 'board')) {
+    const [b, f] = actBtn(a);
+    made.append(b);
+    list.push(f);
+  }
+  card.replaceChildren(
+    h(
+      'p',
+      { class: 'in-hint' },
+      {
+        tube: 'Choose a pump, then tap a place in the tube.',
+        brain: 'Draw a line from a flashing picture, from cell to cell, to the same picture on the other side.',
+      }[w.board],
+    ),
+    made,
+  );
+  card.classList.remove('none');
+  dials = () => list.forEach((f) => f());
+  dials();
+}
 // 3 red cells, 3 B cells
 const count = (k) => `${MAKES[k].n} ${MAKES[k].name.replace(/^[A-Z][a-z]/, (x) => x.toLowerCase())}`;
-const WANT = { marrow: ['red', 'plate', 'neutro', 'mender'], node: ['bcell', 'tcell', 'calmer'], spine: ['relay'] };
+const WANT = { marrow: ['red', 'plate', 'neutro', 'mender', 'breaker', 'builder'], node: ['bcell', 'tcell', 'calmer'], spine: ['relay'] };
 // The one that whoever is talking right now means.
 const wanted = (k) => {
   const x = coach?.now?.text || '';
@@ -883,6 +993,8 @@ const wanted = (k) => {
     plate: /Platelets/,
     neutro: /Neutrophils/,
     mender: /menders/,
+    breaker: /breakers/,
+    builder: /builders/,
     bcell: /./,
     tcell: /./,
     calmer: /./,
@@ -917,6 +1029,12 @@ function refuse(k, why) {
       empty: 'There is nothing in the stomach.',
       once: 'The spleen is empty now.',
       done: 'That is mended already.',
+      water: 'She has too little water for that.',
+      keys: 'No keys left. The pancreas is making new ones.',
+      shy: 'Not now! Everybody is looking.',
+      bag: 'There is hardly anything in there.',
+      deep: 'That only works in deep sleep.',
+      calmnow: 'There is nothing to be afraid of right now.',
     }[why] || 'Not now.',
   );
 }
@@ -1018,12 +1136,29 @@ function tick() {
   chips.reds.set(w.reds.length);
   chips.water.set(Math.ceil(w.water || 0));
   chips.air.set(w.air === null ? 100 : Math.ceil((w.air / w.room) * 100));
-  chips.sugar.classList.toggle('low', w.sugar < 6);
+  chips.calc.set(Math.floor(w.calc || 0));
+  chips.keys.set(Math.floor(w.keys || 0));
+  chips.salt.set(Math.round(w.salt || 0));
+  chips.waste.set(Math.round(w.waste || 0));
+  chips.calc.classList.toggle('low', w.calc < 5);
+  chips.salt.classList.toggle('low', w.salt > 68 || w.salt < 26);
+  chips.waste.classList.toggle('low', w.waste > 55);
+  chips.sugar.classList.toggle('low', w.sugar < 6 || (!!w.sweets && w.sugar > 40));
   chips.water.classList.toggle('low', w.water < 25);
   chips.air.classList.toggle('low', w.air !== null && w.air < w.room * 0.3);
   for (const e of [squads, card, card.querySelector('.in-makes')].filter(Boolean))
     e.classList.toggle('more', e.scrollWidth - e.clientWidth - e.scrollLeft > 10);
   outs?.();
+  w.gauge = m?.gauge?.(w);
+  // another part of her, or something else altogether, fills the picture now
+  const b = m?.board?.(w) ?? null;
+  if (b !== w.board) {
+    w.board = b;
+    view.box = m.boxes?.[b] || m.box || BOX;
+    choose(null);
+    fit();
+  }
+  game.classList.toggle('asleep', !!m?.dark?.(w));
   rows();
   dials?.();
 }
@@ -1043,6 +1178,52 @@ function order(ids, X, Y) {
   audio.note(74, 0, 0.07);
   audio.note(69, 0.06, 0.08);
 }
+// A tap on a place in the tube puts the chosen pump there.
+function pumpAt(X, Y) {
+  let best = -1,
+    d = 38;
+  for (let i = 0; i < SPOTS; i++) {
+    const [a, b] = view.at(...tubeAt(i + 1)),
+      q = Math.hypot(a - X, b - Y);
+    if (q < d) [d, best] = [q, i];
+  }
+  if (best < 0) return false;
+  kidney.pump(w, best, brush);
+  audio.note(w.pumps[best].k ? 72 : 60, 0, 0.09);
+  return true;
+}
+// A finger draws a thought from cell to cell.
+function think(e, at, X, Y) {
+  const near = (x, y, r) => {
+    let best = null,
+      d = r;
+    for (const n of NODES) {
+      const [a, b] = view.at(n.x, n.y),
+        q = Math.hypot(a - x, b - y);
+      if (q < d) [d, best] = [q, n.id];
+    }
+    return best;
+  };
+  const r = Math.max(24, 27 * view.k),
+    a = near(X, Y, r * 1.3);
+  if (a === null || !mind.touch(w, a)) return;
+  view.finger = [X, Y];
+  audio.note(67, 0, 0.08);
+  follow(e, {
+    slack: 0,
+    move: (q) => {
+      const p = at(q);
+      view.finger = p;
+      const n = near(...p, r);
+      if (n !== null && mind.over(w, n)) audio.note(67 + w.trace.length * 2, 0, 0.07);
+    },
+    up: () => {
+      view.finger = null;
+      if (inside()) mind.drop(w) ? audio.pop() : null;
+      w.trace = null;
+    },
+  });
+}
 const mine = () => (sel?.all ? w.squads.filter((s) => FIGHTS(s.k)).map((s) => s.id) : sel?.squad ? [sel.squad] : []);
 cv.addEventListener('pointerdown', (e) => {
   if (!inside() || (e.button && e.button !== 2)) return;
@@ -1054,6 +1235,8 @@ cv.addEventListener('pointerdown', (e) => {
     X = e.clientX - b.left,
     Y = e.clientY - b.top,
     hit = view.hit(X, Y, touch, mine().length > 0);
+  if (w.board === 'tube' && pumpAt(X, Y)) return;
+  if (w.board === 'brain') return think(e, at, X, Y);
   if (e.button === 2) {
     if (mine().length) order(mine(), X, Y);
     return;
@@ -1151,7 +1334,7 @@ function finale() {
     tries();
   });
 }
-function night() {
+function night(then = tries) {
   show(
     panel(
       '',
@@ -1170,7 +1353,7 @@ function night() {
                 prog.ups.push(k);
                 keep(prog);
                 audio.fanfare();
-                tries();
+                then();
               },
             },
             mug(...NIGHT[k].pic),
@@ -1368,7 +1551,9 @@ clock(
     ui.sel = sel?.all ? { all: true } : sel;
     ui.point = point;
     ui.quiet = ph === 'title';
-    ui.usable = new Set([...SHOWN, ...(m?.sees || [])]);
+    const only = m?.shows?.(w) || null;
+    ui.only = only && new Set(only);
+    ui.usable = only ? ui.only : new Set([...SHOWN, ...(m?.sees || [])]);
     view.draw(w, Math.min(1, acc / DT), t, runs ? dt : 0, ui);
   },
   () => (document.hidden ? 0 : ph === 'play' && ov.hidden ? (paused ? 20 : 60) : !ov.hidden && ph !== 'title' ? 8 : 30),

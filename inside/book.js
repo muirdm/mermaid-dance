@@ -264,6 +264,117 @@ export const BOOK = {
     game: 'Germs double more slowly, and your cells move faster. It uses up a lot of sugar.',
     real: 'A fever is usually not the germ’s idea. The brain turns up the heat on purpose, because many germs do not like it. A high fever, or a long one, is something for a grown-up and a doctor to look at.',
   },
+  /* the second week */
+  pancreas: {
+    kind: 'organ',
+    group: 'Organs',
+    name: 'Pancreas',
+    game: 'It makes the keys that let sugar into the cells, and it calls the liver when there is too little sugar in the blood.',
+    real: 'The key is called insulin. The call to the liver is called glucagon. In some people the pancreas stops making insulin. That is type 1 diabetes. Nobody did anything wrong, it was not from eating candy, and they can do everything, but they have to measure their sugar and take insulin every day.',
+  },
+  kidney: {
+    kind: 'organ',
+    group: 'Organs',
+    name: 'Kidneys',
+    game: 'They let everything small out of the blood, and then pump back what she needs. Here the tube has ten places for pumps.',
+    real: 'Each of your two kidneys has about a million tiny filters. Together they filter around 45 gallons (170 liters) a day, which is your whole blood many times over. They take nearly all of it back. Only a quart or two becomes pee.',
+  },
+  bladder: {
+    kind: 'organ',
+    group: 'Organs',
+    name: 'Bladder',
+    game: 'It holds what the kidneys did not take back, until the moment is right.',
+    real: 'It is a bag made of muscle, and it stretches like a balloon. When it is about half full, it tells your brain. Babies cannot hold it, because the nerves for that still have to learn it.',
+  },
+  glands: {
+    kind: 'organ',
+    group: 'Organs',
+    name: 'Glands',
+    game: 'They put messages into the blood: keys for the sugar, a call for the liver, and adrenaline.',
+    real: 'Messages in the blood are called hormones. A nerve sends a message to one place, like a phone call. A hormone goes everywhere, like a letter to everybody, but only those who can read it do something. Adrenaline is made in two small caps on top of your kidneys.',
+  },
+  breaker: {
+    kind: 'cell',
+    group: 'Cells',
+    name: 'Bone breakers',
+    game: 'They clear splinters away. Only then can somebody build.',
+    real: 'They are called osteoclasts, and they take away old and broken bone. Together with the builders they renew you all the time: in a grown-up, most of the skeleton is replaced about every ten years.',
+  },
+  builder: {
+    kind: 'cell',
+    group: 'Cells',
+    name: 'Bone builders',
+    game: 'They fill gaps with soft new bone. It gets hard with calcium, and where the bone is used.',
+    real: 'They are called osteoblasts. A broken bone first gets a soft bridge, and after a few weeks a hard one. In children that goes faster than in grown-ups. A cast does not heal anything. It only holds everything still, so that the cells can work.',
+  },
+  calc: {
+    kind: 'thing',
+    group: 'Supplies',
+    name: 'Calcium',
+    game: 'It makes new bone hard. The heart needs a little of it all the time. If the blood runs out, it is taken from a healthy bone.',
+    real: 'Nearly all of your calcium, 99 percent, is in your bones and teeth. The rest is in the blood, and your heart and muscles cannot work without it. So the bones are also a bank. Calcium is in milk, yogurt, cheese, tofu, leafy greens, and little fish that you eat with their bones.',
+  },
+  load: {
+    kind: 'organ',
+    pic: 'arms',
+    group: 'Supplies',
+    name: 'Load',
+    game: 'Where a bone is used, it gets harder. Too much too soon, and it cracks.',
+    real: 'Bones feel where they are needed, and get thicker there. Without any weight on them they get thinner. That happens to astronauts, so they exercise for about two hours every day. Jumping and running make your bones stronger.',
+  },
+  warmth: {
+    kind: 'organ',
+    pic: 'skin',
+    group: 'Supplies',
+    name: 'Warm and cool',
+    game: 'Narrow vessels keep heat in, wide ones let it out. Sweat cools only in the air. Shivering makes heat.',
+    real: 'Your brain keeps you close to 98.6°F (37°C), in snow and in summer. That is why your cheeks turn red when you run and your fingers get cold in winter. When you get a fever, the brain sets the thermostat higher. Then you shiver, although you are hot, until you are as hot as it wants.',
+  },
+  store: {
+    kind: 'organ',
+    pic: 'liver',
+    group: 'Supplies',
+    name: 'Sugar stores',
+    game: 'Muscles keep sugar only for themselves. The liver can give it back. Fat has room for everything, but it is slow.',
+    real: 'All of that is true. The store in the liver lasts for about a night. That is one reason why breakfast feels so good. And a muscle that is working can take in sugar even without the key.',
+  },
+  salt: {
+    kind: 'thing',
+    group: 'Supplies',
+    name: 'Salt',
+    game: 'Too much is bad, and too little, too. Water follows it.',
+    real: 'Your nerves and muscles need salt. But sea water is saltier than anything your kidneys can make. To get rid of its salt you would need more water than you drank. So drinking sea water makes you thirstier. Fish and sea birds have special pumps that push the salt out.',
+  },
+  waste: {
+    kind: 'thing',
+    group: 'Supplies',
+    name: 'Waste',
+    game: 'It is left over when cells work, and most of it comes from protein. It has to get out.',
+    real: 'The main one is called urea. It is what your liver makes out of the leftovers of protein. Your kidneys take it out of the blood all day and all night.',
+  },
+  key: {
+    kind: 'thing',
+    group: 'Supplies',
+    name: 'Keys',
+    game: 'The pancreas makes a new one every few seconds. They open the doors for sugar for a while.',
+    real: 'Insulin does not carry the sugar. It only fits a lock on the outside of a cell, and then the cell brings little gates to its surface that let sugar in.',
+  },
+  paths: {
+    kind: 'organ',
+    pic: 'brain',
+    group: 'Supplies',
+    name: 'Paths in the brain',
+    game: 'A thought that runs often makes its path thicker. Paths that nobody uses fade.',
+    real: 'You have about 86 billion nerve cells. When you learn something, the connections between some of them get stronger. During the night the brain plays parts of the day again, and that helps to keep them. So the best time to practice is a little every day, and then to sleep.',
+  },
+  sleep: {
+    kind: 'organ',
+    pic: 'brain',
+    group: 'Supplies',
+    name: 'Sleep',
+    game: 'Deep sleep is for facts and for washing. Dreams are for songs and handshakes.',
+    real: 'Deep sleep and dreams take turns, four or five times a night. In deep sleep more fluid seems to flow through the brain and wash waste out. Scientists are still finding out how much. That facts need one kind and skills the other is true only roughly. Between 6 and 12 years old you need 9 to 12 hours.',
+  },
 };
 // Something to do in the real world. Only if she feels like it.
 export const TRY = {
@@ -329,6 +440,54 @@ export const TRY = {
       'Somebody holds a ruler so that it hangs down between your thumb and finger, and lets go without a warning. Catch it.',
       'How far did it fall? About 6 inches means that your eyes, brain and hand took almost a fifth of a second.',
       'That is no reflex. This one went all the way through your brain. Does it get shorter if you practice?',
+    ],
+  },
+  ice: {
+    name: 'Why do you sweat?',
+    lines: [
+      'Wet the back of one hand with a little warm water. Blow on both hands. Which one feels colder?',
+      'The water was warm, and it cools you anyway: when it dries, it takes heat along.',
+      'Next time you come in from running, look in the mirror. Your cheeks are red because the vessels are wide.',
+    ],
+  },
+  crack: {
+    name: 'Feel the bank',
+    lines: [
+      'Feel your collarbone, your elbow, your knee. Hard, and alive in there.',
+      'Stand on one leg and hop ten times. You just told the bones in that leg that they are needed.',
+      'What did you eat today that has calcium in it? Look at a package. It says so on the label.',
+    ],
+  },
+  candy: {
+    name: 'How long does it last?',
+    lines: [
+      'Chew a piece of plain bread or cracker for one minute, without swallowing. Does it taste different at the end?',
+      'It gets sweeter. Your spit has already begun to turn it into sugar.',
+      'After breakfast tomorrow, write down when you get hungry again. Try another breakfast the day after, and compare.',
+    ],
+  },
+  salt: {
+    name: 'Water follows salt',
+    lines: [
+      'Put a few slices of cucumber on a plate, and salt on half of them. Wait for ten minutes.',
+      'Which ones are wet? The salt pulled the water out of them.',
+      'And look before you flush: light yellow means that you drank enough. Dark yellow means that your kidneys are saving water.',
+    ],
+  },
+  night: {
+    name: 'Let your brain do it',
+    lines: [
+      'In the evening, learn eight words in another language, or a short poem. Test yourself once, and go to bed.',
+      'Do not look at it in the morning. How many do you still know?',
+      'Then learn eight others in the morning, and test yourself in the evening. Which way worked better for you?',
+    ],
+  },
+  home: {
+    name: 'Everybody at once',
+    lines: [
+      'Stand up, close your eyes, and balance on one leg for as long as you can.',
+      'Your ears, your skin, your muscles and your brain are all talking to each other right now, without asking you.',
+      'You know a lot of them by name now. Tell somebody about the one that surprised you most.',
     ],
   },
 };

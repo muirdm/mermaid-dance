@@ -4,6 +4,7 @@
 // It only looks at the World, so that a robot can play it. `on` is told what happens, for the coach.
 import { World } from './sim.js';
 import { cold, COLD, tunnel, SEATS, dusty, dive } from './days.js';
+import { WEEK2 } from './missions2.js';
 
 export const RACE = { strokes: 175, rival: 156, ready: 60, grapes: 0.62 };
 // The currents in the dead water: against her, or with her.
@@ -514,6 +515,7 @@ export const MISSIONS = [
       ['40 seconds before the tide', (w) => w.t < TIDE - 40],
     ],
   },
+  ...WEEK2,
 ];
 // One step of a day, with everything that belongs to it.
 export function live(m, w, dt) {

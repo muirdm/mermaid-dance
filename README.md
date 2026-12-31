@@ -126,13 +126,14 @@ A small strategy game in which the map is a body. The biology is the rules, so t
 | `inside/sim.js` | What happens in a twentieth of a second. No screen, so robots can play it |
 | `inside/missions.js` | The days: what is there at the start, what happens when, and the stars |
 | `inside/days.js` | What only some days have: a cold that hides, the seats in the gut, alarm cells, no air. `w.acts` are the extra buttons on an organ, `w.jobs` what a cell does there |
-| `inside/extra.js` | How those look |
+| `inside/days2.js`, `missions2.js`, `story2.js`, `extra2.js` | The second week: warmth, bones, sugar stores, kidneys, sleep, and the way home. What fills the picture in place of the body is a day's `board` |
+| `inside/extra.js` | How those of the first week look |
 | `inside/story.js` | What everybody says, before, after and in between |
 | `inside/book.js` | The body book. What it says under `real` has been looked up; keep it true |
 | `inside/parts.js`, `view.js`, `scene.js` | How it looks |
 | `inside/main.js`, `save.js` | The screen around it, and what she has done |
 
-A new day is an entry in `MISSIONS`, with its lines in `story.js`, something to try in `book.js`, and three upgrades in `NIGHT`. `test/inside.test.mjs` lets robots play every day. A robot who ignores the lesson of the day has to lose it.
+A new day is an entry in `MISSIONS`, with its lines in `story.js`, something to try in `book.js`, and three upgrades in `NIGHT`. `test/inside.test.mjs` lets robots play every day (those of the second week are in `test/robots2.mjs`). A robot who ignores the lesson of the day has to lose it.
 
 ## Tradewind
 

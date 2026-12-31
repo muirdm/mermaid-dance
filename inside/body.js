@@ -91,6 +91,12 @@ export const ORGANS = {
   spine: { name: 'Spinal cord', x: 612, y: 292, r: 31, bed: [612, 316], work: 1.6 },
   tail: { name: 'Tail muscle', x: 455, y: 370, r: 96, bed: [470, 370], work: 5 },
   fin: { name: 'Fin', x: 130, y: 370, r: 80, bed: [170, 370], work: 1 },
+  // These only show on some days. Whoever is not needed then makes room for them.
+  skin: { name: 'Skin', x: 1000, y: 205, r: 46 },
+  pancreas: { name: 'Pancreas', x: 1000, y: 205, r: 46 },
+  kidney: { name: 'Kidneys', x: 1262, y: 470, r: 52 },
+  glands: { name: 'Glands', x: 800, y: 222, r: 52 },
+  bladder: { name: 'Bladder', x: 748, y: 540, r: 46 },
   arms: { name: 'Arms', x: 1180, y: 58, r: 34, bed: [1150, 58], twin: [1180, 682], work: 1 },
 };
 export const NERVE = 296; // how high the big nerve runs

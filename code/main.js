@@ -184,75 +184,59 @@ const play = {
     stage.crowd(['oracle', 'gill', 'queen', 'glimmer', 'lettuce', 'grace', 'inky', 'evie', 'clank', 'glump', 'kevin', 'norman']);
   },
   async dance(b) {
-    const t = fill(b.line);
-    stage.say('biscuit', t);
-    audio.speak(t, 'biscuit');
-    stage.mode('dancing');
-    stage.resetClock();
-    const all = () => [stage.player, ...Object.values(stage.folk)];
-    all().forEach((f) => {
-      f.setMode('dance');
-      f.setMood('happy');
-    });
-    audio.startDance();
-    const r = run,
-      party = setInterval(() => {
-        if (r !== run) return clearInterval(party);
-        stage.burst(Math.random() * stage.el.clientWidth, stage.el.clientHeight * 0.3, 5);
-      }, 900);
-    await new Promise((res) => {
-      clearGo();
-      document.body.dataset.want = 'dance';
-      const inp = h('input', {
-          type: 'text',
-          autocomplete: 'off',
-          autocapitalize: 'off',
-          spellcheck: 'false',
-          'aria-label': 'Type stop_dancing()',
-        }),
-        tip = h('span', { class: 'dtip' }, 'Type ', h('code', {}, 'stop_dancing()'), ' and press Enter');
-      goon.append(
-        h(
-          'form',
-          {
-            class: 'dancer',
-            onsubmit: (e) => {
-              e.preventDefault();
-              let ok = false;
-              try {
-                runAll(inp.value, {
-                  host: {
-                    stop_dancing: {
-                      args: [0, 0],
-                      run: () => {
-                        ok = true;
+    const r = run;
+    await stage.dance(
+      fill(b.line),
+      () =>
+        new Promise((res) => {
+          clearGo();
+          document.body.dataset.want = 'dance';
+          const inp = h('input', {
+              type: 'text',
+              autocomplete: 'off',
+              autocapitalize: 'off',
+              spellcheck: 'false',
+              'aria-label': 'Type stop_dancing()',
+            }),
+            tip = h('span', { class: 'dtip' }, 'Type ', h('code', {}, 'stop_dancing()'), ' and press Enter');
+          goon.append(
+            h(
+              'form',
+              {
+                class: 'dancer',
+                onsubmit: (e) => {
+                  e.preventDefault();
+                  let ok = false;
+                  try {
+                    runAll(inp.value, {
+                      host: {
+                        stop_dancing: {
+                          args: [0, 0],
+                          run: () => {
+                            ok = true;
+                          },
+                        },
                       },
-                    },
-                  },
-                });
-                if (!ok) tip.textContent = 'Still dancing! Try stop_dancing()';
-              } catch (x) {
-                tip.textContent = x instanceof KelpError ? `${x.message} ${x.hint}` : 'Still dancing!';
-              }
-              if (ok) {
-                clearGo();
-                res();
-              } else audio.oops();
-            },
-          },
-          tip,
-          inp,
-          h('button', { class: 'go', type: 'submit' }, 'Run'),
-        ),
-      );
-      inp.focus({ preventScroll: true });
-    });
-    clearInterval(party);
-    audio.stopDance();
-    audio.fanfare();
-    stage.confetti();
-    stage.hush();
-    await stage.bow(sleep);
+                    });
+                    if (!ok) tip.textContent = 'Still dancing! Try stop_dancing()';
+                  } catch (x) {
+                    tip.textContent = x instanceof KelpError ? `${x.message} ${x.hint}` : 'Still dancing!';
+                  }
+                  if (ok) {
+                    clearGo();
+                    res();
+                  } else audio.oops();
+                },
+              },
+              tip,
+              inp,
+              h('button', { class: 'go', type: 'submit' }, 'Run'),
+            ),
+          );
+          inp.focus({ preventScroll: true });
+        }),
+      { sleep, live: () => r === run },
+    );
   },
   async end() {
     prog.done = true;

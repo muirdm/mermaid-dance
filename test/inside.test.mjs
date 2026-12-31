@@ -6,6 +6,8 @@ import { World } from '../inside/sim.js';
 import { tunnel } from '../inside/days.js';
 import { BOOK, TRY } from '../inside/book.js';
 import { BEFORE, AFTER, END, STEPS, CALLS, LOST, nameOf } from '../inside/story.js';
+import { icy, mason, baker, filter, dreamer, singer } from './robots2.mjs';
+import { NODES, LINKS, SPOTS, tubeAt, kidney, mind, bone } from '../inside/days2.js';
 import { TRACKS, PLACE } from '../music/tracks.js';
 import { flat } from './source.mjs';
 let n = 0,
@@ -38,7 +40,23 @@ ok(
 );
 
 /* ---------- the book and the story ---------- */
-for (const k of [...Object.keys(CELLS), ...Object.keys(GERMS), 'red', 'sugar', 'protein', 'skin', 'fever'])
+for (const k of [
+  ...Object.keys(CELLS),
+  ...Object.keys(GERMS),
+  'red',
+  'sugar',
+  'protein',
+  'skin',
+  'fever',
+  'pancreas',
+  'kidney',
+  'bladder',
+  'glands',
+  'calc',
+  'salt',
+  'waste',
+  'key',
+])
   ok(`${k} is in the book`, BOOK[k]?.real.length > 60);
 for (const k of ['alarm', 'pal', 'cramp', 'dust', 'water', 'air', 'spleen', 'adren', 'acid', 'fin', 'arms'])
   ok(`${k} is in the book`, BOOK[k]?.real.length > 60 && BOOK[k].game.length > 20);
@@ -62,10 +80,12 @@ for (const m of MISSIONS) {
   ok('it says something at the end', m.won && m.icon && m.stars.length === 3 && ORGANS[m.icon === 'skin' ? 'heart' : m.icon]);
 }
 for (const k in CALLS) ok(`${k}: somebody says it, and it ends`, known(CALLS[k].who) && (CALLS[k].until || CALLS[k].time));
-for (const [who] of END.cross.lines) ok(`${who} exists`, known(who));
-const src = flat('inside/main.js') + flat('inside/sim.js') + flat('inside/missions.js') + flat('inside/days.js');
+for (const k in END) for (const [who] of END[k].lines) ok(`${who} exists`, known(who));
+ok('both weeks have an end', END.cross && END.home);
+const src =
+  flat('inside/main.js') + flat('inside/sim.js') + ['missions', 'days', 'missions2', 'days2'].map((f) => flat(`inside/${f}.js`)).join('');
 for (const k in CALLS) ok(`${k} can happen`, src.includes(`'${k}'`));
-for (const [, k] of src.matchAll(/end\('lost', ?'(\w+)'\)/g)) ok(`${k}: it says why she lost`, LOST[k]?.length === 2);
+for (const [, k] of src.matchAll(/'lost', ?'(\w+)'/g)) ok(`${k}: it says why she lost`, LOST[k]?.length === 2);
 ok(
   'the songs exist',
   ['inside', 'inrace'].every((p) => TRACKS.some((t) => t.id === PLACE[p])),
@@ -158,7 +178,9 @@ function play(i, bot, { seed = 1, food = ['noodle', 'soup'], ups = [] } = {}) {
   m.begin(w);
   if (w.race) w.race.held = false;
   let left = 0;
-  for (const k of ['make', 'send', 'blood', 'act']) {
+  w.pump1 = (a, k) => kidney.pump(w, a, k);
+  w.run1 = (q, P) => mind.send(w, q, P);
+  for (const k of ['make', 'send', 'blood', 'act', 'pump1', 'run1']) {
     const f = w[k].bind(w);
     w[k] = (...a) => {
       if (k === 'blood' && w.organs[a[0]].lvl === a[1]) return true;
@@ -375,6 +397,45 @@ ok('the flower field can be crossed', wins(5, gardener()) >= 3);
 ok('but not without calmers', wins(5, gardener('calmer')) === 0);
 ok('the dead water can be crossed', wins(6, diver()) >= 3);
 ok('the Great Crossing can be made', wins(7, captain()) >= 3);
+/* the second week: who knows everything wins, and who leaves out the lesson of the day does not */
+const WEEK = {
+  ice: [icy, 'heat', 'sweat'],
+  crack: [mason, 'load', 'move', 'builder'],
+  candy: [baker, 'keys', 'call'],
+  salt: [filter, 'pumps', 'salt'],
+  night: [dreamer, 'wash', 'runs'],
+  home: [singer, 'heat', 'keys', 'adren', 'song'],
+};
+const dayOf = (id) => MISSIONS.findIndex((m) => m.id === id);
+for (const id in WEEK) {
+  const [bot, ...skips] = WEEK[id],
+    i = dayOf(id),
+    W = [1, 2, 3, 4].map((seed) => play(i, bot(), { seed }));
+  ok(
+    `${id} can be won`,
+    W.every((w) => w.ph === 'won'),
+  );
+  ok(
+    `${id}: all three stars can be reached`,
+    W.some((w) => MISSIONS[i].stars.every((s) => s[1](w))),
+  );
+  for (const s of skips) ok(`${id} cannot be won without ${s}`, wins(i, bot(s)) === 0);
+}
+{
+  // every memory has a way from one side of the brain to the other, and every place in the tube is far enough from the next for a finger
+  const w = MISSIONS[dayOf('night')].make({});
+  MISSIONS[dayOf('night')].begin(w);
+  for (const m of w.mem) {
+    const seen = new Set([m.from]);
+    for (let k = 0; k < 9; k++) for (const [a, b] of LINKS) if (seen.has(a) || seen.has(b)) (seen.add(a), seen.add(b));
+    ok(`${m.name} has a way`, seen.has(m.to) && NODES[m.from] && NODES[m.to]);
+  }
+  for (let i = 0; i < SPOTS; i++)
+    for (let j = 0; j < i; j++) ok(`the places ${i} and ${j} are apart`, far(...tubeAt(i + 1), ...tubeAt(j + 1)) > 62);
+  const c = MISSIONS[dayOf('crack')].make({});
+  MISSIONS[dayOf('crack')].begin(c);
+  ok('the bone is broken at first', bone.weakest(c) < 0.1);
+}
 {
   const w = new World({ reds: 12, levels: { tail: 3 } });
   w.swims = true;
@@ -395,7 +456,7 @@ ok(
 );
 for (const k in NIGHT) {
   const i = NIGHT[k].of,
-    bot = [racer, doctor, doctor, nurse, plumber, gardener, diver, captain][i]();
+    bot = [racer, doctor, doctor, nurse, plumber, gardener, diver, captain, icy, mason, baker, filter, dreamer, singer][i]();
   ok(`${NIGHT[k].name} does not break anything`, play(i, bot, { ups: [k], seed: 2 }).ph !== undefined);
 }
 for (const k in MAKES) ok(`${k} is made somewhere real`, ORGANS[MAKES[k].at] && (k === 'red' || k === 'relay' || CELLS[k]));

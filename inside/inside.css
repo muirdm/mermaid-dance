@@ -1150,3 +1150,103 @@ html:has(#game.inside) {
     grid-template-rows: repeat(4, auto);
   }
 }
+@media (min-width: 900px) {
+  .in-days.six {
+    grid-template-rows: repeat(3, auto);
+  }
+}
+.in-days + h2 {
+  margin-top: 18px;
+}
+/* The tube of the kidneys and the brain at night: what can be done is always there. */
+#in-card > .in-makes:last-child {
+  flex-shrink: 0;
+}
+.in-make.tool {
+  grid-template: auto auto / auto 1fr;
+  column-gap: 7px;
+  justify-items: start;
+  text-align: left;
+  width: 172px;
+  background: #fff;
+  border-color: #2a183822;
+  padding: 2px 6px 4px;
+}
+.in-make.tool canvas {
+  grid-row: 1 / 3;
+}
+.in-make.tool.lit {
+  background: #d9f4f5;
+  border-color: var(--lagoon);
+}
+.in-make.tool > b {
+  font-size: 16px;
+  align-self: end;
+}
+.in-make.tool small {
+  align-self: start;
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  .inside.boarded .in-makes .in-make {
+    width: 128px;
+  }
+  .in-make.tool small {
+    display: none;
+  }
+  .in-make.tool > b {
+    grid-row: 1 / 3;
+    align-self: center;
+    font-size: 14px;
+  }
+  .inside.boarded .in-make.act1:not(.tool) > b {
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  /* Several of them: two next to each other, and a little of the third, so that everybody sees that there are more. */
+  .inside:not(.boarded) #in-card .in-makes:has(.act1 + .act1) .in-make.act1 {
+    flex: 0 0 44%;
+    width: 44%;
+  }
+  #in-res:has(.in-chip:nth-child(4)) .in-chip {
+    font-size: 17px;
+    column-gap: 3px;
+    padding: 6px 2px;
+    min-width: 0;
+  }
+  #in-res:has(.in-chip:nth-child(4)) .in-chip i {
+    font-size: 11px;
+  }
+  #in-res:has(.in-chip:nth-child(4)) .in-chip canvas {
+    width: 17px !important;
+    height: 17px !important;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .inside.boarded #in-card > .in-hint {
+    flex: 1 0 100%;
+    font-size: 15.5px;
+    margin: 0;
+  }
+  .inside.boarded #in-card .in-makes .in-make {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+  .in-make.tool {
+    grid-template: auto auto / 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .in-make.tool canvas {
+    grid-row: 1;
+  }
+  .in-make.tool small {
+    display: none;
+  }
+  .in-make.tool > b {
+    font-size: 13px;
+    align-self: center;
+    white-space: normal;
+  }
+}
