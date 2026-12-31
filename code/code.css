@@ -894,7 +894,7 @@
 /* Whatever is said about her program appears here. There is room for it before anything is said. */
 #foot .slot {
   flex: 1 0 auto;
-  min-height: clamp(96px, 19vh, 132px);
+  min-height: clamp(104px, 20vh, 139px);
 }
 #foot .more:empty {
   display: none;
@@ -1239,7 +1239,7 @@ a.linkish {
     height: 190px;
   }
   #foot .slot {
-    min-height: 145px;
+    min-height: 150px;
   }
   #foot .result .face {
     display: none;
@@ -1553,7 +1553,7 @@ a.linkish {
 }
 /* everything that helps: one place, and quieter */
 #foot .result {
-  margin: 11px 0 0;
+  margin: 18px 0 0;
   max-height: 33vh;
   overflow: auto;
 }
@@ -1647,7 +1647,7 @@ a.linkish {
     padding-top: 9px;
   }
   #foot .result {
-    margin-top: 8px;
+    margin-top: 16px;
   }
   .result.idea > div,
   .result.idea b {
@@ -1881,6 +1881,9 @@ a.linkish {
   .puzzle .shoreV {
     display: none;
   }
+  .puzzle #bubble {
+    width: 52cqw;
+  }
   .puzzle #menuBtn {
     right: 27px;
   }
@@ -1888,7 +1891,7 @@ a.linkish {
     min-height: 108px;
   }
   #foot .slot {
-    min-height: 96px;
+    min-height: 102px;
   }
   #foot .result .face {
     display: none;
