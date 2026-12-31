@@ -907,7 +907,7 @@ function trays() {
   q.style.visibility = !own && (falls >= 2 || tries() >= 4) ? '' : 'hidden';
   tray.classList.toggle('many', slots.length > 6);
   const far = list.scrollTop;
-  list.classList.toggle('soon', soon);
+  list.classList.toggle('soon', !!soon);
   list.classList.toggle('off', !soon && locked && !can);
   list.replaceChildren(...slots);
   tray.replaceChildren(list, h('div', { class: 'mk-btns' }, h('div', { class: 'mk-row' }, r, q, f), go));
