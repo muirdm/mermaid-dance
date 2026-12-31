@@ -873,12 +873,65 @@
 }
 #foot {
   flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  container: foot / inline-size;
+}
+/* Whatever is said about her program appears here. There is room for it before anything is said. */
+#foot .slot {
+  flex: 1 0 auto;
+  min-height: clamp(96px, 19vh, 132px);
+}
+#foot .more:empty {
+  display: none;
 }
 #foot .row {
   gap: 10px;
 }
 .go.run {
   padding-inline: 34px;
+}
+#foot .row > .go.run {
+  min-width: 118px;
+  padding-inline: 10px;
+}
+#foot .row > .stepb {
+  min-width: 92px;
+  padding-inline: 10px;
+}
+#foot .stepb:disabled {
+  opacity: 0.45;
+}
+@container foot (max-width: 400px) {
+  #foot .row > .go.run {
+    min-width: 92px;
+  }
+  #foot .row > .stepb {
+    min-width: 72px;
+  }
+  #foot .row {
+    gap: 8px;
+  }
+  .speed .pill {
+    padding: 7px 5px;
+    font-size: 14.5px;
+  }
+}
+@container foot (max-width: 375px) {
+  #foot .row {
+    gap: 6px;
+  }
+  #foot .row > .go.run {
+    min-width: 78px;
+  }
+  #foot .row > .stepb {
+    min-width: 62px;
+  }
+  .speed .pill {
+    padding: 7px 3px;
+    font-size: 14px;
+  }
 }
 .go.stop {
   background: #b5341f;
@@ -1161,11 +1214,26 @@ a.linkish {
   #game.puzzle.bigmem.boarded {
     height: auto;
     min-height: 100dvh;
-    grid-template: clamp(130px, 100dvh - 395px, 44vh) auto auto / 1fr; /* so that Run is on the first screen */
+    grid-template: clamp(130px, 100dvh - 480px, 44vh) auto auto / 1fr; /* so that Run, and what is said about it, are on the first screen */
   }
   .puzzle #tray {
     grid-area: 3 / 1;
-    min-height: 190px;
+    /* it scrolls inside, so nothing grows while a program talks */
+    height: clamp(260px, 50vh, 460px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .puzzle.nomem #tray {
+    height: 190px;
+  }
+  #foot .slot {
+    min-height: 145px;
+  }
+  #foot .result .face {
+    display: none;
+  }
+  #foot .result:not(.idea) {
+    font-size: 16.5px;
+    padding: 8px 12px 10px 18px;
   }
   .puzzle #bench {
     grid-area: 2 / 1;
@@ -1770,6 +1838,30 @@ a.linkish {
   background: #fff2c2;
 }
 
+/* the big screen of an iPhone Duo, and other low ones */
+@media (max-height: 620px) and (orientation: landscape) {
+  .puzzle #bench {
+    overflow-y: auto;
+  }
+  .puzzle #edhost {
+    min-height: 108px;
+  }
+  #foot .slot {
+    min-height: 96px;
+  }
+  #foot .result .face {
+    display: none;
+  }
+  #foot .result:not(.idea) {
+    font-size: 16px;
+    line-height: 1.28;
+    padding: 7px 12px 9px 18px;
+  }
+  #foot .result .go {
+    padding: 8px 15px 10px;
+    font-size: 17px;
+  }
+}
 @media (max-height: 500px) and (orientation: landscape) {
   #game.puzzle,
   #game.puzzle.nomem,
@@ -1789,8 +1881,8 @@ a.linkish {
     padding: 6px 10px;
   }
   .puzzle #edhost {
-    min-height: 150px;
-    height: 46vh;
+    min-height: 112px;
+    height: 32vh;
     margin-top: 6px;
   }
   .puzzle .job .goal {

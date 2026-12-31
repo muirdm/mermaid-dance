@@ -84,7 +84,14 @@ export function setup() {
     },
   });
   mem = new MemView($('#mem'));
-  addEventListener('resize', () => level && last && drawMem(true));
+  let wide = innerWidth;
+  addEventListener('resize', () => {
+    if (!level) return;
+    if (last) drawMem(true);
+    // a keyboard that comes or goes is no reason to move things
+    if (innerWidth !== wide) hold(true);
+    wide = innerWidth;
+  });
 }
 const stopAll = () => {
   token++;
@@ -141,6 +148,7 @@ export function open(lv, o) {
   brief(o);
   foot();
   rest();
+  hold(true);
   ed.lock(!!lv.predict);
   ed.value = lv.predict ? lv.start : lv.sandbox ? lv.start : (prog.drafts[lv.id] ?? carried(lv));
   said([]);
@@ -350,14 +358,18 @@ function foot(running = false) {
           'div',
           { class: 'row' },
           btn('Stop', () => halt(), 'go run stop'),
-          stepping ? btn('Next step', () => stepGo && stepGo(), 'go soft') : null,
+          h(
+            'button',
+            { class: 'go soft stepb', type: 'button', disabled: stepping ? null : '', onclick: () => stepGo && stepGo() },
+            'Step',
+          ),
           speed,
         )
       : h(
           'div',
           { class: 'row' },
           btn('Run', () => run(false), 'go run'),
-          btn('Step', () => run(true), 'go soft'),
+          btn('Step', () => run(true), 'go soft stepb'),
           speed,
         );
   const more = running
@@ -369,7 +381,7 @@ function foot(running = false) {
         level.sandbox && level.words
           ? btn('Words you can use', () => result('hint', 'Words you can use', '', glossary(level.words)), 'linkish')
           : null,
-        level.teach ? btn('Show the new idea', idea, 'linkish ideab') : null,
+        level.teach ? btn('New idea', idea, 'linkish ideab') : null,
         !level.predict && !level.sandbox
           ? btn(
               'Start again',
@@ -385,8 +397,28 @@ function foot(running = false) {
           : null,
         level.extra || null,
       );
-  const old = f.querySelector('.result');
-  f.replaceChildren(row, old && running === false ? old : h('div', { class: 'result', hidden: '' }), ...(more ? [more] : []));
+  const old = f.querySelector('.result'),
+    onStep = document.activeElement?.matches('#foot .stepb');
+  f.replaceChildren(
+    row,
+    h('div', { class: 'slot' }, old && running === false ? old : h('div', { class: 'result', hidden: '' })),
+    ...(more ? [more] : []),
+  );
+  if (onStep) f.querySelector('.stepb')?.focus({ preventScroll: true });
+  hold();
+}
+// Nothing under the code may push it up and let it down again. So this part never gets smaller while she is at one puzzle.
+let held = 0;
+function hold(anew) {
+  const f = $('#foot');
+  if (anew) {
+    held = 0;
+    f.style.minHeight = '';
+  }
+  const now = Math.ceil(f.getBoundingClientRect().height);
+  if (now <= held) return;
+  held = now;
+  f.style.minHeight = `${now}px`;
 }
 const hintLabel = () => {
   const n = hintList().length;
@@ -420,6 +452,7 @@ function result(kind, msg, hintText, extra) {
   const face = kind === 'idea' ? '' : h('span', { class: 'face', 'aria-hidden': 'true' });
   if (face) face.append(creature('biscuit'));
   r.replaceChildren(face, h('div', { role: 'status' }, h('b', {}, msg), hintText ? h('p', {}, hintText) : null, extra || null));
+  hold();
 }
 const clearResult = () => {
   const r = $('#foot .result');
@@ -800,5 +833,6 @@ function win(src) {
   const next = btn('Next', () => onWin());
   result('good', lv.win, '');
   $('#foot .result').append(next);
+  hold();
   next.focus({ preventScroll: true });
 }
