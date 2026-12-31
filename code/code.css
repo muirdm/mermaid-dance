@@ -1161,7 +1161,7 @@ a.linkish {
   #game.puzzle.bigmem.boarded {
     height: auto;
     min-height: 100dvh;
-    grid-template: 44vh auto auto / 1fr;
+    grid-template: clamp(130px, 100dvh - 395px, 44vh) auto auto / 1fr; /* so that Run is on the first screen */
   }
   .puzzle #tray {
     grid-area: 3 / 1;

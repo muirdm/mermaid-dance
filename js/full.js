@@ -53,7 +53,7 @@ function measure() {
 }
 // Safari may stop painting a frame at the edge of the window, even where the frame is longer than that. So the outer page itself has two pieces of scenery behind the frame, one down the side and one along the bottom, and in here they are kept filled with whatever is next to them.
 function strips() {
-  const [side, foot] = ['side', 'foot'].map((k) => window.top.document.getElementById(k));
+  const [side, foot] = ['rimside', 'rimfoot'].map((k) => window.top.document.getElementById(k));
   if (!side) return;
   const W = innerWidth - rim.x,
     H = innerHeight - rim.y,
@@ -149,7 +149,7 @@ if (outside) {
   else addEventListener('DOMContentLoaded', at);
 } else if (page) {
   if (window.__shell)
-    for (const id of ['side', 'foot']) {
+    for (const id of ['rimside', 'rimfoot']) {
       const e = document.createElement('div');
       e.id = id;
       e.append(document.createElement('canvas'));

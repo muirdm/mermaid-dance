@@ -46,6 +46,17 @@ for (const f of walk('.'))
       bad++;
       console.log(`${f} uses the name ${n}`);
     }
+// The page around a game (index.html, js/full.js) has pieces of its own, and its styles are in every game. One of them was called foot, and that hid the Run button of the coding game.
+for (const f of [...walk('.'), 'code/index.html'])
+  if (!['css/style.css', 'js/full.js', 'js/boot.js'].includes(f.replace('./', '')))
+    for (const n of ['rimside', 'rimfoot', 'edge', 'in'])
+      if (new RegExp(`#${n}(?![\\w-])|\\bid(=|: ?)['"]${n}['"]`).test(readFileSync(f, 'utf8'))) {
+        bad++;
+        console.log(`${f} uses the id ${n}, which the page around it has`);
+      }
+for (const n of ['foot', 'side', 'bench', 'brief', 'edhost', 'deskfoot'])
+  if (new RegExp(`#${n}(?![\\w-])`).test(readFileSync('css/style.css', 'utf8')))
+    (bad++, console.log(`css/style.css has a style for #${n}, which belongs to a game`));
 // Some shared styles make things wag, flap or bob. In the machine, a part is drawn where its transform says, and such a style wins over that: the part jumps to the upper left corner. It happened to the flap.
 const moves = new Set();
 for (const f of home.filter((f) => f.endsWith('.css')))
