@@ -323,7 +323,7 @@ export class Merfolk {
         }).join('')
       : '';
     const eye = (x) =>
-      `<g transform="translate(${x} -33)"><g data-p="eye"><ellipse rx="7.5" ry="10" fill="#fff" stroke="none"/><ellipse cy="1" rx="6" ry="8.4" fill="${L.eye || ink}" stroke="none"/><ellipse cy="2" rx="3.4" ry="5" fill="${ink}" stroke="none"/><circle cx="2" cy="-3" r="2.5" fill="#fff" stroke="none"/></g>${L.lashes ? `<path d="M${x < 0 ? -7 : 7} -6 l${x < 0 ? -6 : 6} -5 M${x < 0 ? -4 : 4} -9 l${x < 0 ? -4 : 4} -6" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : ''}</g>`;
+      `<g transform="translate(${x} -33)"><g data-p="eye"><ellipse rx="7.5" ry="10" fill="#fff" stroke="none"/><ellipse cy="1" rx="6" ry="8.4" fill="${L.eye || ink}" stroke="none"/><ellipse cy="2" rx="3.4" ry="5" fill="${ink}" stroke="none"/><circle cx="2" cy="-3" r="2.5" fill="#fff" stroke="none"/></g><path data-p="lid" visibility="hidden" d="M-8 -1 Q0 8 8 -1" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/>${L.lashes ? `<path d="M${x < 0 ? -7 : 7} -6 l${x < 0 ? -6 : 6} -5 M${x < 0 ? -4 : 4} -9 l${x < 0 ? -4 : 4} -6" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : ''}</g>`;
     const browY = L.brows === 'angry' ? ['M-26 -52 L-10 -45', 'M26 -52 L10 -45'] : ['M-25 -47 Q-18 -52 -10 -48', 'M25 -47 Q18 -52 10 -48'];
     const arm = (s) =>
       `<g data-p="arm${s}"><path data-p="armp${s}" fill="none" stroke="${L.sleeve || L.skin}" stroke-width="${11 * Math.sqrt(w)}" stroke-linecap="round" stroke-linejoin="round"/>${sleeve(L.hands) ? `<path data-p="slv${s}" fill="none" stroke="${sleeve(L.hands)}" stroke-width="13.5" stroke-linecap="round"/>` : ''}<g data-p="hand${s}"><path d="M-5 -2 C-8 8 -7 19 0 22 C7 19 8 8 5 -2Z" fill="${L.skin}"/><path d="M${s === 'L' ? 4 : -4} 3 q${s === 'L' ? 8 : -8} 3 ${s === 'L' ? 6 : -6} 9" fill="none" stroke="${L.skin}" stroke-width="4.5" stroke-linecap="round"/>${drawGlove(L.hands, L, s === 'L' ? -1 : 1)}</g></g>`;
@@ -377,6 +377,7 @@ export class Merfolk {
     this.p = {};
     this.svg.querySelectorAll('[data-p]').forEach((n) => (this.p[n.dataset.p] = n));
     this.eyes = this.svg.querySelectorAll('[data-p=eye]');
+    this.lids = this.svg.querySelectorAll('[data-p=lid]');
   }
 
   // New pieces lie in a heap until somebody puts them in place, so that happens right away: in the middle of the same move.
@@ -386,7 +387,7 @@ export class Merfolk {
     this.draw();
     this.mood = null;
     this.setMood(m);
-    this._eye = this._sh = undefined;
+    this._eye = this._sh = this._bow = undefined;
     this.update(this.t || 0);
   }
   setMood(m) {
@@ -525,14 +526,33 @@ export class Merfolk {
     return base;
   }
 
+  // smooth: from one mode to the next, she moves instead of jumping. Only on a stage, not for pictures of a single moment.
+  blend(t) {
+    const o = this.pose(t);
+    if (!this.smooth) return o;
+    if (this.mode !== this._mode) {
+      this._from = this._mode && this._last;
+      this._at = t;
+      this._mode = this.mode;
+    }
+    const k = (t - this._at) / 0.5;
+    if (!this._from || k < 0 || k >= 1) this._from = null;
+    else for (const i in o) if (i in this._from) o[i] = mix(this._from[i], o[i], ease(k));
+    return (this._last = o);
+  }
   update(t) {
     this.t = t;
-    const o = this.pose(t),
+    const o = this.blend(t),
       P = this.p,
       w = this.look.wide || 1;
     // awake: her eyes stay open, for pictures that stand still. A new puppet starts with open eyes, too.
     const blinkT = (t + this.phase) % 3.7;
-    const eyeS = this.mode === 'bow' ? 0.12 : blinkT < 0.13 && t > 0 && !this.awake ? 0.12 : 1;
+    const bow = this.mode === 'bow' && !this._from;
+    if (bow !== this._bow) {
+      this._bow = bow;
+      this.lids.forEach((e) => e.setAttribute('visibility', bow ? 'visible' : 'hidden'));
+    }
+    const eyeS = bow ? 0 : blinkT < 0.13 && t > 0 && !this.awake ? 0.12 : 1;
     if (eyeS !== this._eye) {
       this._eye = eyeS;
       this.eyes.forEach((e) => e.setAttribute('transform', `scale(1 ${eyeS})`));
@@ -543,7 +563,7 @@ export class Merfolk {
       ln = o.lean * D;
     const p0 = [o.hx, o.hy],
       p3 = [o.fx, o.fy - 6];
-    const p1 = [o.hx - Math.sin(ln) * 46 + (o.curl ? 16 : 0), o.hy + 52];
+    const p1 = [o.hx - Math.sin(ln) * 46 + 16 * o.curl, o.hy + 52];
     const p2 = [p3[0] + Math.sin(a) * 44, p3[1] - Math.cos(a) * 44];
     const hip = 30 * (1 + (w - 1) * 0.6),
       N = 12,

@@ -179,12 +179,7 @@ const play = {
     audio.fanfare();
     stage.confetti();
     stage.hush();
-    [stage.player, ...Object.values(stage.folk)].forEach((f) => f.setMode('bow'));
-    await sleep(1500);
-    [stage.player, ...Object.values(stage.folk)].forEach((f) => f.setMode('float'));
-    stage.player.setMood('smile');
-    stage.mode('dancing', false);
-    await sleep(500);
+    await stage.bow(sleep);
   },
   async fx(b) {
     if (b.name === 'shake') {

@@ -252,12 +252,7 @@ const play = {
     audio.fanfare();
     stage.confetti();
     stage.hush();
-    all().forEach((f) => f.setMode('bow'));
-    await sleep(1400);
-    all().forEach((f) => f.setMode('float'));
-    stage.player.setMood('smile');
-    stage.mode('dancing', false);
-    await sleep(400);
+    await stage.bow(sleep);
   },
   async end() {
     prog.done = true;
@@ -415,10 +410,12 @@ const panel = (cls, ...k) => h('div', { class: 'panelwrap' }, h('div', { class: 
     b.dataset.first = '1';
     return b;
   };
-const card = (t, text, a, b) =>
+const card = (t, text, a, b) => {
   show(panel('small', h('h1', {}, t), h('p', {}, text), h('div', { class: 'row mid' }, first(btn(...a)), btn(b[0], b[1], 'go soft'))), {
     esc: title,
   });
+  stage.alive = true;
+};
 
 function title() {
   halt();

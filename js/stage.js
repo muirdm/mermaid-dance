@@ -93,7 +93,8 @@ class Stage {
     this.t0 = performance.now();
     this.onTick = null;
     this.speaker = null;
-    let looked = 0;
+    let looked = 0,
+      was = false;
     this.bubble.insertAdjacentHTML('beforeend', '<svg class="tail" aria-hidden="true"><path/></svg>');
     this.tail = this.bubble.lastElementChild;
     const ov = $('#overlay'),
@@ -104,15 +105,30 @@ class Stage {
           this.point();
         }
         const t = (now - this.t0) / 1000;
+        for (const f of all()) f.smooth = true;
         if (!game.classList.contains('work')) this.player.update(t);
         for (const k in this.folk) this.folk[k].update(t);
         this.onTick && this.onTick(now);
       };
     // Dancing and swimming need every picture. Somebody who is only floating there does not, and nobody has to move at all behind a menu.
     const all = () => [this.player, ...Object.values(this.folk)];
+    // alive: a card that comes right after a dance does not freeze her. Behind any other menu she stands still, but not in the middle of a blink.
+    const behind = () => {
+      const yes = !ov.hidden && !!ov.querySelector('.panelwrap');
+      if (!yes) this.alive = false;
+      else if (!this.alive && !was)
+        for (const f of all()) {
+          f.awake = true;
+          f.update(f.t || 0);
+          f.awake = false;
+        }
+      return (was = yes);
+    };
     clock(loop, () =>
-      !ov.hidden && ov.querySelector('.panelwrap')
-        ? 0
+      behind()
+        ? this.alive
+          ? 30
+          : 0
         : this.onTick || all().some((f) => f.mode !== 'float') || this.el.classList.contains('swimming')
           ? 60
           : 30,
@@ -321,6 +337,16 @@ class Stage {
   }
   hush() {
     this.bubble.hidden = true;
+  }
+  // The end of a dance: a bow, and then back to her place.
+  async bow(sleep) {
+    const all = () => [this.player, ...Object.values(this.folk)];
+    all().forEach((f) => f.setMode('bow'));
+    await sleep(1700);
+    all().forEach((f) => f.setMode('float'));
+    this.mode('dancing', false);
+    await sleep(1100);
+    this.player.setMood('smile');
   }
   mode(cls, on = true) {
     this.el.classList.toggle(cls, on);

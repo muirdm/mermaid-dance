@@ -130,6 +130,7 @@ function summary(head, text, buttons) {
     ),
     { esc: title },
   );
+  stage.alive = true;
 }
 function chapterDone(ch, replay) {
   if (ch === STORY.length - 1)
