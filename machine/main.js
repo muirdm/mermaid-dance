@@ -53,7 +53,7 @@ const TRI =
   BULB =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.700V18h8v-3.300A7 7 0 0 0 12 2ZM8.500 19.500h7V21a1.500 1.500 0 0 1-1.500 1.500h-4A1.500 1.500 0 0 1 8.500 21Z" fill="currentColor"/></svg>',
   TURN = 'M-9 -4 A10 10 0 1 1 -8 6 M-10 -11 V-3 H-2';
-const total = () => ROOMS.reduce((n, r) => n + (prog.best[r.id] || 0), 0),
+const total = () => ROOMS.reduce((n, r) => n + Math.min(waiting(r), prog.best[r.id] || 0), 0),
   waiting = (r) => r.things.filter((o) => o[0] === 'hatch').reduce((n, o) => n + o[4].n, 0),
   ALL = ROOMS.reduce((n, r) => n + waiting(r), 0),
   open = (i) => prog.unlockAll || i === 0 || !!prog.best[ROOMS[i - 1].id] || !!prog.best[ROOMS[i].id];
@@ -162,8 +162,8 @@ const WHEELS = 5,
 function rooms() {
   halt();
   const card = (r, i) => {
-      const n = prog.best[r.id] || 0,
-        of = waiting(r),
+      const of = waiting(r),
+        n = Math.min(of, prog.best[r.id] || 0),
         b = h(
           'button',
           {
@@ -176,6 +176,8 @@ function rooms() {
           },
           h('i', {}, String(i + 1)),
           h('b', {}, open(i) ? r.title : ''),
+          // she got through here when this was another room
+          n && r.fresh && !prog.fresh?.includes(r.id) ? h('em', { class: 'mk-fresh' }, 'New') : null,
           n ? count(n, of) : h('span', { class: 'mk-n' }),
         );
       b.disabled = !open(i);
@@ -1314,6 +1316,7 @@ function finish(n) {
   const of = waiting(room),
     was = prog.best[room.id] || 0;
   prog.best[room.id] = Math.max(was, n);
+  if (room.fresh) prog.fresh = [...new Set([...(prog.fresh || []), room.id])];
   delete prog.draft;
   keep();
   count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length);
