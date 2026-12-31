@@ -2504,6 +2504,15 @@ html:has(#overlay:not([hidden]) > .panelwrap) :is(#actors, #scenery, #tokens) * 
   width: 100%;
   height: 100%;
 }
+/* in a list that is small and full of things to take, where a finger goes right through it */
+.moreknob.thin {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  padding: 6px;
+  box-shadow: 0 0 0 3px #fff6f0;
+  pointer-events: none;
+}
 @keyframes moreknob {
   to {
     transform: translateY(5px);

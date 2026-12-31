@@ -824,6 +824,22 @@ function head() {
 const spare = (t) => (room.tray[t] || 0) - placed.filter((o) => o.t === t).length,
   tries = () => prog.tries[room.id] || 0;
 // The parts that are left, and the big button.
+// The parts that are left. Always the same element, so that it stays where she has scrolled it to.
+const list = h('div', { class: 'mk-slots' });
+fromList(list, $('#mk-board'), (el) => {
+  const b = el.closest('.mk-slot'),
+    t = b?.dataset.t;
+  if (!b || b.getAttribute('aria-disabled') === 'true') return null;
+  if (room.live && !running) return { tap: () => say(`${NOTE[t]} ${RUSH}`, true) };
+  return {
+    lift: (q) => {
+      lift1(q, t);
+      // the finger has come a long way already, so letting go now is no tap
+      if (!(q instanceof Event)) move({ x: q.clientX, y: q.clientY });
+    },
+    tap: () => pick(t),
+  };
+});
 function trays() {
   glow();
   const locked = room.live ? !running : running,
@@ -838,24 +854,11 @@ function trays() {
         html: `${icon(t, PARTS[t].size)}<i>${partName(t)}</i><b>${n}</b>`,
       });
     b.dataset.t = t;
-    b.disabled = n < 1 || (locked && !soon);
-    b.onpointerdown = (e) => {
-      if (soon) {
-        say(`${NOTE[t]} ${RUSH}`, true);
-        return;
-      }
-      if (!b.disabled)
-        fromList(e, b.parentNode, board, {
-          lift: (q) => {
-            lift1(q, t);
-            // the finger has come a long way already, so letting go now is no tap
-            if (!(q instanceof Event)) move({ x: q.clientX, y: q.clientY });
-          },
-          tap: () => pick(t),
-        });
-    };
+    // Not disabled: an iPhone lets nobody scroll from a button that is.
+    const off = n < 1 || (locked && !soon);
+    b.setAttribute('aria-disabled', off);
     b.onclick = (e) => {
-      if (e.detail === 0 && !b.disabled) soon ? say(`${NOTE[t]} ${RUSH}`, true) : pick(t);
+      if (e.detail === 0 && !off) soon ? say(`${NOTE[t]} ${RUSH}`, true) : pick(t);
     };
     return b;
   });
@@ -903,12 +906,12 @@ function trays() {
   const q = small(BULB, 'Hint', hint, 'bulb');
   q.style.visibility = !own && (falls >= 2 || tries() >= 4) ? '' : 'hidden';
   tray.classList.toggle('many', slots.length > 6);
-  const far = tray.querySelector('.mk-slots')?.scrollTop || 0;
-  tray.replaceChildren(
-    h('div', { class: 'mk-slots' + (soon ? ' soon' : locked && !can ? ' off' : '') }, slots),
-    h('div', { class: 'mk-btns' }, h('div', { class: 'mk-row' }, r, q, f), go),
-  );
-  if (far) tray.firstChild.scrollTop = far;
+  const far = list.scrollTop;
+  list.classList.toggle('soon', soon);
+  list.classList.toggle('off', !soon && locked && !can);
+  list.replaceChildren(...slots);
+  tray.replaceChildren(list, h('div', { class: 'mk-btns' }, h('div', { class: 'mk-row' }, r, q, f), go));
+  if (list.scrollTop !== far) list.scrollTop = far;
 }
 const RUSH = 'Press go first, then put it in while they walk.',
   // “Bridge shell. The first crab ...” is called a bridge shell.

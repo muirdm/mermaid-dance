@@ -87,49 +87,74 @@ export function drag(el, { down, move, up, slack = 0 }) {
   };
 }
 
-// Taking something out of a list that also scrolls. Along the list it scrolls. Toward the board, or as soon as the finger is over the board, it is picked up.
-// lift(e): from here on it is carried. tap(): it was only touched. A mouse has a wheel, so there everything is picked up at once.
-let coast = 0;
-export function fromList(e, list, board, { lift, tap }) {
-  cancelAnimationFrame(coast);
-  if (e.pointerType === 'mouse' || list.scrollHeight < list.clientHeight + 3) return lift(e);
-  e.preventDefault();
-  const y0 = list.scrollTop,
-    B = board.getBoundingClientRect(),
-    side = B.right <= list.getBoundingClientRect().left + 6;
-  let how = null,
-    speed = 0,
-    was = [e.clientY, performance.now()];
-  const stop = follow(e, {
-    slack: 8,
-    move(q) {
-      const dx = Math.abs(q.x - q.x0),
-        dy = Math.abs(q.y - q.y0),
-        over = q.x > B.left && q.x < B.right && q.y > B.top && q.y < B.bottom;
-      if (over || (!how && side && dx > dy * 1.2)) {
-        stop();
-        return lift({ pointerId: q.id, pointerType: 'touch', clientX: q.x, clientY: q.y, preventDefault() {} });
-      }
-      how = 'scroll';
-      list.scrollTop = y0 - (q.y - q.y0);
-      const t = performance.now();
-      if (t > was[1] + 8) {
-        speed = speed * 0.4 + ((was[0] - q.y) / (t - was[1])) * 0.6;
-        was = [q.y, t];
-      }
-    },
-    up(q) {
-      if (!q.moved) return q.lost || tap();
-      if (performance.now() - was[1] > 90) return;
-      let t = performance.now();
-      const roll = (now) => {
-        const d = Math.min(40, now - t);
-        t = now;
-        list.scrollTop += speed * d;
-        speed *= 0.995 ** d;
-        if (Math.abs(speed) > 0.03) coast = requestAnimationFrame(roll);
-      };
-      coast = requestAnimationFrame(roll);
-    },
+// Taking something out of a list that also scrolls. The browser does the scrolling itself, from wherever the finger comes down: an iPhone does not let a page do it by hand.
+// Toward a board beside the list, or as soon as the finger is over the board, it is picked up. Browsers stop telling where a finger is by pointer events once they scroll,
+// but touch events go on. So those are looked at here, and what is carried gets them as pointer events of a finger with a number of its own.
+// what(element under the finger): { lift, tap } or nothing. lift(e): from here on it is carried. tap(): it was only touched. A mouse has a wheel, so there everything is picked up at once.
+let carried = -1000;
+export function fromList(list, board, what) {
+  const held = new Set();
+  let rolled = -1000;
+  list.addEventListener('scroll', () => (rolled = performance.now()), { passive: true });
+  list.addEventListener('pointerdown', (e) => {
+    if (e.button || (e.pointerType !== 'mouse' && 'ontouchstart' in window)) return;
+    const it = what(e.target);
+    it?.lift ? it.lift(e) : it?.tap?.();
   });
+  // It has to be there before the finger comes down, or an iPhone ignores it.
+  list.addEventListener('touchmove', (e) => held.size && e.cancelable && e.preventDefault(), { passive: false });
+  list.addEventListener(
+    'touchstart',
+    (e) => {
+      const el = e.target,
+        it = what(el),
+        { identifier: id, clientX: x0, clientY: y0 } = e.changedTouches[0],
+        still = performance.now() - rolled > 120,
+        long = list.scrollHeight > list.clientHeight + 3,
+        B = board.getBoundingClientRect(),
+        side = B.right <= list.getBoundingClientRect().left + 6;
+      if (!it) return;
+      let far = 0,
+        me = 0;
+      const tell = (type, q) =>
+          document.body.dispatchEvent(
+            new PointerEvent(type, { bubbles: true, pointerId: me, pointerType: 'touch', clientX: q.clientX, clientY: q.clientY }),
+          ),
+        go = (n) => {
+          const q = [...n.changedTouches].find((k) => k.identifier === id);
+          if (!q) return;
+          if (me) return tell('pointermove', q);
+          const { clientX: x, clientY: y } = q,
+            dx = Math.abs(x - x0),
+            dy = Math.abs(y - y0),
+            out = !long || (side && dx > dy * 1.2 && list.scrollTop === top);
+          far = Math.max(far, Math.hypot(dx, dy));
+          if (!it.lift) return;
+          if (out && (far > 4 || !long)) held.add(id);
+          else held.delete(id);
+          if ((x > B.left && x < B.right && y > B.top && y < B.bottom) || (out && far > 7)) {
+            held.add(id);
+            me = --carried;
+            it.lift({ pointerId: me, pointerType: 'touch', clientX: x, clientY: y, preventDefault() {} });
+          }
+        },
+        end = (n) => {
+          const q = [...n.changedTouches].find((k) => k.identifier === id);
+          if (!q) return;
+          for (const [t, f] of on) el.removeEventListener(t, f);
+          held.delete(id);
+          if (me) tell(n.type === 'touchend' ? 'pointerup' : 'pointercancel', q);
+          else if (n.type === 'touchend' && far < 8 && still) it.tap?.();
+        },
+        top = list.scrollTop,
+        on = [
+          ['touchmove', go],
+          ['touchend', end],
+          ['touchcancel', end],
+        ];
+      // on the thing itself, because it goes on hearing of the finger even if the list is drawn again in the meantime
+      for (const [t, f] of on) el.addEventListener(t, f, { passive: true });
+    },
+    { passive: true },
+  );
 }

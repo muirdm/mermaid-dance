@@ -216,6 +216,10 @@ html:has(#game.mk) {
 .mk-slots.off {
   opacity: 0.35;
 }
+.mk-slots,
+.mk-slots * {
+  touch-action: pan-y;
+}
 .mk-slots {
   position: relative;
 }
@@ -229,7 +233,6 @@ html:has(#game.mk) {
   background: #2b3a61;
   height: clamp(74px, 15vh, 112px);
   padding: 5px;
-  touch-action: none;
   cursor: grab;
   box-shadow: 0 4px 0 #0f1730;
 }
@@ -249,7 +252,7 @@ html:has(#game.mk) {
   text-align: center;
   pointer-events: none;
 }
-.mk-slot:disabled i {
+.mk-slot[aria-disabled='true'] i {
   opacity: 0.4;
 }
 .mk-slot b {
@@ -268,10 +271,10 @@ html:has(#game.mk) {
 .mk-slot.on {
   box-shadow: 0 0 0 4px #ffe28a;
 }
-.mk-slot:disabled {
+.mk-slot[aria-disabled='true'] {
   cursor: default;
 }
-.mk-slot:disabled svg {
+.mk-slot[aria-disabled='true'] svg {
   opacity: 0.25;
 }
 .mk-slot.fresh {
@@ -825,12 +828,10 @@ html:has(#game.mk) {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  touch-action: pan-y;
   padding: 2px;
 }
 .two .mk-slot {
   height: clamp(58px, 11vh, 84px);
-  touch-action: pan-y;
 }
 .mk-slot.give {
   padding: 0;

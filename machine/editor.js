@@ -434,7 +434,7 @@ export function workshop(A) {
             about(t),
             tool === t,
           );
-          b.onpointerdown = (e) => fromList(e, b.parentNode, A.board, { lift: (q) => carry(q, { t }), tap: () => pick(t) });
+          b.dataset.t = t;
           b.onclick = (e) => {
             if (e.detail === 0) pick(t);
           };
@@ -502,6 +502,10 @@ export function workshop(A) {
     const u = pict(UNDO, 'Undo', undo);
     u.disabled = !past.length;
     const slots = h('div', { class: 'mk-slots two' }, kids);
+    fromList(slots, A.board, (el) => {
+      const t = el.closest('.mk-slot')?.dataset.t;
+      return t && { lift: (q) => carry(q, { t }), tap: () => pick(t) };
+    });
     A.tray.replaceChildren(
       h('div', { class: 'mk-tabs' }, tb('room', 'Room', 'What is in the room'), tb('box', `Parts<b>${n}</b>`, 'What the player gets')),
       slots,

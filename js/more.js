@@ -1,5 +1,5 @@
 // Wherever something can be scrolled, a small arrow at the bottom says so, for as long as there is more below. A tap on it goes there.
-const WHERE = '#overlay, .looks, #deskbody, #st-desk',
+const WHERE = '#overlay, .looks, #deskbody, #st-desk, .mk-slots',
   knobs = new Map();
 let due = 0;
 const DOWN =
@@ -27,7 +27,7 @@ function look() {
     if (!k) {
       k = document.createElement('button');
       k.type = 'button';
-      k.className = 'moreknob';
+      k.className = 'moreknob' + (e.matches('.mk-slots') ? ' thin' : '');
       k.setAttribute('aria-label', 'There is more below');
       k.innerHTML = DOWN;
       k.onclick = () => e.scrollBy({ top: e.clientHeight * 0.7, behavior: 'smooth' });
@@ -36,7 +36,7 @@ function look() {
     }
     const r = e.getBoundingClientRect();
     k.style.left = `${Math.round(r.left + r.width / 2)}px`;
-    k.style.top = `${Math.round(Math.min(r.bottom, innerHeight) - 25)}px`;
+    k.style.top = `${Math.round(Math.min(r.bottom, innerHeight) - (k.classList.contains('thin') ? 14 : 25))}px`;
   }
   for (const [e, k] of knobs)
     if (!now.has(e)) {
