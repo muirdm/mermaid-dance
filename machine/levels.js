@@ -1,6 +1,6 @@
 // The rooms, from the deepest one up. #: rock. s: sand, which a digging shell goes through. n in a hatch is how many crabs are waiting there.
 // need: how many must get out. best: one way through, for the tests only. Every room is about something that no other room is about.
-// fresh: another room had this id before 2027, so somebody may have finished that one and not this one.
+// fresh: another room had this id before 2027, so main.js takes back that somebody has finished it.
 import { TOWNS, FAR } from './towns.js';
 export const NOTE = {
   girder: 'Girder. Tap it to tilt it.',

@@ -29,6 +29,12 @@ try {
 } catch {
   prog = fresh();
 }
+// Some rooms are not what they were. Whoever got through the old one still has the new one ahead, also with a save from before.
+for (const r of ROOMS)
+  if (r.fresh && !prog.fresh?.includes(r.id)) {
+    delete prog.best[r.id];
+    delete prog.tries?.[r.id];
+  }
 const keep = () => store(KEY, prog);
 const NS = 'http://www.w3.org/2000/svg',
   el = (tag, at = {}, html = '') => {
@@ -176,8 +182,6 @@ function rooms() {
           },
           h('i', {}, String(i + 1)),
           h('b', {}, open(i) ? r.title : ''),
-          // she got through here when this was another room
-          n && r.fresh && !prog.fresh?.includes(r.id) ? h('em', { class: 'mk-fresh' }, 'New') : null,
           n ? count(n, of) : h('span', { class: 'mk-n' }),
         );
       b.disabled = !open(i);
@@ -1325,8 +1329,10 @@ function finish(n) {
   if (!small1) count1('towns', hallOf.slice(WHEELS).filter(turns).length);
   game.classList.remove('stuck', 'enough');
   if (small1) tell(n >= of ? 'Everybody is out! Hooray!' : 'You did it!');
-  const next = at + 1 < ROOMS.length,
-    go = () => reel(CARVED[at + 1], () => (next ? enter(at + 1) : ending()));
+  // past the rooms that she has done already, unless she is playing old ones again
+  const later = was ? -1 : ROOMS.findIndex((r, i) => i > at && !prog.best[r.id]),
+    next = later > 0 ? later : at + 1,
+    go = () => reel(CARVED[at + 1], () => (next < ROOMS.length ? enter(next) : ending()));
   show(
     panel(
       'small mk-done',
