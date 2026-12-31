@@ -106,7 +106,7 @@
 .nline .pin {
   pointer-events: none;
 }
-.nline:focus-visible {
+html.tabbing .nline:focus-visible {
   outline: 4px solid var(--lagoon);
   border-radius: 12px;
 }

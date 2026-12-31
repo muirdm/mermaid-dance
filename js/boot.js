@@ -296,6 +296,17 @@ addEventListener(
   },
   { passive: false },
 );
+// Who gets around with the keyboard sees where it is. Everybody else is spared the ring.
+addEventListener(
+  'keydown',
+  (e) => {
+    if (e.key === 'Tab' || (/^Arrow/.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)))
+      document.documentElement.classList.add('tabbing');
+  },
+  true,
+);
+for (const t of ['pointerdown', 'touchstart'])
+  addEventListener(t, () => document.documentElement.classList.remove('tabbing'), { capture: true, passive: true });
 // A tap on the dark part around a menu closes it, the same as Escape.
 let began = null;
 addEventListener('pointerdown', (e) => (began = e.target), true);

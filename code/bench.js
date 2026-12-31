@@ -478,6 +478,7 @@ function said(l) {
       : h('span', { class: 'memnote' }, 'Nothing yet.'),
   );
   s.scrollTop = s.scrollHeight;
+  if (s.lastChild) s.lastChild.scrollLeft = s.lastChild.scrollWidth;
 }
 function drawMem(now) {
   if (!level?.mem || !last || frozen) return;

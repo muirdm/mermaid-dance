@@ -60,10 +60,10 @@
   transform-origin: 50px 50px;
 }
 .thing:hover .art,
-.thing:focus-visible .art {
+html.tabbing .thing:focus-visible .art {
   transform: scale(1.1) rotate(-3deg);
 }
-.thing:focus-visible rect {
+html.tabbing .thing:focus-visible rect {
   stroke: var(--lagoon);
   stroke-width: 5;
 }

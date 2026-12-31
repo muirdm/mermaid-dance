@@ -526,10 +526,23 @@
   font-size: 17px;
 }
 #said li {
+  break-inside: avoid;
   overflow-wrap: anywhere;
 }
+/* Down one column and on to the next, so that what is there already stays where it is. */
+.nomem #said {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .nomem #said ol {
-  columns: 3 130px;
+  flex: 1;
+  min-height: 0;
+  columns: 17ch;
+  column-gap: 22px;
+  column-fill: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .memnote {
   font-size: 16px;
@@ -903,7 +916,7 @@
 #foot .stepb:disabled {
   opacity: 0.45;
 }
-@container foot (max-width: 400px) {
+@container foot (max-width: 440px) {
   #foot .row > .go.run {
     min-width: 92px;
   }
@@ -1838,10 +1851,38 @@ a.linkish {
   background: #fff2c2;
 }
 
+/* down to the very edge of the screen */
+@media (min-width: 901px), (orientation: landscape) {
+  #game.puzzle {
+    padding-bottom: 0;
+  }
+  #game.puzzle.nomem {
+    grid-template-rows: minmax(0, 1fr) calc(clamp(96px, 20vh, 170px) + var(--sb));
+  }
+  .puzzle #tray {
+    padding-bottom: var(--sb);
+  }
+  .puzzle #bench {
+    padding-bottom: calc(12px + var(--sb));
+  }
+}
 /* the big screen of an iPhone Duo, and other low ones */
 @media (max-height: 620px) and (orientation: landscape) {
+  /* It scrolls if it has to. Whatever scrolls is cut off at its edges, so the shore is part of its background here. */
   .puzzle #bench {
     overflow-y: auto;
+    margin-left: -21px;
+    padding-left: 39px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 1000' preserveAspectRatio='none'%3E%3Cpath fill='%23fbdca6' d='M40 0H20C4 90 34 170 20 260S6 420 22 520S34 680 18 780S8 920 20 1000H40Z'/%3E%3C/svg%3E")
+        0 0 / 22px 100% no-repeat,
+      linear-gradient(var(--sand), var(--sand)) 21px 0 no-repeat;
+  }
+  .puzzle .shoreV {
+    display: none;
+  }
+  .puzzle #menuBtn {
+    right: 27px;
   }
   .puzzle #edhost {
     min-height: 108px;
@@ -1867,7 +1908,7 @@ a.linkish {
   #game.puzzle.nomem,
   #game.puzzle.bigmem,
   #game.puzzle.bigmem.boarded {
-    grid-template: minmax(0, 1fr) 92px / minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) calc(92px + var(--sb)) / minmax(0, 0.8fr) minmax(0, 1fr);
   }
   .puzzle #tray {
     grid-area: 2 / 1;
@@ -1878,7 +1919,7 @@ a.linkish {
     grid-area: 1 / 2 / 3 / 3;
     overflow-y: auto;
     display: block;
-    padding: 6px 10px;
+    padding: 6px 10px calc(6px + var(--sb)) 31px;
   }
   .puzzle #edhost {
     min-height: 112px;
@@ -1896,7 +1937,7 @@ a.linkish {
     width: 36px;
     height: 36px;
     top: 6px;
-    right: 6px;
+    right: 27px;
   }
   .puzzle #noteBtn {
     display: none;

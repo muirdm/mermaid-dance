@@ -1445,7 +1445,7 @@ button.gc:hover {
 .hs:hover {
   filter: brightness(1.13) drop-shadow(0 0 5px #fff8);
 }
-.hs:focus-visible {
+html.tabbing .hs:focus-visible {
   outline: 4px solid #ffd45e;
   outline-offset: 2px;
 }

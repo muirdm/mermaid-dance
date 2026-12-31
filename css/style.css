@@ -67,9 +67,16 @@ button {
   color: inherit;
   cursor: pointer;
 }
+/* The ring that shows where the keyboard is. Only for somebody who gets around with Tab or the arrow keys (js/boot.js): games put the focus on Next themselves, and a finger does not need it. */
 :focus-visible {
-  outline: 4px solid var(--lagoon);
-  outline-offset: 3px;
+  outline: none;
+}
+html.tabbing :focus-visible {
+  outline: 3px solid var(--lagoon);
+  outline-offset: 2px;
+}
+:where(input:not([type='range'], [type='checkbox']), textarea, select):focus {
+  border-color: var(--lagoon);
 }
 #game {
   height: 100dvh;
