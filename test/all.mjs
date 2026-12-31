@@ -8,9 +8,9 @@ const want = process.argv.slice(2);
 const all = readdirSync('test')
   .filter((f) => f.endsWith('.test.mjs'))
   .map((f) => [f.replace('.test.mjs', '')]);
-all.push(['young', 'ko']);
+all.push(['young', 'ko'], ['machine', 'far']);
 // the slow ones first, so that nobody has to wait for them at the end
-const SLOW = ['action', 'share', 'easy', 'inside', 'merpal', 'submarine', 'tradewind', 'two', 'young'],
+const SLOW = ['machine', 'action', 'share', 'easy', 'inside', 'merpal', 'submarine', 'tradewind', 'two', 'young'],
   rank = ([n]) => (SLOW.includes(n) ? SLOW.indexOf(n) : 99);
 const todo = all.filter(([n]) => !want.length || want.includes(n)).sort((a, b) => rank(a) - rank(b)),
   bad = [],

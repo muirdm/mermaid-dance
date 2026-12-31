@@ -129,9 +129,11 @@ const rnd = (n) => {
 };
 // The cave: rock with a pale top edge, and far behind it, big wheels that nobody has turned for a very long time.
 export function cave(rows) {
-  const W = 960,
-    H = 576,
-    solid = (x, y) => y < 0 || y > 11 || x < 0 || x > 19 || rows[y][x] === '#';
+  const w = rows[0].length,
+    h = rows.length,
+    W = w * U,
+    H = h * U,
+    solid = (x, y) => y < 0 || y >= h || x < 0 || x >= w || rows[y][x] === '#';
   let s = `<defs><linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4a63"/><stop offset="1" stop-color="#1c2b48"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#mbg)"/>`;
   const gear = (x, y, r, n, c) =>
     `<g transform="translate(${x} ${y})" fill="${c}">${Array.from({ length: n }, (_, i) => `<rect x="${-r * 0.13}" y="${-r * 1.18}" width="${r * 0.26}" height="${r * 0.4}" rx="4" transform="rotate(${(i * 360) / n})"/>`).join('')}<circle r="${r}"/><circle r="${r * 0.62}" fill="#24395a"/><path d="M0 ${-r * 0.8} V${r * 0.8} M${-r * 0.8} 0 H${r * 0.8}" stroke="${c}" stroke-width="${r * 0.2}"/><circle r="${r * 0.2}"/></g>`;
@@ -139,7 +141,7 @@ export function cave(rows) {
     gear(180, 170, 150, 14, '#2d4668') +
     gear(430, 330, 110, 11, '#2a4262') +
     gear(760, 210, 190, 18, '#2c4566') +
-    `<path d="M0 60 H960 M0 92 H960 M610 0 V576" stroke="#29405f" stroke-width="16"/>`;
+    `<path d="M0 60 H${W} M0 92 H${W} M610 0 V${H}" stroke="#29405f" stroke-width="16"/>`;
   let d = '';
   rows.forEach((r, y) =>
     [...r].forEach((c, x) => {

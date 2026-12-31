@@ -92,8 +92,8 @@ html:has(#game.mk) {
 }
 .mk-pic {
   position: relative;
-  width: min(100cqw, 166.667cqh);
-  aspect-ratio: 5 / 3;
+  width: min(100cqw, 100cqh * var(--mw, 20) / var(--mh, 12));
+  aspect-ratio: var(--mw, 20) / var(--mh, 12);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -555,7 +555,7 @@ html:has(#game.mk) {
   #mk-board {
     grid-area: 2 / 1;
     container-type: inline-size;
-    height: 60vw;
+    height: calc(100vw * var(--mh, 12) / var(--mw, 20));
   }
   .mk-pic {
     width: 100%;
@@ -1118,4 +1118,24 @@ html:has(#game.mk) {
     right: 2px;
     top: 2px;
   }
+}
+/* A long list goes in two columns, so that all of it can be seen. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 501px) {
+  #mk-tray.many {
+    width: 236px;
+  }
+  .many .mk-slots {
+    grid-template-columns: 1fr 1fr;
+  }
+  .many .mk-slot {
+    height: clamp(74px, 13vh, 104px);
+  }
+}
+/* Nobody has to wait for a message to go away before touching what is under it. */
+.mk-say {
+  pointer-events: none;
+}
+.mk-say.up1 {
+  bottom: auto;
+  top: 10px;
 }

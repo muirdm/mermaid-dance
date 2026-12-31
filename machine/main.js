@@ -1,7 +1,7 @@
 // The Machine Below: put the old parts back, press go, and get the crabs out.
 import { hide, menu, show, store, toast } from '../js/frame.js';
 import { follow, fromList, spot } from '../js/drag.js';
-import { Machine, PARTS, SHELLS, W, H, DT, fits } from './sim.js';
+import { Machine, PARTS, SHELLS, DT, fits } from './sim.js';
 import { ROOMS as BIG, NOTE, HALLS as BIGHALLS } from './levels.js';
 import { LITTLE } from './little.js';
 import { young, tell } from '../js/young.js';
@@ -346,7 +346,12 @@ const set = (n, k, v) => {
 };
 class View {
   constructor() {
-    this.svg = el('svg', { viewBox: '0 0 960 576', class: 'mk-svg', role: 'img', 'aria-label': 'The room' });
+    // some rooms are bigger than others
+    this.w = room.map[0].length;
+    this.h = room.map.length;
+    game.style.setProperty('--mw', this.w);
+    game.style.setProperty('--mh', this.h);
+    this.svg = el('svg', { viewBox: `0 0 ${this.w * U} ${this.h * U}`, class: 'mk-svg', role: 'img', 'aria-label': 'The room' });
     this.back = h('canvas', { class: 'mk-back', 'aria-hidden': 'true' });
     this.stuff = h('div', { class: 'mk-stuff', 'aria-hidden': 'true' });
     board.replaceChildren(h('div', { class: 'mk-pic' }, this.back, this.svg, this.stuff));
@@ -416,7 +421,7 @@ class View {
       d = Math.min(2, devicePixelRatio || 1),
       W1 = Math.round(r.width * d),
       H1 = Math.round(r.height * d);
-    this.s1 = r.width / 960 || 1;
+    this.s1 = r.width / (this.w * U) || 1;
     if (!W1 || (this.back.width === W1 && !anew)) return;
     const i = new Image(),
       turn1 = (this.turn1 = (this.turn1 || 0) + 1);
@@ -428,7 +433,9 @@ class View {
     };
     i.src =
       'data:image/svg+xml;charset=utf-8,' +
-      encodeURIComponent(`<svg xmlns="${NS}" viewBox="0 0 960 576" width="${W1}" height="${H1}">${cave(room.map)}</svg>`);
+      encodeURIComponent(
+        `<svg xmlns="${NS}" viewBox="0 0 ${this.w * U} ${this.h * U}" width="${W1}" height="${H1}">${cave(room.map)}</svg>`,
+      );
     if (anew) return;
     for (const [k, n] of this.nodes || [])
       if (k[0] === 'b') {
@@ -484,7 +491,11 @@ class View {
         const g = el(
           'g',
           { transform: `translate(${d.x * U} ${d.y * U})`, class: 'pt p-' + d.t + (mine ? ' mine' : '') },
-          part(d.t, d.turn, mine),
+          part(d.t, d.turn, mine) +
+            // what it will let go, right where it will let it go
+            (d.t === 'vent' && d.kind
+              ? `<g class="held"><path d="M12 38 Q2 52 5 66 M36 38 Q46 52 43 66" fill="none" stroke="#8a95b0" stroke-width="6" stroke-linecap="round"/><g transform="translate(24 72)">${STUFFS[d.kind]()}</g></g>`
+              : ''),
         );
         g._q = {};
         for (const c of [
@@ -507,6 +518,7 @@ class View {
           'arms',
           'hand1',
           'slice',
+          'held',
         ])
           g._q[c] = g.querySelector('.' + c);
         return g;
@@ -586,6 +598,7 @@ class View {
       }
       case 'vent':
         set(q.lit, '.opacity', on ? 0.35 + Math.sin(t * 5) * 0.15 : 0);
+        if (q.held) set(q.held, '.opacity', d.max && (d.made || 0) >= d.max ? 0 : 1);
         break;
       case 'hatch':
         set(q.eyes, '.opacity', d.left > 0 ? 1 : 0);
@@ -742,6 +755,10 @@ function load(r) {
   game.classList.remove('fullstage');
   room = r;
   placed = [];
+  // She may leave in the middle of a long room, and find everything where she put it.
+  if (!own && !r.live && prog.draft?.id === r.id)
+    for (const [t, x, y, turn1] of prog.draft.put)
+      if (spare(t) > 0 && fits(r, placed, t, x, y)) placed.push({ ...given(t), t, x, y, turn: turn1 });
   picked = null;
   won = null;
   falls = 0;
@@ -821,7 +838,15 @@ function trays() {
         say(`${NOTE[t]} ${RUSH}`, true);
         return;
       }
-      if (!b.disabled) fromList(e, b.parentNode, board, { lift: (q) => lift1(q, t), tap: () => pick(t) });
+      if (!b.disabled)
+        fromList(e, b.parentNode, board, {
+          lift: (q) => {
+            lift1(q, t);
+            // the finger has come a long way already, so letting go now is no tap
+            if (!(q instanceof Event)) move({ x: q.clientX, y: q.clientY });
+          },
+          tap: () => pick(t),
+        });
     };
     b.onclick = (e) => {
       if (e.detail === 0 && !b.disabled) soon ? say(`${NOTE[t]} ${RUSH}`, true) : pick(t);
@@ -864,12 +889,14 @@ function trays() {
   const r = small(BIN, 'Take all my parts out', () => {
     placed = [];
     picked = null;
+    draft();
     reset();
     trays();
   });
   r.disabled = running || !placed.length;
   const q = small(BULB, 'Hint', hint, 'bulb');
   q.style.visibility = !own && (falls >= 2 || tries() >= 4) ? '' : 'hidden';
+  tray.classList.toggle('many', slots.length > 6);
   const far = tray.querySelector('.mk-slots')?.scrollTop || 0;
   tray.replaceChildren(
     h('div', { class: 'mk-slots' + (soon ? ' soon' : locked && !can ? ' off' : '') }, slots),
@@ -881,6 +908,23 @@ const RUSH = 'Press go first, then put it in while they walk.',
   // “Bridge shell. The first crab ...” is called a bridge shell.
   partName = (t) => NOTE[t].split('. ')[0];
 function hint() {
+  // In a long room words run out. After them, one place after the other lights up.
+  if (hintAt >= room.hints.length && room.best.length > 4) {
+    const b = room.best.find(([t, x, y, u = 0]) => !placed.some((o) => o.t === t && o.x === x && o.y === y && o.turn === u));
+    view.svg.querySelector('.mk-place')?.remove();
+    if (b && !running) {
+      const [t, x, y, u = 0] = b,
+        [w, h1] = PARTS[t].size;
+      view.svg.append(
+        el(
+          'g',
+          { class: 'mk-place', transform: `translate(${x * U} ${y * U})` },
+          `<g opacity=".45">${part(t, u, true)}</g><rect x="-5" y="-5" width="${w * U + 10}" height="${h1 * U + 10}" rx="12"/>`,
+        ),
+      );
+      return say('This is one way to do it.', true);
+    }
+  }
   const t = room.hints[Math.min(hintAt, room.hints.length - 1)];
   hintAt++;
   say(t, true);
@@ -890,7 +934,7 @@ function say(t, idea) {
   if (small1 && t) tell(t);
   let x = board.querySelector('.mk-say');
   if (!t) return x?.remove();
-  if (!x) board.append((x = h('p', { class: 'mk-say', 'aria-live': 'polite', onclick: () => x.remove() })));
+  if (!x) board.append((x = h('p', { class: 'mk-say', 'aria-live': 'polite' })));
   x.className = 'mk-say' + (idea ? ' idea' : '');
   x.textContent = t;
   clearTimeout(say.t);
@@ -924,8 +968,8 @@ function teach() {
         : step === 'go'
           ? mid(goB.getBoundingClientRect())
           : [
-              S.left - G.left + ((placed[0].x + PARTS[placed[0].t].size[0] / 2) / W) * S.width,
-              S.top - G.top + ((placed[0].y + 0.5) / H) * S.height,
+              S.left - G.left + ((placed[0].x + PARTS[placed[0].t].size[0] / 2) / view.w) * S.width,
+              S.top - G.top + ((placed[0].y + 0.5) / view.h) * S.height,
             ],
     to = step === 'carry' ? [S.left - G.left + S.width * 0.24, S.top - G.top + S.height * 0.42] : from;
   game.append(hd);
@@ -966,9 +1010,9 @@ const snap = (t, [x, y]) => {
     const [, bx, by] = room.best[0];
     if (Math.hypot(x - a / 2 - bx, y - b / 2 - by) < 1.6) return [bx, by];
   }
-  return [Math.max(0, Math.min(W - a, Math.round(x - a / 2))), Math.max(0, Math.min(H - b, Math.round(y - b / 2)))];
+  return [Math.max(0, Math.min(view.w - a, Math.round(x - a / 2))), Math.max(0, Math.min(view.h - b, Math.round(y - b / 2)))];
 };
-const inside = ([x, y]) => x > -0.4 && y > -0.4 && x < W + 0.4 && y < H + 0.4;
+const inside = ([x, y]) => x > -0.4 && y > -0.4 && x < view.w + 0.4 && y < view.h + 0.4;
 function lift1(e, t, o = null) {
   if (drag) return;
   e.preventDefault();
@@ -1052,8 +1096,14 @@ function put(t, x, y, turn0, o) {
   }
   play({ e: 'knock' });
 }
+function draft() {
+  if (own || small1 || room.live) return;
+  prog.draft = { id: room.id, put: placed.map((o) => [o.t, o.x, o.y, o.turn]) };
+  keep();
+}
 function redraw() {
   if (!running) reset();
+  draft();
   trays();
   teach();
 }
@@ -1068,6 +1118,8 @@ function turn(o) {
     if (!at && !own) taught = 'tap';
   } else play({ e: 'clink' });
   say(NOTE[o.t]);
+  // not on top of the part itself
+  board.querySelector('.mk-say')?.classList.toggle('up1', o.y > view.h * 0.6);
   redraw();
 }
 function pick(t) {
@@ -1083,11 +1135,20 @@ board.addEventListener('pointerdown', (e) => {
   const c = view.cell(e.clientX, e.clientY),
     [x, y] = c;
   if (!running || room.live) {
-    const near = (o) => {
-        const [a, b] = PARTS[o.t].size;
-        return x > o.x - 0.15 && x < o.x + a + 0.15 && y > o.y - 0.25 && y < o.y + b + (o.t === 'girder' && o.turn ? 0.35 : 0.2);
+    // a fingertip is about as big as this many squares
+    const tip = 40 / (U * view.s1),
+      away = (o) => {
+        const [a, b] = PARTS[o.t].size,
+          p = Math.max(0.15, (tip - a) / 2),
+          q = Math.max(0.22, (tip - b) / 2);
+        if (x < o.x - p || x > o.x + a + p || y < o.y - q || y > o.y + b + q) return 99;
+        // how far outside of it, and then how far from its middle
+        return Math.max(0, o.x - x, x - o.x - a, o.y - y, y - o.y - b) * 10 + Math.hypot(x - o.x - a / 2, y - o.y - b / 2) / Math.max(a, b);
       },
-      o = placed.findLast(near);
+      o =
+        placed.map((q) => [away(q), q]).sort((a, b) => a[0] - b[0])[0]?.[0] < 99
+          ? placed.reduce((a, b) => (away(b) < away(a) ? b : a))
+          : undefined;
     if (o && running) return follow(e, { slack: 12, move() {}, up: (q) => q.lost || q.moved || !placed.includes(o) || turn(o) });
     if (o) return lift1(e, o.t, o);
   }
@@ -1237,7 +1298,7 @@ function frame(now) {
       }
     } else {
       const hopeless = m.due - m.lost < room.need || (m.still() && m.t > 3);
-      game.classList.toggle('stuck', hopeless || m.t > 45);
+      game.classList.toggle('stuck', hopeless || m.t > (room.best?.length > 5 ? 100 : 45));
     }
   }
   // A room that is falling down looks like it.
@@ -1253,6 +1314,7 @@ function finish(n) {
   const of = waiting(room),
     was = prog.best[room.id] || 0;
   prog.best[room.id] = Math.max(was, n);
+  delete prog.draft;
   keep();
   count1('allout', ROOMS.filter((r) => (prog.best[r.id] || 0) >= waiting(r)).length);
   if (room.live && n >= of) count1('notime', 1);

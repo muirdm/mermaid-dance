@@ -23,14 +23,22 @@ const play = (L, list, secs = 60) => {
       h = m.home;
       last = m.t;
     }
-    if (h && m.t - last > 25) break;
+    if ((h && m.t - last > 25) || m.due - m.lost < L.need) break;
   }
   return m;
 };
 const seen = new Set(),
   sets = new Set();
+// The long rooms take a while, so test/all.mjs lets somebody else do them: node test/machine.test.mjs far
+const FAR = process.argv[2] === 'far',
+  long = (L) => ROOMS.indexOf(L) > 36;
 for (const L of ROOMS) {
-  say(L.map.length === H && L.map.every((r) => r.length === W && /^[#s.]+$/.test(r)), `${L.id}: the picture is whole`);
+  say(
+    L.map.length >= 11 &&
+      L.map.length <= 15 &&
+      L.map.every((r) => r.length === L.map[0].length && r.length >= W && r.length <= 24 && /^[#s.]+$/.test(r)),
+    `${L.id}: the picture is whole`,
+  );
   say(L.title && L.goal && L.hints.length >= 2, `${L.id}: has words`);
   say(L.need > 0 && L.need <= waits(L), `${L.id}: enough crabs`);
   for (const o of L.things) say((PARTS[o[0]] && DRAW[o[0]]) || o[0] === 'lifts', `${L.id}: ${o[0]} exists`);
@@ -57,6 +65,7 @@ for (const L of ROOMS) {
     say(fits(L, put, o.t, o.x, o.y), `${L.id}: ${o.t} fits`);
     put.push(o);
   }
+  if (long(L) !== FAR) continue;
   const a = play(L, L.best),
     b = play(L, L.best);
   say(a.won && a.home === waits(L), `${L.id}: everybody can get out (${a.home} of ${waits(L)})`);
@@ -67,7 +76,7 @@ for (const L of ROOMS) {
       !play(
         L,
         L.best.filter((__, j) => j !== i),
-        45,
+        L.best.length > 4 ? a.won * 1.3 + 4 : 45,
       ).won,
       `${L.id}: needs every part of its answer (${L.best[i][0]})`,
     ),

@@ -220,6 +220,7 @@ An earthquake has dropped a town of hermit crabs into an old machine. Every room
 | --- | --- |
 | `machine/sim.js` | The rules: every part, every crab, and how things fall. Fixed steps and no chance, so the same machine always does the same thing |
 | `machine/levels.js` | The rooms. `best` is one way through, for the tests |
+| `machine/towns.js` | The rooms from 32 on. From 38 on they are long chains of 5 to 13 parts, some of them bigger (24 by 15), put together from small contraptions that a search has found. `node test/machine.test.mjs far` plays them |
 | `machine/art.js` | Drawings of the parts, the crabs and the cave |
 | `machine/story.js` | The earthquake and the carvings, as little films (played by `action/film.js`) |
 | `machine/main.js` | The workbench: carrying, turning, running |

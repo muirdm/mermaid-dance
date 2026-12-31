@@ -500,8 +500,8 @@ export const THINGS = {
     slot: 'back',
     name: 'A big brass key',
     perk: 'Somebody has to wind her up in the morning',
-    where: 'In the Machine Below, get every last crab out of a hundred rooms.',
-    feat: ['allout', 100],
+    where: 'In the Machine Below, get every last crab out of eighty rooms.',
+    feat: ['allout', 80],
     box: '-122 -100 132 110',
     art: () =>
       `<g transform="rotate(-18 0 -30)"><path d="M0 -36 H-52" stroke="#a87420" stroke-width="16" stroke-linecap="round"/><path d="M0 -37 H-52" stroke="#e8ad4f" stroke-width="10" stroke-linecap="round"/><circle cx="-70" cy="-54" r="19" fill="#fff0" stroke="#a87420" stroke-width="16"/><circle cx="-70" cy="-54" r="19" fill="#fff0" stroke="#e8ad4f" stroke-width="10"/><circle cx="-70" cy="-18" r="19" fill="#fff0" stroke="#a87420" stroke-width="16"/><circle cx="-70" cy="-18" r="19" fill="#fff0" stroke="#e8ad4f" stroke-width="10"/></g>`,

@@ -1,5 +1,6 @@
 // The old machine. The same parts in the same places always do exactly the same thing, on every computer: fixed steps, no chance,
 // and only sums that every browser gets exactly right (add, take away, times, divide and square root).
+// How big a room is, unless its map says something else.
 export const W = 20,
   H = 12,
   DT = 1 / 120;
@@ -118,6 +119,8 @@ export class Machine {
     this.won = null;
     this.rung = 0;
     this.rows = level.map.map((r) => r.split(''));
+    this.W = this.rows[0].length;
+    this.H = this.rows.length;
     this.things = [...(level.things || []).map((o) => this.make(o, true)), ...placed.map((o) => this.make(o, false))];
     this.statics();
     for (const [kind, x, y] of level.stuff || []) this.body(kind, x, y);
@@ -173,6 +176,7 @@ export class Machine {
   }
   // The rocks. Every row of them is one long block, so that nothing catches on a seam. Sand is in single blocks, because it can go.
   statics() {
+    const { W, H } = this;
     this.rock = [box(-1, -3, 0, H + 3), box(W, -3, W + 1, H + 3), box(-1, -1, W + 1, 0, { roof: true })];
     this.sand = [];
     this.rows.forEach((r, y) => {
@@ -574,6 +578,7 @@ export class Machine {
     }
   }
   solid(x, y) {
+    const { W, H } = this;
     return y >= H || x < 0 || x >= W ? y < H : y >= 0 && (this.rows[y][x] === '#' || this.rows[y][x] === 's');
   }
 
@@ -604,7 +609,7 @@ export class Machine {
   // Is there rock right beside her, that she could climb? The edge of the picture does not count.
   wall(b, y = b.y) {
     const x = Math.floor(b.x + b.dir * (R + 0.25));
-    return x >= 0 && x < W && this.solid(x, Math.floor(y));
+    return x >= 0 && x < this.W && this.solid(x, Math.floor(y));
   }
   climb(b) {
     b.vx = b.vy = 0;
@@ -635,7 +640,7 @@ export class Machine {
     if (b.st === 'dig') {
       const c = b.cell,
         y = Math.floor(b.y + R + 0.1);
-      if (y < H && this.rows[y][c] === 's') {
+      if (y < this.H && this.rows[y][c] === 's') {
         this.rows[y][c] = '.';
         this.sand = this.sand.filter((q) => q.x0 !== c || q.y0 !== y);
         b.x = c + 0.5;
@@ -654,7 +659,7 @@ export class Machine {
     if (b.st === 'bore') {
       const x = Math.floor(b.x + b.dir * (R + 0.3)),
         y = Math.floor(b.y);
-      if (x >= 0 && x < W && y >= 0 && this.rows[y][x] === 's') {
+      if (x >= 0 && x < this.W && y >= 0 && this.rows[y][x] === 's') {
         this.rows[y][x] = '.';
         this.sand = this.sand.filter((q) => q.x0 !== x || q.y0 !== y);
         this.say('dig', { x: x + 0.5, y: y + 0.5 });
@@ -685,8 +690,9 @@ export class Machine {
   }
   collide(b) {
     if (b.in) return;
-    for (const q of this.rock) this.meet(b, q);
-    for (const q of this.sand) this.meet(b, q);
+    // Most of the rocks are far away, and asking them takes longer than everything else.
+    for (const L of [this.rock, this.sand])
+      for (const q of L) if (b.x + b.r >= q.x0 && b.x - b.r <= q.x1 && b.y + b.r >= q.y0 && b.y - b.r <= q.y1) this.meet(b, q);
     for (const d of this.things) for (const q of d.shapes) this.meet(b, q, d);
   }
   meet(b, q, d) {
@@ -953,7 +959,7 @@ export class Machine {
         }
       } else if (b.y < b.top) b.top = b.y;
     }
-    if (b.y > H + 2 || b.x < -1.5 || b.x > W + 1.5) {
+    if (b.y > this.H + 2 || b.x < -1.5 || b.x > this.W + 1.5) {
       if (b.kind === 'crab') this.lose(b, 'out');
       else {
         b.dead = true;
@@ -994,7 +1000,7 @@ export function fits(level, placed, t, x, y, but = null) {
     if (m?.to) taken.add(m.to[0] + ',' + m.to[1]);
   }
   for (const o of placed) if (o !== but) for (const [i, j] of cells(o.t, o.x, o.y)) taken.add(i + ',' + j);
-  return cells(t, x, y).every(([i, j]) => i >= 0 && j >= 0 && i < W && j < H && !taken.has(i + ',' + j));
+  return cells(t, x, y).every(([i, j]) => i >= 0 && j >= 0 && i < level.map[0].length && j < level.map.length && !taken.has(i + ',' + j));
 }
 export function run(level, placed, secs = 60, all = false) {
   const m = new Machine(level, placed),
